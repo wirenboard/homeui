@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.292.1) stable; urgency=medium
+
+  * Add fish/zsh completions
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Fri, 27 Nov 2026 18:10:00 +0400
+
 wb-mqtt-homeui (2.292.0) stable; urgency=medium
 
   * Show a proper 404 page for unknown URLs instead of silently redirecting to the home page,
