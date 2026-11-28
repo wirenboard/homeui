@@ -1,3 +1,10 @@
+wb-mqtt-homeui (2.293.0) stable; urgency=medium
+
+  * Select the UI languages bundled into a build with the LANGUAGES env var
+  * Open the web UI in the browser's preferred language until one is chosen, falling back to English
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Sat, 28 Nov 2026 19:38:31 +0400
+
 wb-mqtt-homeui (2.292.0) stable; urgency=medium
 
   * Show a proper 404 page for unknown URLs instead of silently redirecting to the home page,

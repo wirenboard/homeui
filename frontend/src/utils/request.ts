@@ -1,9 +1,9 @@
 import axios from 'axios';
+import i18n from '@/i18n/config';
 
 export const request = axios.create({
   headers: {
     'Access-Control-Allow-Origin': '*',
-    'Accept-Language': localStorage.getItem('language') || 'ru',
     'Content-Type': 'application/json',
   },
   withCredentials: true,
@@ -28,6 +28,11 @@ export class ApiError extends Error {
     this.url = url;
   }
 }
+
+request.interceptors.request.use((config) => {
+  config.headers['Accept-Language'] = i18n.language;
+  return config;
+});
 
 request.interceptors.response.use(
   (response) => {

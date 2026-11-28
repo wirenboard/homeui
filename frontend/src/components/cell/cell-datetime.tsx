@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { DateTimePicker } from '@/components/datetime-picker';
 import { Tooltip } from '@/components/tooltip';
+import { getLanguage } from '@/i18n/languages';
 import { copyToClipboard } from '@/utils/clipboard';
 import { CellHistory } from './cell-history';
 import { type CellDateTimeProps } from './types';
@@ -32,7 +33,7 @@ const dateToLocalTime = (date: Date): number =>
 
 export const CellDateTime = observer(({ cell, isReadOnly, isDisabled, hideHistory, hideCopy }: CellDateTimeProps) => {
   const { t, i18n } = useTranslation();
-  const dateFormat = i18n.language === 'ru' ? 'dd.MM.yyyy HH:mm' : 'dd/MM/yyyy HH:mm';
+  const dateFormat = `${getLanguage(i18n.language).dateFormat} HH:mm`;
 
   return (
     <div className="deviceCell-textWrapper">
