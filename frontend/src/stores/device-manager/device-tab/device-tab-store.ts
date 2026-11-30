@@ -71,6 +71,7 @@ export class DeviceTabStore {
       name: computed,
       isDirty: computed,
       hasJsonValidationErrors: computed,
+      initialData: observable.ref,
       hidden: observable,
       isDeprecated: observable,
       withSubdevices: observable,

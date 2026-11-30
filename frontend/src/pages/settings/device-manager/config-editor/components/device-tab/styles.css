@@ -8,7 +8,7 @@
 }
 
 .deviceTab-title {
-    flex-grow: 1;
+    flex: 1 1 0;
 }
 
 .deviceTab div:has(.deviceTab-updateIcon),
