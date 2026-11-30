@@ -15,11 +15,11 @@ Build-Depends: debhelper-compat (= 13),
                python3-bcrypt,
                python3-cryptography,
                python3-legacy-cgi,
-               python3-pytest,
                python3-requests-unixsocket,
                python3-setuptools,
                python3-wb-common,
-               python3-websockets (>= 11.0)
+               python3-websockets (>= 11.0),
+               python3-pytest <!nocheck>
 Homepage: https://github.com/wirenboard/homeui
 
 Package: wb-mqtt-homeui
