@@ -76,6 +76,7 @@ export class PortTab {
       collapse: action.bound,
       restore: action.bound,
       children: observable,
+      data: observable.ref,
       hasChildren: computed,
       hasInvalidConfig: computed,
       canDelete: computed,
