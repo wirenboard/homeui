@@ -11,6 +11,7 @@ import { Button, ButtonLink } from '@/components/button';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { Input } from '@/components/input';
 import { Password } from '@/components/password';
+import { languages } from '@/i18n/languages';
 import { authStore } from '@/stores/auth';
 import './styles.css';
 
@@ -40,7 +41,7 @@ const LoginPage = observer(() => {
   const [isShowError, setIsShowError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState('');
-  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+  const [language, setLanguage] = useState(i18n.language);
 
   const onSubmit = async (ev: SubmitEvent<HTMLFormElement>) => {
     ev.preventDefault();
@@ -67,10 +68,7 @@ const LoginPage = observer(() => {
     setLanguage(lang);
   };
 
-  const languageOptions: Option<string>[] = [
-    { label: 'English', value: 'en' },
-    { label: 'Русский', value: 'ru' },
-  ];
+  const languageOptions: Option<string>[] = languages.map(({ code, label }) => ({ label, value: code }));
 
   return (
     <section className="login">
@@ -156,17 +154,19 @@ const LoginPage = observer(() => {
           {t('login.labels.documentation')}
         </a>
 
-        <label htmlFor="language" className="login-languageWrapper">
-          <LocaleIcon className="login-languageIcon" />
-          <Dropdown
-            id="language"
-            ariaLabel={t('login.buttons.choose-language')}
-            className="login-language"
-            options={languageOptions}
-            value={language}
-            onChange={(option: Option<string>) => onChangeLanguageHandler(option.value)}
-          />
-        </label>
+        {languages.length > 1 && (
+          <label htmlFor="language" className="login-languageWrapper">
+            <LocaleIcon className="login-languageIcon" />
+            <Dropdown
+              id="language"
+              ariaLabel={t('login.buttons.choose-language')}
+              className="login-language"
+              options={languageOptions}
+              value={language}
+              onChange={(option: Option<string>) => onChangeLanguageHandler(option.value)}
+            />
+          </label>
+        )}
       </nav>
     </section>
   );

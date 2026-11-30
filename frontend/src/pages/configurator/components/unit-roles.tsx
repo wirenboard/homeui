@@ -11,7 +11,7 @@ import { roleLabel, UNESCAPED } from '../utils';
 // Каналы ролей у строк будущего устройства; каналы своего устройства в списке первыми.
 export const UnitRoles = observer(({ rows, deviceId, onBind }: UnitRolesProps) => {
   const { t } = useTranslation();
-  const all = devicesStore.topicsWithoutSystem;
+  const all = devicesStore.filteredTopics;
   const isOwn = (group: Option<string>) => 'options' in group
     && group.options.some((option) => String(option.value).startsWith(`${deviceId}/`));
   const options = [

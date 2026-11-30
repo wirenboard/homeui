@@ -243,7 +243,7 @@ export const DevicePanel = observer(({
                       <div key={role} className="configurator-role">
                         <span className="configurator-choiceLabel">{roleLabel(role)}</span>
                         <Dropdown
-                          options={devicesStore.topicsWithoutSystem}
+                          options={devicesStore.filteredTopics}
                           value={row.bind[role] ?? null}
                           placeholder={t(`configurator.labels.${isRequired ? 'choose-channel' : 'none'}`)}
                           ariaLabel={t('configurator.labels.channel-for-role', { ...UNESCAPED, role: roleLabel(role) })}
