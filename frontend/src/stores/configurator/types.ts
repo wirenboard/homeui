@@ -120,7 +120,7 @@ export interface ConfigDevice {
 }
 
 export interface Config {
-  version: string;
+  schema_version: string;
   devices: ConfigDevice[];
 }
 

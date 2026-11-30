@@ -220,5 +220,5 @@ export const toConfig = (
 
   devices = devices.concat(model.raw as ConfigDevice[]);
   devices.sort((a, b) => (a?.did || 0) - (b?.did || 0));
-  return { config: { version: '0.1', devices }, drafts };
+  return { config: { schema_version: '0.1', devices }, drafts };
 };
