@@ -1,10 +1,10 @@
 import Plotly from 'plotly.js-basic-dist-min';
-import ruLocale from 'plotly.js-locales/ru';
 import { type PlotParams } from 'react-plotly.js';
 import createPlotlyComponent from 'react-plotly.js/factory';
+import { languages } from '@/i18n/languages';
 import './styles.css';
 
-Plotly.register(ruLocale);
+languages.forEach(({ plotlyLocale }) => plotlyLocale && Plotly.register(plotlyLocale));
 
 const Plot = createPlotlyComponent(Plotly);
 

@@ -13,6 +13,11 @@ declare module '*.svg' {
 
 declare module '*.css' {}
 
+declare module 'virtual:languages' {
+  const languages: import('@/i18n/types').Language[];
+  export default languages;
+}
+
 // json-editor reads window.DOMPurify to render HTML in descriptions.
 interface Window {
   DOMPurify: typeof import('dompurify').default;

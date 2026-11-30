@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import { type Option } from '@/components/dropdown';
 import { BooleanField, FormButtonGroup, FormFieldGroup, OptionsField, StringField } from '@/components/form';
+import { languages } from '@/i18n/languages';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';
 import { Theme, uiStore } from '@/stores/ui';
@@ -12,7 +13,7 @@ export const CommonSettings = observer(() => {
   const { t, i18n } = useTranslation();
   const [showSystemDevices, setShowSystemDevices] = useState((localStorage['show-system-devices'] || 'no') === 'yes');
   const [showPageInTitle, setShowPageInTitle] = useState(uiStore.showPageInTitle);
-  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+  const [language, setLanguage] = useState(i18n.language);
   const [theme, setTheme] = useState<Theme>(uiStore.theme);
   const [description, setDescription] = useState('');
 
@@ -20,10 +21,7 @@ export const CommonSettings = observer(() => {
     setDescription(dashboardsStore.description ?? '');
   }, [dashboardsStore.description]);
 
-  const languageOptions: Option<string>[] = [
-    { label: 'English', value: 'en' },
-    { label: 'Русский', value: 'ru' },
-  ];
+  const languageOptions: Option<string>[] = languages.map(({ code, label }) => ({ label, value: code }));
 
   const themeOptions: Option<Theme>[] = [
     { label: t('web-ui-settings.labels.theme-light'), value: Theme.Light },
@@ -35,20 +33,25 @@ export const CommonSettings = observer(() => {
   const applyHandler = async () => {
     localStorage.setItem('show-system-devices', showSystemDevices ? 'yes' : 'no');
     uiStore.setShowPageInTitle(showPageInTitle);
-    localStorage.setItem('language', language);
-    await i18n.changeLanguage(language);
+    // Storing an unchanged, possibly browser-detected, language would stop following the browser.
+    if (language !== i18n.language) {
+      localStorage.setItem('language', language);
+      await i18n.changeLanguage(language);
+    }
     uiStore.setTheme(theme);
     dashboardsStore.setDescription(description);
   };
 
   return (
     <FormFieldGroup heading={t('web-ui-settings.labels.common-settings')}>
-      <OptionsField
-        title={t('web-ui-settings.labels.language')}
-        value={language}
-        options={languageOptions}
-        onChange={setLanguage}
-      />
+      {languages.length > 1 && (
+        <OptionsField
+          title={t('web-ui-settings.labels.language')}
+          value={language}
+          options={languageOptions}
+          onChange={setLanguage}
+        />
+      )}
 
       <OptionsField
         title={t('web-ui-settings.labels.theme')}

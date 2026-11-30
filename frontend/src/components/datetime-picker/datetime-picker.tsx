@@ -1,5 +1,4 @@
 import { DayPicker } from '@daypicker/react';
-import { ru, enGB } from '@daypicker/react/locale';
 import {
   useFloating,
   offset,
@@ -21,6 +20,7 @@ import { IMaskInput } from 'react-imask';
 import CalendarIcon from '@/assets/icons/calendar.svg';
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
+import { getDateMask, getLanguage } from '@/i18n/languages';
 import { type DateTimePickerProps } from './types';
 import './styles.css';
 
@@ -40,9 +40,8 @@ export const DateTimePicker = ({
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Date | null>(value ?? null);
-  const dateFormat = i18n.language === 'ru'
-    ? `dd.MM.yyyy HH:mm${withSeconds ? ':ss' : ''}`
-    : `dd/MM/yyyy HH:mm${withSeconds ? ':ss' : ''}`;
+  const language = getLanguage(i18n.language);
+  const dateFormat = `${language.dateFormat} HH:mm${withSeconds ? ':ss' : ''}`;
   const [inputValue, setInputValue] = useState(selected ? format(selected, dateFormat) : '');
 
   const generatedId = useId();
@@ -174,11 +173,7 @@ export const DateTimePicker = ({
             'input-s': size === 'small',
             'input-invalid': isInvalid,
           })}
-          mask={
-            i18n.language === 'ru'
-              ? `00.00.0000 00:00${withSeconds ? ':00' : ''}`
-              : `00/00/0000 00:00${withSeconds ? ':00' : ''}`
-          }
+          mask={`${getDateMask(language)} 00:00${withSeconds ? ':00' : ''}`}
           placeholder={placeholder}
           value={inputValue}
           disabled={disabled}
@@ -225,7 +220,7 @@ export const DateTimePicker = ({
               <DayPicker
                 mode="single"
                 selected={selected ?? undefined}
-                locale={i18n.language === 'ru' ? ru : enGB}
+                locale={language.dayPickerLocale}
                 disabled={disabledDates}
                 autoFocus
                 onSelect={handleDateSelect}

@@ -1,10 +1,15 @@
+import { readFileSync } from 'fs';
 import path from 'path';
+import { parse } from 'dotenv';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
+import { languagesPlugin } from './vite-plugin-languages';
 
 export default defineConfig({
   plugins: [
     svgr({ include: '**/*.svg' }),
+    // Tests always see the full default language set, regardless of a local .env
+    languagesPlugin(parse(readFileSync(path.resolve(__dirname, '.env.default'))).LANGUAGES),
   ],
   resolve: {
     alias: {
