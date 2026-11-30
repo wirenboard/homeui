@@ -1,7 +1,7 @@
 import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
 
 const config = {
-  schema_version: '0.1',
+  schema_version: '0.2',
   devices: [
     {
       did: 10,
@@ -35,14 +35,14 @@ describe('ConfiguratorStore.importConfig', () => {
   it('rejects a file without a devices list and keeps the model', () => {
     const store = new ConfiguratorStore();
 
-    expect(() => store.importConfig('{"schema_version": "0.1"}')).toThrow(ConfigFormatError);
+    expect(() => store.importConfig('{"schema_version": "0.2"}')).toThrow(ConfigFormatError);
     expect(store.isDirty).toBe(false);
   });
 
   it('rejects a YAML file and keeps the model', () => {
     const store = new ConfiguratorStore();
 
-    expect(() => store.importConfig('schema_version: 0.1\ndevices: []\n')).toThrow(SyntaxError);
+    expect(() => store.importConfig('schema_version: 0.2\ndevices: []\n')).toThrow(SyntaxError);
     expect(store.isDirty).toBe(false);
   });
 });
@@ -84,7 +84,7 @@ afterEach(() => {
 });
 
 const mixedConfig = {
-  schema_version: '0.1',
+  schema_version: '0.2',
   devices: [
     {
       did: 10,
