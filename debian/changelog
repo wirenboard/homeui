@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.248.1-wb104-a70ab64c-wb101) stable; urgency=medium
+
+  * Vendor related changes
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Mon, 30 Nov 2026 18:32:00 +0400
+
 wb-mqtt-homeui (2.248.1-wb104-a70ab64c-wb100) stable; urgency=medium
 
   * Select the UI languages bundled into a build with the LANGUAGES env var

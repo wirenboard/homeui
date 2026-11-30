@@ -4,4 +4,5 @@ buildDebSbuild defaultRunLintian: true,
                defaultAngryPylint: true,
                defaultRunCoverage: true,
                defaultCoverageMin: "55",
-               defaultDoCoverallsReporting: true
+               defaultDoCoverallsReporting: true,
+               defaultPublishRelease: false

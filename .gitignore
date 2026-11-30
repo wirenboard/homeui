@@ -23,7 +23,6 @@ coverage
 *.tsv
 .vscode
 .idea
-*.env
 .venv
 
 .coveragerc

@@ -2,7 +2,7 @@
 
 export const documentation = {
   ru: {
-    main: 'https://wiki.wirenboard.com/wiki/Documentation',
+    main: 'https://z-wave.me/manual/wb7/',
     alice: 'https://wiki.wirenboard.com/wiki/Yandex-smart-home',
     rules: 'https://wiki.wirenboard.com/wiki/Wb-rules',
     rule: 'https://wiki.wirenboard.com/wiki/Rule_Examples',
@@ -27,7 +27,7 @@ export const documentation = {
     usersUtility: 'https://wiki.wirenboard.com/wiki/Wb-homeui-users',
   },
   en: {
-    main: 'https://wiki.wirenboard.com/wiki/Documentation/en',
+    main: 'https://z-wave.me/manual/wb7/',
     rule: 'https://wiki.wirenboard.com/wiki/Rule_Examples/en',
     users: 'https://wiki.wirenboard.com/wiki/Wiren_Board_Web_Interface/en#Change_access_level',
     history: 'https://wiki.wirenboard.com/wiki/Wiren_Board_Web_Interface/en#history',
@@ -44,4 +44,4 @@ export const documentation = {
 
 export const errorsConvention = 'https://github.com/wirenboard/conventions?tab=readme-ov-file#errors';
 
-export const releases = 'https://fw-releases.wirenboard.com/?prefix=fit_image';
+export const releases = 'https://storage.z-wave.me/z-way-server';
