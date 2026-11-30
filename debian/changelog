@@ -3,7 +3,13 @@ wb-mqtt-homeui (2.293.0) stable; urgency=medium
   * Select the UI languages bundled into a build with the LANGUAGES env var
   * Open the web UI in the browser's preferred language until one is chosen, falling back to English
 
- -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Mon, 30 Nov 2026 11:38:31 +0400
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Mon, 30 Nov 2026 17:38:31 +0400
+
+wb-mqtt-homeui (2.292.3) stable; urgency=medium
+
+  * Show a "not polled" icon on a port tab in the device manager when the port is disabled
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Mon, 30 Nov 2026 12:29:00 +0300
 
 wb-mqtt-homeui (2.292.2) stable; urgency=medium
 
