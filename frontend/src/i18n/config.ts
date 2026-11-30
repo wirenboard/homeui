@@ -1,26 +1,19 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from './locales/en.json';
-import ru from './locales/ru.json';
+import { defaultLanguage, detectLanguage, languages } from './languages';
 
 i18n.use(initReactI18next).init({
-  fallbackLng: 'en',
-  lng: localStorage.getItem('language'),
-  resources: {
-    en: {
-      translations: en,
-    },
-    ru: {
-      translations: ru,
-    },
-  },
+  fallbackLng: defaultLanguage.code,
+  supportedLngs: languages.map(({ code }) => code),
+  lng: detectLanguage().code,
+  resources: Object.fromEntries(languages.map(({ code, translations }) => [code, { translations }])),
   defaultNS: 'translations',
   react: {
     transSupportBasicHtmlNodes: true,
   },
 });
 
-i18n.languages = ['en', 'ru'];
+i18n.languages = languages.map(({ code }) => code);
 
 document.documentElement.lang = i18n.language;
 i18n.on('languageChanged', (lang) => {

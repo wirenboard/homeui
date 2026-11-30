@@ -1,3 +1,10 @@
+wb-mqtt-homeui (2.248.1-wb104-a70ab64c-wb100) stable; urgency=medium
+
+  * Select the UI languages bundled into a build with the LANGUAGES env var
+  * Open the web UI in the browser's preferred language until one is chosen, falling back to English
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Mon, 30 Nov 2026 17:38:31 +0400
+
 wb-mqtt-homeui (2.248.1-wb104) stable; urgency=medium
 
   * Fix element rotation in SVG dashboards
