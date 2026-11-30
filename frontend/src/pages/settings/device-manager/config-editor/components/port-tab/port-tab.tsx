@@ -1,15 +1,18 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
+import DisconnectedIcon from '@/assets/icons/disconnected.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { CollapseButton } from '@/components/collapse-button';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
+import { Tooltip } from '@/components/tooltip';
 import { type PortTabProps } from './types';
 import './styles.css';
 
 export const PortTab = observer(({ tab }: PortTabProps) => {
+  const { t } = useTranslation();
   return (
     <div
       className={classNames('portTab', {
@@ -20,7 +23,13 @@ export const PortTab = observer(({ tab }: PortTabProps) => {
         <CollapseButton state={tab.collapseButtonState} stopPropagation />
       )}
       <span className="portTab-title">{tab.name}</span>
-      {tab.hasInvalidConfig && <WarnIcon className="portTab-icon" />}
+      {tab.data?.enabled === false ? (
+        <Tooltip text={t('device-manager.labels.port-disabled')}>
+          <DisconnectedIcon className="portTab-disconnectedIcon" />
+        </Tooltip>
+      ) : (
+        tab.hasInvalidConfig && <WarnIcon className="portTab-icon" />
+      )}
     </div>
   );
 });

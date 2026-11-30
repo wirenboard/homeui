@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.292.3) stable; urgency=medium
+
+  * Show a "not polled" icon on a port tab in the device manager when the port is disabled
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Mon, 30 Nov 2026 12:29:00 +0300
+
 wb-mqtt-homeui (2.292.2) stable; urgency=medium
 
   * Auto-scroll the side menu to the end of a submenu when it's expanded
