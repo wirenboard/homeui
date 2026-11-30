@@ -27,8 +27,8 @@ describe('unnamed channel', () => {
 
   it('saves the channel without a name key and reads it back as a channel named like its device', () => {
     const store = new ConfiguratorStore();
-    const text = store.toYaml(toConfig({ devices: [lamp([row(1)])], raw: [] }, live, {}).config);
-    expect(text).not.toMatch(/^ {4}name:/m);
+    const text = store.toJson(toConfig({ devices: [lamp([row(1)])], raw: [] }, live, {}).config);
+    expect(JSON.parse(text).devices[0]).not.toHaveProperty('name');
 
     store.importConfig(text);
     expect(store.devices.map((device) => [device.name, device.rows[0].name])).toEqual([['Лампа', '']]);

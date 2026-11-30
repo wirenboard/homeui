@@ -1,4 +1,3 @@
-import { dump as dumpYaml, load as loadYaml } from 'js-yaml';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { findType, hasUnit } from './catalog';
 import { clone, fromConfig, moduleName, stable, toConfig } from './model';
@@ -94,8 +93,8 @@ export default class ConfiguratorStore {
     return toConfig({ devices: this.devices, raw: this.raw }, live, this.orig);
   }
 
-  toYaml(config: Config) {
-    return dumpYaml(config, { lineWidth: -1, noRefs: true });
+  toJson(config: Config) {
+    return `${JSON.stringify(config, null, 2)}\n`;
   }
 
   async load() {
@@ -118,7 +117,7 @@ export default class ConfiguratorStore {
       if (!response.ok) {
         throw new Error(String(response.status));
       }
-      this._apply(fromConfig(loadYaml(await response.text()) as Config), status.modified_at ?? null);
+      this._apply(fromConfig((await response.json()) as Config), status.modified_at ?? null);
     } finally {
       runInAction(() => {
         this.isLoading = false;
@@ -140,8 +139,8 @@ export default class ConfiguratorStore {
       }
       const response = await fetch(CONFIG_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/yaml' },
-        body: this.toYaml(built.config),
+        headers: { 'Content-Type': 'application/json' },
+        body: this.toJson(built.config),
       });
       if (!response.ok) {
         throw new Error(`${response.status} ${await response.text()}`);
@@ -166,7 +165,7 @@ export default class ConfiguratorStore {
 
   // Заменяет модель конфигом из файла; на контроллер попадёт только после save().
   importConfig(text: string): number {
-    const config = loadYaml(text) as Config;
+    const config = JSON.parse(text) as Config;
     if (!config || !Array.isArray(config.devices)) {
       throw new ConfigFormatError();
     }

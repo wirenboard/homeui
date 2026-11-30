@@ -1375,7 +1375,7 @@
       },
       "errors": {
          "load": "Failed to load the config: {{error}}",
-         "parse": "File {{path}} on the controller is not valid YAML",
+         "parse": "File {{path}} on the controller is not valid JSON",
          "save": "Failed to save the config: {{error}}",
          "import": "Failed to import {{name}}: {{error}}",
          "import-format": "the file has no devices list"

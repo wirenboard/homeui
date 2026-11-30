@@ -133,10 +133,10 @@ const ConfiguratorPage = observer(() => {
   };
 
   const exportConfig = () => {
-    const yaml = configuratorStore.toYaml(configuratorStore.build(liveControls).config);
+    const json = configuratorStore.toJson(configuratorStore.build(liveControls).config);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([yaml], { type: 'text/yaml' }));
-    link.download = 'devices.yaml';
+    link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    link.download = 'devices.json';
     link.click();
     URL.revokeObjectURL(link.href);
   };
@@ -185,7 +185,7 @@ const ConfiguratorPage = observer(() => {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".yaml,.yml"
+            accept=".json"
             className="configurator-fileInput"
             onChange={selectFile}
           />

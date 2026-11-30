@@ -1,29 +1,26 @@
 import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
 
-const yaml = `
-version: '0.1'
-devices:
-  - did: 10
-    name: Реле
-    type: switch
-    module: wb-gpio
-    adapter_settings: { matter: true }
-    services:
-      - sid: 1
-        role: on_off
-        binding: { state: /devices/wb-gpio/controls/A1_OUT }
-  - did: 30
-    name: X
-    type: thermostat
-    module: m
-    services: []
-`;
+const config = {
+  version: '0.1',
+  devices: [
+    {
+      did: 10,
+      name: 'Реле',
+      type: 'switch',
+      module: 'wb-gpio',
+      adapter_settings: { matter: true },
+      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/wb-gpio/controls/A1_OUT' } }],
+    },
+    { did: 30, name: 'X', type: 'thermostat', module: 'm', services: [] },
+  ],
+};
+const json = JSON.stringify(config);
 
 describe('ConfiguratorStore.importConfig', () => {
   it('replaces the model with the file as unsaved changes and revert restores everything', () => {
     const store = new ConfiguratorStore();
 
-    expect(store.importConfig(yaml)).toBe(2);
+    expect(store.importConfig(json)).toBe(2);
     expect(store.devices.map((device) => device.name)).toEqual(['wb-gpio']);
     expect(store.raw).toHaveLength(1);
     expect(store.selection).toEqual({ id: 'module:wb-gpio' });
@@ -38,7 +35,14 @@ describe('ConfiguratorStore.importConfig', () => {
   it('rejects a file without a devices list and keeps the model', () => {
     const store = new ConfiguratorStore();
 
-    expect(() => store.importConfig('version: 1.0\n')).toThrow(ConfigFormatError);
+    expect(() => store.importConfig('{"version": "0.1"}')).toThrow(ConfigFormatError);
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('rejects a YAML file and keeps the model', () => {
+    const store = new ConfiguratorStore();
+
+    expect(() => store.importConfig('version: 0.1\ndevices: []\n')).toThrow(SyntaxError);
     expect(store.isDirty).toBe(false);
   });
 });
@@ -73,40 +77,39 @@ const stubBackend = (routes: { status?: unknown[]; config?: unknown; post?: unkn
   return posts;
 };
 
-const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.yaml', ...extra });
+const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const mixedYaml = `
-version: '0.1'
-devices:
-  - did: 10
-    name: A
-    type: switch
-    module: Кухня
-    adapter_settings: { matter: true }
-    services:
-      - sid: 1
-        role: on_off
-        binding: { state: /devices/r/controls/K1 }
-  - did: 11
-    name: B
-    type: switch
-    module: Кухня
-    adapter_settings: { matter: false }
-    services:
-      - sid: 1
-        role: on_off
-        binding: { state: /devices/r/controls/K2 }
-`;
+const mixedConfig = {
+  version: '0.1',
+  devices: [
+    {
+      did: 10,
+      name: 'A',
+      type: 'switch',
+      module: 'Кухня',
+      adapter_settings: { matter: true },
+      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/r/controls/K1' } }],
+    },
+    {
+      did: 11,
+      name: 'B',
+      type: 'switch',
+      module: 'Кухня',
+      adapter_settings: { matter: false },
+      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/r/controls/K2' } }],
+    },
+  ],
+};
 
 describe('ConfiguratorStore mixed adapter settings', () => {
   it('marks a module with different adapter settings on import and clears the mark on revert', () => {
     const store = new ConfiguratorStore();
 
-    store.importConfig(mixedYaml);
+    store.importConfig(JSON.stringify(mixedConfig));
     expect(store.mixed).toEqual({ 'module:Кухня': true });
 
     store.revert();
@@ -114,12 +117,12 @@ describe('ConfiguratorStore mixed adapter settings', () => {
   });
 
   it('brings the loaded mark back after revert and clears it after a successful save', async () => {
-    stubBackend({ status: [status({ modified_at: 1 })], config: respond(mixedYaml) });
+    stubBackend({ status: [status({ modified_at: 1 })], config: respond(mixedConfig) });
     const store = new ConfiguratorStore();
     await store.load();
     expect(store.mixed).toEqual({ 'module:Кухня': true });
 
-    store.importConfig(yaml);
+    store.importConfig(json);
     expect(store.mixed).toEqual({});
     store.revert();
     expect(store.mixed).toEqual({ 'module:Кухня': true });
@@ -155,7 +158,7 @@ describe('ConfiguratorStore.load', () => {
   it('throws ConfigParseError with the file path when the saved config does not parse', async () => {
     stubBackend({ status: [status({ parses: false })] });
 
-    await expect(new ConfiguratorStore().load()).rejects.toEqual(new ConfigParseError('/p.yaml'));
+    await expect(new ConfiguratorStore().load()).rejects.toEqual(new ConfigParseError('/p.json'));
   });
 
   it('throws on an HTTP error of the config request', async () => {
@@ -165,7 +168,7 @@ describe('ConfiguratorStore.load', () => {
   });
 
   it('loads the saved config as the clean state', async () => {
-    stubBackend({ status: [status({ modified_at: 1 })], config: respond(yaml) });
+    stubBackend({ status: [status({ modified_at: 1 })], config: respond(config) });
     const store = new ConfiguratorStore();
 
     await store.load();
@@ -178,7 +181,7 @@ describe('ConfiguratorStore.load', () => {
 
 describe('ConfiguratorStore.save', () => {
   const loaded = async (modifiedAt: number, routes: Parameters<typeof stubBackend>[0]) => {
-    stubBackend({ status: [status({ modified_at: modifiedAt })], config: respond(yaml) });
+    stubBackend({ status: [status({ modified_at: modifiedAt })], config: respond(config) });
     const store = new ConfiguratorStore();
     await store.load();
     return { store, posts: stubBackend(routes) };
@@ -192,7 +195,7 @@ describe('ConfiguratorStore.save', () => {
     const built = await store.save(live, confirm);
 
     expect(confirm).not.toHaveBeenCalled();
-    expect(posts[0]).toContain('name: Насос');
+    expect(JSON.parse(posts[0]).devices[0].name).toBe('Насос');
     expect(built.config.devices).toHaveLength(2);
     expect(store.isDirty).toBe(false);
   });
@@ -239,7 +242,7 @@ describe('ConfiguratorStore editing', () => {
     const store = new ConfiguratorStore();
     expect(store.nextDid()).toBe(10);
 
-    store.importConfig(yaml);
+    store.importConfig(json);
     store.removeRow(store.devices[0], 10);
 
     expect(store.nextDid()).toBe(31);
