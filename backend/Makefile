@@ -22,4 +22,6 @@ install:
 	install -Dm0644 webui-configs/*.json -t $(DESTDIR)$(PREFIX)/share/wb-mqtt-homeui
 	install -Dm0644 21wb-homeui-backend -t $(DESTDIR)/etc/wb-configs.d
 	install -Dm0644 completions/*.bash -t $(DESTDIR)$(PREFIX)/share/bash-completion/completions
+	install -Dm0644 completions/*.fish -t $(DESTDIR)$(PREFIX)/share/fish/completions
+	install -Dm0644 completions/_* -t $(DESTDIR)$(PREFIX)/share/zsh/vendor-completions
 	cp -a -R configs/* $(DESTDIR)

@@ -1,9 +1,15 @@
-wb-mqtt-homeui (2.292.1) stable; urgency=medium
+wb-mqtt-homeui (2.292.2) stable; urgency=medium
 
   * Auto-scroll the side menu to the end of a submenu when it's expanded
   * Animate the side menu collapsing into compact mode and back
 
- -- Victor Vedenin <victor.vedenin@wirenboard.com>  Thu, 27 Nov 2026 16:01:00 +0300
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Mon, 30 Nov 2026 10:16:00 +0300
+
+wb-mqtt-homeui (2.292.1) stable; urgency=medium
+
+  * Add fish/zsh completions
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Fri, 27 Nov 2026 18:10:00 +0400
 
 wb-mqtt-homeui (2.292.0) stable; urgency=medium
 
