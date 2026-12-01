@@ -115,7 +115,7 @@ export interface ConfigDevice {
   name?: string;
   type: string;
   module: string;
-  group?: string;
+  zone?: string;
   adapter_settings?: Record<string, boolean>;
   services: ConfigService[];
 }
@@ -139,7 +139,7 @@ export interface DeviceRow {
 // Строка при добавлении: did выдаёт конвертер при сохранении.
 export type NewDeviceRow = Omit<DeviceRow, 'did'>;
 
-// Устройство приложений: name пишется в module конфига, group — в group каждого канала.
+// Устройство приложений: name пишется в module конфига, group — в zone каждого канала.
 export interface Device {
   id: string;
   name: string;

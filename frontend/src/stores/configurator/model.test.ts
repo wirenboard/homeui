@@ -12,13 +12,13 @@ const device = (fields: Partial<Device>): Device =>
   ({ id: 'd', name: 'd', group: '', adapterSettings: { matter: true }, rows: [], ...fields });
 
 const relayConfig: Config = {
-  schema_version: '0.2',
+  schema_version: '0.3',
   devices: [{
     did: 10,
     name: 'Реле',
     type: 'switch',
     module: 'wb-gpio',
-    group: 'Прихожая',
+    zone: 'Прихожая',
     adapter_settings: { matter: true },
     services: [{
       sid: 1,
@@ -334,7 +334,7 @@ describe('fromConfig / toConfig', () => {
     expect(fromConfig(built.config).devices[0].rows[0].unit).toBe('lvl');
   });
 
-  it('writes the device group into the group of every channel', () => {
+  it('writes the device group into the zone of every channel', () => {
     const live = liveOf({ 'r/K1': { type: 'switch' }, 'r/K2': { type: 'switch' } });
     const built = toConfig({
       raw: [],
@@ -347,12 +347,12 @@ describe('fromConfig / toConfig', () => {
       })],
     }, live, {});
 
-    expect(built.config.devices.map((item) => item.group)).toEqual(['Коридор', 'Коридор']);
+    expect(built.config.devices.map((item) => item.zone)).toEqual(['Коридор', 'Коридор']);
   });
 
-  it('takes the first filled group of the channels as the device group', () => {
+  it('takes the first filled zone of the channels as the device group', () => {
     const entry = (did: number, group?: string) => ({
-      did, name: `n${did}`, type: 'switch', module: 'Щит', ...(group ? { group } : {}),
+      did, name: `n${did}`, type: 'switch', module: 'Щит', ...(group ? { zone: group } : {}),
       services: [{ sid: 1, role: 'on_off', binding: { state: `/devices/r/controls/K${did}` } }],
     });
 

@@ -15,7 +15,7 @@ import type {
   RoleId,
 } from './types';
 
-export const SCHEMA_VERSION = '0.2';
+export const SCHEMA_VERSION = '0.3';
 
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
@@ -134,7 +134,7 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
     } else if (stable(target.adapterSettings) !== stable(settings)) {
       mixed[id] = true;
     }
-    target.group ||= String(device.group || '').trim();
+    target.group ||= String(device.zone || '').trim();
     target.rows.push(row);
   });
   devices.forEach((device) => device.rows.forEach((row) => {
@@ -207,7 +207,7 @@ export const toConfig = (
       ...(name === null ? {} : { name: name.trim() || `did ${did}` }),
       type,
       module,
-      ...(group?.trim() ? { group: group.trim() } : {}),
+      ...(group?.trim() ? { zone: group.trim() } : {}),
       ...(Object.keys(settings).length ? { adapter_settings: { ...settings } } : {}),
       services: services.map(([role, deviceId, controlId], index) => {
         const service = buildService(index + 1, role, deviceId, controlId, live, orig[did]?.[role]);
