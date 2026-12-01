@@ -8,7 +8,7 @@
 # See also: https://github.com/zsh-users/zsh-completions/blob/master/zsh-completions-howto.org
 
 
-_shtab_wb_commands() {
+_shtab_wb_homeui_gates_commands() {
   local _commands=(
     apply:'Render gate configs and reload nginx'
     check:'Validate gate configs without applying'
@@ -16,48 +16,48 @@ _shtab_wb_commands() {
   _describe 'wb-homeui-gates commands' _commands
 }
 
-_shtab_wb_options=(
+_shtab_wb_homeui_gates_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
 )
 
 # guard to ensure default positional specs are added only once per session
-_shtab_wb_defaults_added=0
+_shtab_wb_homeui_gates_defaults_added=0
 
-_shtab_wb_apply_options=(
+_shtab_wb_homeui_gates_apply_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
 )
 
 # guard to ensure default positional specs are added only once per session
-_shtab_wb_apply_defaults_added=0
+_shtab_wb_homeui_gates_apply_defaults_added=0
 
-_shtab_wb_check_options=(
+_shtab_wb_homeui_gates_check_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
 )
 
 # guard to ensure default positional specs are added only once per session
-_shtab_wb_check_defaults_added=0
+_shtab_wb_homeui_gates_check_defaults_added=0
 
 
-_shtab_wb() {
+_shtab_wb_homeui_gates() {
   local context state line curcontext="$curcontext" one_or_more='(*)' remainder='(-)*:' default='*::: :->wb-homeui-gates'
 
   # Add default positional/remainder specs only if none exist, and only once per session
-  if (( ! _shtab_wb_defaults_added )); then
-    if (( ${_shtab_wb_options[(I)${(q)one_or_more}*]} +          ${_shtab_wb_options[(I)${(q)remainder}*]} +          ${_shtab_wb_options[(I)${(q)default}]} == 0 )); then
-      _shtab_wb_options+=(': :_shtab_wb_commands' '*::: :->wb-homeui-gates')
+  if (( ! _shtab_wb_homeui_gates_defaults_added )); then
+    if (( ${_shtab_wb_homeui_gates_options[(I)${(q)one_or_more}*]} +          ${_shtab_wb_homeui_gates_options[(I)${(q)remainder}*]} +          ${_shtab_wb_homeui_gates_options[(I)${(q)default}]} == 0 )); then
+      _shtab_wb_homeui_gates_options+=(': :_shtab_wb_homeui_gates_commands' '*::: :->wb-homeui-gates')
     fi
-    _shtab_wb_defaults_added=1
+    _shtab_wb_homeui_gates_defaults_added=1
   fi
-  _arguments -C -s $_shtab_wb_options
+  _arguments -C -s $_shtab_wb_homeui_gates_options
 
   case $state in
     wb-homeui-gates)
       words=($line[1] "${words[@]}")
       (( CURRENT += 1 ))
-      curcontext="${curcontext%:*:*}:_shtab_wb-$line[1]:"
+      curcontext="${curcontext%:*:*}:_shtab_wb_homeui_gates-$line[1]:"
       case $line[1] in
-        apply) _arguments -C -s $_shtab_wb_apply_options ;;
-        check) _arguments -C -s $_shtab_wb_check_options ;;
+        apply) _arguments -C -s $_shtab_wb_homeui_gates_apply_options ;;
+        check) _arguments -C -s $_shtab_wb_homeui_gates_check_options ;;
       esac
   esac
 }
@@ -68,9 +68,9 @@ typeset -A opt_args
 
 if [[ $zsh_eval_context[-1] == eval ]]; then
   # eval/source/. command, register function for later
-  compdef _shtab_wb -N wb-homeui-gates
+  compdef _shtab_wb_homeui_gates -N wb-homeui-gates
 else
   # autoload from fpath, call function directly
-  _shtab_wb "$@"
+  _shtab_wb_homeui_gates "$@"
 fi
 
