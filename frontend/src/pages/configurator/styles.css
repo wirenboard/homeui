@@ -420,6 +420,14 @@
     overflow-wrap: anywhere;
 }
 
+.configurator-tree .tree-itemButton:has(> .configurator-treeGroup) {
+    background: var(--border-color);
+}
+
+.configurator-treeDevice .configurator-listTitle {
+    font-weight: 400;
+}
+
 .configurator-zoneAction {
     display: inline-flex;
     padding: 4px;
