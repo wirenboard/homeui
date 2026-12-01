@@ -51,13 +51,25 @@ export const rowServices = (row: DeviceRow) => {
   };
 };
 
-// Название карточки так, как оно пишется в module; '' у безымянной карточки без строк.
+// Название карточки так, как оно пишется в module; '' у безымянной карточки без строк или с новой первой.
 export const moduleName = (device: Pick<Device, 'name' | 'rows'>) =>
-  device.name.trim() || (device.rows.length ? `own-${device.rows[0].did}` : '');
+  device.name.trim() || (device.rows[0]?.did === undefined ? '' : `own-${device.rows[0].did}`);
+
+const rowKeys = new WeakMap<DeviceRow, number>();
+let lastRowKey = 0;
+
+// Ключ канала на странице: did есть не у всех каналов, а ключ — у каждого.
+export const rowKey = (row: DeviceRow) => {
+  if (!rowKeys.has(row)) {
+    lastRowKey += 1;
+    rowKeys.set(row, lastRowKey);
+  }
+  return rowKeys.get(row);
+};
 
 // Имя канала без своего: у первого — имя устройства, у остальных — с типом и номером.
 export const inheritedName = (device: Pick<Device, 'name' | 'rows'>, row: DeviceRow) => {
-  const index = device.rows.findIndex((item) => item.did === row.did);
+  const index = device.rows.indexOf(row);
   if (index <= 0) {
     return device.name.trim();
   }
@@ -183,6 +195,7 @@ export const toConfig = (
 ): BuiltConfig => {
   let devices: ConfigDevice[] = [];
   const drafts: Draft[] = [];
+  const added: DeviceRow[] = [];
 
   const makeDevice = (
     did: number, name: string | null, type: string, module: string, group: string, settings: Record<string, boolean>,
@@ -190,7 +203,7 @@ export const toConfig = (
   ): ConfigDevice => {
     const unit = rawUnit?.trim();
     return {
-      did,
+      ...(did === undefined ? {} : { did }),
       ...(name === null ? {} : { name: name.trim() || `did ${did}` }),
       type,
       module,
@@ -211,6 +224,9 @@ export const toConfig = (
         drafts.push({ name: rowName(device, row), role: missing[0] });
         return;
       }
+      if (row.did === undefined) {
+        added.push(row);
+      }
       devices.push(makeDevice(
         row.did, isUnnamed(device, row) ? null : rowName(device, row), row.type, module,
         device.group, device.adapterSettings,
@@ -221,6 +237,7 @@ export const toConfig = (
   });
 
   devices = devices.concat(model.raw as ConfigDevice[]);
-  devices.sort((a, b) => (a?.did || 0) - (b?.did || 0));
-  return { config: { schema_version: SCHEMA_VERSION, devices }, drafts };
+  // Каналы без did — в конец, в порядке added: по этому порядку им раздаются номера из ответа конвертера.
+  devices.sort((a, b) => (a?.did ?? Number.MAX_SAFE_INTEGER) - (b?.did ?? Number.MAX_SAFE_INTEGER));
+  return { config: { schema_version: SCHEMA_VERSION, devices }, drafts, added };
 };

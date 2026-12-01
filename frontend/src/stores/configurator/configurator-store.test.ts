@@ -70,7 +70,7 @@ const stubBackend = (routes: { status?: unknown[]; config?: unknown; post?: unkn
     }
     if (init?.method === 'POST') {
       posts.push(String(init.body));
-      return routes.post ?? respond('');
+      return routes.post ?? respond({ ok: true, config: JSON.parse(String(init.body)) });
     }
     return routes.config;
   }));
@@ -226,7 +226,7 @@ describe('ConfiguratorStore.save', () => {
 
   it('drops devices left without rows after saving', async () => {
     const { store } = await loaded(1, { status: [status({ modified_at: 1 })] });
-    store.removeRow(store.devices[0], 10);
+    store.removeRow(store.devices[0], store.devices[0].rows[0]);
 
     await store.save(live, async () => true);
 
@@ -238,17 +238,7 @@ describe('ConfiguratorStore.save', () => {
 describe('ConfiguratorStore editing', () => {
   const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
 
-  it('gives new rows dids from 10 up, past imported, unparsed and removed ones', () => {
-    const store = new ConfiguratorStore();
-    expect(store.nextDid()).toBe(10);
-
-    store.importConfig(json);
-    store.removeRow(store.devices[0], 10);
-
-    expect(store.nextDid()).toBe(31);
-  });
-
-  it('adds a device with consecutive dids and selects it', () => {
+  it('adds a device with channels without did and selects it', () => {
     const store = new ConfiguratorStore();
 
     const device = store.addDevice('WB-MR6C 1', [relay('wb-mr6c_1/K1'), relay('wb-mr6c_1/K2')]);
@@ -256,7 +246,7 @@ describe('ConfiguratorStore editing', () => {
     expect(store.devices).toEqual([device]);
     expect(store.selected).toBe(device);
     expect(device.group).toBe('');
-    expect(device.rows.map((row) => row.did)).toEqual([10, 11]);
+    expect(device.rows.map((row) => row.did)).toEqual([undefined, undefined]);
     expect(store.isDirty).toBe(true);
   });
 
@@ -268,12 +258,7 @@ describe('ConfiguratorStore editing', () => {
     store.addRows(device, [relay('r/K3'), relay('r/K4')]);
 
     expect(device.group).toBe('Котельная');
-    expect(device.rows.map((row) => [row.did, row.name])).toEqual([
-      [10, 'r/K1'],
-      [11, 'r/K2'],
-      [12, 'r/K3'],
-      [13, 'r/K4'],
-    ]);
+    expect(device.rows.map((row) => row.name)).toEqual(['r/K1', 'r/K2', 'r/K3', 'r/K4']);
   });
 
   it('adding a device with a taken name gives the new card a numeric suffix and keeps the first card', () => {
@@ -284,7 +269,7 @@ describe('ConfiguratorStore editing', () => {
     const third = store.addDevice('WB-MR6C 1', [relay('wb-mr6c_1/K3')]);
 
     expect(store.devices.map((device) => device.name)).toEqual(['WB-MR6C 1', 'WB-MR6C 1 2', 'WB-MR6C 1 3']);
-    expect(first.rows).toEqual([{ did: 10, ...relay('wb-mr6c_1/K1'), name: '' }]);
+    expect(first.rows).toEqual([{ ...relay('wb-mr6c_1/K1'), name: '' }]);
     expect(store.selected).toBe(third);
     expect(store.nameConflicts.size).toBe(0);
   });
@@ -302,10 +287,11 @@ describe('ConfiguratorStore editing', () => {
 
     store.setName(first, '');
     store.setName(second, 'own-10');
-    expect(Array.from(store.nameConflicts)).toEqual([first.id, second.id]);
+    expect(Array.from(store.nameConflicts)).toEqual([]);
+    expect(Array.from(store.nameless)).toEqual([first.id]);
   });
 
-  it('changes the row type keeping the binding on the primary role and the did', () => {
+  it('changes the row type keeping the binding on the primary role', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
       { type: 'cover', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
@@ -315,11 +301,8 @@ describe('ConfiguratorStore editing', () => {
     store.changeType(device.rows[1], 'temperature_sensor', 'temperature', 'Температура');
 
     expect(device.rows).toEqual([
-      { did: 10, type: 'light', name: 'Свет', bind: { brightness: 'dimmer/Level', on_off: 'dimmer/K1' } },
-      {
-        did: 11, type: 'temperature_sensor', name: 'Температура',
-        bind: { temperature: 'msw/level', battery: 'msw/battery' },
-      },
+      { type: 'light', name: 'Свет', bind: { brightness: 'dimmer/Level', on_off: 'dimmer/K1' } },
+      { type: 'temperature_sensor', name: 'Температура', bind: { temperature: 'msw/level', battery: 'msw/battery' } },
     ]);
   });
 

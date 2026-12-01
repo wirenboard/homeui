@@ -51,6 +51,7 @@ const ConfiguratorPage = observer(() => {
   const selected = isOverview ? undefined : configuratorStore.selected;
   const hasDevices = !!configuratorStore.devices.length;
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
+  const hasNameless = !!configuratorStore.nameless.size;
   // В одну колонку на экране либо список устройств, либо панель выбранного, как в менеджере устройств.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
 
@@ -173,8 +174,10 @@ const ConfiguratorPage = observer(() => {
     <Button
       size={buttonSize}
       label={t('configurator.buttons.save')}
-      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || isConfigLoadFailed}
-      title={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
+      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || isConfigLoadFailed}
+      title={(hasNameConflicts && t('configurator.labels.names-duplicate'))
+        || (hasNameless && t('configurator.labels.names-missing'))
+        || undefined}
       isLoading={isSaving}
       onClick={() => save()}
     />

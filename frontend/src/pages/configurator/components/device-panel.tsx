@@ -14,7 +14,8 @@ import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, primaryRole, rowName, splitKey,
+  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, primaryRole, rowKey, rowName,
+  splitKey,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -36,19 +37,19 @@ export const DevicePanel = observer(({
   const { t } = useTranslation();
   const devices = listDevices(true);
 
-  // Свёрнутые каналы карточки по их did.
+  // Свёрнутые каналы карточки по их ключу на странице.
   const [collapsed, setCollapsed] = useState<number[]>([]);
   const [editedName, setEditedName] = useState<number | null>(null);
-  const isAllCollapsed = item.rows.every((row) => collapsed.includes(row.did));
+  const isAllCollapsed = item.rows.every((row) => collapsed.includes(rowKey(row)));
   const listRef = useRef<HTMLUListElement>(null);
-  const knownDids = useRef(item.rows.map((row) => row.did));
+  const knownKeys = useRef(item.rows.map(rowKey));
 
   // Добавленный канал встаёт в конец: прокручиваем к нему.
   useEffect(() => {
-    const added = item.rows.find((row) => !knownDids.current.includes(row.did));
-    knownDids.current = item.rows.map((row) => row.did);
+    const added = item.rows.find((row) => !knownKeys.current.includes(rowKey(row)));
+    knownKeys.current = item.rows.map(rowKey);
     if (added) {
-      listRef.current?.querySelector(`[data-did="${added.did}"]`)
+      listRef.current?.querySelector(`[data-row="${rowKey(added)}"]`)
         ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     }
   });
@@ -117,7 +118,9 @@ export const DevicePanel = observer(({
           title={t('configurator.labels.device-name')}
           value={item.name}
           placeholder={t('configurator.labels.new-device')}
-          error={configuratorStore.nameConflicts.has(item.id) ? t('configurator.labels.name-taken') : undefined}
+          error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
+            || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
+            || undefined}
           onChange={(name) => configuratorStore.setName(item, String(name))}
         />
         <GroupField value={item.group} onChange={(group) => configuratorStore.setGroup(item, group)} />
@@ -142,7 +145,7 @@ export const DevicePanel = observer(({
                 size="small"
                 variant="secondary"
                 label={t(`configurator.buttons.${isAllCollapsed ? 'expand-all' : 'collapse-all'}`)}
-                onClick={() => setCollapsed(isAllCollapsed ? [] : item.rows.map((row) => row.did))}
+                onClick={() => setCollapsed(isAllCollapsed ? [] : item.rows.map(rowKey))}
               />
             )}
             <Button
@@ -161,14 +164,14 @@ export const DevicePanel = observer(({
             const TypeIcon = TYPE_ICONS[row.type];
             const roles = findType(row.type).roles
               .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role));
-            const isCollapsed = collapsed.includes(row.did);
+            const isCollapsed = collapsed.includes(rowKey(row));
             const title = rowName(item, row) || typeName(row.type);
             const hint = isUnnamed(item, row) ? t('configurator.labels.channel-name-hint') : '';
             const primary = primaryChannel(row);
             const classTypes = primary ? CHANNEL_CLASSES[primary.cls].types : [];
             const types = !classTypes.length || classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
             return (
-              <li key={row.did} className="configurator-card" data-did={row.did}>
+              <li key={rowKey(row)} className="configurator-card" data-row={rowKey(row)}>
                 <div className="configurator-channelHead configurator-cardHead">
                   <span className="configurator-channelTitle">
                     <button
@@ -177,14 +180,14 @@ export const DevicePanel = observer(({
                       aria-expanded={!isCollapsed}
                       aria-label={t('configurator.labels.toggle-channel', { ...UNESCAPED, name: title })}
                       onClick={() => setCollapsed(isCollapsed
-                        ? collapsed.filter((did) => did !== row.did)
-                        : [...collapsed, row.did])}
+                        ? collapsed.filter((key) => key !== rowKey(row))
+                        : [...collapsed, rowKey(row)])}
                     >
                       {isCollapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
                     </button>
                     <span className="configurator-cardNumber">{index + 1}</span>
                     <TypeIcon className="configurator-typeIcon" aria-label={typeName(row.type)} />
-                    {editedName === row.did ? (
+                    {editedName === rowKey(row) ? (
                       <Input
                         className="configurator-channelName"
                         value={row.name}
@@ -208,7 +211,7 @@ export const DevicePanel = observer(({
                           icon={<EditSquareIcon />}
                           aria-label={t('configurator.buttons.edit-channel-name', { ...UNESCAPED, name: title })}
                           isOutlined
-                          onClick={() => setEditedName(row.did)}
+                          onClick={() => setEditedName(rowKey(row))}
                         />
                       </>
                     )}
@@ -218,7 +221,7 @@ export const DevicePanel = observer(({
                     variant="secondary"
                     icon={<TrashIcon />}
                     aria-label={t('configurator.buttons.remove-channel', { ...UNESCAPED, name: title })}
-                    onClick={() => configuratorStore.removeRow(item, row.did)}
+                    onClick={() => configuratorStore.removeRow(item, row)}
                   />
                 </div>
                 {!isCollapsed && (

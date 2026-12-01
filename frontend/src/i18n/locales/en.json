@@ -1297,6 +1297,8 @@
          "channel-name-hint": "You can name the channel",
          "new-device": "New device",
          "name-taken": "This name is taken, choose another one",
+         "name-required": "Name the device",
+         "names-missing": "Some devices have no name",
          "name-duplicate": "Duplicate name",
          "names-duplicate": "Duplicate device names",
          "choose-type": "Choose the channel type",

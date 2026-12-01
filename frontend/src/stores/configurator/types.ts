@@ -110,7 +110,8 @@ export interface ConfigService {
 }
 
 export interface ConfigDevice {
-  did: number;
+  // у нового канала в теле сохранения нет: номер выдаёт конвертер
+  did?: number;
   name?: string;
   type: string;
   module: string;
@@ -126,7 +127,8 @@ export interface Config {
 
 // Строка устройства приложений: один канал; bind — роль → "device/control".
 export interface DeviceRow {
-  did: number;
+  // номер для приложений; у канала, ещё не сохранённого на контроллере, его нет
+  did?: number;
   name: string;
   type: string;
   // единицы числового датчика или настройки
@@ -134,7 +136,7 @@ export interface DeviceRow {
   bind: Partial<Record<RoleId, string>>;
 }
 
-// Строка при добавлении: did назначает стор.
+// Строка при добавлении: did выдаёт конвертер при сохранении.
 export type NewDeviceRow = Omit<DeviceRow, 'did'>;
 
 // Устройство приложений: name пишется в module конфига, group — в group каждого канала.
@@ -225,6 +227,8 @@ export interface Draft {
 export interface BuiltConfig {
   config: Config;
   drafts: Draft[];
+  // каналы, ушедшие в конфиг без did, в порядке конфига
+  added: DeviceRow[];
 }
 
 export type Selection = { id: string } | null;

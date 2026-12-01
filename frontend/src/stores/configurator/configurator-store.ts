@@ -8,6 +8,7 @@ import type {
   BackendStatus,
   BuiltConfig,
   Config,
+  ConfigDevice,
   Device,
   DeviceRow,
   EditorModel,
@@ -23,8 +24,6 @@ const STATUS_URL = '/converter-ext/status';
 const CONFIG_URL = '/converter-ext/config';
 const CHECK_URL = '/converter-ext/config/check';
 const ADAPTERS_URL = '/converter-ext/adapters';
-// did 0–9 зарезервированы (корневой узел Matter, bridge aid в HomeKit).
-const FIRST_DID = 10;
 
 export class ConfigParseError extends Error {
   constructor(public path: string) {
@@ -110,6 +109,11 @@ export default class ConfiguratorStore {
     return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
   }
 
+  // id карточек без названия, чей первый канал ещё не сохранён: им нечего писать в module.
+  get nameless(): Set<string> {
+    return new Set(this.devices.filter((device) => device.rows.length && !moduleName(device)).map(({ id }) => id));
+  }
+
   build(live: LiveControls): BuiltConfig {
     return toConfig({ devices: this.devices, raw: this.raw }, live, this.orig);
   }
@@ -172,6 +176,9 @@ export default class ConfiguratorStore {
     if (this.nameConflicts.size) {
       throw new Error('Device names are not unique');
     }
+    if (this.nameless.size) {
+      throw new Error('A device has no name');
+    }
     const built = this.build(live);
     this.isSaving = true;
     try {
@@ -187,10 +194,17 @@ export default class ConfiguratorStore {
       if (!response.ok) {
         throw new Error(`${response.status} ${await response.text()}`);
       }
+      const { config } = await response.json();
       const saved = await this._fetchStatus();
       runInAction(() => {
+        const given = config.devices.filter((_device: ConfigDevice, index: number) => (
+          built.config.devices[index].did === undefined
+        ));
+        built.added.forEach((row, index) => {
+          row.did = given[index].did;
+        });
         this.devices = this.devices.filter((device) => device.rows.length);
-        this.orig = fromConfig(built.config).orig;
+        ({ orig: this.orig, raw: this.raw } = fromConfig(config));
         this.mixed = {};
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ devices: this.devices });
@@ -257,19 +271,8 @@ export default class ConfiguratorStore {
     this.selection = null;
   }
 
-  nextDid(): number {
-    const dids = [
-      FIRST_DID - 1,
-      ...this.devices.flatMap((device) => device.rows.map((row) => row.did)),
-      ...this.raw.map((device) => Number((device as { did?: number })?.did) || 0),
-      ...Object.keys(this.orig).map(Number),
-    ];
-    return Math.max(...dids) + 1;
-  }
-
   // Занятое название получает суффикс « 2», « 3», ...; единственный канал зовётся как устройство.
   addDevice(name: string, rows: NewDeviceRow[]): Device {
-    const firstDid = this.nextDid();
     const taken = new Set(this.devices.map(moduleName));
     let freeName = name;
     for (let index = 2; name.trim() && taken.has(freeName.trim()); index += 1) {
@@ -281,7 +284,7 @@ export default class ConfiguratorStore {
       name: freeName,
       group: '',
       adapterSettings: {},
-      rows: rows.map((row, index) => ({ ...row, did: firstDid + index, ...(rows.length === 1 ? { name: '' } : {}) })),
+      rows: rows.map((row) => ({ ...row, ...(rows.length === 1 ? { name: '' } : {}) })),
     };
     this.devices.push(device);
     this.selection = { id: device.id };
@@ -290,12 +293,11 @@ export default class ConfiguratorStore {
   }
 
   addRows(device: Device, rows: NewDeviceRow[]) {
-    const firstDid = this.nextDid();
-    device.rows.push(...rows.map((row, index) => ({ ...row, did: firstDid + index })));
+    device.rows.push(...rows.map((row) => ({ ...row })));
   }
 
-  removeRow(device: Device, did: number) {
-    device.rows = device.rows.filter((row) => row.did !== did);
+  removeRow(device: Device, row: DeviceRow) {
+    device.rows = device.rows.filter((item) => item !== row);
   }
 
   removeDevice(id: string) {
