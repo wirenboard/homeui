@@ -12,7 +12,7 @@ import { NamedLine, StatusLine } from './status-line';
 const TRANSLATED_READINGS = new Set(['on', 'off']);
 
 /**
- * The device as the configurator has it - its card - which leads there, and its group.
+ * The device as the configurator has it - its card - which leads there, and its zone.
  * Said once for a card, at its first part: the parts after it have nothing to say here.
  * In one line on a phone, where it stands over the name of the part.
  */
@@ -30,9 +30,9 @@ export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
         title={t('matter.labels.open-device', { name: card.name })}
         onClick={onOpen}
       >
-        {isLine && card.group ? `${card.name} · ${card.group}` : card.name}
+        {isLine && card.zone ? `${card.name} · ${card.zone.name}` : card.name}
       </button>
-      {!isLine && card.group && <span className="matter-rowLine">{card.group}</span>}
+      {!isLine && card.zone && <span className="matter-rowLine">{card.zone.name}</span>}
     </>
   );
 };
@@ -40,17 +40,17 @@ export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
 /**
  * A part of a device: what an app is given as one device. Its name is the one the app
  * shows, and under it what it is. The type is named by the configurator, so the names of
- * the types live in one place. A part with no card says its group itself, and a part with
+ * the types live in one place. A part with no card says its zone itself, and a part with
  * no name of its own says none: it is called as its device, which stands beside it.
  */
 export const PartName = ({ device }: DeviceProps) => {
   const { t } = useTranslation();
   const type = t(`configurator.types.${device.type}.name`, { defaultValue: device.type });
-  const ownGroup = cardOf(device) ? null : device.group;
+  const ownZone = cardOf(device) ? null : device.zone?.name;
   return (
     <>
       {!device.unnamed && <span className="matter-rowName">{device.name}</span>}
-      <span className="matter-rowLine">{ownGroup ? `${type} · ${ownGroup}` : type}</span>
+      <span className="matter-rowLine">{ownZone ? `${type} · ${ownZone}` : type}</span>
     </>
   );
 };

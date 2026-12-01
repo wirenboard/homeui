@@ -7,7 +7,7 @@ const LAMP = {
   name: 'Kitchen lamp',
   type: 'light',
   module: 'wb-led_150',
-  group: 'Kitchen',
+  zone: { id: 'z1', name: 'Kitchen' },
   roles: ['on_off', 'brightness', 'color_temperature'],
   exposed: true,
   reason_code: null,
@@ -77,20 +77,20 @@ describe('DeviceDetails', () => {
       .toBe('matter.labels.reason-unit_unknownwb-led_150/CCT');
   });
 
-  it('says what an app is given: the type in the words of Matter, the name, the group, the power, the endpoint', () => {
+  it('says what an app is given: the type in the words of Matter, the name, the zone, the power, the endpoint', () => {
     show();
 
     expect(factIn('given', 'matter.labels.fact-matter-type')).toBe('Dimmable light');
     expect(factIn('given', 'matter.labels.fact-matter-name')).toBe('Kitchen lamp');
-    expect(factIn('given', 'matter.labels.fact-matter-group')).toBe('matter.labels.group-as-room');
+    expect(factIn('given', 'matter.labels.fact-matter-zone')).toBe('matter.labels.zone-as-room');
     expect(factIn('given', 'matter.labels.fact-power')).toBe('matter.labels.power-wired');
     expect(factIn('given', 'matter.labels.fact-endpoint')).toBe('7');
   });
 
   it('says a word for what is not there, rather than dropping the row', () => {
-    show({ group: null, matter: { type: 'Light', power: null, endpoint: null } });
+    show({ zone: null, matter: { type: 'Light', power: null, endpoint: null } });
 
-    expect(factIn('given', 'matter.labels.fact-matter-group')).toBe('matter.labels.none');
+    expect(factIn('given', 'matter.labels.fact-matter-zone')).toBe('matter.labels.none');
     // Not "unknown": the bridge says nothing of the power of a device it knows nothing about.
     expect(factIn('given', 'matter.labels.fact-power')).toBe('matter.labels.power-none');
     expect(factIn('given', 'matter.labels.fact-endpoint')).toBe('matter.labels.unknown');

@@ -275,19 +275,18 @@ export interface MatterWindow {
   closes_at: number | null;
 }
 
-/**
- * The place of a device in a card of the configurator. What Matter is given as a device -
- * one entry of the config - is to a person a part of what was put together there: the
- * entries of one card. Worked out by the bridge, which also puts the parts of a card
- * together in the list.
- */
+// A zone of the configurator: a room, a switchboard, a desk. The id stays when it is renamed.
+export interface MatterZone {
+  id: string;
+  name: string;
+}
+
+// The card of the configurator a device is a part of; worked out by the bridge, which orders the parts.
 export interface MatterCard {
   name: string;
-  // One for the whole card, as the configurator keeps it.
-  group: string | null;
+  zone: MatterZone | null; // one for the whole card, as the configurator keeps it
   parts: number;
-  // Whether this device is the first part of its card, and the last: the page names the
-  // card at the first and draws no line until the last.
+  // Whether this is the first part of its card and the last: named at the first, a line after the last.
   first: boolean;
   last: boolean;
 }
@@ -302,8 +301,8 @@ export interface MatterDevice {
   // The card of the configurator this device was made from: a WB device id, or the name
   // of a device composed by hand. Null in a config written by hand.
   module: string | null;
-  // What the operator put the device into: `group` of the config. Matter is told it as a room.
-  group: string | null;
+  // What the operator put the device into: its zone in the config. Matter is told it as a room.
+  zone: MatterZone | null;
   // Null for a device with no card, a config written by hand. Undefined from a service
   // older than this page.
   card?: MatterCard | null;

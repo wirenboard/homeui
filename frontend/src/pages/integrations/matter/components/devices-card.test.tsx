@@ -7,7 +7,7 @@ const SOCKET = {
   name: 'Kitchen socket',
   type: 'outlet',
   module: 'wb-mr6c_21',
-  group: 'Kitchen',
+  zone: { id: 'z1', name: 'Kitchen' },
   roles: ['on_off'],
   exposed: true,
   reason_code: null,
@@ -25,7 +25,7 @@ const NOT_GIVEN = {
   name: 'Blinds',
   type: 'cover',
   module: 'Blinds',
-  group: null,
+  zone: null,
   roles: ['position'],
   exposed: false,
   reason_code: 'type_unsupported',
@@ -64,7 +64,7 @@ const drawn = (text: string | RegExp) => {
 const HOW = { ok: 'plain', error: 'problem', off: 'quiet' } as const;
 
 describe('DevicesCard on a wide screen', () => {
-  it('gives the device and its part a column each, the group under the device, the type under the part', () => {
+  it('gives the device and its part a column each, the zone under the device, the type under the part', () => {
     show([SOCKET, NOT_GIVEN]);
 
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
@@ -82,12 +82,12 @@ describe('DevicesCard on a wide screen', () => {
   it('names a device once, beside the first of its parts, and draws no line until the last', () => {
     const part = (did: number, name: string, first: boolean, last: boolean) => ({
       ...SOCKET, did, name, module: 'Board', card: {
-        name: 'Board', group: 'Switchboard', parts: 3, first, last,
+        name: 'Board', zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
       },
     });
     const alone = {
       ...SOCKET, did: 20, name: 'Probe', module: 'Sensor', card: {
-        name: 'Sensor', group: null, parts: 1, first: true, last: true,
+        name: 'Sensor', zone: null, parts: 1, first: true, last: true,
       },
     };
     show([
@@ -104,7 +104,7 @@ describe('DevicesCard on a wide screen', () => {
       .toEqual([true, true, false, false]);
   });
 
-  it('leaves a part with no card without a device, and says its group under its own name', () => {
+  it('leaves a part with no card without a device, and says its zone under its own name', () => {
     show([{ ...SOCKET, module: null, card: null }]);
 
     const [device, part] = Array.from(screen.getByText('Kitchen socket').closest('tr').querySelectorAll('td'));

@@ -19,7 +19,7 @@ const FREE_TEXT: [string, string, string][] = [
   ['labels', 'open-device', 'name'],
   ['labels', 'apps-no', 'names'],
   ['labels', 'apps-unknown', 'names'],
-  ['labels', 'group-as-room', 'group'],
+  ['labels', 'zone-as-room', 'zone'],
   ['buttons', 'fabric-actions', 'label'],
   ['buttons', 'device-details', 'name'],
 ];

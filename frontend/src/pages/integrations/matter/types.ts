@@ -160,7 +160,7 @@ export interface DeviceProps {
 
 export interface CardNameProps extends DeviceProps {
   onOpen: () => void;
-  // One line, the group beside the name: the way it stands over a part on a phone.
+  // One line, the zone beside the name: the way it stands over a part on a phone.
   isLine?: boolean;
 }
 

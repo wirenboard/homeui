@@ -23,7 +23,7 @@ export const cardOf = (device: MatterDevice): MatterCard | null => {
   }
   return device.module
     ? {
-      name: device.module, group: device.group, parts: 1, first: true, last: true,
+      name: device.module, zone: device.zone, parts: 1, first: true, last: true,
     }
     : null;
 };

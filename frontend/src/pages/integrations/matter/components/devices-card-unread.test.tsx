@@ -11,7 +11,7 @@ const SOCKET = {
   name: 'Kitchen socket',
   type: 'outlet',
   module: 'wb-mr6c_21',
-  group: null,
+  zone: null,
   roles: ['on_off'],
   exposed: true,
   reason_code: null,

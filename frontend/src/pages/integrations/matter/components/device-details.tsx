@@ -78,8 +78,8 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
               [label('matter-type'), matter.type],
               [label('matter-name'), device.name],
               [
-                label('matter-group'),
-                device.group ? t('matter.labels.group-as-room', { group: device.group }) : t('matter.labels.none'),
+                label('matter-zone'),
+                device.zone ? t('matter.labels.zone-as-room', { zone: device.zone.name }) : t('matter.labels.none'),
               ],
               [label('power'), t(`matter.labels.power-${matter.power ?? 'none'}`)],
               [label('endpoint'), matter.endpoint ?? unknown],
