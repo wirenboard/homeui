@@ -1,9 +1,21 @@
-wb-mqtt-homeui (2.293.1) stable; urgency=medium
+wb-mqtt-homeui (2.294.1) stable; urgency=medium
 
   * Fix shell completions being overridden by completions of other tools
     loaded in the same shell (use a unique shtab function prefix)
 
- -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Tue, 01 Dec 2026 11:18:49 +0400
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Tue, 01 Dec 2026 13:00:49 +0400
+
+wb-mqtt-homeui (2.294.0) stable; urgency=medium
+
+  * Passkey sign-in on the login page (HTTPS by domain name only)
+  * Settings → Users: manage user passkeys (admins only)
+  * Users and passkeys lists shown as cards on mobile
+  * Fix too small password dots in Firefox
+
+    Co-authored-by: Victor Vedenin <victor.vedenin@wirenboard.com>
+    Co-authored-by: Anton Akinin <anton@akinin.su>
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 01 Dec 2026 12:09:09 +0500
 
 wb-mqtt-homeui (2.293.0) stable; urgency=medium
 
