@@ -105,6 +105,19 @@ describe('Tree', () => {
     expect(activeItem!.textContent).toContain('Beta');
   });
 
+  test('keeps a collapsed node collapsed when the parent re-renders with a new activeId', () => {
+    const { rerender } = render(<Tree data={nested} activeId="solo" />);
+    const collapseBtn = screen.getAllByRole('button').find(
+      (btn) => btn.classList.contains('tree-collapseButton'),
+    )!;
+    fireEvent.click(collapseBtn);
+    expect(screen.queryByText('Child 1')).toBeNull();
+
+    rerender(<Tree data={[...nested]} activeId="parent" />);
+
+    expect(screen.queryByText('Child 1')).toBeNull();
+  });
+
   test('disables all items', () => {
     render(<Tree data={flat} isDisabled />);
     screen.getAllByRole('treeitem').forEach((item) => {

@@ -1,3 +1,10 @@
+wb-mqtt-homeui (2.294.1) stable; urgency=medium
+
+  * Fix collapsed tree nodes (e.g. DALI gateways) expanding again on every click
+  * Fix missing English text of the notice on the disconnected devices search page
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 01 Dec 2026 17:50:21 +0500
+
 wb-mqtt-homeui (2.294.0) stable; urgency=medium
 
   * Passkey sign-in on the login page (HTTPS by domain name only)
