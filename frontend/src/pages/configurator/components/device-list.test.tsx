@@ -8,6 +8,7 @@ vi.mock('@/assets/icons/plus.svg', () => ({ default: () => null }));
 
 const show = (groups: string[]) => {
   runInAction(() => {
+    configuratorStore.zones = Array.from(new Set(groups.filter(Boolean))).map((name) => ({ id: name, name }));
     configuratorStore.devices = groups.map((group, index) => ({
       id: `d${index}`, name: `Устройство ${index}`, group, adapterSettings: { matter: true }, rows: [],
     }));
@@ -71,6 +72,7 @@ describe('DeviceList', () => {
   it('selects a device by a click in the tree and ignores a click on a group', () => {
     const onSelect = vi.fn();
     runInAction(() => {
+      configuratorStore.zones = [{ id: 'Кухня', name: 'Кухня' }];
       configuratorStore.devices = [{ id: 'd0', name: 'Лампа', group: 'Кухня', adapterSettings: {}, rows: [] }];
     });
     render(<DeviceList onAdd={vi.fn()} onAddEmpty={vi.fn()} onClear={vi.fn()} onSelect={onSelect} />);

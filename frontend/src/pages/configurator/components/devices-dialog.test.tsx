@@ -46,7 +46,7 @@ const createButton = () =>
 const rowBoxes = () => Array.from(document.querySelectorAll('li.configurator-channel input[type=checkbox]')) as
   HTMLInputElement[];
 const made = () => configuratorStore.devices.map((device) => [
-  device.name, device.group, device.rows.map((row) => row.bind),
+  device.name, configuratorStore.zoneName(device.group), device.rows.map((row) => row.bind),
 ]);
 
 describe('DevicesDialog', () => {

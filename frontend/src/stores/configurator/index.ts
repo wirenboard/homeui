@@ -13,6 +13,7 @@ export {
   TYPE_CATEGORIES
 } from './catalog';
 export { inheritedName, isUnnamed, rowKey, rowName, rowServices, splitKey, stable, topicOf } from './model';
+export { sortZones, zoneNameError } from './zones';
 export {
   recipeModels, recipeModelTitle, recipeRows, recipeSkipped, recipeSplit
 } from './recipes';

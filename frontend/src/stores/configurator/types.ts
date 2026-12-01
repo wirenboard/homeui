@@ -120,8 +120,17 @@ export interface ConfigDevice {
   services: ConfigService[];
 }
 
+// Зона: id — UUID v4, на него ссылается zone частей; имя меняется, id — никогда.
+export interface Zone {
+  id: string;
+  name: string;
+}
+
+export type ZoneNameError = 'empty' | 'taken';
+
 export interface Config {
   schema_version: string;
+  zones: Zone[];
   devices: ConfigDevice[];
 }
 
@@ -143,6 +152,7 @@ export type NewDeviceRow = Omit<DeviceRow, 'did'>;
 export interface Device {
   id: string;
   name: string;
+  // id зоны или ''
   group: string;
   // adapter_settings из файла со всеми ключами, и адаптеров, которых нет в реестре; нет ключа — default адаптера
   adapterSettings: Record<string, boolean>;
@@ -214,6 +224,7 @@ export interface EditorModel {
 }
 
 export interface ParsedConfig extends EditorModel {
+  zones: Zone[];
   raw: unknown[];
   orig: Record<number, Partial<Record<RoleId, OrigBinding>>>;
   mixed: Record<string, boolean>;

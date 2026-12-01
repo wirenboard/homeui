@@ -4,16 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { FieldLabel } from '@/components/form/field-label';
 import { FormField } from '@/components/form/form-field';
-import { configuratorStore } from '@/stores/configurator';
+import { configuratorStore, sortZones } from '@/stores/configurator';
 import type { GroupFieldProps } from '../types';
 
 export const GroupField = observer(({ value, onChange }: GroupFieldProps) => {
   const { t } = useTranslation();
   const id = useId();
-  const groups = Array.from(new Set(configuratorStore.devices.map((device) => device.group.trim()).filter(Boolean)));
-  const options: Option<string>[] = groups
-    .sort((a, b) => a.localeCompare(b))
-    .map((group) => ({ label: group, value: group }));
+  const options: Option<string>[] = sortZones(configuratorStore.zones)
+    .map((zone) => ({ label: zone.name, value: zone.id }));
 
   return (
     <FormField>
@@ -28,7 +26,13 @@ export const GroupField = observer(({ value, onChange }: GroupFieldProps) => {
         isCreatable
         menuPortal
         onChange={(option: Option<string>) => {
-          onChange(option?.value.trim() ?? '');
+          if (!option) {
+            onChange('');
+          } else {
+            onChange(options.some(({ value }) => value === option.value)
+              ? option.value
+              : configuratorStore.addZone(option.value));
+          }
         }}
       />
     </FormField>

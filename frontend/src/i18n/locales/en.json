@@ -1237,6 +1237,9 @@
    "configurator": {
       "title": "Device configurator",
       "labels": {
+         "zone-name-empty": "Name the zone",
+         "zone-name-taken": "A zone with this name already exists",
+         "rename-zone-title": "Rename zone",
          "subtitle": "Devices that smart home apps will see",
          "devices": "Devices",
          "search": "Search by name, part or zone",
@@ -1346,6 +1349,9 @@
          "unit-placeholder": "Choose or type"
       },
       "buttons": {
+         "rename": "Rename",
+         "rename-zone": "Rename the zone \"{{name}}\"",
+         "remove-zone": "Remove the zone \"{{name}}\"",
          "save-without": "Save without them",
          "open-incomplete": "Open “{{name}}”",
          "add": "Add",

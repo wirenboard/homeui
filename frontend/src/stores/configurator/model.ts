@@ -13,9 +13,11 @@ import type {
   OrigBinding,
   ParsedConfig,
   RoleId,
+  Zone,
 } from './types';
+import { sortZones } from './zones';
 
-export const SCHEMA_VERSION = '0.3';
+export const SCHEMA_VERSION = '0.4';
 
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
@@ -94,6 +96,9 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
   const orig: ParsedConfig['orig'] = {};
   const mixed: Record<string, boolean> = {};
   const list = Array.isArray(config?.devices) ? config.devices : [];
+  const zones: Zone[] = (Array.isArray(config?.zones) ? config.zones : [])
+    .filter((zone) => typeof zone?.id === 'string' && typeof zone?.name === 'string')
+    .map(({ id, name }) => ({ id, name }));
 
   list.forEach((device: ConfigDevice) => {
     if (!device || typeof device !== 'object' || !findType(device.type)
@@ -143,7 +148,7 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
     }
   }));
 
-  return { devices, raw, orig, mixed };
+  return { devices, zones, raw, orig, mixed };
 };
 
 const toNumber = (value: unknown): number | undefined => {
@@ -191,7 +196,8 @@ const buildService = (
 
 // Модель -> конфиг. Устройства без канала для обязательной роли не пишутся, а попадают в drafts.
 export const toConfig = (
-  model: EditorModel & Pick<ParsedConfig, 'raw'>, live: LiveControls, orig: ParsedConfig['orig'],
+  model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
+  orig: ParsedConfig['orig'],
 ): BuiltConfig => {
   let devices: ConfigDevice[] = [];
   const drafts: Draft[] = [];
@@ -239,5 +245,5 @@ export const toConfig = (
   devices = devices.concat(model.raw as ConfigDevice[]);
   // Каналы без did — в конец, в порядке added: по этому порядку им раздаются номера из ответа конвертера.
   devices.sort((a, b) => (a?.did ?? Number.MAX_SAFE_INTEGER) - (b?.did ?? Number.MAX_SAFE_INTEGER));
-  return { config: { schema_version: SCHEMA_VERSION, devices }, drafts, added };
+  return { config: { schema_version: SCHEMA_VERSION, zones: sortZones(model.zones ?? []), devices }, drafts, added };
 };

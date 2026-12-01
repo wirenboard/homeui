@@ -12,13 +12,14 @@ const device = (fields: Partial<Device>): Device =>
   ({ id: 'd', name: 'd', group: '', adapterSettings: { matter: true }, rows: [], ...fields });
 
 const relayConfig: Config = {
-  schema_version: '0.3',
+  schema_version: '0.4',
+  zones: [{ id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Прихожая' }],
   devices: [{
     did: 10,
     name: 'Реле',
     type: 'switch',
     module: 'wb-gpio',
-    zone: 'Прихожая',
+    zone: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93',
     adapter_settings: { matter: true },
     services: [{
       sid: 1,
@@ -129,7 +130,7 @@ describe('fromConfig / toConfig', () => {
     const parsed = fromConfig(relayConfig);
     expect(parsed.devices).toHaveLength(1);
     expect(parsed.devices[0]).toMatchObject({
-      id: 'module:wb-gpio', name: 'wb-gpio', group: 'Прихожая', adapterSettings: { matter: true },
+      id: 'module:wb-gpio', name: 'wb-gpio', group: relayConfig.zones[0].id, adapterSettings: { matter: true },
     });
     expect(parsed.devices[0].rows[0]).toMatchObject({
       did: 10, name: 'Реле', bind: { on_off: 'wb-gpio/A1_OUT' },

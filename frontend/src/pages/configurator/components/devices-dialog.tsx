@@ -164,7 +164,7 @@ export const DevicesDialog = observer(({
   };
 
   const groupOptions: Option<string>[] = Array.from(new Set([
-    ...configuratorStore.devices.map((device) => device.group.trim()),
+    ...configuratorStore.zones.map((zone) => zone.name),
     ...Object.values(groups),
   ].filter(Boolean))).sort((a, b) => a.localeCompare(b)).map((group) => ({ label: group, value: group }));
 
@@ -177,7 +177,7 @@ export const DevicesDialog = observer(({
         rows.length === 1 ? [{ ...rows[0], name: nameOf(unit) }] : rows,
       );
       if (groups[unit.key]) {
-        configuratorStore.setGroup(device, groups[unit.key]);
+        configuratorStore.setGroup(device, configuratorStore.addZone(groups[unit.key]));
       }
       return device;
     });

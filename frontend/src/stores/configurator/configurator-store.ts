@@ -1,11 +1,14 @@
 import { makeAutoObservable, runInAction } from 'mobx';
+import { fetchAdapters, fetchStatus } from './backend';
 import { findType, hasUnit } from './catalog';
+import {
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
+} from './errors';
 import { clone, fromConfig, moduleName, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
   BackendState,
-  BackendStatus,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -18,41 +21,18 @@ import type {
   RoleId,
   Selection,
   SerialDevice,
+  Zone,
 } from './types';
+import { findZone, newZoneId, zoneNameError } from './zones';
 
-const STATUS_URL = '/converter-ext/status';
 const CONFIG_URL = '/converter-ext/config';
 const CHECK_URL = '/converter-ext/config/check';
-const ADAPTERS_URL = '/converter-ext/adapters';
 
-export class ConfigParseError extends Error {
-  constructor(public path: string) {
-    super(path);
-  }
-}
-
-export class ConfigFormatError extends Error {}
-
-export class ConfigVersionError extends Error {
-  constructor(public version: string, public expected: string, public path?: string) {
-    super(`${version} != ${expected}`);
-  }
-}
-
-export class ConverterVersionError extends Error {
-  constructor(public expected: string) {
-    super(`${SCHEMA_VERSION} != ${expected}`);
-  }
-}
-
-export class ConfigInvalidError extends Error {
-  constructor(public path: string, public reason: string) {
-    super(reason);
-  }
-}
+export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError };
 
 export default class ConfiguratorStore {
   devices: Device[] = [];
+  zones: Zone[] = [];
   raw: unknown[] = [];
   orig: ParsedConfig['orig'] = {};
   mixed: Record<string, boolean> = {};
@@ -68,7 +48,9 @@ export default class ConfiguratorStore {
 
   private _savedModel = stable({ devices: [] });
   private _modifiedAt: number | null = null;
-  private _savedExtras: Pick<ParsedConfig, 'raw' | 'orig' | 'mixed'> = { raw: [], orig: {}, mixed: {} };
+  private _savedExtras: Pick<ParsedConfig, 'zones' | 'raw' | 'orig' | 'mixed'> = {
+    zones: [], raw: [], orig: {}, mixed: {},
+  };
   private _newCount = 0;
 
   constructor() {
@@ -77,6 +59,7 @@ export default class ConfiguratorStore {
 
   get isDirty() {
     return stable({ devices: this.devices }) !== this._savedModel
+      || stable(this.zones) !== stable(this._savedExtras.zones)
       || stable(this.raw) !== stable(this._savedExtras.raw);
   }
 
@@ -115,7 +98,7 @@ export default class ConfiguratorStore {
   }
 
   build(live: LiveControls): BuiltConfig {
-    return toConfig({ devices: this.devices, raw: this.raw }, live, this.orig);
+    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig);
   }
 
   toJson(config: Config) {
@@ -126,8 +109,8 @@ export default class ConfiguratorStore {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
     try {
-      const status = await this._fetchStatus();
-      const adapters = await this._fetchAdapters(status);
+      const status = await fetchStatus();
+      const adapters = await fetchAdapters(status);
       const isIncompatible = !!status?.schema_version && status.schema_version !== SCHEMA_VERSION;
       runInAction(() => {
         this.backendState = status ? 'available' : 'unavailable';
@@ -182,7 +165,7 @@ export default class ConfiguratorStore {
     const built = this.build(live);
     this.isSaving = true;
     try {
-      const status = await this._fetchStatus();
+      const status = await fetchStatus();
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
       }
@@ -195,7 +178,7 @@ export default class ConfiguratorStore {
         throw new Error(`${response.status} ${await response.text()}`);
       }
       const { config } = await response.json();
-      const saved = await this._fetchStatus();
+      const saved = await fetchStatus();
       runInAction(() => {
         const given = config.devices.filter((_device: ConfigDevice, index: number) => (
           built.config.devices[index].did === undefined
@@ -208,7 +191,7 @@ export default class ConfiguratorStore {
         this.mixed = {};
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ devices: this.devices });
-        this._savedExtras = clone({ raw: this.raw, orig: this.orig, mixed: this.mixed });
+        this._savedExtras = clone({ zones: this.zones, raw: this.raw, orig: this.orig, mixed: this.mixed });
         this._keepSelection();
       });
       return built;
@@ -242,6 +225,7 @@ export default class ConfiguratorStore {
     }
     const parsed = fromConfig(config);
     this.devices = parsed.devices;
+    this.zones = parsed.zones;
     this.raw = parsed.raw;
     this.orig = parsed.orig;
     this.mixed = parsed.mixed;
@@ -321,6 +305,43 @@ export default class ConfiguratorStore {
     device.group = group;
   }
 
+  zoneName(id: string): string {
+    return this.zones.find((zone) => zone.id === id)?.name ?? '';
+  }
+
+  // id зоны с таким именем; если её нет — создаёт новую; '' для пустого имени.
+  addZone(name: string): string {
+    if (!name.trim()) {
+      return '';
+    }
+    const found = findZone(this.zones, name);
+    if (found) {
+      return found.id;
+    }
+    const zone = { id: newZoneId(), name: name.trim() };
+    this.zones.push(zone);
+    return zone.id;
+  }
+
+  renameZone(id: string, name: string) {
+    const zone = this.zones.find((item) => item.id === id);
+    if (zone && !zoneNameError(this.zones, id, name)) {
+      zone.name = name.trim();
+    }
+  }
+
+  // Зону держат и нераспознанные записи конфига: без неё их не сохранить.
+  isZoneUsed(id: string) {
+    return this.devices.some((device) => device.group === id)
+      || this.raw.some((entry) => (entry as ConfigDevice)?.zone === id);
+  }
+
+  removeZone(id: string) {
+    if (!this.isZoneUsed(id)) {
+      this.zones = this.zones.filter((zone) => zone.id !== id);
+    }
+  }
+
   setAdapters(target: Device, settings: Record<string, boolean>) {
     Object.assign(target.adapterSettings, settings);
   }
@@ -353,40 +374,16 @@ export default class ConfiguratorStore {
     }
   }
 
-  // Реестр адаптеров с признаком работы службы; у старого конвертера его нет, реестр берётся из /status.
-  private async _fetchAdapters(status: BackendStatus | null): Promise<Adapter[]> {
-    try {
-      const response = await fetch(ADAPTERS_URL, { cache: 'no-store' });
-      const adapters = response.ok ? await response.json() : null;
-      if (Array.isArray(adapters)) {
-        const active = new Map((status?.adapters ?? []).map((adapter) => [adapter.id, adapter.active]));
-        return adapters.map((adapter: Adapter) => ({ ...adapter, active: active.get(adapter.id) }));
-      }
-    } catch {
-      // Ответ не JSON: дальше реестр из /status.
-    }
-    return (status?.adapters ?? []).filter((adapter) => adapter.installed !== false);
-  }
-
-  private async _fetchStatus(): Promise<BackendStatus | null> {
-    try {
-      const response = await fetch(STATUS_URL, { cache: 'no-store' });
-      const status = response.ok ? await response.json() : null;
-      return typeof status?.has_config === 'boolean' ? status : null;
-    } catch {
-      return null;
-    }
-  }
-
   private _apply(parsed: ParsedConfig, modifiedAt: number | null) {
     runInAction(() => {
       this.devices = parsed.devices;
+      this.zones = parsed.zones;
       this.raw = parsed.raw;
       this.orig = parsed.orig;
       this.mixed = parsed.mixed;
       this._modifiedAt = modifiedAt;
       this._savedModel = stable({ devices: parsed.devices });
-      this._savedExtras = clone({ raw: parsed.raw, orig: parsed.orig, mixed: parsed.mixed });
+      this._savedExtras = clone({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig, mixed: parsed.mixed });
       this._keepSelection();
     });
   }

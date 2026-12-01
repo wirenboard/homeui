@@ -413,8 +413,28 @@
 }
 
 .configurator-treeGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+.configurator-zoneAction {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 12px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--container-background);
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
 }
 
 .configurator-listTitle {

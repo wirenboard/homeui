@@ -9,6 +9,7 @@ const matter: Adapter = { id: 'matter', title: { en: 'Matter' }, active: true };
 const show = (adapter: Adapter, onSelect = vi.fn()) => {
   runInAction(() => {
     configuratorStore.adapters = [adapter];
+    configuratorStore.zones = [{ id: 'Коридор', name: 'Коридор' }];
     configuratorStore.devices = [
       { id: 'a', name: 'Розетка', group: '', adapterSettings: { matter: true }, rows: [] },
       { id: 'b', name: 'Лампа', group: 'Коридор', adapterSettings: { matter: false }, rows: [] },
@@ -47,6 +48,7 @@ describe('Overview', () => {
   it('sorts by the clicked column and reverses on the second click, empty groups stay at the bottom', () => {
     runInAction(() => {
       configuratorStore.adapters = [matter];
+      configuratorStore.zones = [{ id: 'Спальня', name: 'Спальня' }, { id: 'Кухня', name: 'Кухня' }];
       configuratorStore.devices = [
         { id: 'a', name: 'Бра', group: 'Спальня', adapterSettings: { matter: true }, rows: [] },
         { id: 'b', name: 'Акустика', group: '', adapterSettings: { matter: false }, rows: [] },
