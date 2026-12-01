@@ -1,9 +1,16 @@
-wb-mqtt-homeui (2.294.1) stable; urgency=medium
+wb-mqtt-homeui (2.294.2) stable; urgency=medium
 
   * Fix collapsed tree nodes (e.g. DALI gateways) expanding again on every click
   * Fix missing English text of the notice on the disconnected devices search page
 
- -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 01 Dec 2026 17:50:21 +0500
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 01 Dec 2026 17:53:50 +0500
+
+wb-mqtt-homeui (2.294.1) stable; urgency=medium
+
+  * Fix shell completions being overridden by completions of other tools
+    loaded in the same shell (use a unique shtab function prefix)
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Tue, 01 Dec 2026 13:00:49 +0400
 
 wb-mqtt-homeui (2.294.0) stable; urgency=medium
 
