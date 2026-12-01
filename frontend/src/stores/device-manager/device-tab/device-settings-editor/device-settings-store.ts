@@ -1,5 +1,6 @@
 import { makeObservable, computed, observable, action } from 'mobx';
 import i18n from '@/i18n/config';
+import { languages } from '@/i18n/languages';
 import { compareFirmware, firmwareIsNewerOrEqual } from '@/stores/device-manager';
 import {
   type JsonSchema,
@@ -128,11 +129,9 @@ export class DeviceSettingsObjectStore {
     this.schemaTranslator = new Translator();
     this.schemaTranslator.addTranslations(jsonSchema.translations);
     this.schemaTranslator.addTranslations(deviceTemplate.translations);
-    this.schemaTranslator.addTranslations({
-      ru: {
-        'using Fast Modbus': 'по Быстрому Modbus',
-      },
-    });
+    this.schemaTranslator.addTranslations(Object.fromEntries(languages.map(({ code }) => [code, {
+      'using Fast Modbus': i18n.t('device-manager.labels.using-fast-modbus', { lng: code }),
+    }])));
     let customChannels: unknown[] = [];
     let templateChannels: unknown[] = [];
     if (
