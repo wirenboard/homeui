@@ -133,7 +133,7 @@ export interface OverviewProps {
   onSelect: (_deviceId: string) => void;
 }
 
-export interface GroupFieldProps {
+export interface ZoneFieldProps {
   value: string;
   onChange: (_group: string) => void;
 }

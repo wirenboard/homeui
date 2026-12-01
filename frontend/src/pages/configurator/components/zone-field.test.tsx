@@ -2,7 +2,7 @@
 import { runInAction } from 'mobx';
 import { configuratorStore } from '@/stores/configurator';
 import { fireEvent, render, screen } from '@/test/render';
-import { GroupField } from './group-field';
+import { ZoneField } from './zone-field';
 
 vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ onChange }: any) => (
@@ -14,13 +14,13 @@ const KITCHEN = '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93';
 
 const type = (value: string) => fireEvent.change(screen.getByRole('textbox'), { target: { value } });
 
-describe('GroupField', () => {
+describe('ZoneField', () => {
   it('passes the id of a chosen or same-named zone, creates a new one once and treats a blank entry as no zone', () => {
     runInAction(() => {
       configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }];
     });
     const onChange = vi.fn();
-    render(<GroupField value="" onChange={onChange} />);
+    render(<ZoneField value="" onChange={onChange} />);
 
     type(KITCHEN);
     type(' кухня ');

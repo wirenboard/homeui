@@ -27,9 +27,9 @@ import {
   TYPE_ICONS, typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
-import { GroupField } from './group-field';
 import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
+import { ZoneField } from './zone-field';
 
 export const DevicePanel = observer(({
   item, onOverview, onRemove, onAddRows,
@@ -123,7 +123,7 @@ export const DevicePanel = observer(({
             || undefined}
           onChange={(name) => configuratorStore.setName(item, String(name))}
         />
-        <GroupField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
+        <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
       {configuratorStore.mixed[item.id] && (
         <Alert variant="info" size="small" className="configurator-alertInline">

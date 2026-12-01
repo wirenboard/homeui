@@ -5,9 +5,9 @@ import { Dropdown, type Option } from '@/components/dropdown';
 import { FieldLabel } from '@/components/form/field-label';
 import { FormField } from '@/components/form/form-field';
 import { configuratorStore, sortZones } from '@/stores/configurator';
-import type { GroupFieldProps } from '../types';
+import type { ZoneFieldProps } from '../types';
 
-export const GroupField = observer(({ value, onChange }: GroupFieldProps) => {
+export const ZoneField = observer(({ value, onChange }: ZoneFieldProps) => {
   const { t } = useTranslation();
   const id = useId();
   const options: Option<string>[] = sortZones(configuratorStore.zones)
