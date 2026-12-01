@@ -14,7 +14,7 @@ const { configsStoreMock, devicesStoreMock, preventLeaveMock } = vi.hoisted(() =
     saveConfig: vi.fn().mockResolvedValue(undefined),
   },
   devicesStoreMock: {
-    topicsWithoutSystem: ['dev/ctrl'],
+    filteredTopics: ['dev/ctrl'],
   },
   preventLeaveMock: {
     isDirty: false,
@@ -183,6 +183,17 @@ describe('ConfigPage', () => {
       expect(screen.getByTestId('page-error')).toHaveTextContent(
         'configurations.errors.load',
       );
+    });
+  });
+
+  test('shows a 404 error when the config file does not exist', async () => {
+    configsStoreMock.getConfig.mockRejectedValue({
+      message: 'File not found',
+      data: 'EditorError',
+    });
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByTestId('page-error')).toBeDefined();
     });
   });
 

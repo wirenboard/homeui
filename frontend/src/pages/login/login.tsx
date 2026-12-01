@@ -13,6 +13,7 @@ import { Dropdown, type Option } from '@/components/dropdown';
 import { Input } from '@/components/input';
 import { Password } from '@/components/password';
 import { Tooltip } from '@/components/tooltip';
+import { languages } from '@/i18n/languages';
 import { canUseWebAuthn, classifyWebAuthnError, getWebAuthnConfig } from '@/services/webauthn';
 import { authStore } from '@/stores/auth';
 import type { LoginAction } from './types';
@@ -44,7 +45,7 @@ const LoginPage = observer(() => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadingAction, setLoadingAction] = useState<LoginAction | null>(null);
   const [password, setPassword] = useState('');
-  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+  const [language, setLanguage] = useState(i18n.language);
   const [isPasskeyLoginAvailable, setIsPasskeyLoginAvailable] = useState(false);
 
   useEffect(() => {
@@ -107,10 +108,7 @@ const LoginPage = observer(() => {
     await finishLogin('passkey', () => authStore.loginWithPasskey());
   };
 
-  const languageOptions: Option<string>[] = [
-    { label: 'English', value: 'en' },
-    { label: 'Русский', value: 'ru' },
-  ];
+  const languageOptions: Option<string>[] = languages.map(({ code, label }) => ({ label, value: code }));
 
   const isPasswordLoading = loadingAction === 'password';
   const isPasskeyLoading = loadingAction === 'passkey';
@@ -214,17 +212,19 @@ const LoginPage = observer(() => {
           {t('login.labels.documentation')}
         </a>
 
-        <label htmlFor="language" className="login-languageWrapper">
-          <LocaleIcon className="login-languageIcon" />
-          <Dropdown
-            id="language"
-            ariaLabel={t('login.buttons.choose-language')}
-            className="login-language"
-            options={languageOptions}
-            value={language}
-            onChange={(option: Option<string>) => onChangeLanguageHandler(option.value)}
-          />
-        </label>
+        {languages.length > 1 && (
+          <label htmlFor="language" className="login-languageWrapper">
+            <LocaleIcon className="login-languageIcon" />
+            <Dropdown
+              id="language"
+              ariaLabel={t('login.buttons.choose-language')}
+              className="login-language"
+              options={languageOptions}
+              value={language}
+              onChange={(option: Option<string>) => onChangeLanguageHandler(option.value)}
+            />
+          </label>
+        )}
       </nav>
     </section>
   );

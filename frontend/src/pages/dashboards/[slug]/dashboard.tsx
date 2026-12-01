@@ -47,6 +47,10 @@ const DashboardPage = observer(() => {
 
   const dashboard = dashboards.get(params.id);
 
+  const errors = useMemo(() => (
+    !isLoading && !dashboard ? [{ code: 404 }] : []
+  ), [isLoading, dashboard]);
+
   const hasWidgets = dashboard?.flatWidgets.length > 0;
 
   const maxColumns = useMaxColumns(containerRef, hasWidgets);
@@ -230,6 +234,7 @@ const DashboardPage = observer(() => {
         )}
         isHideHeader={!!searchParams.has('hmi')}
         isLoading={isLoading}
+        errors={errors}
         hasRights
       >
         {dashboard?.flatWidgets.length ? (
@@ -282,7 +287,7 @@ const DashboardPage = observer(() => {
             dashboard={dashboard}
             cells={cells}
             isOpened={isAddWidgetModalOpened}
-            topics={devicesStore.topicsWithoutSystem}
+            topics={devicesStore.filteredTopics}
             onClose={() => setIsAddWidgetModalOpened(false)}
           />
         )}
@@ -315,7 +320,7 @@ const DashboardPage = observer(() => {
         <WidgetEdit
           widget={widgets.get(editingWidgetId)}
           cells={cells}
-          topics={devicesStore.topicsWithoutSystem}
+          topics={devicesStore.filteredTopics}
           isOpened={!!editingWidgetId}
           onClose={() => setEditingWidgetId(null)}
           onSave={(data) => {
