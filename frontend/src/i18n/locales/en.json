@@ -189,7 +189,8 @@
          "duplicate-topic": "There is a device with the same MQTT topic",
          "unknown-device-type": "unknown device type",
          "similar-device-signatures": "also matches templates:<br>{{types}}",
-         "device-in-config": "Devices in config"
+         "device-in-config": "Devices in config",
+         "notice": "For the selected device, the current settings will be applied, including port communication parameters. If the device is in bootloader mode, the latest firmware will be installed."
       }
    },
    "com": {
@@ -503,7 +504,6 @@
          "reread-config-title": "Reread config?",
          "uncommitted-settings": "The settings of this device are modified and not saved yet. If you reread the config, your changes will be lost and replaced with the values from the device.",
          "delete-title": "Confirmation of deletion",
-         "notice": "For the selected device, the current settings will be applied, including port communication parameters. If the device is in bootloader mode, the latest firmware will be installed.",
          "not-polled": "The device is not being polled",
          "port-disabled": "The port is disabled",
          "user-defined": "Custom",
