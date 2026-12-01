@@ -11,7 +11,8 @@ import { Tag } from '@/components/tag';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, configuratorStore, type Device,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError, configuratorStore,
+  type Device,
 } from '@/stores/configurator';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';
@@ -46,7 +47,7 @@ const ConfiguratorPage = observer(() => {
   const [isClearOpened, setIsClearOpened] = useState(false);
   const [removed, setRemoved] = useState<{ name: string; remove: () => void } | null>(null);
   const [confirmOverwrite, isOverwriteOpened, handleOverwrite, handleOverwriteClose] = useConfirm<any>();
-  const { isDirty, isSaving, isLoading, backendState, isOverview } = configuratorStore;
+  const { isDirty, isSaving, isLoading, backendState, isOverview, isConfigLoadFailed } = configuratorStore;
   const selected = isOverview ? undefined : configuratorStore.selected;
   const hasDevices = !!configuratorStore.devices.length;
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
@@ -57,6 +58,11 @@ const ConfiguratorPage = observer(() => {
     configuratorStore.load().catch((error) => {
       if (error instanceof ConfigParseError) {
         setLoadError(t('configurator.errors.parse', { ...UNESCAPED, path: error.path }));
+      } else if (error instanceof ConverterVersionError) {
+        setLoadError(t('configurator.errors.converter-version', { ...UNESCAPED, expected: error.expected }));
+      } else if (error instanceof ConfigVersionError) {
+        const { path, version, expected } = error;
+        setLoadError(t('configurator.errors.version', { ...UNESCAPED, path, version, expected }));
       } else if (error instanceof ConfigInvalidError) {
         setLoadError(t('configurator.errors.invalid', { ...UNESCAPED, path: error.path, error: error.reason }));
       } else {
@@ -115,7 +121,13 @@ const ConfiguratorPage = observer(() => {
   };
 
   const showImportError = (name: string, error: Error) => {
-    const reason = error instanceof ConfigFormatError ? t('configurator.errors.import-format') : error.message;
+    let reason = error.message;
+    if (error instanceof ConfigFormatError) {
+      reason = t('configurator.errors.import-format');
+    } else if (error instanceof ConfigVersionError) {
+      const { version, expected } = error;
+      reason = t('configurator.errors.import-version', { ...UNESCAPED, version, expected });
+    }
     setStatus({ variant: 'danger', text: t('configurator.errors.import', { ...UNESCAPED, name, error: reason }) });
   };
 
@@ -161,7 +173,7 @@ const ConfiguratorPage = observer(() => {
     <Button
       size={buttonSize}
       label={t('configurator.buttons.save')}
-      disabled={!isDirty || backendState !== 'available' || hasNameConflicts}
+      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || isConfigLoadFailed}
       title={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
       isLoading={isSaving}
       onClick={() => save()}

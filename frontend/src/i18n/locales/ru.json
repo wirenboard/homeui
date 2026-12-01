@@ -1412,7 +1412,10 @@
          "invalid": "Файл {{path}} на контроллере не подходит как конфиг: {{error}}",
          "save": "Не удалось сохранить конфиг: {{error}}",
          "import": "Не удалось импортировать файл {{name}}: {{error}}",
-         "import-format": "в файле нет списка devices"
+         "import-format": "в файле нет списка devices",
+         "import-version": "у файла версия {{version}}, а конвертер работает с версией {{expected}}",
+         "version": "У файла {{path}} на контроллере версия {{version}}, а конвертер работает с версией {{expected}}",
+         "converter-version": "Конвертер работает с версией конфига {{expected}}, а эта страница — с другой. Обновите пакеты wb-mqtt-homeui и wb-converter-ext"
       },
       "roles": {
          "on_off": "Включение",

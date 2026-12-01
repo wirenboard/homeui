@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { findType, hasUnit } from './catalog';
-import { clone, fromConfig, moduleName, stable, toConfig } from './model';
+import { clone, fromConfig, moduleName, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -34,6 +34,18 @@ export class ConfigParseError extends Error {
 
 export class ConfigFormatError extends Error {}
 
+export class ConfigVersionError extends Error {
+  constructor(public version: string, public expected: string, public path?: string) {
+    super(`${version} != ${expected}`);
+  }
+}
+
+export class ConverterVersionError extends Error {
+  constructor(public expected: string) {
+    super(`${SCHEMA_VERSION} != ${expected}`);
+  }
+}
+
 export class ConfigInvalidError extends Error {
   constructor(public path: string, public reason: string) {
     super(reason);
@@ -52,6 +64,8 @@ export default class ConfiguratorStore {
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
   isSaving = false;
+  // Файл с контроллера не загрузился: сохранение затёрло бы его.
+  isConfigLoadFailed = false;
 
   private _savedModel = stable({ devices: [] });
   private _modifiedAt: number | null = null;
@@ -106,29 +120,46 @@ export default class ConfiguratorStore {
 
   async load() {
     this.isLoading = true;
+    this.isConfigLoadFailed = false;
     try {
       const status = await this._fetchStatus();
       const adapters = await this._fetchAdapters(status);
+      const isIncompatible = !!status?.schema_version && status.schema_version !== SCHEMA_VERSION;
       runInAction(() => {
         this.backendState = status ? 'available' : 'unavailable';
+        if (isIncompatible) {
+          this.backendState = 'incompatible';
+        }
         this.adapters = adapters;
       });
+      if (isIncompatible) {
+        throw new ConverterVersionError(status.schema_version);
+      }
       if (!status?.has_config) {
         this._apply(fromConfig(null), null);
         return;
       }
-      if (status.parses === false) {
-        throw new ConfigParseError(status.path);
+      try {
+        if (status.parses === false) {
+          throw new ConfigParseError(status.path);
+        }
+        const response = await fetch(CONFIG_URL, { cache: 'no-store' });
+        if (response.status === 422) {
+          const answer = await response.json();
+          throw answer.code === 'version'
+            ? new ConfigVersionError(answer.version, answer.expected, answer.path)
+            : new ConfigInvalidError(answer.path, answer.error);
+        }
+        if (!response.ok) {
+          throw new Error(String(response.status));
+        }
+        this._apply(fromConfig((await response.json()) as Config), status.modified_at ?? null);
+      } catch (error) {
+        runInAction(() => {
+          this.isConfigLoadFailed = true;
+        });
+        throw error;
       }
-      const response = await fetch(CONFIG_URL, { cache: 'no-store' });
-      if (response.status === 422) {
-        const { path, error } = await response.json();
-        throw new ConfigInvalidError(path, error);
-      }
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
-      this._apply(fromConfig((await response.json()) as Config), status.modified_at ?? null);
     } finally {
       runInAction(() => {
         this.isLoading = false;
@@ -183,7 +214,9 @@ export default class ConfiguratorStore {
     });
     if (!response.ok) {
       const answer = await response.json().catch(() => null);
-      throw new Error(answer?.error ?? String(response.status));
+      throw answer?.code === 'version'
+        ? new ConfigVersionError(answer.version, answer.expected)
+        : new Error(answer?.error ?? String(response.status));
     }
   }
 
@@ -199,6 +232,7 @@ export default class ConfiguratorStore {
     this.orig = parsed.orig;
     this.mixed = parsed.mixed;
     this.selection = null;
+    this.isConfigLoadFailed = false;
     this._keepSelection();
     return config.devices.length;
   }

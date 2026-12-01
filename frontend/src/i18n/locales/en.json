@@ -1381,7 +1381,10 @@
          "invalid": "File {{path}} on the controller is not a valid config: {{error}}",
          "save": "Failed to save the config: {{error}}",
          "import": "Failed to import {{name}}: {{error}}",
-         "import-format": "the file has no devices list"
+         "import-format": "the file has no devices list",
+         "import-version": "the file has version {{version}}, the converter works with version {{expected}}",
+         "version": "File {{path}} on the controller has version {{version}}, the converter works with version {{expected}}",
+         "converter-version": "The converter works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-converter-ext packages"
       },
       "roles": {
          "on_off": "On/off",

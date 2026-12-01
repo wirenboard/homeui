@@ -15,6 +15,8 @@ import type {
   RoleId,
 } from './types';
 
+export const SCHEMA_VERSION = '0.2';
+
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
 export const parseTopic = (topic: string): { dev: string; ctl: string } | null => {
@@ -220,5 +222,5 @@ export const toConfig = (
 
   devices = devices.concat(model.raw as ConfigDevice[]);
   devices.sort((a, b) => (a?.did || 0) - (b?.did || 0));
-  return { config: { schema_version: '0.2', devices }, drafts };
+  return { config: { schema_version: SCHEMA_VERSION, devices }, drafts };
 };

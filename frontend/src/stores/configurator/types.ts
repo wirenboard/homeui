@@ -229,7 +229,7 @@ export interface BuiltConfig {
 
 export type Selection = { id: string } | null;
 
-export type BackendState = 'checking' | 'available' | 'unavailable';
+export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
 // Файл реестра адаптеров из /converter-ext/adapters и работает ли служба адаптера.
 export interface Adapter {
@@ -251,5 +251,6 @@ export interface BackendStatus {
   path?: string;
   modified_at?: number;
   device_count?: number;
+  schema_version?: string;
   adapters?: Adapter[];
 }
