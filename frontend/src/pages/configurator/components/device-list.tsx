@@ -52,11 +52,7 @@ export const DeviceList = observer(({
         <span className="configurator-treeDevice">
           <span className="configurator-listText">
             <span className="configurator-listTitle">{device.name || t('configurator.labels.new-device')}</span>
-            <span>
-              {device.rows.length
-                ? t('configurator.labels.channels-count', { count: device.rows.length })
-                : t('configurator.labels.channels-none')}
-            </span>
+            {!device.rows.length && <span>{t('configurator.labels.channels-none')}</span>}
           </span>
           {!!incompleteChannels([device]).length && <Tag variant="danger">{t('configurator.labels.incomplete')}</Tag>}
           {hasLostBinding(device) && <Tag variant="warn">{t('configurator.labels.not-found')}</Tag>}

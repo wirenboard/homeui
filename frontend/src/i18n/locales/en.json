@@ -1244,7 +1244,6 @@
          "no-devices": "No devices yet",
          "first-title": "Build devices for smart home apps",
          "first-text": "Press \"Add\" and choose a way: create a device of the needed type and bind channels to it, check channels of controller devices, or take a whole WB device, for example WB-MSW or WB-MR6C. Then set the names and press \"Save\".",
-         "channels-count": "Channels: {{count}}",
          "channels-none": "No channels",
          "new": "New",
          "changed": "Changed",
