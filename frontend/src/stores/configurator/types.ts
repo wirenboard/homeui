@@ -148,12 +148,12 @@ export interface DeviceRow {
 // Строка при добавлении: did выдаёт конвертер при сохранении.
 export type NewDeviceRow = Omit<DeviceRow, 'did'>;
 
-// Устройство приложений: name пишется в module конфига, group — в zone каждого канала.
+// Устройство приложений: name пишется в module конфига, zoneId — в zone каждого канала.
 export interface Device {
   id: string;
   name: string;
   // id зоны или ''
-  group: string;
+  zoneId: string;
   // adapter_settings из файла со всеми ключами, и адаптеров, которых нет в реестре; нет ключа — default адаптера
   adapterSettings: Record<string, boolean>;
   rows: DeviceRow[];

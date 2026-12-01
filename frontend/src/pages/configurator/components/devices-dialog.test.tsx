@@ -46,7 +46,7 @@ const createButton = () =>
 const rowBoxes = () => Array.from(document.querySelectorAll('li.configurator-channel input[type=checkbox]')) as
   HTMLInputElement[];
 const made = () => configuratorStore.devices.map((device) => [
-  device.name, configuratorStore.zoneName(device.group), device.rows.map((row) => row.bind),
+  device.name, configuratorStore.zoneName(device.zoneId), device.rows.map((row) => row.bind),
 ]);
 
 describe('DevicesDialog', () => {
@@ -135,7 +135,7 @@ describe('DevicesDialog', () => {
   it('explains under a checked row why its name does not fit: taken, repeated or empty', () => {
     show({ 'wb-mrps6_12': ['K1', 'K2'] });
     act(() => runInAction(() => {
-      configuratorStore.devices = [{ id: 'd0', name: 'Люстра', group: '', adapterSettings: {}, rows: [] }];
+      configuratorStore.devices = [{ id: 'd0', name: 'Люстра', zoneId: '', adapterSettings: {}, rows: [] }];
     }));
     const names = screen.getAllByRole('textbox', { name: 'configurator.labels.wb-name' });
     const errors = () => Array.from(document.querySelectorAll('.configurator-wbNameError'))

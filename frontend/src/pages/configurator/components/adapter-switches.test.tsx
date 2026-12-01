@@ -13,7 +13,7 @@ const matter: Adapter = {
 };
 
 const device = (fields: Partial<Device> = {}): Device =>
-  ({ id: 'd', name: 'd', group: '', adapterSettings: { matter: true }, rows: [], ...fields });
+  ({ id: 'd', name: 'd', zoneId: '', adapterSettings: { matter: true }, rows: [], ...fields });
 
 const show = (adapters: Adapter[], target = device()) => {
   runInAction(() => {

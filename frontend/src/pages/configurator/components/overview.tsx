@@ -51,7 +51,7 @@ export const Overview = observer(({ onSelect }: OverviewProps) => {
       return byText(a.name.trim(), b.name.trim());
     }
     if (column === 'group') {
-      return byText(configuratorStore.zoneName(a.group), configuratorStore.zoneName(b.group))
+      return byText(configuratorStore.zoneName(a.zoneId), configuratorStore.zoneName(b.zoneId))
         || a.name.localeCompare(b.name);
     }
     if (column === 'channels') {
@@ -106,7 +106,7 @@ export const Overview = observer(({ onSelect }: OverviewProps) => {
                 )}
               </span>
             </TableCell>
-            <TableCell>{configuratorStore.zoneName(device.group)}</TableCell>
+            <TableCell>{configuratorStore.zoneName(device.zoneId)}</TableCell>
             <TableCell>{device.rows.length}</TableCell>
             {adapters.map((adapter) => <TableCell key={adapter.id}>{stateOf(device, adapter)}</TableCell>)}
           </TableRow>

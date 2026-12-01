@@ -11,8 +11,8 @@ const show = (adapter: Adapter, onSelect = vi.fn()) => {
     configuratorStore.adapters = [adapter];
     configuratorStore.zones = [{ id: 'Коридор', name: 'Коридор' }];
     configuratorStore.devices = [
-      { id: 'a', name: 'Розетка', group: '', adapterSettings: { matter: true }, rows: [] },
-      { id: 'b', name: 'Лампа', group: 'Коридор', adapterSettings: { matter: false }, rows: [] },
+      { id: 'a', name: 'Розетка', zoneId: '', adapterSettings: { matter: true }, rows: [] },
+      { id: 'b', name: 'Лампа', zoneId: 'Коридор', adapterSettings: { matter: false }, rows: [] },
     ];
   });
   render(<Overview onSelect={onSelect} />);
@@ -50,9 +50,9 @@ describe('Overview', () => {
       configuratorStore.adapters = [matter];
       configuratorStore.zones = [{ id: 'Спальня', name: 'Спальня' }, { id: 'Кухня', name: 'Кухня' }];
       configuratorStore.devices = [
-        { id: 'a', name: 'Бра', group: 'Спальня', adapterSettings: { matter: true }, rows: [] },
-        { id: 'b', name: 'Акустика', group: '', adapterSettings: { matter: false }, rows: [] },
-        { id: 'c', name: 'Вентилятор', group: 'Кухня', adapterSettings: { matter: true }, rows: [] },
+        { id: 'a', name: 'Бра', zoneId: 'Спальня', adapterSettings: { matter: true }, rows: [] },
+        { id: 'b', name: 'Акустика', zoneId: '', adapterSettings: { matter: false }, rows: [] },
+        { id: 'c', name: 'Вентилятор', zoneId: 'Кухня', adapterSettings: { matter: true }, rows: [] },
       ];
     });
     render(<Overview onSelect={vi.fn()} />);

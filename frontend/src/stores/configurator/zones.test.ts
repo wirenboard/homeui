@@ -40,7 +40,7 @@ describe('configurator zones', () => {
     const store = new ConfiguratorStore();
     store.importConfig(fileWithZones());
 
-    expect(store.zoneName(store.devices[0].group)).toBe('Кухня');
+    expect(store.zoneName(store.devices[0].zoneId)).toBe('Кухня');
     const config = build(store);
     expect(config.zones).toEqual([{ id: EMPTY, name: 'Антресоль' }, { id: KITCHEN, name: 'Кухня' }]);
     expect(config.devices[0].zone).toBe(KITCHEN);
@@ -67,7 +67,7 @@ describe('configurator zones', () => {
     expect(store.isDirty).toBe(false);
 
     store.renameZone(KITCHEN, 'Кухня-столовая');
-    expect(store.zoneName(store.devices[0].group)).toBe('Кухня-столовая');
+    expect(store.zoneName(store.devices[0].zoneId)).toBe('Кухня-столовая');
     expect(build(store).devices[0].zone).toBe(KITCHEN);
     expect(store.isDirty).toBe(true);
 
@@ -87,7 +87,7 @@ describe('configurator zones', () => {
     expect(store.zones.map((zone) => zone.id)).toEqual([KITCHEN]);
     expect(store.isZoneUsed(KITCHEN)).toBe(true);
 
-    store.setGroup(store.devices[0], '');
+    store.setZone(store.devices[0], '');
     store.removeZone(KITCHEN);
     expect(store.zones).toEqual([]);
 

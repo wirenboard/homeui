@@ -30,13 +30,13 @@ export const DeviceList = observer(({
 
   const shown = devices.filter((device) => !needle || [
     device.name,
-    configuratorStore.zoneName(device.group),
+    configuratorStore.zoneName(device.zoneId),
     ...device.rows.flatMap((row) => [rowName(device, row), ...Object.values(row.bind)]),
   ].join(' ').toLowerCase().includes(needle));
 
   // Без поиска видны и пустые зоны, иначе их не переименовать и не удалить.
   const groups = Array.from(new Set([
-    ...shown.map((device) => device.group),
+    ...shown.map((device) => device.zoneId),
     ...(needle ? [] : zones.map((zone) => zone.id)),
   ])).sort((a, b) => Number(!a) - Number(!b)
     || configuratorStore.zoneName(a).localeCompare(configuratorStore.zoneName(b)));
@@ -125,7 +125,7 @@ export const DeviceList = observer(({
     ? groups.map((group) => ({
       id: `group:${group}`,
       label: zoneLabel(group),
-      children: shown.filter((device) => device.group === group).map(item),
+      children: shown.filter((device) => device.zoneId === group).map(item),
     }))
     : shown.map(item);
 

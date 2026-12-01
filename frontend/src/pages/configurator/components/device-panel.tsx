@@ -123,7 +123,7 @@ export const DevicePanel = observer(({
             || undefined}
           onChange={(name) => configuratorStore.setName(item, String(name))}
         />
-        <GroupField value={item.group} onChange={(group) => configuratorStore.setGroup(item, group)} />
+        <GroupField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
       {configuratorStore.mixed[item.id] && (
         <Alert variant="info" size="small" className="configurator-alertInline">

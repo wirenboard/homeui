@@ -245,7 +245,7 @@ describe('ConfiguratorStore editing', () => {
 
     expect(store.devices).toEqual([device]);
     expect(store.selected).toBe(device);
-    expect(device.group).toBe('');
+    expect(device.zoneId).toBe('');
     expect(device.rows.map((row) => row.did)).toEqual([undefined, undefined]);
     expect(store.isDirty).toBe(true);
   });
@@ -253,11 +253,11 @@ describe('ConfiguratorStore editing', () => {
   it('puts added rows last and keeps the group of the device', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [relay('r/K1'), relay('r/K2')]);
-    store.setGroup(device, 'Котельная');
+    store.setZone(device, 'Котельная');
 
     store.addRows(device, [relay('r/K3'), relay('r/K4')]);
 
-    expect(device.group).toBe('Котельная');
+    expect(device.zoneId).toBe('Котельная');
     expect(device.rows.map((row) => row.name)).toEqual(['r/K1', 'r/K2', 'r/K3', 'r/K4']);
   });
 

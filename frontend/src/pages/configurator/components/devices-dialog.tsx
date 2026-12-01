@@ -177,7 +177,7 @@ export const DevicesDialog = observer(({
         rows.length === 1 ? [{ ...rows[0], name: nameOf(unit) }] : rows,
       );
       if (groups[unit.key]) {
-        configuratorStore.setGroup(device, configuratorStore.addZone(groups[unit.key]));
+        configuratorStore.setZone(device, configuratorStore.addZone(groups[unit.key]));
       }
       return device;
     });

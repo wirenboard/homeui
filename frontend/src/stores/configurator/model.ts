@@ -134,12 +134,12 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
     const id = `module:${name}`;
     let target = devices.find((item) => item.id === id);
     if (!target) {
-      target = { id, name, group: '', adapterSettings: settings, rows: [] };
+      target = { id, name, zoneId: '', adapterSettings: settings, rows: [] };
       devices.push(target);
     } else if (stable(target.adapterSettings) !== stable(settings)) {
       mixed[id] = true;
     }
-    target.group ||= String(device.zone || '').trim();
+    target.zoneId ||= String(device.zone || '');
     target.rows.push(row);
   });
   devices.forEach((device) => device.rows.forEach((row) => {
@@ -204,7 +204,7 @@ export const toConfig = (
   const added: DeviceRow[] = [];
 
   const makeDevice = (
-    did: number, name: string | null, type: string, module: string, group: string, settings: Record<string, boolean>,
+    did: number, name: string | null, type: string, module: string, zoneId: string, settings: Record<string, boolean>,
     services: [RoleId, string, string][], rawUnit?: string,
   ): ConfigDevice => {
     const unit = rawUnit?.trim();
@@ -213,7 +213,7 @@ export const toConfig = (
       ...(name === null ? {} : { name: name.trim() || `did ${did}` }),
       type,
       module,
-      ...(group?.trim() ? { zone: group.trim() } : {}),
+      ...(zoneId ? { zone: zoneId } : {}),
       ...(Object.keys(settings).length ? { adapter_settings: { ...settings } } : {}),
       services: services.map(([role, deviceId, controlId], index) => {
         const service = buildService(index + 1, role, deviceId, controlId, live, orig[did]?.[role]);
@@ -235,7 +235,7 @@ export const toConfig = (
       }
       devices.push(makeDevice(
         row.did, isUnnamed(device, row) ? null : rowName(device, row), row.type, module,
-        device.group, device.adapterSettings,
+        device.zoneId, device.adapterSettings,
         list.map(({ role, key }) => [role, ...splitKey(key)]),
         row.unit,
       ));

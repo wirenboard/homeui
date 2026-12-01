@@ -9,7 +9,7 @@ const liveOf = (controls: Record<string, ControlMeta>): LiveControls => ({
 });
 
 const device = (fields: Partial<Device>): Device =>
-  ({ id: 'd', name: 'd', group: '', adapterSettings: { matter: true }, rows: [], ...fields });
+  ({ id: 'd', name: 'd', zoneId: '', adapterSettings: { matter: true }, rows: [], ...fields });
 
 const relayConfig: Config = {
   schema_version: '0.4',
@@ -130,7 +130,7 @@ describe('fromConfig / toConfig', () => {
     const parsed = fromConfig(relayConfig);
     expect(parsed.devices).toHaveLength(1);
     expect(parsed.devices[0]).toMatchObject({
-      id: 'module:wb-gpio', name: 'wb-gpio', group: relayConfig.zones[0].id, adapterSettings: { matter: true },
+      id: 'module:wb-gpio', name: 'wb-gpio', zoneId: relayConfig.zones[0].id, adapterSettings: { matter: true },
     });
     expect(parsed.devices[0].rows[0]).toMatchObject({
       did: 10, name: 'Реле', bind: { on_off: 'wb-gpio/A1_OUT' },
@@ -340,7 +340,7 @@ describe('fromConfig / toConfig', () => {
     const built = toConfig({
       raw: [],
       devices: [device({
-        group: ' Коридор ',
+        zoneId: 'Коридор',
         rows: [
           { did: 10, name: 'A', type: 'switch', bind: { on_off: 'r/K1' } },
           { did: 11, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } },
@@ -359,7 +359,7 @@ describe('fromConfig / toConfig', () => {
 
     const parsed = fromConfig({ schema_version: '0.2', devices: [entry(10), entry(11, 'Зал'), entry(12, 'Кухня')] });
 
-    expect(parsed.devices[0].group).toBe('Зал');
+    expect(parsed.devices[0].zoneId).toBe('Зал');
   });
 
   it('puts the unit only on numeric services and skips a blank unit', () => {

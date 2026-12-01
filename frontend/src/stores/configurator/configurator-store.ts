@@ -266,7 +266,7 @@ export default class ConfiguratorStore {
     const device: Device = {
       id: `new:${this._newCount}`,
       name: freeName,
-      group: '',
+      zoneId: '',
       adapterSettings: {},
       rows: rows.map((row) => ({ ...row, ...(rows.length === 1 ? { name: '' } : {}) })),
     };
@@ -301,8 +301,8 @@ export default class ConfiguratorStore {
     device.name = name;
   }
 
-  setGroup(device: Device, group: string) {
-    device.group = group;
+  setZone(device: Device, zoneId: string) {
+    device.zoneId = zoneId;
   }
 
   zoneName(id: string): string {
@@ -332,7 +332,7 @@ export default class ConfiguratorStore {
 
   // Зону держат и нераспознанные записи конфига: без неё их не сохранить.
   isZoneUsed(id: string) {
-    return this.devices.some((device) => device.group === id)
+    return this.devices.some((device) => device.zoneId === id)
       || this.raw.some((entry) => (entry as ConfigDevice)?.zone === id);
   }
 

@@ -13,7 +13,7 @@ const show = () => {
   const onSelect = vi.fn();
   runInAction(() => {
     configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }];
-    configuratorStore.devices = [{ id: 'd0', name: 'Лампа', group: KITCHEN, adapterSettings: {}, rows: [] }];
+    configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: KITCHEN, adapterSettings: {}, rows: [] }];
   });
   render(<DeviceList onAdd={vi.fn()} onAddEmpty={vi.fn()} onClear={vi.fn()} onSelect={onSelect} />);
   return onSelect;
@@ -45,7 +45,7 @@ describe('DeviceList zones', () => {
     fireEvent.click(accept());
 
     expect(configuratorStore.zoneName(KITCHEN)).toBe('Кухня-столовая');
-    expect(configuratorStore.devices[0].group).toBe(KITCHEN);
+    expect(configuratorStore.devices[0].zoneId).toBe(KITCHEN);
   });
 
   it('hides empty zones while searching', () => {
