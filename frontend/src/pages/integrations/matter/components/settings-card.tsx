@@ -14,7 +14,7 @@ import type { SettingsCardProps } from '../types';
  * is rare and has a cost, and next to the main action it looked like a part of adding.
  */
 export const SettingsCard = ({
-  settings, isSaving, hasFailed, onChange, fixed = [], canChangeCode, isCodeBusy, onNewCode,
+  settings, isSaving, hasFailed, onChange, fixed = [], canChangeCode, isOffline, isCodeBusy, onNewCode,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
   const labelId = useId();
@@ -86,12 +86,14 @@ export const SettingsCard = ({
           <div className="matter-settingText">
             <span className="matter-settingLabel">{t('matter.labels.pairing-code')}</span>
             <p className="matter-settingHint">
-              {t(canChangeCode ? 'matter.labels.pairing-code-hint' : 'matter.labels.pairing-code-busy')}
+              {t(isOffline
+                ? 'matter.labels.pairing-code-offline'
+                : canChangeCode ? 'matter.labels.pairing-code-hint' : 'matter.labels.pairing-code-busy')}
             </p>
           </div>
-          {/* Only while nobody is being added: the bridge refuses to change the code it
-              is waiting on. Offering the button then would be offering a refusal. */}
-          {canChangeCode && (
+          {/* Only while nobody is being added and Matter is running: the bridge refuses to
+              change the code otherwise. Offering the button then would be offering a refusal. */}
+          {canChangeCode && !isOffline && (
             <Button
               size="small"
               variant="secondary"

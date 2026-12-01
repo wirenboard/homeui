@@ -30,7 +30,8 @@ const NUMBERS = ['count', 'of', 'index', 'revision', 'shown', 'left'];
 
 // Every text the page can put over itself: see `errors` in matter.tsx.
 const PAGE_PROBLEMS = [
-  'unavailable', 'starting', 'unreachable', 'network-no_ipv6', 'network-config_unread', 'network-error',
+  'unavailable', 'starting', 'unreachable', 'network-no_ipv6', 'network-config_unread', 'network-config_missing',
+  'network-error',
   'broker-lost', 'config-error',
 ];
 

@@ -86,6 +86,9 @@ export default class MatterStore {
   // from the status: the code is dropped from it at that time, and the next answer still
   // has to tell a block that ran out from one that was closed.
   #openUntil: number | null = null;
+  // Nobody is looking at the page: a re-read after a request that ended late keeps all
+  // but the code. False in a store never started, which takes the code as it comes.
+  #isLeft = false;
 
   // A tab that comes back shows the state of now, not the state of when it was hidden -
   // and not for a moment a code whose time ran out meanwhile.
@@ -116,8 +119,8 @@ export default class MatterStore {
           this.clockOffset = status.now - Date.now();
         }
         this.#noteWindowEnd(status);
-        this.#openUntil = status?.pairing?.closes_at ?? null;
-        this.status = status;
+        this.#openUntil = this.#isLeft ? null : status?.pairing?.closes_at ?? null;
+        this.status = this.#isLeft && status?.pairing ? { ...status, pairing: null } : status;
         this.isUnreachable = false;
         this.silentFor = 0;
         this.#silentSince = null;
@@ -309,6 +312,12 @@ export default class MatterStore {
     // A page opened anew starts clean: "time is up" is for the person who was here when
     // it ran out, not for whoever comes back the next day.
     this.hasWindowExpired = false;
+    // Nor is what failed: a failure is said to whoever asked.
+    this.forgetDialogFailures();
+    this.hasWindowFailed = false;
+    this.hasSettingsFailed = false;
+    this.failedCheckIndex = null;
+    this.#isLeft = false;
     void this.fetch();
     this.#timer = setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -326,11 +335,12 @@ export default class MatterStore {
     document.removeEventListener('visibilitychange', this.#onVisibilityChange);
     // Nobody is looking at the page now, and the pairing code is a credential: it is not
     // kept for whoever opens the page next. An answer still on its way would put it back,
-    // so it is dropped as well.
+    // so it is dropped as well, and so is the code of a request that ends later.
     this.#asked += 1;
     this.#shown = this.#asked;
     this.#openUntil = null;
     this.#forgetCode();
+    this.#isLeft = true;
   }
 
   /**

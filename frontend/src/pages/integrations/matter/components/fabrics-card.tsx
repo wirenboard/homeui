@@ -27,7 +27,7 @@ import { FabricLines, FabricName } from './fabric-parts';
  */
 export const FabricsCard = ({
   fabrics, fabricsSince, onAction, onAdvice, now = Date.now(), checkingIndex = null, failedCheckIndex = null,
-  onCheck, children,
+  isOffline, onCheck, children,
 }: PropsWithChildren<FabricsCardProps>) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -71,6 +71,7 @@ export const FabricsCard = ({
       now={now}
       isChecking={checkingIndex === fabric.index}
       hasCheckFailed={failedCheckIndex === fabric.index}
+      isOffline={isOffline}
       onCheck={() => onCheck?.(fabric)}
     />
   );

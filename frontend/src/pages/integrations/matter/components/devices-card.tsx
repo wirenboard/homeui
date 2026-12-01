@@ -27,7 +27,9 @@ import {
  * phone the device is a line over the name of its first part. The button of a row opens
  * the details of its part.
  */
-export const DevicesCard = ({ devices, onOpen, fabrics = [] }: DevicesCardProps) => {
+export const DevicesCard = ({
+  devices, onOpen, fabrics = [], isUnread = false,
+}: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened();
@@ -70,7 +72,9 @@ export const DevicesCard = ({ devices, onOpen, fabrics = [] }: DevicesCardProps)
 
   return (
     <Card className="matter-card matter-devices" heading={t('matter.labels.devices')}>
-      {devices.list.length === 0 && <p className="matter-empty">{t('matter.labels.devices-empty')}</p>}
+      {devices.list.length === 0 && (
+        <p className="matter-empty">{t(isUnread ? 'matter.labels.devices-unread' : 'matter.labels.devices-empty')}</p>
+      )}
       {devices.list.length > 0 && isMobile && deviceRows}
       {devices.list.length > 0 && !isMobile && (
         <Table isFullWidth>

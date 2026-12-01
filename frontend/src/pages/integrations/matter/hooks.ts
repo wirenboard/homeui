@@ -1,7 +1,7 @@
 import { format, formatDistance } from 'date-fns';
-import { enUS, ru } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getLanguage } from '@/i18n/languages';
 import { copyToClipboard } from '@/utils/clipboard';
 
 /**
@@ -17,9 +17,7 @@ import { copyToClipboard } from '@/utils/clipboard';
  */
 export const useTimes = (now: number) => {
   const { i18n } = useTranslation();
-  const isRussian = i18n.language === 'ru';
-  const locale = isRussian ? ru : enUS;
-  const dayFormat = isRussian ? 'dd.MM.yyyy' : 'dd/MM/yyyy';
+  const { dateLocale: locale, dateFormat: dayFormat } = getLanguage(i18n.language);
 
   return {
     ago: (at: number) => formatDistance(at, now, { locale, addSuffix: true }),

@@ -17,7 +17,7 @@ import { StatusLine } from './status-line';
  * says it. Everything is worked out by the bridge and only put into words.
  */
 export const FabricDetails = ({
-  fabric, now, isChecking, hasCheckFailed, onCheck,
+  fabric, now, isChecking, hasCheckFailed, isOffline, onCheck,
 }: FabricDetailsProps) => {
   const { t, i18n } = useTranslation();
   const { ago, day, second } = useTimes(now);
@@ -126,16 +126,20 @@ export const FabricDetails = ({
             </span>
           ))}
           <div className="matter-detailsCheck" data-nocopy>
-            <Button
-              variant="secondary"
-              size="small"
-              label={t('matter.buttons.check-link')}
-              isLoading={isChecking}
-              disabled={isChecking}
-              onClick={onCheck}
-            />
+            {!isOffline && (
+              <Button
+                variant="secondary"
+                size="small"
+                label={t('matter.buttons.check-link')}
+                isLoading={isChecking}
+                disabled={isChecking}
+                onClick={onCheck}
+              />
+            )}
             <span className="matter-detailsNote">
-              {t(isChecking ? 'matter.labels.check-running' : 'matter.labels.check-hint')}
+              {t(isOffline
+                ? 'matter.labels.check-offline'
+                : isChecking ? 'matter.labels.check-running' : 'matter.labels.check-hint')}
             </span>
           </div>
           {hasCheckFailed && (

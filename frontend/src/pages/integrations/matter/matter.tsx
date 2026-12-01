@@ -1,9 +1,9 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Confirm } from '@/components/confirm';
-import { PageLayout } from '@/layouts/page';
+import { type ErrorInfo, PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { configuratorStore } from '@/stores/configurator';
 import {
@@ -33,9 +33,12 @@ const ADVISED: Record<string, (_fabric: MatterFabric) => Promise<boolean>> = {
 // in any case, and without this check the page would ask a service that is not there.
 const MODULE_ID = 'matter';
 
+// No device config at all: the bridge is off the network until the configurator saves one.
+const CONFIG_MISSING = 'config_missing';
+
 // The network problems this page has its own words for. Any other code means a service
 // newer than the page, and then its English sentence is better than nothing.
-const NETWORK_CODES = new Set(['no_ipv6', 'config_unread']);
+const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING]);
 
 /**
  * Re-renders once a second while a window is open, so the countdown moves between the
@@ -112,7 +115,7 @@ const MatterPage = observer(() => {
     setLabelFor(fabric);
   };
 
-  const errors = [];
+  const errors: ErrorInfo[] = [];
   if (isMenuLoaded && !isInstalled) {
     errors.push({ variant: 'danger', text: t('matter.labels.unavailable') });
   } else if (isUnreachable) {
@@ -123,19 +126,25 @@ const MatterPage = observer(() => {
       : { variant: 'danger', text: t('matter.labels.unreachable') });
   } else {
     // Not one instead of another: each of the three is true by itself, and a person who
-    // fixed the first should not find the second only then.
+    // fixed the first should not find the second only then. One exception: a config that
+    // is not there is said once, with the way to the page that writes it.
+    const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
     if (status?.network_error) {
+      const words = NETWORK_CODES.has(status.network_error.code)
+        ? t(`matter.labels.network-${status.network_error.code}`)
+        : t('matter.labels.network-error', { reason: status.network_error.reason });
       errors.push({
         variant: 'danger',
-        text: NETWORK_CODES.has(status.network_error.code)
-          ? t(`matter.labels.network-${status.network_error.code}`)
-          : t('matter.labels.network-error', { reason: status.network_error.reason }),
+        text: isConfigMissing
+          ? <>{words} <Link to="/configurator">{t('matter.labels.devices-link')}</Link>.</>
+          : words,
       });
     }
     if (status?.broker_error) {
       errors.push({ variant: 'danger', text: t('matter.labels.broker-lost') });
     }
-    if (status?.devices.config_error) {
+    // Said already by the line above, when that line is about the config being gone.
+    if (status?.devices.config_error && !isConfigMissing) {
       // A config that cannot be read leaves the bridge working on the last good one, so
       // this is a warning over the data and not an error instead of it.
       errors.push({ variant: 'warn', text: t('matter.labels.config-error', { error: status.devices.config_error }) });
@@ -159,6 +168,7 @@ const MatterPage = observer(() => {
             now={Date.now() + matterStore.clockOffset}
             checkingIndex={matterStore.checkingIndex}
             failedCheckIndex={matterStore.failedCheckIndex}
+            isOffline={Boolean(status.network_error) || isUnreachable}
             onAction={chooseFabricAction}
             onAdvice={(fabric, advice) => setAsked({ fabric, advice })}
             onCheck={(fabric) => matterStore.checkLink(fabric.index)}
@@ -178,7 +188,12 @@ const MatterPage = observer(() => {
             />
           </FabricsCard>
 
-          <DevicesCard devices={status.devices} fabrics={status.fabrics} onOpen={openInConfigurator} />
+          <DevicesCard
+            devices={status.devices}
+            fabrics={status.fabrics}
+            isUnread={Boolean(status.devices.config_error)}
+            onOpen={openInConfigurator}
+          />
 
           <SettingsCard
             settings={status.settings}
@@ -186,6 +201,7 @@ const MatterPage = observer(() => {
             isSaving={matterStore.isSavingSettings}
             hasFailed={matterStore.hasSettingsFailed}
             canChangeCode={!status.pairing}
+            isOffline={Boolean(status.network_error) || isUnreachable}
             isCodeBusy={matterStore.isChangingWindow}
             onChange={matterStore.setSettings}
             onNewCode={() => setChangingCode(true)}
@@ -280,6 +296,10 @@ const MatterPage = observer(() => {
             <p className="matter-dialogText">{t('matter.labels.unpair-why')}</p>
             <p className="matter-dialogText">{t('matter.labels.unpair-code')}</p>
             <p className="matter-dialogText matter-dialogWarn">{t('matter.labels.unpair-here-note')}</p>
+            {/* The fabric still goes, but the app hears nothing: no Leave reaches it. */}
+            {status.network_error && (
+              <p className="matter-dialogText matter-dialogWarn">{t('matter.labels.unpair-offline')}</p>
+            )}
             {matterStore.hasUnpairFailed && (
               <p className="matter-dialogText matter-dialogError">{t('matter.labels.unpair-failed')}</p>
             )}

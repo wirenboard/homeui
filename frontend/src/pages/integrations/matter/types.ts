@@ -51,6 +51,8 @@ export interface FabricDetailsProps {
   now: number;
   isChecking: boolean;
   hasCheckFailed: boolean;
+  // Off the network the bridge has no session to ask the app over: there is no button.
+  isOffline?: boolean;
   onCheck: () => void;
 }
 
@@ -107,6 +109,8 @@ export interface FabricsCardProps {
   checkingIndex?: number | null;
   // The fabric whose last check did not go through, by index.
   failedCheckIndex?: number | null;
+  // Matter is off the network or the bridge does not answer: no link can be checked.
+  isOffline?: boolean;
   onCheck?: (_fabric: MatterFabric) => void;
 }
 
@@ -138,6 +142,8 @@ export interface DevicesCardProps {
   onOpen: (_device: MatterDevice) => void;
   // For the names of the apps that follow a device, or do not.
   fabrics?: MatterFabric[];
+  // The config could not be read: an empty list is then not "nothing is configured".
+  isUnread?: boolean;
 }
 
 export interface DeviceProps {
@@ -200,5 +206,7 @@ export interface SettingsCardProps {
   onNewCode?: () => void;
   // False while a fabric is being added: the bridge will not change the code then.
   canChangeCode?: boolean;
+  // Matter is not running or the bridge does not answer: it refuses the change, so there is no button.
+  isOffline?: boolean;
   isCodeBusy?: boolean;
 }

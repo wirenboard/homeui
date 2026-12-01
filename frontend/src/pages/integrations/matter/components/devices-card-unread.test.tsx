@@ -1,0 +1,45 @@
+// @vitest-environment happy-dom
+import { render, screen } from '@/test/render';
+import { DevicesCard } from './devices-card';
+
+const devices = (list: unknown[]) => ({
+  configured: list.length, exposed: list.length, skipped: 0, config_error: 'no device config at /x', list,
+});
+
+const SOCKET = {
+  did: 10,
+  name: 'Kitchen socket',
+  type: 'outlet',
+  module: 'wb-mr6c_21',
+  group: null,
+  roles: ['on_off'],
+  exposed: true,
+  reason_code: null,
+  reason: null,
+  reason_status: null,
+  channels: [],
+  matter: null,
+  followed_by: null,
+};
+
+/**
+ * A config the bridge could not read - not there, or broken - leaves the list empty or as
+ * it was. Empty, it is not "the configurator has no devices": nobody knows what it has.
+ */
+describe('DevicesCard, while the config is not read', () => {
+  it('says the list is not read, not that the configurator is empty', () => {
+    render(<DevicesCard devices={devices([]) as any} isUnread onOpen={() => {}} />);
+
+    expect(screen.getByText('matter.labels.devices-unread')).toBeInTheDocument();
+    expect(screen.queryByText('matter.labels.devices-empty')).toBeNull();
+    // The way to the configurator stays under it.
+    expect(screen.getByRole('link', { name: 'matter.labels.devices-link' })).toBeInTheDocument();
+  });
+
+  it('draws the devices it still has as ever: a broken file leaves the last good ones', () => {
+    render(<DevicesCard devices={devices([SOCKET]) as any} isUnread onOpen={() => {}} />);
+
+    expect(screen.getByText('Kitchen socket')).toBeInTheDocument();
+    expect(screen.queryByText('matter.labels.devices-unread')).toBeNull();
+  });
+});
