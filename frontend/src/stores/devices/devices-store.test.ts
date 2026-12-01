@@ -84,6 +84,17 @@ describe('DevicesStore', () => {
 
       expect(store.filteredDevices.has('system__wb')).toBe(true);
     });
+
+    test('keeps devices sorted by name whether system devices are shown or not', () => {
+      seedDevice(store, 'zone');
+      seedDevice(store, 'system__wb');
+      seedDevice(store, 'lamp');
+
+      expect(Array.from(store.filteredDevices.keys())).toEqual(['lamp', 'zone']);
+
+      storage.set('show-system-devices', 'yes');
+      expect(Array.from(store.filteredDevices.keys())).toEqual(['lamp', 'system__wb', 'zone']);
+    });
   });
 
   describe('getDeviceCells', () => {
@@ -206,6 +217,22 @@ describe('DevicesStore', () => {
       const allValues = store.filteredTopics.flatMap((g: any) => g.options.map((o: any) => o.value));
       expect(allValues).toContain('system__wb/uptime');
       expect(allValues).toContain('lamp/on');
+    });
+  });
+
+  describe('pickerTopics', () => {
+    test('marks channels of system__ devices as hidden by default and keeps them otherwise visible', () => {
+      seedDevice(store, 'system__wb', ['uptime']);
+      seedDevice(store, 'lamp', ['on']);
+
+      const options = () => store.pickerTopics.flatMap((g: any) => g.options);
+      expect(options()).toEqual([
+        { value: 'lamp/on', label: 'on [lamp/on]' },
+        { value: 'system__wb/uptime', label: 'uptime [system__wb/uptime]', hidden: true },
+      ]);
+
+      storage.set('show-system-devices', 'yes');
+      expect(options().every((option) => !option.hidden)).toBe(true);
     });
   });
 

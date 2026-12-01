@@ -5,6 +5,7 @@ import { devicesStore } from '@/stores/devices';
 import { historyProxyMock, mqttClientMock } from '@/test/mocks/services';
 import { ChartTraits } from './chart-traits';
 import HistoryStore from './history-store';
+import { encodeControls } from './history-url';
 import { ChartType, type HistoryValue } from './types';
 
 configure({ safeDescriptors: false });
@@ -481,6 +482,21 @@ describe('HistoryStore', () => {
       (devicesStore.cells as Map<string, any>).clear();
       (devicesStore.devices as Map<string, any>).clear();
       (devicesStore.filteredDevices as Map<string, any>).clear();
+    });
+
+    test('keeps controls of a device left out of filteredDevices as hidden and finds a selected one', () => {
+      const cell = { deviceId: 'system__wb', controlId: 'uptime', name: 'Uptime', valueType: 'number' };
+      const device = { name: 'System', cells: new Set(['uptime']) };
+      (devicesStore.cells as Map<string, any>).set('uptime', cell);
+      (devicesStore.devices as Map<string, any>).set('system__wb', device);
+
+      store.buildControls(encodeControls([{ d: 'system__wb', c: 'uptime' }]));
+
+      expect(store.controls).toEqual([expect.objectContaining({ deviceId: 'system__wb', hidden: true })]);
+      expect(store.selectedControls).toEqual(['system__wb/uptime']);
+
+      (devicesStore.cells as Map<string, any>).clear();
+      (devicesStore.devices as Map<string, any>).clear();
     });
 
     test('builds controls with widget fallback on error', () => {

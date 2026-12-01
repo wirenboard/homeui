@@ -78,6 +78,7 @@ const HistoryPage = observer(() => {
           value: id,
           isDisabled: store.selectedControls.includes(id),
           label: control.name,
+          hidden: control.hidden,
         };
       });
 

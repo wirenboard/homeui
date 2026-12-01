@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import isEqual from 'lodash/isEqual';
+import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useRef, useState } from 'react';
 import i18n from '@/i18n/config';
@@ -13,6 +14,8 @@ export const JsonEditor = observer((props: JsonEditorProps) => {
   const stateRef = useRef(null);
   const [schema, setSchema] = useState(undefined);
   const [firstStart, setFirstStart] = useState(true);
+  // The editor is built once. Its fields read the channels from this box to see the ones that arrive later.
+  const [cells] = useState(() => observable.box(props.cells, { deep: false }));
   stateRef.current = firstStart;
 
   const constructEditor = (props) => {
@@ -25,7 +28,7 @@ export const JsonEditor = observer((props: JsonEditorProps) => {
       props.data,
       i18n.language,
       props.root,
-      props.cells,
+      () => cells.get(),
     );
     editor.on('change', () => {
       if (props.onChange) {
@@ -42,6 +45,7 @@ export const JsonEditor = observer((props: JsonEditorProps) => {
   };
 
   useLayoutEffect(() => {
+    runInAction(() => cells.set(props.cells));
     if (!jse.current) {
       jse.current = constructEditor(props);
     } else {

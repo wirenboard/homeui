@@ -174,12 +174,18 @@ export default class HistoryStore {
         }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    const allControls = Array.from(devicesStore.filteredDevices.keys()).sort()
+    // Channels of devices that filteredDevices leaves out stay in the list as hidden.
+    // The channel picker shows a selected one by its name.
+    const shownDevices = devicesStore.filteredDevices;
+    const allControls = Array.from(devicesStore.devices.keys()).sort()
       .flatMap((deviceId) => {
         const device = devicesStore.devices.get(deviceId);
         return [...device.cells].map((cellId) => {
           const cell = devicesStore.cells.get(cellId);
-          return this.makeChartsControlFromCell(device, cell, allChannelsMsg);
+          return {
+            ...this.makeChartsControlFromCell(device, cell, allChannelsMsg),
+            ...(!shownDevices.has(deviceId) && { hidden: true }),
+          };
         });
       });
 

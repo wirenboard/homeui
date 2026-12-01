@@ -14,7 +14,7 @@ const { configsStoreMock, devicesStoreMock, preventLeaveMock } = vi.hoisted(() =
     saveConfig: vi.fn().mockResolvedValue(undefined),
   },
   devicesStoreMock: {
-    filteredTopics: ['dev/ctrl'],
+    pickerTopics: ['dev/ctrl'],
   },
   preventLeaveMock: {
     isDirty: false,

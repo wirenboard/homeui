@@ -177,9 +177,7 @@ export const DeviceCapabilities = observer(({ capabilities, onCapabilityChange }
             id={topicId}
             className="aliceDeviceSkills-dropdown"
             value={capability.mqtt}
-            placeholder={devicesStore.topics.flatMap((g) => g.options)
-              .find((o) => o.value === capability.mqtt)?.label}
-            options={devicesStore.filteredTopics as any[]}
+            options={devicesStore.pickerTopics as any[]}
             isSearchable
             onChange={({ value }: Option<string>) => {
               onCapabilityChange(capabilities.map((item, i) => (

@@ -1,4 +1,5 @@
 import { JSONEditor } from '@wirenboard/json-editor';
+import { observer } from 'mobx-react-lite';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dropdown } from '@/components/dropdown';
@@ -20,7 +21,13 @@ const acceptsChannelPatterns = (schema) => {
   return ['+/+', '+/control', 'device/+'].some((probe) => accepted.test(probe));
 };
 
-export function makeAutocompleteEditor(topics) {
+// A field reads the topics on every render to show channels that arrive after the editor is built
+const TopicsDropdown = observer(({ getTopics, ...props }) => createElement(Dropdown, {
+  ...props,
+  options: getTopics() || [],
+}));
+
+export function makeAutocompleteEditor(getTopics) {
   return class extends JSONEditor.AbstractEditor {
     build() {
       // AbstractEditor doesn't render label/description by default, so reproduce
@@ -76,8 +83,8 @@ export function makeAutocompleteEditor(topics) {
       }
 
       this.reactRoot.render(
-        createElement(Dropdown, {
-          options: topics || [],
+        createElement(TopicsDropdown, {
+          getTopics,
           value: this.value,
           isSearchable: true,
           isClearable: true,

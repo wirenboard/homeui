@@ -76,14 +76,10 @@ export default class DevicesStore {
 
   get filteredDevices() {
     const showSystemDevices = localStorage.getItem('show-system-devices') === 'yes';
-    if (showSystemDevices) {
-      // Copying (not just returning this.devices) makes MobX actually track Map mutations, not just field reassignment.
-      return new Map(this.devices);
-    }
 
     return new Map(
       Array.from(this.devices.entries())
-        .filter(([_, device]) => !device.isServiceDevice)
+        .filter(([_, device]) => showSystemDevices || !device.isServiceDevice)
         .sort(([_1, device1], [_2, device2]) => collator.compare(device1.name, device2.name)),
     );
   }
@@ -140,7 +136,15 @@ export default class DevicesStore {
     return this.#buildTopics(this.filteredDevices.values());
   }
 
-  #buildTopics(devices: Iterable<Device>): Option<string>[] {
+  // Channels of devices that filteredDevices leaves out come as hidden options.
+  // A channel picker shows a selected one by its name, but does not offer it.
+  get pickerTopics(): Option<string>[] {
+    const shownDevices = this.filteredDevices;
+    const hiddenDevices = Array.from(this.devices.values()).filter((device) => !shownDevices.has(device.id));
+    return [...this.#buildTopics(shownDevices.values()), ...this.#buildTopics(hiddenDevices, true)];
+  }
+
+  #buildTopics(devices: Iterable<Device>, hidden = false): Option<string>[] {
     const result: Option<string>[] = [];
 
     for (const device of devices) {
@@ -153,6 +157,7 @@ export default class DevicesStore {
         options.push({
           value: cell.id,
           label: `${cell.name} [${cell.id}]`,
+          ...(hidden && { hidden }),
         });
       }
 
