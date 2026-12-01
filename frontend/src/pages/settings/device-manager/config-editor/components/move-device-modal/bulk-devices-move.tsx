@@ -35,7 +35,10 @@ export const BulkDevicesMove = ({
     <Confirm
       isOpened={isOpened}
       width={700}
-      heading={t('device-manager.labels.move-devices', { port: currentPort.name })}
+      heading={t('device-manager.labels.move-devices', {
+        port: currentPort.name,
+        interpolation: { escapeValue: false },
+      })}
       acceptLabel={t('device-manager.buttons.move')}
       isDisabled={!targetPort || !selected.size}
       confirmCallback={() => onMove(new Map(Array.from(selected, (device) => [device, targetPort])))}
