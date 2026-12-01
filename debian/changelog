@@ -1,3 +1,10 @@
+wb-mqtt-homeui (2.295.0) stable; urgency=medium
+
+  * Device manager: add moving a device, or several devices at once, from one port to another
+  * Change update alert level to info
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Tue, 01 Dec 2026 18:26:00 +0300
+
 wb-mqtt-homeui (2.294.2) stable; urgency=medium
 
   * Fix collapsed tree nodes (e.g. DALI gateways) expanding again on every click
