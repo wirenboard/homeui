@@ -362,7 +362,7 @@ describe('fromConfig / toConfig', () => {
     expect(parsed.devices[0].zoneId).toBe('Зал');
   });
 
-  it('puts the unit only on numeric services and skips a blank unit', () => {
+  it('takes the unit of numeric services from the part and of the others from MQTT, and skips a blank unit', () => {
     const live = liveOf({
       'msw/level': { type: 'value', readonly: true },
       'msw/battery': { type: 'value', readonly: true, units: '%' },
@@ -379,9 +379,9 @@ describe('fromConfig / toConfig', () => {
     const [withUnit, blank] = built.config.devices;
     expect(withUnit.services.map((service) => [service.role, service.unit])).toEqual([
       ['number', 'V'],
-      ['battery', undefined],
+      ['battery', '%'],
     ]);
-    expect(blank.services.every((service) => !('unit' in service))).toBe(true);
+    expect(blank.services[0]).not.toHaveProperty('unit');
     expect(fromConfig(built.config).devices[0].rows[1].unit).toBeUndefined();
   });
 

@@ -217,6 +217,7 @@ export interface RecipeRow {
 export interface OrigBinding {
   binding: ConfigBinding;
   range?: Range;
+  unit?: string;
 }
 
 export interface EditorModel {

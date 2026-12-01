@@ -117,7 +117,7 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
     }
     orig[device.did] = {};
     services.forEach(({ role, service }) => {
-      orig[device.did][role] = { binding: service.binding, range: service.range };
+      orig[device.did][role] = { binding: service.binding, range: service.range, unit: service.unit };
     });
     const unit = services.find((item) => ROLES[item.role as RoleId]?.unit)?.service.unit;
     const settings = { ...device.adapter_settings };
@@ -163,7 +163,11 @@ const buildService = (
   const meta = live.meta(deviceId, controlId);
   // Канал сейчас не публикуется — сохраняем исходную привязку без изменений.
   if (!meta && orig?.binding?.state === topic) {
-    return orig.range ? { sid, role, binding: orig.binding, range: orig.range } : { sid, role, binding: orig.binding };
+    return {
+      sid, role, binding: orig.binding,
+      ...(orig.range ? { range: orig.range } : {}),
+      ...(orig.unit && !ROLES[role].unit ? { unit: orig.unit } : {}),
+    };
   }
   const binding: ConfigService['binding'] = { state: topic };
   if (ROLES[role].rw) {
@@ -181,6 +185,10 @@ const buildService = (
     }
   }
   const service: ConfigService = { sid, role, binding };
+  // Единицы значения в MQTT; у числовых ролей их задаёт поле части.
+  if (meta?.units?.trim() && !ROLES[role].unit) {
+    service.unit = meta.units.trim();
+  }
   if (role === 'setting' && toNumber(meta?.max) !== undefined) {
     service.range = { min: toNumber(meta.min) ?? 0, max: toNumber(meta.max), step: toNumber(meta.step) ?? 1 };
   }
