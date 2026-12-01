@@ -2,6 +2,15 @@
     margin: 0 0 var(--content-gap);
 }
 
+.matter-problemHead {
+    display: block;
+    font-weight: 600;
+}
+
+.matter-problemTodo {
+    display: block;
+}
+
 .matter-card + .matter-card {
     margin-top: var(--content-gap);
 }

@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Confirm } from '@/components/confirm';
 import { type ErrorInfo, PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
@@ -15,6 +15,7 @@ import { DevicesCard } from './components/devices-card';
 import { FabricLabelDialog } from './components/fabric-label-dialog';
 import { FabricsCard } from './components/fabrics-card';
 import { PairingWindow } from './components/pairing-window';
+import { ProblemLines } from './components/problem-lines';
 import { SettingsCard } from './components/settings-card';
 import { type AskedAdvice, FabricMenuAction } from './types';
 import {
@@ -39,6 +40,9 @@ const CONFIG_MISSING = 'config_missing';
 // The network problems this page has its own words for. Any other code means a service
 // newer than the page, and then its English sentence is better than nothing.
 const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING]);
+
+// Said in two lines, what happened and what to do: the device config is the person's to fix.
+const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
 
 /**
  * Re-renders once a second while a window is open, so the countdown moves between the
@@ -130,15 +134,20 @@ const MatterPage = observer(() => {
     // is not there is said once, with the way to the page that writes it.
     const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
     if (status?.network_error) {
-      const words = NETWORK_CODES.has(status.network_error.code)
-        ? t(`matter.labels.network-${status.network_error.code}`)
-        : t('matter.labels.network-error', { reason: status.network_error.reason });
-      errors.push({
-        variant: 'danger',
-        text: isConfigMissing
-          ? <>{words} <Link to="/configurator">{t('matter.labels.devices-link')}</Link>.</>
-          : words,
-      });
+      const { code } = status.network_error;
+      let text: ErrorInfo['text'] = t('matter.labels.network-error', { reason: status.network_error.reason });
+      if (CONFIG_CODES.has(code)) {
+        text = (
+          <ProblemLines
+            head={t(`matter.labels.network-${code}`)}
+            todo={t(`matter.labels.network-${code}-do`)}
+            to="/configurator"
+          />
+        );
+      } else if (NETWORK_CODES.has(code)) {
+        text = t(`matter.labels.network-${code}`);
+      }
+      errors.push({ variant: 'danger', text });
     }
     if (status?.broker_error) {
       errors.push({ variant: 'danger', text: t('matter.labels.broker-lost') });

@@ -80,7 +80,7 @@ describe('MatterPage, a bridge that waits for its device config', () => {
     matterStore.stopWatching();
   });
 
-  it('says a config that is not there once, in its own words, and leads to the configurator', async () => {
+  it('says a config that is not there once, in two lines: what happened and what to do', async () => {
     vi.mocked(getMatterStatus).mockResolvedValue(status(MISSING_ERROR, MISSING) as any);
     render(<MatterPage />);
 
@@ -88,10 +88,9 @@ describe('MatterPage, a bridge that waits for its device config', () => {
     const [error, ...more] = problems();
     // The error of the config itself is not said a second time under it.
     expect(more).toEqual([]);
-    expect(error.textContent).toContain('matter.labels.network-config_missing');
-    const link = within(error).getByRole('link');
-    expect(link.getAttribute('href')).toBe('/configurator');
-    expect(link.textContent).toBe('matter.labels.devices-link');
+    // The way to the configurator is in the words: problem-lines.test.tsx, on the real ones.
+    expect(within(error).getByText('matter.labels.network-config_missing')).toBeInTheDocument();
+    expect(within(error).getByText('matter.labels.network-config_missing-do')).toBeInTheDocument();
   });
 
   it('holds the button of a new fabric, and tells the card the list is not read', async () => {
@@ -119,18 +118,21 @@ describe('MatterPage, a bridge that waits for its device config', () => {
     render(<MatterPage />);
 
     expect(await screen.findByText('matter.labels.devices-unread')).toBeTruthy();
-    expect(problemTexts()).toEqual(['matter.labels.network-config_unread', 'matter.labels.config-error']);
+    expect(problemTexts()).toEqual([
+      'matter.labels.network-config_unreadmatter.labels.network-config_unread-do',
+      'matter.labels.config-error',
+    ]);
   });
 
   it('has the words in both languages, and they say what to do', () => {
-    expect(ru.matter.labels['network-config_missing']).toMatch(/конфигурат/);
-    expect(ru.matter.labels['network-config_missing']).toMatch(/сам/);
-    expect(en.matter.labels['network-config_missing']).toMatch(/configurator/);
-    expect(en.matter.labels['network-config_missing']).toMatch(/by itself/);
+    expect(ru.matter.labels['network-config_missing']).toMatch(/конфиг/);
+    expect(ru.matter.labels['network-config_missing-do']).toMatch(/<link>конфигурат.*<\/link>.*сам/);
+    expect(en.matter.labels['network-config_missing']).toMatch(/config/);
+    expect(en.matter.labels['network-config_missing-do']).toMatch(/<link>configurator<\/link>.*by itself/);
     expect(ru.matter.labels['network-config_unread']).toMatch(/конфиг/);
-    expect(ru.matter.labels['network-config_unread']).toMatch(/сам/);
+    expect(ru.matter.labels['network-config_unread-do']).toMatch(/сам/);
     expect(en.matter.labels['network-config_unread']).toMatch(/config/);
-    expect(en.matter.labels['network-config_unread']).toMatch(/by itself/);
+    expect(en.matter.labels['network-config_unread-do']).toMatch(/by itself/);
     expect(ru.matter.labels['devices-unread']).toBeTruthy();
     expect(en.matter.labels['devices-unread']).toBeTruthy();
   });

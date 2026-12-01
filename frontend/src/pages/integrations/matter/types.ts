@@ -21,6 +21,14 @@ export interface NamedLineProps {
   children?: ReactNode;
 }
 
+export interface ProblemLinesProps {
+  // What happened, said first and in bold.
+  head: string;
+  // What to do about it; a <link>part</link> of it leads to `to`.
+  todo: string;
+  to: string;
+}
+
 export interface DetailsProps {
   // What the row is called: the first line of the copy, where nothing else says whose details these are.
   title: string;
