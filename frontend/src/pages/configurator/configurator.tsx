@@ -10,7 +10,9 @@ import { Confirm, useConfirm } from '@/components/confirm';
 import { Tag } from '@/components/tag';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
-import { ConfigFormatError, ConfigParseError, configuratorStore, type Device } from '@/stores/configurator';
+import {
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, configuratorStore, type Device,
+} from '@/stores/configurator';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';
 import { DeviceList } from './components/device-list';
@@ -53,9 +55,13 @@ const ConfiguratorPage = observer(() => {
 
   useEffect(() => {
     configuratorStore.load().catch((error) => {
-      setLoadError(error instanceof ConfigParseError
-        ? t('configurator.errors.parse', { ...UNESCAPED, path: error.path })
-        : t('configurator.errors.load', { ...UNESCAPED, error: error.message }));
+      if (error instanceof ConfigParseError) {
+        setLoadError(t('configurator.errors.parse', { ...UNESCAPED, path: error.path }));
+      } else if (error instanceof ConfigInvalidError) {
+        setLoadError(t('configurator.errors.invalid', { ...UNESCAPED, path: error.path, error: error.reason }));
+      } else {
+        setLoadError(t('configurator.errors.load', { ...UNESCAPED, error: error.message }));
+      }
     });
   }, []);
 
@@ -108,13 +114,17 @@ const ConfiguratorPage = observer(() => {
     }
   };
 
+  const showImportError = (name: string, error: Error) => {
+    const reason = error instanceof ConfigFormatError ? t('configurator.errors.import-format') : error.message;
+    setStatus({ variant: 'danger', text: t('configurator.errors.import', { ...UNESCAPED, name, error: reason }) });
+  };
+
   const applyImport = ({ name, text }: ImportFile) => {
     try {
       const count = configuratorStore.importConfig(text);
       setStatus({ variant: 'success', text: t('configurator.labels.imported', { count }) });
     } catch (error) {
-      const reason = error instanceof ConfigFormatError ? t('configurator.errors.import-format') : error.message;
-      setStatus({ variant: 'danger', text: t('configurator.errors.import', { ...UNESCAPED, name, error: reason }) });
+      showImportError(name, error);
     }
   };
 
@@ -125,6 +135,12 @@ const ConfiguratorPage = observer(() => {
       return;
     }
     const importFile = { name: file.name, text: await file.text() };
+    try {
+      await configuratorStore.checkConfig(importFile.text);
+    } catch (error) {
+      showImportError(importFile.name, error);
+      return;
+    }
     if (hasDevices) {
       setPendingImport(importFile);
     } else {

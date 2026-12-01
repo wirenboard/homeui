@@ -21,6 +21,7 @@ import type {
 
 const STATUS_URL = '/converter-ext/status';
 const CONFIG_URL = '/converter-ext/config';
+const CHECK_URL = '/converter-ext/config/check';
 const ADAPTERS_URL = '/converter-ext/adapters';
 // did 0–9 зарезервированы (корневой узел Matter, bridge aid в HomeKit).
 const FIRST_DID = 10;
@@ -32,6 +33,12 @@ export class ConfigParseError extends Error {
 }
 
 export class ConfigFormatError extends Error {}
+
+export class ConfigInvalidError extends Error {
+  constructor(public path: string, public reason: string) {
+    super(reason);
+  }
+}
 
 export default class ConfiguratorStore {
   devices: Device[] = [];
@@ -114,6 +121,10 @@ export default class ConfiguratorStore {
         throw new ConfigParseError(status.path);
       }
       const response = await fetch(CONFIG_URL, { cache: 'no-store' });
+      if (response.status === 422) {
+        const { path, error } = await response.json();
+        throw new ConfigInvalidError(path, error);
+      }
       if (!response.ok) {
         throw new Error(String(response.status));
       }
@@ -160,6 +171,19 @@ export default class ConfiguratorStore {
       runInAction(() => {
         this.isSaving = false;
       });
+    }
+  }
+
+  // Проверяет конфиг на конвертере без записи; при отказе бросает ошибку с причиной.
+  async checkConfig(text: string) {
+    const response = await fetch(CHECK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: text,
+    });
+    if (!response.ok) {
+      const answer = await response.json().catch(() => null);
+      throw new Error(answer?.error ?? String(response.status));
     }
   }
 

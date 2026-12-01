@@ -1378,6 +1378,7 @@
       "errors": {
          "load": "Failed to load the config: {{error}}",
          "parse": "File {{path}} on the controller is not valid JSON",
+         "invalid": "File {{path}} on the controller is not a valid config: {{error}}",
          "save": "Failed to save the config: {{error}}",
          "import": "Failed to import {{name}}: {{error}}",
          "import-format": "the file has no devices list"

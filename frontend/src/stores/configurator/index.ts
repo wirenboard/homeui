@@ -1,8 +1,8 @@
-import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
+import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
 
 const configuratorStore = new ConfiguratorStore();
 
-export { ConfiguratorStore, ConfigFormatError, ConfigParseError, configuratorStore };
+export { ConfiguratorStore, ConfigFormatError, ConfigInvalidError, ConfigParseError, configuratorStore };
 export {
   CHANNEL_CLASSES, classify, DEVICE_TYPES, findType, hasUnit, isAmbiguousClass, primaryRole, ROLES,
   TYPE_CATEGORIES
