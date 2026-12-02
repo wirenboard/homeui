@@ -85,9 +85,11 @@ export class ConsolePanelStore {
     sessionStorage.setItem(SESSION_VISIBLE_KEY, String(this.isVisible));
   }
 
-  setPosition(pos: 'bottom' | 'right') {
+  setPosition(pos: 'bottom' | 'right', isWithSave = true) {
     this.position = pos;
-    localStorage.setItem('console-panel-position', pos);
+    if (isWithSave) {
+      localStorage.setItem('console-panel-position', pos);
+    }
   }
 
   setHeight(h: string) {

@@ -156,6 +156,12 @@ describe('ConsolePanelStore', () => {
       expect(store.position).toBe('right');
       expect(setItemMock).toHaveBeenCalledWith('console-panel-position', 'right');
     });
+
+    test('without saving updates position but keeps the stored choice', () => {
+      store.setPosition('bottom', false);
+      expect(store.position).toBe('bottom');
+      expect(setItemMock).not.toHaveBeenCalledWith('console-panel-position', 'bottom');
+    });
   });
 
   describe('setHeight', () => {

@@ -174,9 +174,7 @@ export const ConsolePanel = observer(() => {
   }, []);
 
   const changePosition = (pos: 'bottom' | 'right', isWithSave = true) => {
-    if (isWithSave) {
-      store.setPosition(pos);
-    }
+    store.setPosition(pos, isWithSave);
   };
 
   useEffect(() => {
