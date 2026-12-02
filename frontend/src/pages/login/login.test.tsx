@@ -231,11 +231,6 @@ describe('LoginPage', () => {
     expect(screen.getByText('login.buttons.forgot-password')).toBeDefined();
   });
 
-  test('renders documentation link', () => {
-    render(<LoginPage />);
-    expect(screen.getByText('login.labels.documentation')).toBeDefined();
-  });
-
   test('renders language selector', () => {
     render(<LoginPage />);
     expect(screen.getByText('English')).toBeDefined();

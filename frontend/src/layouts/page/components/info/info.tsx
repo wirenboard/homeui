@@ -5,7 +5,7 @@ import { Popup } from '@/components/popup';
 import './styles.css';
 
 export const Info = ({ link }: { link?: string }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -19,12 +19,20 @@ export const Info = ({ link }: { link?: string }) => {
             </a>
           )}
 
-          <a href={`https://wirenboard.com/wiki/Documentation/${i18n.language}`} className="info-link" target="_blank">
-            {t('page.labels.documentation')}
+          <a href="mailto:support@oni-system.com" className="info-link">
+            support@oni-system.com
           </a>
 
-          <a href="https://support.wirenboard.com" className="info-link" target="_blank">
-            {t('page.labels.support')}
+          <a href="https://oni-system.com/podderzhka/" className="info-link" target="_blank">
+            https://oni-system.com/podderzhka/
+          </a>
+
+          <a href="tel:+74955027981" className="info-link">
+            +7 (495) 502-79-81
+          </a>
+
+          <a href="tel:88002224205" className="info-link">
+            8-800-222-42-05
           </a>
         </div>
       }

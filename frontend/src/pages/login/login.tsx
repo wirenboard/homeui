@@ -148,14 +148,6 @@ const LoginPage = observer(() => {
       </fieldset>
 
       <nav className="login-links">
-        <a
-          className="login-link"
-          href={documentation[i18n.language]?.main}
-          target="_blank"
-        >
-          {t('login.labels.documentation')}
-        </a>
-
         <label htmlFor="language" className="login-languageWrapper">
           <LocaleIcon className="login-languageIcon" />
           <Dropdown
