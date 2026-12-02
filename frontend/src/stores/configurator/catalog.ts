@@ -52,7 +52,7 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
   { id: 'leak_sensor', category: 'sensors', roles: [['leak', true], ['battery', false]] },
   { id: 'contact_sensor', category: 'sensors', roles: [['contact', true], ['battery', false]] },
   { id: 'motion_sensor', category: 'sensors', roles: [['motion', true], ['battery', false]] },
-  { id: 'occupancy_sensor', category: 'sensors', roles: [['occupancy', true], ['battery', false]] },
+  { id: 'occupancy_sensor', category: 'sensors', roles: [['occupancy', true], ['battery', false]], hidden: true },
   { id: 'smoke_sensor', category: 'sensors', roles: [['smoke', true], ['battery', false]], hidden: true },
   { id: 'number_sensor', category: 'sensors', roles: [['number', true], ['battery', false]], hidden: true },
   { id: 'power_sensor', category: 'energy', roles: [['power', true]], hidden: true },
