@@ -48,7 +48,7 @@ const ConfiguratorPage = observer(() => {
   const [isPanelShown, setIsPanelShown] = useState(false);
   const [isClearOpened, setIsClearOpened] = useState(false);
   const [query, setQuery] = useState('');
-  const [removed, setRemoved] = useState<{ name: string; remove: () => void } | null>(null);
+  const [removed, setRemoved] = useState<Device | null>(null);
   const [confirmOverwrite, isOverwriteOpened, handleOverwrite, handleOverwriteClose] = useConfirm<any>();
   const { isDirty, isSaving, isLoading, backendState, isOverview, isConfigLoadFailed } = configuratorStore;
   const selected = isOverview ? undefined : configuratorStore.selected;
@@ -186,9 +186,19 @@ const ConfiguratorPage = observer(() => {
     />
   );
 
+  const searchBar = (
+    <SearchBar
+      value={query}
+      placeholder={t('configurator.labels.search')}
+      ariaLabel={t('configurator.labels.search')}
+      onChange={setQuery}
+    />
+  );
+
   return (
     <PageLayout
       title={t('configurator.title')}
+      titleArea={isMobile && !isPanelMode ? searchBar : undefined}
       hasRights={authStore.hasRights(UserRole.Operator)}
       isLoading={isLoading}
       errors={loadError ? [{ variant: 'danger', text: loadError, onClose: () => setLoadError(null) }] : []}
@@ -219,12 +229,7 @@ const ConfiguratorPage = observer(() => {
             className="configurator-fileInput"
             onChange={selectFile}
           />
-          <SearchBar
-            value={query}
-            placeholder={t('configurator.labels.search')}
-            ariaLabel={t('configurator.labels.search')}
-            onChange={setQuery}
-          />
+          {!isMobile && searchBar}
           <ConfigFileMenu
             size={buttonSize}
             exportTitle={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
@@ -257,7 +262,12 @@ const ConfiguratorPage = observer(() => {
 
       <div ref={layoutRef} className="configurator-layout">
         {!isPanelMode && (
-          <DeviceList query={query} onSelect={() => setIsPanelShown(true)} />
+          <DeviceList
+            query={query}
+            onOverview={isSingleColumn ? undefined : configuratorStore.showOverview}
+            onRemove={setRemoved}
+            onSelect={() => setIsPanelShown(true)}
+          />
         )}
 
         {(!isSingleColumn || isPanelMode || !hasDevices) && (
@@ -266,8 +276,6 @@ const ConfiguratorPage = observer(() => {
               <DevicePanel
                 key={selected.id}
                 item={selected}
-                onOverview={isSingleColumn ? undefined : configuratorStore.showOverview}
-                onRemove={(name) => setRemoved({ name, remove: () => configuratorStore.removeDevice(selected.id) })}
                 onAddRows={() => openAdd(null, selected)}
               />
             ) : hasDevices ? (
@@ -313,14 +321,14 @@ const ConfiguratorPage = observer(() => {
         acceptLabel={t('configurator.buttons.remove')}
         closeCallback={() => setRemoved(null)}
         confirmCallback={() => {
-          removed.remove();
+          configuratorStore.removeDevice(removed.id);
           setRemoved(null);
           setIsPanelShown(false);
         }}
       >
         <Trans
           i18nKey="configurator.labels.remove-prompt"
-          values={{ name: removed?.name }}
+          values={{ name: removed?.name || t('configurator.labels.new-device') }}
           components={[<b key="device-name" />]}
           shouldUnescape
         />

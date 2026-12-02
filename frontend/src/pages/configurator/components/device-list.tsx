@@ -13,7 +13,11 @@ import { configuratorStore, stable, zoneNameError, type Device, type Zone } from
 import type { DeviceListProps } from '../types';
 import { hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 
-export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) => {
+const OVERVIEW_ID = 'overview';
+
+export const DeviceList = observer(({
+  query = '', onOverview, onRemove, onSelect,
+}: DeviceListProps) => {
   const { t } = useTranslation();
   const [renamed, setRenamed] = useState<Zone | null>(null);
   const { devices, zones, selection, savedModel, isOverview } = configuratorStore;
@@ -51,13 +55,18 @@ export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) =
             <Tag variant="warn">{t('configurator.labels.name-duplicate')}</Tag>
           )}
           {tag && <Tag variant="gray">{tag}</Tag>}
+          {onRemove && rowAction(
+            t('configurator.buttons.remove-device', { ...UNESCAPED, name: device.name }),
+            <TrashIcon />,
+            () => onRemove(device),
+          )}
         </span>
       ),
     };
   };
 
   // Значок действия внутри строки дерева: сама строка — button, поэтому span, как у сворачивания в Tree.
-  const zoneAction = (label: string, icon: ReactElement, action: () => void) => {
+  const rowAction = (label: string, icon: ReactElement, action: () => void) => {
     const run = (ev: MouseEvent | KeyboardEvent) => {
       ev.stopPropagation();
       ev.preventDefault();
@@ -67,7 +76,7 @@ export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) =
       <span
         role="button"
         tabIndex={0}
-        className="configurator-zoneAction"
+        className="configurator-rowAction"
         aria-label={label}
         title={label}
         onClick={run}
@@ -87,12 +96,12 @@ export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) =
     return (
       <span className="configurator-treeGroup">
         <span>{name || t('configurator.labels.no-group')}</span>
-        {!!id && zoneAction(
+        {!!id && rowAction(
           t('configurator.buttons.rename-zone', { ...UNESCAPED, name }),
           <EditSquareIcon />,
           () => setRenamed({ id, name }),
         )}
-        {!!id && !configuratorStore.isZoneUsed(id) && zoneAction(
+        {!!id && !configuratorStore.isZoneUsed(id) && rowAction(
           t('configurator.buttons.remove-zone', { ...UNESCAPED, name }),
           <TrashIcon />,
           () => configuratorStore.removeZone(id),
@@ -109,16 +118,22 @@ export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) =
       children: shown.filter((device) => device.zoneId === group).map(item),
     }))
     : shown.map(item);
+  const overview: TreeItem[] = onOverview && devices.length ? [{
+    id: OVERVIEW_ID,
+    label: <span className="configurator-treeOverview">{t('configurator.labels.all-devices')}</span>,
+  }] : [];
 
   return (
     <section className="configurator-list" aria-label={t('configurator.labels.devices')}>
       {!!tree.length && (
         <div className="configurator-tree">
           <Tree
-            data={tree}
-            activeId={isOverview ? '' : selection?.id ?? ''}
+            data={[...overview, ...tree]}
+            activeId={isOverview ? OVERVIEW_ID : selection?.id ?? ''}
             onItemClick={({ id }) => {
-              if (devices.some((device) => device.id === id)) {
+              if (id === OVERVIEW_ID) {
+                onOverview();
+              } else if (devices.some((device) => device.id === id)) {
                 configuratorStore.select({ id });
                 onSelect();
               }

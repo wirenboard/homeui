@@ -9,7 +9,6 @@ import PlusIcon from '@/assets/icons/plus.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
@@ -32,7 +31,7 @@ import { UnitField } from './unit-field';
 import { ZoneField } from './zone-field';
 
 export const DevicePanel = observer(({
-  item, onOverview, onRemove, onAddRows,
+  item, onAddRows,
 }: DevicePanelProps) => {
   const { t } = useTranslation();
   const devices = listDevices(true);
@@ -89,30 +88,7 @@ export const DevicePanel = observer(({
   };
 
   return (
-    <Card
-      heading={t('configurator.labels.device-settings')}
-      indicator={(
-        <div className="configurator-listActions">
-          {onOverview && (
-            <Button
-              size="small"
-              variant="secondary"
-              label={t('configurator.buttons.to-overview')}
-              onClick={onOverview}
-            />
-          )}
-          <Button
-            size="small"
-            variant="danger"
-            icon={<TrashIcon />}
-            label={t('configurator.buttons.remove')}
-            aria-label={t('configurator.buttons.remove-device')}
-            aria-haspopup="dialog"
-            onClick={() => onRemove(item.name || t('configurator.labels.new-device'))}
-          />
-        </div>
-      )}
-    >
+    <div className="configurator-panel">
       <div className="configurator-fields">
         <StringField
           title={t('configurator.labels.device-name')}
@@ -262,6 +238,6 @@ export const DevicePanel = observer(({
           })}
         </ul>
       </section>
-    </Card>
+    </div>
   );
 });

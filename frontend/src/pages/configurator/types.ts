@@ -37,14 +37,14 @@ export interface ConfigFileMenuProps {
 
 export interface DeviceListProps {
   query?: string;
+  // без него пункта «Все устройства» нет
+  onOverview?: () => void;
+  onRemove?: (_device: Device) => void;
   onSelect: () => void;
 }
 
 export interface DevicePanelProps {
   item: Device;
-  // без него кнопки «К обзору» нет
-  onOverview?: () => void;
-  onRemove: (_name: string) => void;
   onAddRows: () => void;
 }
 

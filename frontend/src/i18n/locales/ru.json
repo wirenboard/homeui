@@ -1292,6 +1292,7 @@
    "configurator": {
       "title": "Конфигуратор устройств",
       "labels": {
+         "all-devices": "Все устройства",
          "zone-name-empty": "Задайте имя зоны",
          "zone-name-taken": "Зона с таким именем уже есть",
          "rename-zone-title": "Переименование зоны",
@@ -1349,7 +1350,6 @@
          "toggle-device": "Свернуть или развернуть «{{title}}»",
          "wb-search": "Поиск по названию или id устройства",
          "wb-name": "Имя устройства «{{label}}»",
-         "device-settings": "Настройки устройства",
          "device-name": "Имя устройства",
          "channel-name-hint": "Можно задать имя части",
          "new-device": "Новое устройство",
@@ -1421,7 +1421,6 @@
          "save": "Сохранить",
          "discard": "Отменить изменения",
          "to-list": "К списку устройств",
-         "to-overview": "К обзору",
          "create-devices": "Создать",
          "create-devices_one": "Создать {{count}} устройство",
          "create-devices_few": "Создать {{count}} устройства",
@@ -1429,7 +1428,7 @@
          "compose": "Собрать из каналов разных устройств",
          "channels": "Каналы",
          "to-controller-devices": "К устройствам контроллера",
-         "remove-device": "Убрать устройство",
+         "remove-device": "Убрать устройство «{{name}}»",
          "remove-channel": "Убрать часть «{{name}}»",
          "clear-all": "Удалить все устройства",
          "overwrite": "Перезаписать",

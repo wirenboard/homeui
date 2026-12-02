@@ -421,7 +421,8 @@
     background: var(--border-color);
 }
 
-.configurator-list {
+.configurator-list,
+.configurator-panel {
     width: 100%;
     margin-bottom: var(--content-gap);
     padding: var(--card-body-padding);
@@ -432,11 +433,28 @@
     box-shadow: var(--container-box-shadow);
 }
 
+.configurator-treeDevice .configurator-rowAction {
+    margin-left: auto;
+    visibility: hidden;
+}
+
+.tree-item:hover > .tree-itemButton .configurator-rowAction,
+.tree-itemActive > .tree-itemButton .configurator-rowAction,
+.configurator-treeDevice:focus-within .configurator-rowAction {
+    visibility: visible;
+}
+
+@media (hover: none) {
+    .configurator-treeDevice .configurator-rowAction {
+        visibility: visible;
+    }
+}
+
 .configurator-treeDevice .configurator-listTitle {
     font-weight: 400;
 }
 
-.configurator-zoneAction {
+.configurator-rowAction {
     display: inline-flex;
     padding: 4px;
     border-radius: 12px;
