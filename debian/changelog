@@ -1,3 +1,12 @@
+wb-mqtt-homeui (2.295.1) stable; urgency=medium
+
+  * Fix the console panel docked on the right not moving to the bottom on narrow
+    screens and not returning to the right when the window is widened again
+  * Fix an empty strip between the page content and the console panel docked
+    at the bottom on mobile screens
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Wed, 02 Dec 2026 11:10:23 +0500
+
 wb-mqtt-homeui (2.295.0) stable; urgency=medium
 
   * Device manager: add moving a device, or several devices at once, from one port to another
