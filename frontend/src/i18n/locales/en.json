@@ -1263,6 +1263,8 @@
    "configurator": {
       "title": "Device configurator",
       "labels": {
+         "discard-title": "Discard the changes?",
+         "discard-prompt": "All unsaved changes on the page will be lost and cannot be restored.",
          "all-devices": "All devices",
          "zone-name-empty": "Name the zone",
          "zone-name-taken": "A zone with this name already exists",
@@ -1274,8 +1276,6 @@
          "first-title": "Build devices for smart home apps",
          "first-text": "Press \"Add\" and choose a way: create a device of the needed type and bind channels to it, check channels of controller devices, or take a whole WB device, for example WB-MSW or WB-MR6C. Then set the names and press \"Save\".",
          "channels-none": "No parts",
-         "new": "New",
-         "changed": "Changed",
          "not-found": "Not found",
          "mixed-text": "Parts of this device had different app settings. On save, all parts get the switches below.",
          "show-in-apps": "Show in apps",
@@ -1372,6 +1372,7 @@
          "unit-placeholder": "Choose or type"
       },
       "buttons": {
+         "keep-editing": "Keep editing",
          "add-empty": "Device by type",
          "add-from-controller": "From controller devices",
          "config-file": "Config: import, export, clear",

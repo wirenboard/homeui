@@ -1,15 +1,17 @@
+import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
+import WarnIcon from '@/assets/icons/warn.svg';
 import { Button } from '@/components/button';
 import { Confirm } from '@/components/confirm';
 import { FormField } from '@/components/form/form-field';
 import { Input } from '@/components/input';
-import { Tag } from '@/components/tag';
+import { Tooltip } from '@/components/tooltip';
 import { Tree, type TreeItem } from '@/components/tree';
-import { configuratorStore, stable, zoneNameError, type Device, type Zone } from '@/stores/configurator';
+import { configuratorStore, zoneNameError, type Device, type Zone } from '@/stores/configurator';
 import type { DeviceListProps } from '../types';
 import { hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 
@@ -20,8 +22,7 @@ export const DeviceList = observer(({
 }: DeviceListProps) => {
   const { t } = useTranslation();
   const [renamed, setRenamed] = useState<Zone | null>(null);
-  const { devices, zones, selection, savedModel, isOverview } = configuratorStore;
-  const saved = new Map(savedModel.devices.map((device) => [device.id, stable(device)]));
+  const { devices, zones, selection, isOverview } = configuratorStore;
   const shown = devices.filter((device) => matchesQuery(device, query));
 
   // Без поиска видны и пустые зоны, иначе их не переименовать и не удалить.
@@ -32,15 +33,13 @@ export const DeviceList = observer(({
     || configuratorStore.zoneName(a).localeCompare(configuratorStore.zoneName(b)));
   const renameError = renamed && zoneNameError(zones, renamed.id, renamed.name);
 
-  const mark = (device: Device) => {
-    if (!saved.has(device.id)) {
-      return t('configurator.labels.new');
-    }
-    return saved.get(device.id) !== stable(device) ? t('configurator.labels.changed') : null;
-  };
-
   const item = (device: Device): TreeItem => {
-    const tag = mark(device);
+    const isIncomplete = !!incompleteChannels([device]).length;
+    const problems = [
+      isIncomplete && t('configurator.labels.incomplete'),
+      hasLostBinding(device) && t('configurator.labels.not-found'),
+      configuratorStore.nameConflicts.has(device.id) && t('configurator.labels.name-duplicate'),
+    ].filter(Boolean).join(', ');
     return {
       id: device.id,
       label: (
@@ -49,12 +48,16 @@ export const DeviceList = observer(({
             <span className="configurator-listTitle">{device.name || t('configurator.labels.new-device')}</span>
             {!device.rows.length && <span>{t('configurator.labels.channels-none')}</span>}
           </span>
-          {!!incompleteChannels([device]).length && <Tag variant="danger">{t('configurator.labels.incomplete')}</Tag>}
-          {hasLostBinding(device) && <Tag variant="warn">{t('configurator.labels.not-found')}</Tag>}
-          {configuratorStore.nameConflicts.has(device.id) && (
-            <Tag variant="warn">{t('configurator.labels.name-duplicate')}</Tag>
+          {!!problems && (
+            <Tooltip text={problems}>
+              <WarnIcon
+                className={classNames('configurator-warnIcon', { 'configurator-warnIconDanger': isIncomplete })}
+                role="img"
+                aria-hidden={false}
+                aria-label={problems}
+              />
+            </Tooltip>
           )}
-          {tag && <Tag variant="gray">{tag}</Tag>}
           {onRemove && rowAction(
             t('configurator.buttons.remove-device', { ...UNESCAPED, name: device.name }),
             <TrashIcon />,

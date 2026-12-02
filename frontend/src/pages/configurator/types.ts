@@ -25,6 +25,11 @@ export interface AddMenuProps {
   onAddFromController: () => void;
 }
 
+export interface DiscardButtonProps {
+  size: 'small' | 'default';
+  onDiscard: () => void;
+}
+
 export interface ConfigFileMenuProps {
   size: 'small' | 'default';
   exportTitle?: string;

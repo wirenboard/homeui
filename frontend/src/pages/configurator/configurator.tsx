@@ -21,6 +21,7 @@ import { ConfigFileMenu } from './components/config-file-menu';
 import { DeviceList } from './components/device-list';
 import { DevicePanel } from './components/device-panel';
 import { DevicesDialog } from './components/devices-dialog';
+import { DiscardButton } from './components/discard-button';
 import { NewDevicesAlert } from './components/new-devices-alert';
 import { Overview } from './components/overview';
 import type { ImportFile, IncompleteChannel, PageStatus } from './types';
@@ -214,14 +215,6 @@ const ConfiguratorPage = observer(() => {
         </div>
       ) : (
         <div className="configurator-headerActions">
-          {isDirty && (
-            <Button
-              size={buttonSize}
-              variant="secondary"
-              label={t('configurator.buttons.discard')}
-              onClick={configuratorStore.revert}
-            />
-          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -240,6 +233,7 @@ const ConfiguratorPage = observer(() => {
             onClear={() => setIsClearOpened(true)}
           />
           <AddMenu onAddEmpty={() => openAdd(null, null, true)} onAddFromController={openDevices} />
+          {isDirty && <DiscardButton size={buttonSize} onDiscard={configuratorStore.revert} />}
           {saveButton}
         </div>
       )}

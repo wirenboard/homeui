@@ -433,6 +433,21 @@
     box-shadow: var(--container-box-shadow);
 }
 
+.configurator-warnIcon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--warn-color);
+}
+
+.configurator-warnIconDanger {
+    color: var(--danger-color);
+}
+
+.tree-itemActive .configurator-warnIcon {
+    color: inherit;
+}
+
 .configurator-treeDevice .configurator-rowAction {
     margin-left: auto;
     visibility: hidden;

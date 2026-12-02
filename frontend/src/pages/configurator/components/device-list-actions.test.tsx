@@ -38,4 +38,14 @@ describe('DeviceList actions', () => {
     expect(onRemove).toHaveBeenCalledWith(lamp);
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  it('marks a problem with a warning icon that names it, and nothing for a device that is only changed', () => {
+    runInAction(() => {
+      configuratorStore.devices = [lamp, { ...lamp, id: 'd1' }, { ...lamp, id: 'd2', name: 'Бра' }];
+    });
+    render(<DeviceList onSelect={vi.fn()} />);
+
+    expect(screen.getAllByRole('img', { name: 'configurator.labels.name-duplicate' })).toHaveLength(2);
+    expect(screen.getAllByRole('img')).toHaveLength(2);
+  });
 });
