@@ -9,7 +9,7 @@ import { cleanup, render, screen } from '@/test/render';
 import MatterPage from './matter';
 
 const { uiMock } = vi.hoisted(() => ({
-  uiMock: { modules: ['matter'], menuItems: [{ id: 'integrations' }] },
+  uiMock: { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] },
 }));
 
 vi.mock('@/stores/ui', () => ({ uiStore: uiMock }));
@@ -67,7 +67,7 @@ describe('MatterPage, fabrics and the way to add one in one card', () => {
   beforeEach(() => {
     vi.mocked(authStore.hasRights).mockReturnValue(true);
     vi.mocked(getMatterStatus).mockReset();
-    uiMock.modules = ['matter'];
+    uiMock.modules = ['matter-bridge'];
     uiMock.menuItems = [{ id: 'integrations' }];
     runInAction(() => {
       matterStore.status = null;

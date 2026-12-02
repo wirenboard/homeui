@@ -9,7 +9,7 @@ import { cleanup, render, screen, fireEvent, waitFor } from '@/test/render';
 import MatterPage from './matter';
 
 const { uiMock } = vi.hoisted(() => ({
-  uiMock: { modules: ['matter'], menuItems: [{ id: 'integrations' }] },
+  uiMock: { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] },
 }));
 
 vi.mock('@/stores/ui', () => ({ uiStore: uiMock }));
@@ -55,7 +55,7 @@ describe('MatterPage, the pairing window', () => {
     vi.mocked(closeMatterWindow).mockResolvedValue({ ok: true, closes_at: null });
     vi.mocked(changeMatterCode).mockReset();
     vi.mocked(changeMatterCode).mockResolvedValue({ ok: true, closes_at: null });
-    uiMock.modules = ['matter'];
+    uiMock.modules = ['matter-bridge'];
     uiMock.menuItems = [{ id: 'integrations' }];
     runInAction(() => {
       matterStore.status = null;

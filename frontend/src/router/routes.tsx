@@ -91,7 +91,7 @@ export const routes: RouteObject[] = [
             element: <AlicePage />,
           },
           {
-            path: 'matter',
+            path: 'matter-bridge',
             element: <MatterPage />,
           },
         ],

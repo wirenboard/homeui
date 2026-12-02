@@ -32,7 +32,7 @@ const ADVISED: Record<string, (_fabric: MatterFabric) => Promise<boolean>> = {
 // The menu entry is shipped by wb-mqtt-matter-bridge itself, so its id in the custom
 // menu is the only sign the frontend has that the service is installed. The route exists
 // in any case, and without this check the page would ask a service that is not there.
-const MODULE_ID = 'matter';
+const MODULE_ID = 'matter-bridge';
 
 // No device config at all: the bridge is off the network until the configurator saves one.
 const CONFIG_MISSING = 'config_missing';

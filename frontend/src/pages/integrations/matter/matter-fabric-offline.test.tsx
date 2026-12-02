@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen } from '@/test/render';
 import MatterPage from './matter';
 
 const { uiMock } = vi.hoisted(() => ({
-  uiMock: { modules: ['matter'], menuItems: [{ id: 'integrations' }] },
+  uiMock: { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] },
 }));
 
 vi.mock('@/stores/ui', () => ({ uiStore: uiMock }));

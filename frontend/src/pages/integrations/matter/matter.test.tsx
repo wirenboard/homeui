@@ -9,7 +9,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import MatterPage from './matter';
 
 const { uiMock, navigateMock } = vi.hoisted(() => ({
-  uiMock: { modules: ['matter'], menuItems: [{ id: 'integrations' }] },
+  uiMock: { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] },
   navigateMock: vi.fn(),
 }));
 
@@ -119,7 +119,7 @@ describe('MatterPage', () => {
     vi.mocked(unpairFabric).mockReset();
     vi.mocked(unpairFabric).mockResolvedValue(undefined as any);
     vi.mocked(getMatterStatus).mockResolvedValue(NOT_PAIRED as any);
-    uiMock.modules = ['matter'];
+    uiMock.modules = ['matter-bridge'];
     uiMock.menuItems = [{ id: 'integrations' }];
     runInAction(() => {
       matterStore.status = null;
