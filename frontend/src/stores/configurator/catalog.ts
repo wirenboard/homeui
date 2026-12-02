@@ -43,7 +43,7 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
     roles: [['on_off', true], ['brightness', false], ['color_temperature', false], ['color', false]],
   },
   { id: 'cover', category: 'control', roles: [['position', true], ['on_off', false]] },
-  { id: 'number_setting', category: 'control', roles: [['setting', true]] },
+  { id: 'number_setting', category: 'control', roles: [['setting', true]], hidden: true },
   { id: 'button', category: 'control', roles: [['press', true], ['battery', false]] },
   { id: 'temperature_sensor', category: 'sensors', roles: [['temperature', true], ['battery', false]] },
   { id: 'humidity_sensor', category: 'sensors', roles: [['humidity', true], ['battery', false]] },
@@ -53,10 +53,10 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
   { id: 'contact_sensor', category: 'sensors', roles: [['contact', true], ['battery', false]] },
   { id: 'motion_sensor', category: 'sensors', roles: [['motion', true], ['battery', false]] },
   { id: 'occupancy_sensor', category: 'sensors', roles: [['occupancy', true], ['battery', false]] },
-  { id: 'smoke_sensor', category: 'sensors', roles: [['smoke', true], ['battery', false]] },
-  { id: 'number_sensor', category: 'sensors', roles: [['number', true], ['battery', false]] },
-  { id: 'power_sensor', category: 'energy', roles: [['power', true]] },
-  { id: 'energy_meter', category: 'energy', roles: [['energy', true]] },
+  { id: 'smoke_sensor', category: 'sensors', roles: [['smoke', true], ['battery', false]], hidden: true },
+  { id: 'number_sensor', category: 'sensors', roles: [['number', true], ['battery', false]], hidden: true },
+  { id: 'power_sensor', category: 'energy', roles: [['power', true]], hidden: true },
+  { id: 'energy_meter', category: 'energy', roles: [['energy', true]], hidden: true },
 ];
 
 export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {

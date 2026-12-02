@@ -35,6 +35,8 @@ export interface DeviceTypeDef {
   category: TypeCategory;
   // [роль, обязательна]
   roles: [RoleId, boolean][];
+  // не предлагать при добавлении устройства
+  hidden?: boolean;
 }
 
 export type ChannelClass =
