@@ -24,7 +24,7 @@ import { devicesStore, type Cell } from '@/stores/devices';
 import type { DevicePanelProps } from '../types';
 import {
   classifyCell, defaultName, deviceControls, listDevices, liveControls, roleLabel,
-  TYPE_ICONS, typeName, UNESCAPED,
+  typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
 import { TypeChoice } from './type-choice';
@@ -137,7 +137,6 @@ export const DevicePanel = observer(({
         <div className="configurator-sectionHead">
           <h3 className="configurator-sectionTitle">
             {t('configurator.labels.channels')}
-            {!!item.rows.length && ` (${item.rows.length})`}
           </h3>
           <div className="configurator-listActions">
             {item.rows.length > 1 && (
@@ -160,8 +159,7 @@ export const DevicePanel = observer(({
         </div>
         {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.channels-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
-          {item.rows.map((row, index) => {
-            const TypeIcon = TYPE_ICONS[row.type];
+          {item.rows.map((row) => {
             const roles = findType(row.type).roles
               .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role));
             const isCollapsed = collapsed.includes(rowKey(row));
@@ -185,8 +183,6 @@ export const DevicePanel = observer(({
                     >
                       {isCollapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
                     </button>
-                    <span className="configurator-cardNumber">{index + 1}</span>
-                    <TypeIcon className="configurator-typeIcon" aria-label={typeName(row.type)} />
                     {editedName === rowKey(row) ? (
                       <Input
                         className="configurator-channelName"

@@ -553,15 +553,6 @@
     border-bottom: 1px solid var(--light-gray-color);
 }
 
-.configurator-cardNumber {
-    min-width: 24px;
-    padding: 0 6px;
-    border: 1px solid var(--light-gray-color);
-    border-radius: 12px;
-    text-align: center;
-    background: var(--container-background);
-}
-
 .configurator-cardBody {
     margin-top: 0;
     padding: 12px;
