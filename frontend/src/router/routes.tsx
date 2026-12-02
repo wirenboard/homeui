@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router-dom';
 import { DefaultLayout } from '@/layouts/default';
+import { MATTER_MODULE_ID } from '@/pages/integrations/matter/module-id';
 import { legacyParamRedirects, legacyStaticRedirects } from './legacy-redirects';
 import { authGuard, homeRedirect } from './middlewares';
 
@@ -91,7 +92,7 @@ export const routes: RouteObject[] = [
             element: <AlicePage />,
           },
           {
-            path: 'matter-bridge',
+            path: MATTER_MODULE_ID,
             element: <MatterPage />,
           },
         ],

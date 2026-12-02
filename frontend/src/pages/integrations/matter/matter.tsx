@@ -17,6 +17,7 @@ import { FabricsCard } from './components/fabrics-card';
 import { PairingWindow } from './components/pairing-window';
 import { ProblemLines } from './components/problem-lines';
 import { SettingsCard } from './components/settings-card';
+import { MATTER_MODULE_ID } from './module-id';
 import { type AskedAdvice, FabricMenuAction } from './types';
 import {
   configuratorSelection, fabricDisplayLabel, said, timeLeft,
@@ -28,11 +29,6 @@ import './styles.css';
 const ADVISED: Record<string, (_fabric: MatterFabric) => Promise<boolean>> = {
   [MatterAdviceActionKind.Reconnect]: (fabric) => matterStore.reconnect(fabric.index),
 };
-
-// The menu entry is shipped by wb-mqtt-matter-bridge itself, so its id in the custom
-// menu is the only sign the frontend has that the service is installed. The route exists
-// in any case, and without this check the page would ask a service that is not there.
-const MODULE_ID = 'matter-bridge';
 
 // No device config at all: the bridge is off the network until the configurator saves one.
 const CONFIG_MISSING = 'config_missing';
@@ -68,7 +64,8 @@ const MatterPage = observer(() => {
   // buildMenu fills menuItems and modules in one go, so an empty menu means /ui/menu has
   // not answered yet: the module is not missing, it is still unknown.
   const isMenuLoaded = uiStore.menuItems.length > 0;
-  const isInstalled = uiStore.modules.includes(MODULE_ID);
+  // The route exists in any case; without this check the page would ask a service that is not there.
+  const isInstalled = uiStore.modules.includes(MATTER_MODULE_ID);
   const isAdmin = authStore.hasRights(UserRole.Admin);
   const { status, isLoading, isUnreachable } = matterStore;
   // The fabric whose "unpair" button was pressed, and so the one the dialog talks about.
