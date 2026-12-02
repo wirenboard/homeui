@@ -61,11 +61,13 @@ function getIpForHttpsDomainName(hostname: string, deviceIp: string): string | n
   return isIp(deviceIp) ? deviceIp : null;
 }
 
+const REQUEST_TIMEOUT_MS = 5000;
+
 const requestHttpsCert = async () =>
   request.post<undefined>('/api/https/request_cert');
 
 export const getDeviceInfo = async () =>
-  request.get<DeviceInfo>('/device/info').then(({ data }) => data);
+  request.get<DeviceInfo>('/device/info', { timeout: REQUEST_TIMEOUT_MS }).then(({ data }) => data);
 
 async function waitCertificate(): Promise<string> {
   const MAX_WAIT_TIME = 120000; // 2 minutes
@@ -105,7 +107,7 @@ async function hasInvalidCertificate(certStatus: string): Promise<boolean> {
 }
 
 export const isHttpsEnabled = async (): Promise<boolean> => {
-  return request.get<HttpsStatus>('/api/https').then(({ data }) => data.enabled);
+  return request.get<HttpsStatus>('/api/https', { timeout: REQUEST_TIMEOUT_MS }).then(({ data }) => data.enabled);
 };
 
 export const setupHttps = async (enable: boolean) =>
@@ -169,6 +171,7 @@ export async function switchToHttps(deviceInfo: DeviceInfo): Promise<boolean> {
       let response = await fetch(`${httpsUrlOrigin}/device/info`, {
         method: 'GET',
         mode: 'cors',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
       if (response.status === 200) {
         const httpsDeviceInfo = await response.json();
