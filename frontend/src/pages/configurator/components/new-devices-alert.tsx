@@ -2,9 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { CHANNEL_CLASSES, configuratorStore, ROLES, splitKey } from '@/stores/configurator';
-import type { NewDevicesAlertProps } from '../types';
 import { classifyCell, deviceControls, isVirtualDevice, listDevices } from '../utils';
 
 const DISMISSED_KEY = 'configurator-dismissed-devices';
@@ -17,7 +15,7 @@ const readDismissed = (): string[] => {
   }
 };
 
-export const NewDevicesAlert = observer(({ onConfigure }: NewDevicesAlertProps) => {
+export const NewDevicesAlert = observer(() => {
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(readDismissed);
 
@@ -47,16 +45,7 @@ export const NewDevicesAlert = observer(({ onConfigure }: NewDevicesAlertProps) 
 
   return (
     <Alert variant="info" size="small" className="configurator-alert" onClose={dismiss}>
-      <div className="configurator-newDevices">
-        <span>{t('configurator.labels.new-devices-count', { count: devices.length })}</span>
-        <Button
-          size="small"
-          variant="secondary"
-          label={t('configurator.buttons.configure')}
-          aria-haspopup="dialog"
-          onClick={onConfigure}
-        />
-      </div>
+      {t('configurator.labels.new-devices-count', { count: devices.length })}
     </Alert>
   );
 });

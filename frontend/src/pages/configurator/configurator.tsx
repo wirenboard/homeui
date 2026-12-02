@@ -7,7 +7,6 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Confirm, useConfirm } from '@/components/confirm';
-import { Tag } from '@/components/tag';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
@@ -202,10 +201,6 @@ const ConfiguratorPage = observer(() => {
         </div>
       ) : (
         <div className="configurator-headerActions">
-          <Tag variant={isDirty || hasNameConflicts ? 'warn' : 'gray'} role="status">
-            {hasNameConflicts && t('configurator.labels.names-duplicate')}
-            {!hasNameConflicts && (isDirty ? t('configurator.labels.dirty') : t('configurator.labels.clean'))}
-          </Tag>
           {isDirty && (
             <Button
               size={buttonSize}
@@ -233,7 +228,6 @@ const ConfiguratorPage = observer(() => {
       )}
       stickyHeader
     >
-      {!isPanelMode && <p className="configurator-subtitle">{t('configurator.labels.subtitle')}</p>}
       {!isPanelMode && backendState === 'unavailable' && (
         <Alert variant="info" size="small" className="configurator-alert">
           {t('configurator.labels.save-unavailable')}
@@ -247,7 +241,7 @@ const ConfiguratorPage = observer(() => {
         </div>
       )}
 
-      {!isPanelMode && <NewDevicesAlert onConfigure={openDevices} />}
+      {!isPanelMode && <NewDevicesAlert />}
 
       <div ref={layoutRef} className="configurator-layout">
         {!isPanelMode && (

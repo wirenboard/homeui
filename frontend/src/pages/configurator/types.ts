@@ -146,10 +146,6 @@ export interface ZoneFieldProps {
   onChange: (_group: string) => void;
 }
 
-export interface NewDevicesAlertProps {
-  onConfigure: () => void;
-}
-
 export interface IncompleteChannel {
   device: Device;
   name: string;

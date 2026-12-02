@@ -1266,7 +1266,6 @@
          "zone-name-empty": "Name the zone",
          "zone-name-taken": "A zone with this name already exists",
          "rename-zone-title": "Rename zone",
-         "subtitle": "Devices that smart home apps will see",
          "devices": "Devices",
          "search": "Search by name, part or zone",
          "nothing-found": "Nothing found",
@@ -1353,8 +1352,6 @@
          "no-controller-devices": "There are no devices on the controller to add.",
          "selected-count": "Channels selected: {{count}}",
          "empty-hint": "Choose the device type. Channels are bound to it afterwards, they can come from different controller devices.",
-         "dirty": "Not saved",
-         "clean": "All saved",
          "saved": "Saved. Devices in config: {{count}}",
          "saved-drafts": "Saved. Devices in config: {{count}}, incomplete and not saved: {{drafts}}",
          "conflict-title": "Config on the controller changed",
@@ -1406,8 +1403,7 @@
          "overwrite": "Overwrite",
          "remove": "Remove",
          "import": "Import",
-         "export": "Export",
-         "configure": "Set up"
+         "export": "Export"
       },
       "errors": {
          "load": "Failed to load the config: {{error}}",
