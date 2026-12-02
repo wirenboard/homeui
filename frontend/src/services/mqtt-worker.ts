@@ -140,6 +140,11 @@ ctx.onmessage = (e: MessageEvent) => {
       break;
     }
 
+    case 'forceReconnect': {
+      client?.reconnect();
+      break;
+    }
+
     case 'disconnect': {
       connected = false;
       retainIsDone = false;

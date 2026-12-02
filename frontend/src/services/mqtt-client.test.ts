@@ -16,6 +16,25 @@ vi.stubGlobal('localStorage', (() => {
   };
 })());
 
+// The real DOM only ever registers one listener (the mqttClient singleton is built once), so the
+// stub mirrors that instead of accumulating a listener per re-imported module under test
+let visibilityState: 'visible' | 'hidden' = 'visible';
+let visibilityListener: (() => void) | null = null;
+vi.stubGlobal('document', {
+  get visibilityState() {
+    return visibilityState;
+  },
+  addEventListener: (type: string, listener: () => void) => {
+    if (type === 'visibilitychange') visibilityListener = listener;
+  },
+  removeEventListener: () => {},
+});
+
+function setVisibility(state: 'visible' | 'hidden') {
+  visibilityState = state;
+  visibilityListener?.();
+}
+
 describe('MqttClient', () => {
   let mqttClient: typeof mqttClientType;
   let mockClient: Record<string, ReturnType<typeof vi.fn>>;
@@ -375,6 +394,30 @@ describe('MqttClient', () => {
       expect(mqttConnect).toHaveBeenCalledTimes(2);
       expect(mqttConnect.mock.calls[1][0]).toBe('ws://new-host');
       expect(mqttConnect.mock.calls[1][1]).toMatchObject({ username: 'user', password: 'pass' });
+    });
+  });
+
+  describe('wake reconnect', () => {
+    test('forces a reconnect when the page becomes visible while disconnected', () => {
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      closeHandler();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+
+      expect(mockClient.reconnect).toHaveBeenCalledOnce();
+    });
+
+    test('does not force a reconnect when the connection is still up', () => {
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+
+      expect(mockClient.reconnect).not.toHaveBeenCalled();
     });
   });
 });

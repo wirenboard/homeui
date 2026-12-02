@@ -3,6 +3,9 @@ wb-mqtt-homeui (2.295.2) stable; urgency=medium
   * Fix the UI getting stuck on "Checking the connection" when the automatic HTTPS
     switch silently fails to redirect (notably on iPadOS/iOS Safari with no internet
     access to the device's special HTTPS domain)
+  * Force an immediate MQTT reconnect when the page wakes up still disconnected,
+    instead of waiting out the backoff timer (iPadOS/iOS Safari closes the WebSocket
+    while the screen is off)
 
  -- Victor Vedenin <victor.vedenin@wirenboard.com>  Wed, 02 Dec 2026 15:46:35 +0300
 

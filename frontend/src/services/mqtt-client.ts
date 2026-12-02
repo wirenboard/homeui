@@ -29,6 +29,9 @@ class MqttClient {
     if (localStorage['prefix'] === 'true') {
       this.#globalPrefix = '/client/' + localStorage['user'];
     }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => this.#onVisibilityChange());
+    }
   }
 
   connect(url: string, clientId: string, user?: string, password?: string): void {
@@ -312,6 +315,18 @@ class MqttClient {
     this.#sortedPatterns = [];
     console.warn('Server connection lost');
     this.isConnected();
+  }
+
+  // iOS/iPadOS closes the WebSocket while the screen is off, so a reconnect is often already
+  // overdue by the time the page wakes up (JS is frozen until then, 'close' included). Skip
+  // mqtt.js's own backoff wait and retry right away, rather than a tab merely losing focus.
+  #onVisibilityChange(): void {
+    if (document.visibilityState !== 'visible' || this.#connected) return;
+    if (this.#worker) {
+      this.#worker.postMessage({ type: 'forceReconnect' });
+    } else {
+      this.#client?.reconnect();
+    }
   }
 
   #checkAuth(): void {
