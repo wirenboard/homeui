@@ -15,22 +15,18 @@ describe('NewDevicesAlert', () => {
     localStorage.clear();
   });
 
-  it('reports the controller devices that are not set up and opens the add dialog by the button', () => {
-    const onConfigure = vi.fn();
-    render(<NewDevicesAlert onConfigure={onConfigure} />);
+  it('reports the controller devices that are not set up', () => {
+    render(<NewDevicesAlert />);
 
     expect(screen.getByText('configurator.labels.new-devices-count')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.configure' }));
-
-    expect(onConfigure).toHaveBeenCalledTimes(1);
   });
 
   it('disappears for good after it is closed', () => {
-    const { unmount } = render(<NewDevicesAlert onConfigure={vi.fn()} />);
+    const { unmount } = render(<NewDevicesAlert />);
     fireEvent.click(screen.getAllByRole('button').at(-1));
     unmount();
 
-    render(<NewDevicesAlert onConfigure={vi.fn()} />);
+    render(<NewDevicesAlert />);
 
     expect(screen.queryByText('configurator.labels.new-devices-count')).toBeNull();
   });
