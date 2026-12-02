@@ -7,6 +7,7 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Confirm, useConfirm } from '@/components/confirm';
+import { SearchBar } from '@/components/search-bar';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/stores/configurator';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';
+import { AddMenu } from './components/add-menu';
 import { ConfigFileMenu } from './components/config-file-menu';
 import { DeviceList } from './components/device-list';
 import { DevicePanel } from './components/device-panel';
@@ -45,6 +47,7 @@ const ConfiguratorPage = observer(() => {
   const buttonSize = isMobile ? 'small' : 'default';
   const [isPanelShown, setIsPanelShown] = useState(false);
   const [isClearOpened, setIsClearOpened] = useState(false);
+  const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<{ name: string; remove: () => void } | null>(null);
   const [confirmOverwrite, isOverwriteOpened, handleOverwrite, handleOverwriteClose] = useConfirm<any>();
   const { isDirty, isSaving, isLoading, backendState, isOverview, isConfigLoadFailed } = configuratorStore;
@@ -216,13 +219,22 @@ const ConfiguratorPage = observer(() => {
             className="configurator-fileInput"
             onChange={selectFile}
           />
+          <SearchBar
+            value={query}
+            placeholder={t('configurator.labels.search')}
+            ariaLabel={t('configurator.labels.search')}
+            onChange={setQuery}
+          />
           <ConfigFileMenu
             size={buttonSize}
             exportTitle={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
             isExportDisabled={!hasDevices || hasNameConflicts}
+            isClearDisabled={!hasDevices}
             onImport={() => fileInputRef.current?.click()}
             onExport={exportConfig}
+            onClear={() => setIsClearOpened(true)}
           />
+          <AddMenu onAddEmpty={() => openAdd(null, null, true)} onAddFromController={openDevices} />
           {saveButton}
         </div>
       )}
@@ -245,12 +257,7 @@ const ConfiguratorPage = observer(() => {
 
       <div ref={layoutRef} className="configurator-layout">
         {!isPanelMode && (
-          <DeviceList
-            onAdd={openDevices}
-            onAddEmpty={() => openAdd(null, null, true)}
-            onClear={() => setIsClearOpened(true)}
-            onSelect={() => setIsPanelShown(true)}
-          />
+          <DeviceList query={query} onSelect={() => setIsPanelShown(true)} />
         )}
 
         {(!isSingleColumn || isPanelMode || !hasDevices) && (
@@ -265,6 +272,7 @@ const ConfiguratorPage = observer(() => {
               />
             ) : hasDevices ? (
               <Overview
+                query={query}
                 onSelect={(id) => {
                   configuratorStore.select({ id });
                   setIsPanelShown(true);

@@ -71,4 +71,20 @@ describe('Overview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Matter' }));
     expect(names()).toEqual(['Бра', 'Вентилятор', 'Акустика']);
   });
+
+  it('shows only the devices that match the search by name or zone', () => {
+    runInAction(() => {
+      configuratorStore.adapters = [matter];
+      configuratorStore.zones = [{ id: 'Коридор', name: 'Коридор' }];
+      configuratorStore.devices = [
+        { id: 'a', name: 'Розетка', zoneId: '', adapterSettings: { matter: true }, rows: [] },
+        { id: 'b', name: 'Лампа', zoneId: 'Коридор', adapterSettings: { matter: false }, rows: [] },
+      ];
+    });
+    const { rerender } = render(<Overview query="розет" onSelect={vi.fn()} />);
+    expect(rows()).toEqual([expect.stringMatching(/^Розетка/)]);
+
+    rerender(<Overview query=" коридор " onSelect={vi.fn()} />);
+    expect(rows()).toEqual([expect.stringMatching(/^Лампа/)]);
+  });
 });

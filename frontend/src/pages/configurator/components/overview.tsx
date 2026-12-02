@@ -7,9 +7,9 @@ import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/compo
 import { Tag } from '@/components/tag';
 import { configuratorStore, type Adapter, type Device } from '@/stores/configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
-import { adapterLabel, hasLostBinding, isAdapterOn, UNESCAPED } from '../utils';
+import { adapterLabel, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED } from '../utils';
 
-export const Overview = observer(({ onSelect }: OverviewProps) => {
+export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
   const { adapters } = configuratorStore;
 
@@ -60,7 +60,7 @@ export const Overview = observer(({ onSelect }: OverviewProps) => {
     const adapter = adapters.find(({ id }) => `adapter:${id}` === column);
     return adapter ? sign * (rank(a, adapter) - rank(b, adapter)) || a.name.localeCompare(b.name) : 0;
   };
-  const sorted = [...configuratorStore.devices].sort(compare);
+  const sorted = configuratorStore.devices.filter((device) => matchesQuery(device, query)).sort(compare);
 
   const toggle = (next: OverviewColumn) => {
     setDirection(next === column && direction === 'asc' ? 'desc' : 'asc');

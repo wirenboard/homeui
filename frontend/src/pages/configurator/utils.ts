@@ -18,7 +18,8 @@ import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
 import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
-  CHANNEL_CLASSES, classify, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter, type ChannelClass,
+  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter,
+  type ChannelClass,
   type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow,
 } from '@/stores/configurator';
 import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
@@ -149,3 +150,13 @@ export const isAdapterOn = (device: Device, adapter: Adapter) =>
 export const recipeRowName = ({ row, index }: RecipeRow) => (index
   ? t('configurator.labels.recipe-channel', { index })
   : roleLabel(primaryRole(row.type)));
+
+// Подходит ли устройство под поиск: имя, зона, имена частей и их привязки.
+export const matchesQuery = (device: Device, query: string) => {
+  const needle = query.trim().toLowerCase();
+  return !needle || [
+    device.name,
+    configuratorStore.zoneName(device.zoneId),
+    ...device.rows.flatMap((row) => [rowName(device, row), ...Object.values(row.bind)]),
+  ].join(' ').toLowerCase().includes(needle);
+};

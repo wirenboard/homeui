@@ -15,7 +15,7 @@ const show = () => {
     configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }];
     configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: KITCHEN, adapterSettings: {}, rows: [] }];
   });
-  render(<DeviceList onAdd={vi.fn()} onAddEmpty={vi.fn()} onClear={vi.fn()} onSelect={onSelect} />);
+  render(<DeviceList onSelect={onSelect} />);
   return onSelect;
 };
 
@@ -49,9 +49,11 @@ describe('DeviceList zones', () => {
   });
 
   it('hides empty zones while searching', () => {
-    show();
-    const search = screen.getByRole('textbox', { name: 'configurator.labels.search' });
-    fireEvent.change(search, { target: { value: 'Лампа' } });
+    runInAction(() => {
+      configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }];
+      configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: KITCHEN, adapterSettings: {}, rows: [] }];
+    });
+    render(<DeviceList query="Лампа" onSelect={vi.fn()} />);
 
     expect(screen.queryByText('Антресоль')).toBeNull();
     expect(screen.getByText('Кухня')).toBeTruthy();
@@ -62,7 +64,7 @@ describe('DeviceList zones', () => {
       configuratorStore.zones = [{ id: EMPTY, name: 'Антресоль' }];
       configuratorStore.devices = [];
     });
-    render(<DeviceList onAdd={vi.fn()} onAddEmpty={vi.fn()} onClear={vi.fn()} onSelect={vi.fn()} />);
+    render(<DeviceList onSelect={vi.fn()} />);
 
     expect(screen.getByText('Антресоль')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'configurator.buttons.remove-zone' })).toBeTruthy();

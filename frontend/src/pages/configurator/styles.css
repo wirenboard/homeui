@@ -56,27 +56,6 @@
     font-weight: 600;
 }
 
-.configurator-splitButton {
-    display: flex;
-    flex-shrink: 0;
-
-    > .button {
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-    }
-
-    .popup-trigger .button {
-        padding: 4px 6px;
-        border-left-width: 0;
-        border-top-left-radius: 0;
-        border-bottom-left-radius: 0;
-
-        @media (--max-mobile-width) {
-            min-width: 44px;
-        }
-    }
-}
-
 .configurator-menu {
     display: flex;
     flex-direction: column;
@@ -113,6 +92,21 @@
     width: 22px;
     height: 22px;
     margin: 0;
+}
+
+.configurator-addMenu .dropdown__menu {
+    max-width: none !important;
+}
+
+.configurator-addMenu .dropdown__option {
+    white-space: nowrap;
+}
+
+.configurator-menuSeparator {
+    width: 100%;
+    margin: 2px 0;
+    border: 0;
+    border-top: 1px solid var(--light-gray-color);
 }
 
 .configurator-menuItemDanger {
@@ -407,10 +401,6 @@
     gap: 6px;
 }
 
-.configurator-tree {
-    margin-top: var(--content-gap);
-}
-
 .configurator-treeDevice {
     display: flex;
     flex: 1;
@@ -429,6 +419,17 @@
 
 .configurator-tree .tree-itemButton:has(> .configurator-treeGroup) {
     background: var(--border-color);
+}
+
+.configurator-list {
+    width: 100%;
+    margin-bottom: var(--content-gap);
+    padding: var(--card-body-padding);
+    font-size: var(--font-size-medium);
+    border: 1px solid var(--card-secondary-border-color);
+    border-radius: var(--container-border-radius);
+    background: var(--container-background);
+    box-shadow: var(--container-box-shadow);
 }
 
 .configurator-treeDevice .configurator-listTitle {

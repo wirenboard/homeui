@@ -2,50 +2,31 @@ import { observer } from 'mobx-react-lite';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
-import MoreIcon from '@/assets/icons/more.svg';
-import PlusIcon from '@/assets/icons/plus.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Confirm } from '@/components/confirm';
 import { FormField } from '@/components/form/form-field';
 import { Input } from '@/components/input';
-import { Popup } from '@/components/popup';
 import { Tag } from '@/components/tag';
 import { Tree, type TreeItem } from '@/components/tree';
-import { configuratorStore, rowName, stable, zoneNameError, type Device, type Zone } from '@/stores/configurator';
+import { configuratorStore, stable, zoneNameError, type Device, type Zone } from '@/stores/configurator';
 import type { DeviceListProps } from '../types';
-import { hasLostBinding, incompleteChannels, UNESCAPED } from '../utils';
+import { hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 
-export const DeviceList = observer(({
-  onAdd, onAddEmpty, onClear, onSelect,
-}: DeviceListProps) => {
+export const DeviceList = observer(({ query = '', onSelect }: DeviceListProps) => {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
-  const [isMenuOpen, setMenuOpen] = useState(false);
   const [renamed, setRenamed] = useState<Zone | null>(null);
   const { devices, zones, selection, savedModel, isOverview } = configuratorStore;
   const saved = new Map(savedModel.devices.map((device) => [device.id, stable(device)]));
-  const needle = query.trim().toLowerCase();
-
-  const shown = devices.filter((device) => !needle || [
-    device.name,
-    configuratorStore.zoneName(device.zoneId),
-    ...device.rows.flatMap((row) => [rowName(device, row), ...Object.values(row.bind)]),
-  ].join(' ').toLowerCase().includes(needle));
+  const shown = devices.filter((device) => matchesQuery(device, query));
 
   // Без поиска видны и пустые зоны, иначе их не переименовать и не удалить.
   const groups = Array.from(new Set([
     ...shown.map((device) => device.zoneId),
-    ...(needle ? [] : zones.map((zone) => zone.id)),
+    ...(query.trim() ? [] : zones.map((zone) => zone.id)),
   ])).sort((a, b) => Number(!a) - Number(!b)
     || configuratorStore.zoneName(a).localeCompare(configuratorStore.zoneName(b)));
   const renameError = renamed && zoneNameError(zones, renamed.id, renamed.name);
-
-  const choose = (action: () => void) => {
-    setMenuOpen(false);
-    action();
-  };
 
   const mark = (device: Device) => {
     if (!saved.has(device.id)) {
@@ -130,60 +111,7 @@ export const DeviceList = observer(({
     : shown.map(item);
 
   return (
-    <Card
-      className="configurator-list"
-      heading={t('configurator.labels.devices')}
-      variant="secondary"
-      indicator={(
-        <div className="configurator-splitButton">
-          <Button
-            size="small"
-            icon={<PlusIcon />}
-            label={t('configurator.buttons.add')}
-            aria-haspopup="dialog"
-            onClick={onAddEmpty}
-          />
-          <Popup
-            isOpen={isMenuOpen}
-            placement="bottom-end"
-            content={(
-              <div className="configurator-menu">
-                <button type="button" className="configurator-menuItem" onClick={() => choose(onAdd)}>
-                  {t('configurator.labels.devices-title')}
-                </button>
-                {!!devices.length && (
-                  <button
-                    type="button"
-                    className="configurator-menuItem configurator-menuItemDanger"
-                    onClick={() => choose(onClear)}
-                  >
-                    {t('configurator.buttons.clear-all')}
-                  </button>
-                )}
-              </div>
-            )}
-            onOpenChange={setMenuOpen}
-          >
-            <Button
-              size="small"
-              variant="secondary"
-              icon={<MoreIcon />}
-              aria-label={t('configurator.buttons.more-actions')}
-              title={t('configurator.buttons.more-actions')}
-            />
-          </Popup>
-        </div>
-      )}
-    >
-      <Input
-        type="text"
-        value={query}
-        placeholder={t('configurator.labels.search')}
-        ariaLabel={t('configurator.labels.search')}
-        isFullWidth
-        onChange={(value) => setQuery(String(value))}
-      />
-
+    <section className="configurator-list" aria-label={t('configurator.labels.devices')}>
       {!!tree.length && (
         <div className="configurator-tree">
           <Tree
@@ -228,6 +156,6 @@ export const DeviceList = observer(({
           />
         </FormField>
       </Confirm>
-    </Card>
+    </section>
   );
 });

@@ -20,18 +20,23 @@ export interface TypeTilesProps {
   onPick: (_typeId: string) => void;
 }
 
+export interface AddMenuProps {
+  onAddEmpty: () => void;
+  onAddFromController: () => void;
+}
+
 export interface ConfigFileMenuProps {
   size: 'small' | 'default';
   exportTitle?: string;
   isExportDisabled: boolean;
+  isClearDisabled: boolean;
   onImport: () => void;
   onExport: () => void;
+  onClear: () => void;
 }
 
 export interface DeviceListProps {
-  onAdd: () => void;
-  onAddEmpty: () => void;
-  onClear: () => void;
+  query?: string;
   onSelect: () => void;
 }
 
@@ -138,6 +143,7 @@ export interface UnitRolesProps {
 export type OverviewColumn = 'name' | 'group' | 'channels' | `adapter:${string}`;
 
 export interface OverviewProps {
+  query?: string;
   onSelect: (_deviceId: string) => void;
 }
 

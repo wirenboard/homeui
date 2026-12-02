@@ -5,7 +5,9 @@ import { Button } from '@/components/button';
 import { Popup } from '@/components/popup';
 import type { ConfigFileMenuProps } from '../types';
 
-export const ConfigFileMenu = ({ size, exportTitle, isExportDisabled, onImport, onExport }: ConfigFileMenuProps) => {
+export const ConfigFileMenu = ({
+  size, exportTitle, isExportDisabled, isClearDisabled, onImport, onExport, onClear,
+}: ConfigFileMenuProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -31,6 +33,15 @@ export const ConfigFileMenu = ({ size, exportTitle, isExportDisabled, onImport, 
             onClick={() => choose(onExport)}
           >
             {t('configurator.buttons.export')}
+          </button>
+          <hr className="configurator-menuSeparator" />
+          <button
+            type="button"
+            className="configurator-menuItem configurator-menuItemDanger"
+            disabled={isClearDisabled}
+            onClick={() => choose(onClear)}
+          >
+            {t('configurator.buttons.clear-all')}
           </button>
         </div>
       )}
