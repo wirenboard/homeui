@@ -2,7 +2,7 @@
 import i18n from '@/i18n/config';
 import type { Device } from '@/stores/configurator';
 import type { Cell } from '@/stores/devices';
-import { defaultName, formatValue, hasLostBinding, liveControls } from './utils';
+import { defaultName, formatValue, hasLostBinding, liveControls, matchesQuery } from './utils';
 
 const cell = (fields: Partial<Cell>) => fields as Cell;
 
@@ -57,5 +57,17 @@ describe('hasLostBinding', () => {
 
     expect(hasLostBinding(card('relay/K1'))).toBe(false);
     expect(hasLostBinding(card('relay/K2'))).toBe(true);
+  });
+});
+
+describe('matchesQuery', () => {
+  it('finds a device by a part name or a bound control, ignoring case and spaces, and misses an unrelated text', () => {
+    const device = {
+      id: 'd', name: 'Щит', zoneId: '', adapterSettings: {},
+      rows: [{ did: 10, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
+    } as Device;
+
+    expect([' насос ', 'MR6C_1/k1', '', 'лампа'].map((query) => matchesQuery(device, query)))
+      .toEqual([true, true, true, false]);
   });
 });

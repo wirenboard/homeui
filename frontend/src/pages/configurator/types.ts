@@ -20,18 +20,23 @@ export interface TypeTilesProps {
   onPick: (_typeId: string) => void;
 }
 
+export type ControlSize = 'small' | 'default';
+
+export type AddMenuAction = 'empty' | 'controller';
+
 export interface AddMenuProps {
+  size: ControlSize;
   onAddEmpty: () => void;
   onAddFromController: () => void;
 }
 
 export interface DiscardButtonProps {
-  size: 'small' | 'default';
+  size: ControlSize;
   onDiscard: () => void;
 }
 
 export interface ConfigFileMenuProps {
-  size: 'small' | 'default';
+  size: ControlSize;
   exportTitle?: string;
   isExportDisabled: boolean;
   isClearDisabled: boolean;
@@ -44,7 +49,6 @@ export interface DeviceListProps {
   query?: string;
   // без него пункта «Все устройства» нет
   onOverview?: () => void;
-  onRemove?: (_device: Device) => void;
   onSelect: () => void;
 }
 

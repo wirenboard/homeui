@@ -27,19 +27,24 @@ describe('DeviceList actions', () => {
       .toContain('tree-itemActive');
   });
 
-  it('has no overview item without the handler and removes a device by its trash without selecting it', () => {
-    const onRemove = vi.fn();
+  it('removes another device only after the confirmation and keeps the open one, without an overview item', () => {
     const onSelect = vi.fn();
-    render(<DeviceList onRemove={onRemove} onSelect={onSelect} />);
+    runInAction(() => {
+      configuratorStore.devices = [lamp, { ...lamp, id: 'd1', name: 'Бра' }];
+      configuratorStore.select({ id: 'd0' });
+    });
+    render(<DeviceList onSelect={onSelect} />);
 
     expect(screen.queryByText('configurator.labels.all-devices')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.remove-device' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'configurator.buttons.remove-device' })[1]);
+    expect(configuratorStore.devices).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.remove' }));
 
-    expect(onRemove).toHaveBeenCalledWith(lamp);
+    expect(configuratorStore.devices.map((device) => device.id)).toEqual(['d0']);
+    expect([configuratorStore.selection, configuratorStore.isOverview]).toEqual([{ id: 'd0' }, false]);
     expect(onSelect).not.toHaveBeenCalled();
   });
-
-  it('marks a problem with a warning icon that names it, and nothing for a device that is only changed', () => {
+  it('marks a duplicate name with a warning icon that names it and leaves a fine device unmarked', () => {
     runInAction(() => {
       configuratorStore.devices = [lamp, { ...lamp, id: 'd1' }, { ...lamp, id: 'd2', name: 'Бра' }];
     });
@@ -47,5 +52,21 @@ describe('DeviceList actions', () => {
 
     expect(screen.getAllByRole('img', { name: 'configurator.labels.name-duplicate' })).toHaveLength(2);
     expect(screen.getAllByRole('img')).toHaveLength(2);
+  });
+
+  it('lists every problem of a device in one red icon when a part is incomplete', () => {
+    runInAction(() => {
+      configuratorStore.devices = [{
+        ...lamp,
+        rows: [
+          { did: 10, name: '', type: 'switch', bind: {} },
+          { did: 11, name: '', type: 'switch', bind: { on_off: 'ghost/K1' } },
+        ],
+      }];
+    });
+    render(<DeviceList onSelect={vi.fn()} />);
+
+    const icon = screen.getByRole('img', { name: 'configurator.labels.incomplete, configurator.labels.not-found' });
+    expect(icon.getAttribute('class')).toContain('configurator-warnIconDanger');
   });
 });

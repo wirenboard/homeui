@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { MAX_MOBILE_WIDTH, MAX_TABLET_WIDTH } from '@/common/breakpoints';
 import { Alert } from '@/components/alert';
@@ -47,9 +47,7 @@ const ConfiguratorPage = observer(() => {
   const isSingleColumn = useMediaQuery({ maxWidth: MAX_TABLET_WIDTH });
   const buttonSize = isMobile ? 'small' : 'default';
   const [isPanelShown, setIsPanelShown] = useState(false);
-  const [isClearOpened, setIsClearOpened] = useState(false);
   const [query, setQuery] = useState('');
-  const [removed, setRemoved] = useState<Device | null>(null);
   const [confirmOverwrite, isOverwriteOpened, handleOverwrite, handleOverwriteClose] = useConfirm<any>();
   const { isDirty, isSaving, isLoading, backendState, isOverview, isConfigLoadFailed } = configuratorStore;
   const selected = isOverview ? undefined : configuratorStore.selected;
@@ -230,9 +228,9 @@ const ConfiguratorPage = observer(() => {
             isClearDisabled={!hasDevices}
             onImport={() => fileInputRef.current?.click()}
             onExport={exportConfig}
-            onClear={() => setIsClearOpened(true)}
+            onClear={configuratorStore.clearAll}
           />
-          <AddMenu onAddEmpty={() => openAdd(null, null, true)} onAddFromController={openDevices} />
+          <AddMenu size={buttonSize} onAddEmpty={() => openAdd(null, null, true)} onAddFromController={openDevices} />
           {isDirty && <DiscardButton size={buttonSize} onDiscard={configuratorStore.revert} />}
           {saveButton}
         </div>
@@ -259,7 +257,6 @@ const ConfiguratorPage = observer(() => {
           <DeviceList
             query={query}
             onOverview={isSingleColumn ? undefined : configuratorStore.showOverview}
-            onRemove={setRemoved}
             onSelect={() => setIsPanelShown(true)}
           />
         )}
@@ -307,40 +304,6 @@ const ConfiguratorPage = observer(() => {
           openAdd(null);
         }}
       />
-
-      <Confirm
-        isOpened={!!removed}
-        heading={t('configurator.labels.remove-title')}
-        variant="danger"
-        acceptLabel={t('configurator.buttons.remove')}
-        closeCallback={() => setRemoved(null)}
-        confirmCallback={() => {
-          configuratorStore.removeDevice(removed.id);
-          setRemoved(null);
-          setIsPanelShown(false);
-        }}
-      >
-        <Trans
-          i18nKey="configurator.labels.remove-prompt"
-          values={{ name: removed?.name || t('configurator.labels.new-device') }}
-          components={[<b key="device-name" />]}
-          shouldUnescape
-        />
-      </Confirm>
-
-      <Confirm
-        isOpened={isClearOpened}
-        heading={t('configurator.labels.clear-title')}
-        variant="danger"
-        acceptLabel={t('configurator.buttons.clear-all')}
-        closeCallback={() => setIsClearOpened(false)}
-        confirmCallback={() => {
-          configuratorStore.clearAll();
-          setIsClearOpened(false);
-        }}
-      >
-        {t('configurator.labels.clear-prompt')}
-      </Confirm>
 
       <Confirm
         isOpened={!!incomplete.length}

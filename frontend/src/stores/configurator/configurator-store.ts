@@ -286,7 +286,9 @@ export default class ConfiguratorStore {
 
   removeDevice(id: string) {
     this.devices = this.devices.filter((device) => device.id !== id);
-    this.isOverview = true;
+    if (this.selection?.id === id) {
+      this.isOverview = true;
+    }
     this._keepSelection();
   }
 

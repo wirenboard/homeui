@@ -12,10 +12,13 @@ const show = (isClearDisabled: boolean) => {
 };
 
 describe('ConfigFileMenu', () => {
-  it('clears all devices from the last menu item', async () => {
+  it('clears all devices from the last menu item only after the confirmation', async () => {
     const { onImport, onExport, onClear } = show(false);
 
     fireEvent.click(await screen.findByRole('button', { name: 'configurator.buttons.clear-all' }));
+    expect(onClear).not.toHaveBeenCalled();
+    expect(screen.getByText('configurator.labels.clear-prompt')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.clear-all' }));
 
     expect([onImport, onExport, onClear].map((fn) => fn.mock.calls.length)).toEqual([0, 0, 1]);
   });

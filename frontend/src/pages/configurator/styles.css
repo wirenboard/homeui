@@ -455,7 +455,7 @@
 
 .tree-item:hover > .tree-itemButton .configurator-rowAction,
 .tree-itemActive > .tree-itemButton .configurator-rowAction,
-.configurator-treeDevice:focus-within .configurator-rowAction {
+.tree-itemButton:focus-within .configurator-rowAction {
     visibility: visible;
 }
 

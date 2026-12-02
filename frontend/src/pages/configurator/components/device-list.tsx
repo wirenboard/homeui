@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
@@ -18,10 +18,11 @@ import { hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../
 const OVERVIEW_ID = 'overview';
 
 export const DeviceList = observer(({
-  query = '', onOverview, onRemove, onSelect,
+  query = '', onOverview, onSelect,
 }: DeviceListProps) => {
   const { t } = useTranslation();
   const [renamed, setRenamed] = useState<Zone | null>(null);
+  const [removed, setRemoved] = useState<Device | null>(null);
   const { devices, zones, selection, isOverview } = configuratorStore;
   const shown = devices.filter((device) => matchesQuery(device, query));
 
@@ -58,10 +59,12 @@ export const DeviceList = observer(({
               />
             </Tooltip>
           )}
-          {onRemove && rowAction(
-            t('configurator.buttons.remove-device', { ...UNESCAPED, name: device.name }),
+          {rowAction(
+            t('configurator.buttons.remove-device', {
+              ...UNESCAPED, name: device.name || t('configurator.labels.new-device'),
+            }),
             <TrashIcon />,
-            () => onRemove(device),
+            () => setRemoved(device),
           )}
         </span>
       ),
@@ -123,12 +126,12 @@ export const DeviceList = observer(({
     : shown.map(item);
   const overview: TreeItem[] = onOverview && devices.length ? [{
     id: OVERVIEW_ID,
-    label: <span className="configurator-treeOverview">{t('configurator.labels.all-devices')}</span>,
+    label: t('configurator.labels.all-devices'),
   }] : [];
 
   return (
     <section className="configurator-list" aria-label={t('configurator.labels.devices')}>
-      {!!tree.length && (
+      {!!(overview.length || tree.length) && (
         <div className="configurator-tree">
           <Tree
             data={[...overview, ...tree]}
@@ -150,6 +153,25 @@ export const DeviceList = observer(({
           {devices.length ? t('configurator.labels.nothing-found') : t('configurator.labels.no-devices')}
         </p>
       )}
+
+      <Confirm
+        isOpened={!!removed}
+        heading={t('configurator.labels.remove-title')}
+        variant="danger"
+        acceptLabel={t('configurator.buttons.remove')}
+        closeCallback={() => setRemoved(null)}
+        confirmCallback={() => {
+          configuratorStore.removeDevice(removed.id);
+          setRemoved(null);
+        }}
+      >
+        <Trans
+          i18nKey="configurator.labels.remove-prompt"
+          values={{ name: removed?.name || t('configurator.labels.new-device') }}
+          components={[<b key="device-name" />]}
+          shouldUnescape
+        />
+      </Confirm>
 
       <Confirm
         isOpened={!!renamed}
