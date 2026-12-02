@@ -20,6 +20,14 @@ export interface TypeTilesProps {
   onPick: (_typeId: string) => void;
 }
 
+export interface ConfigFileMenuProps {
+  size: 'small' | 'default';
+  exportTitle?: string;
+  isExportDisabled: boolean;
+  onImport: () => void;
+  onExport: () => void;
+}
+
 export interface DeviceListProps {
   onAdd: () => void;
   onAddEmpty: () => void;

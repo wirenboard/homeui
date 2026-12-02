@@ -1375,6 +1375,7 @@
          "unit-placeholder": "Choose or type"
       },
       "buttons": {
+         "config-file": "Import and export the config",
          "rename": "Rename",
          "rename-zone": "Rename the zone \"{{name}}\"",
          "remove-zone": "Remove the zone \"{{name}}\"",

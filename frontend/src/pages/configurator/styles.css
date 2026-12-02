@@ -99,13 +99,24 @@
     border-radius: var(--input-border-radius);
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background-color: var(--light-gray-color);
     }
 
     &:focus-visible {
         box-shadow: var(--input-active-shadow);
     }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.configurator-fileButton .button-icon {
+    width: 22px;
+    height: 22px;
+    margin: 0;
 }
 
 .configurator-menuItemDanger {

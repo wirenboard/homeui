@@ -16,6 +16,7 @@ import {
 } from '@/stores/configurator';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';
+import { ConfigFileMenu } from './components/config-file-menu';
 import { DeviceList } from './components/device-list';
 import { DevicePanel } from './components/device-panel';
 import { DevicesDialog } from './components/devices-dialog';
@@ -220,19 +221,12 @@ const ConfiguratorPage = observer(() => {
             className="configurator-fileInput"
             onChange={selectFile}
           />
-          <Button
+          <ConfigFileMenu
             size={buttonSize}
-            variant="secondary"
-            label={t('configurator.buttons.import')}
-            onClick={() => fileInputRef.current?.click()}
-          />
-          <Button
-            size={buttonSize}
-            variant="secondary"
-            label={t('configurator.buttons.export')}
-            disabled={!hasDevices || hasNameConflicts}
-            title={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
-            onClick={exportConfig}
+            exportTitle={hasNameConflicts ? t('configurator.labels.names-duplicate') : undefined}
+            isExportDisabled={!hasDevices || hasNameConflicts}
+            onImport={() => fileInputRef.current?.click()}
+            onExport={exportConfig}
           />
           {saveButton}
         </div>

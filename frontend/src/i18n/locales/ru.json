@@ -1405,6 +1405,7 @@
          "unit-placeholder": "Выберите или введите"
       },
       "buttons": {
+         "config-file": "Импорт и экспорт конфига",
          "rename": "Переименовать",
          "rename-zone": "Переименовать зону «{{name}}»",
          "remove-zone": "Удалить зону «{{name}}»",
