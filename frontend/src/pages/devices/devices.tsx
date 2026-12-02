@@ -84,7 +84,9 @@ const DeviceCard = observer(({ deviceId, actions }: DeviceCardProps) => {
     const el = cardRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        // A busy main thread can batch several entries for the card, only the last one is current.
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting && bodyRef.current) {
           lastHeight.current = bodyRef.current.offsetHeight;
         }
