@@ -63,6 +63,39 @@ export const CLIMATE_HUMIDITY: MatterDevice = {
   card: { ...CLIMATE_TEMPERATURE.card, first: false, last: true },
 };
 
+/**
+ * The climate device copied by hand in the file, after it: the time in the did is another,
+ * the tail and so the tags the same, and the bridge gives no part of the copy (Р90). Not in
+ * DEVICES - the tests of the copy draw it beside the device it copies.
+ */
+const COPY_DID = didOf(12).replace('261203144000', '261203150000');
+
+export const CLIMATE_COPY: MatterDevice = {
+  ...CLIMATE_TEMPERATURE,
+  key: `${COPY_DID}/1`,
+  did: COPY_DID,
+  exposed: false,
+  reason_code: 'tag_repeated',
+  reason: `the end of its did, ${tagOf(12)}, is that of did ${didOf(12)}: a copy made by hand?`,
+  reason_status: 'error',
+  channels: [],
+  matter: null,
+  followed_by: null,
+  card: { ...CLIMATE_TEMPERATURE.card, did: COPY_DID },
+};
+
+export const CLIMATE_COPY_HUMIDITY: MatterDevice = {
+  ...CLIMATE_COPY,
+  key: `${COPY_DID}/2`,
+  pid: 2,
+  tag: tagOf(12, 2),
+  name: CLIMATE_HUMIDITY.name,
+  unnamed: false,
+  type: CLIMATE_HUMIDITY.type,
+  roles: CLIMATE_HUMIDITY.roles,
+  card: { ...CLIMATE_COPY.card, first: false, last: true },
+};
+
 export const HELD_SMOKE: MatterDevice = {
   key: keyOf(14, 1),
   did: didOf(14),

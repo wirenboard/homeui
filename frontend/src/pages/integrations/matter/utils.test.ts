@@ -23,7 +23,7 @@ describe('groupManualCode', () => {
 });
 
 describe('configuratorSelection', () => {
-  it('is the card of the device of the part, by the number of the device as the configurator keys it', () => {
+  it('is the card of the device of the part, by the did of the device', () => {
     expect(configuratorSelection(CLIMATE_TEMPERATURE)).toEqual({ id: `did:${didOf(12)}` });
   });
 
@@ -58,9 +58,8 @@ describe('cardName and partName, a device with no name', () => {
     expect(partNameByKey(DEVICES.list, keyOf(99, 1), `#${tagOf(99, 1)}`, t)).toBe(`#${tagOf(99, 1)}`);
   });
 
-  it('cuts the key of a part nobody named to the tail of its did and the part, not a line of sixty', () => {
-    expect(partNameByKey([], 'c57426fe-261203144000-4d914145-f5d9-4ad9-b366-c81f12f95580/12', undefined, t))
-      .toBe('#c81f12f95580/12');
+  it('says the whole key of a part nobody named, rather than cutting it the way the bridge would', () => {
+    expect(partNameByKey([], keyOf(99, 12), undefined, t)).toBe(`#${keyOf(99, 12)}`);
   });
 });
 

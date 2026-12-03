@@ -39,14 +39,14 @@ export const partName = ({
 /**
  * A part a fabric speaks of by its key, called as its row in the list of devices calls it:
  * a device with no name is one name all over the page. The name the bridge sent is for a
- * key the list does not hold. For one it had no name for either, the key is cut after the
- * last dash of the did, to what the bridge would say: "#c81f12f95580/2", not a line of 60.
+ * key the list does not hold. Only a bridge of another version sends no name either: the key
+ * is said whole then, the page does not cut it the way the bridge would.
  */
 export const partNameByKey = (
   parts: MatterDevice[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
 ) => {
   const part = parts.find((one) => one.key === key);
-  return part ? partName(part, t) : bridgeName ?? `#${key.slice(key.lastIndexOf('-') + 1)}`;
+  return part ? partName(part, t) : bridgeName ?? `#${key}`;
 };
 
 /**

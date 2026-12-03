@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { render, screen, within } from '@/test/render';
 import { didOf, keyOf, tagOf } from '../fixtures';
+import { detailsText } from '../utils';
 import { DeviceDetails } from './device-details';
 
 const LAMP = {
@@ -107,6 +108,21 @@ describe('DeviceDetails', () => {
     show({ followed_by: { answer: 'yes', of: 0, answers: [] } }, []);
 
     expect(sections()).toEqual(['matter.labels.section-channels', 'matter.labels.section-given']);
+  });
+
+  it('says the number of the part above the sections, given or not, and so in the text it copies', () => {
+    const numberOf = () => screen.getByText('matter.labels.fact-tag').closest('.matter-fact').querySelector('dd')
+      .textContent;
+    const { container, unmount } = show();
+    expect(numberOf()).toBe(tagOf(12, 1));
+    expect(detailsText('Kitchen lamp', container.querySelector('.matter-detailsBody')).split('\n').slice(0, 3))
+      .toEqual(['Kitchen lamp', `matter.labels.fact-tag: ${tagOf(12, 1)}`, '']);
+    unmount();
+
+    show({
+      exposed: false, reason_code: 'tag_repeated', reason_status: 'error', matter: null, followed_by: null,
+    });
+    expect(numberOf()).toBe(tagOf(12, 1));
   });
 
   it('has one thing to say of a device that is not given to Matter: why', () => {

@@ -37,6 +37,15 @@ describe('the reasons a device is not given to Matter', () => {
     expect(REASON_CODES.filter((code) => !labels[`reason-${code}`])).toEqual([]);
   });
 
+  // A phrase stands after the dash of its line, "not passed - <phrase>", and after a colon
+  // in the details: a dash of its own would read as a third piece of the line.
+  it.each([['ru', ru], ['en', en]])('says every %s phrase small, with no dash or full stop', (_name, dictionary) => {
+    const phrases = Object.entries((dictionary as any).matter.labels as Record<string, string>)
+      .filter(([key]) => key.startsWith('reason-'));
+
+    expect(phrases.filter(([, phrase]) => / [-–—] |\.$|^\p{Lu}/u.test(phrase))).toEqual([]);
+  });
+
   it('has no phrase left over from a reason the bridge no longer gives', () => {
     const extra = Object.keys((ru as any).matter.labels)
       .filter((key) => key.startsWith('reason-'))

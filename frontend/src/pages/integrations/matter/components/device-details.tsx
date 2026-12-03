@@ -10,7 +10,8 @@ import { ChannelReading } from './device-parts';
 /**
  * What the bridge knows of one device, under its row: what every app says of it, every
  * channel with the control it is read from, and what an app is given for it. A device
- * that is not given to Matter has one thing to say: why.
+ * that is not given to Matter has one thing to say: why. Above it all, the number of the
+ * part, its tag.
  *
  * Everything here is worked out by the bridge and only put into words.
  */
@@ -44,6 +45,11 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
         <Button size="small" variant="secondary" label={t('matter.buttons.open-configurator')} onClick={onOpen} />
       )}
     >
+      {/* The tag first and for every part: by it the journal of the bridge speaks of the part. */}
+      <div className="matter-detailsSection">
+        <Facts rows={[[label('tag'), device.tag]]} />
+      </div>
+
       {!device.exposed && (
         <Section title={t('matter.labels.section-not-passed')}>
           <Facts rows={[[label('reason'), deviceReason(device, t) || unknown]]} />
