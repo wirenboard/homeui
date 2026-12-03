@@ -22,7 +22,7 @@ const acceptsChannelPatterns = (schema) => {
   return ['+/+', '+/control', 'device/+'].some((probe) => accepted.test(probe));
 };
 
-// A field reads the topics on every render to show channels that arrive after the editor is built
+// A field reads the topics on every render to show channels that arrive after the editor is built.
 const TopicsDropdown = observer(({ getTopics, value, ...props }) => createElement(Dropdown, {
   ...props,
   value,

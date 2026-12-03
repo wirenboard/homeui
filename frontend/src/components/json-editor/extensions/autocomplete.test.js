@@ -324,7 +324,14 @@ describe('wb-autocomplete editor given a topics getter', () => {
     document.body.appendChild(element);
     let editor;
     await act(async () => {
-      editor = createJSONEditor(element, singleControlSchema, { channels: ['wb-adc/A1'] }, 'en', 'root', () => box.get());
+      editor = createJSONEditor(
+        element,
+        singleControlSchema,
+        { channels: ['wb-adc/A1'] },
+        'en',
+        'root',
+        () => box.get(),
+      );
       await new Promise((resolve) => editor.on('ready', resolve));
     });
 

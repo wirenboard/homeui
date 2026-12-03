@@ -14,7 +14,8 @@ export const JsonEditor = observer((props: JsonEditorProps) => {
   const stateRef = useRef(null);
   const [schema, setSchema] = useState(undefined);
   const [firstStart, setFirstStart] = useState(true);
-  // The editor is built once. Its fields read the channels from this box to see the ones that arrive later.
+  // The editor is not rebuilt when the channels change.
+  // Its fields read them from this box to see the ones that arrive later.
   const [cells] = useState(() => observable.box(props.cells, { deep: false }));
   stateRef.current = firstStart;
 

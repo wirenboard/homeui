@@ -8,18 +8,18 @@ const topics = [
 ];
 
 describe('withSelectedValue', () => {
-  test('a value listed in a group leaves the options as they are', () => {
+  test('returns the options as they are for a value listed in a group', () => {
     expect(withSelectedValue(topics, 'wb-adc/A1')).toBe(topics);
   });
 
-  test('a value missing from the options is added as a hidden option labelled by the value', () => {
+  test('adds a value missing from the options as a hidden option labelled by the value', () => {
     expect(withSelectedValue(topics, 'gone/A1')).toEqual([
       ...topics,
       { value: 'gone/A1', label: 'gone/A1', hidden: true },
     ]);
   });
 
-  test.each([[''], [null], [undefined]])('an empty value %s adds nothing', (value) => {
+  test.each(['', null, undefined])('returns the options as they are for the empty value %j', (value) => {
     expect(withSelectedValue(topics, value)).toBe(topics);
   });
 });

@@ -15,7 +15,6 @@ vi.mock('@/stores/alice', async () => {
 });
 vi.mock('@/stores/devices', () => ({
   devicesStore: {
-    topics: [{ label: 'Group', options: [{ label: '/wb/temp', value: '/wb/temp' }] }],
     pickerTopics: [{ label: 'Group', options: [{ label: '/wb/temp', value: '/wb/temp' }] }],
   },
 }));

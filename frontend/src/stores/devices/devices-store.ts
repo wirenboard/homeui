@@ -127,10 +127,6 @@ export default class DevicesStore {
     this.#allDevicesTopics.delete(id);
   }
 
-  get topics(): Option<string>[] {
-    return this.#buildTopics(this.devices.values());
-  }
-
   // system__ devices are hidden unless "show-system-devices" is enabled.
   get filteredTopics(): Option<string>[] {
     return this.#buildTopics(this.filteredDevices.values());
