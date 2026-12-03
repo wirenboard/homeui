@@ -34,4 +34,9 @@ describe('unnamed channel', () => {
     store.importConfig(text);
     expect(store.devices.map((device) => [device.name, device.rows[0].name])).toEqual([['Лампа', '']]);
   });
+
+  it('keeps the name of a second part named exactly like its device and drops one equal to the inherited name', () => {
+    expect(names(lamp([row(1), row(2, 'Лампа')]))).toEqual([undefined, 'Лампа']);
+    expect(names(lamp([row(1), row(2, 'Лампа configurator.types.light.short 2')]))).toEqual([undefined, undefined]);
+  });
 });

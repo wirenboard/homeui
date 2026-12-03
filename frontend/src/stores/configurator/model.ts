@@ -213,7 +213,7 @@ export const toConfig = (
     return {
       ...(row.pid === undefined ? {} : { pid: row.pid }),
       type: row.type,
-      ...(name && name !== deviceName(device) ? { name } : {}),
+      ...(name && name !== inheritedName(device, row) ? { name } : {}),
       properties: list.map(({ role, key }) => {
         const property = buildProperty(role, ...splitKey(key), live, own?.[role]);
         return unit && ROLES[role].unit ? { ...property, unit } : property;

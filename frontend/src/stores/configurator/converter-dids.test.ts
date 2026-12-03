@@ -1,5 +1,5 @@
 import ConfiguratorStore from './configurator-store';
-import { toConfig } from './model';
+import { fromConfig, toConfig } from './model';
 import type { ConfigDevice, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
@@ -75,5 +75,91 @@ describe('did and pid given out by the converter', () => {
     expect(Array.from(store.nameless)).toEqual([device.id]);
     expect(store.nameConflicts.size).toBe(0);
     await expect(store.save(live, async () => true)).rejects.toThrow('A device has no name');
+  });
+});
+
+const converter = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
+  if (init?.method === 'POST') {
+    const sent = JSON.parse(init.body);
+    return answer({
+      ok: true,
+      config: {
+        ...sent,
+        devices: sent.devices.map((item: ConfigDevice, index: number) => ({
+          ...item,
+          did: item.did ?? 40 + index,
+          parts: item.parts.map((part, partIndex) => ({ ...part, pid: part.pid ?? 10 + partIndex })),
+        })),
+      },
+    });
+  }
+  return answer(url.endsWith('/status') ? { has_config: false } : null);
+}));
+
+const savedPart = (pid: number) => ({
+  pid, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+});
+
+describe('save response applied to the page', () => {
+  it('gives pids to the written rows only, skipping a draft row and an unreadable entry', async () => {
+    converter();
+    const store = new ConfiguratorStore();
+    store.importConfig(JSON.stringify({
+      schema_version: '0.5',
+      devices: [
+        {
+          did: 12, name: 'Щит',
+          parts: [savedPart(2)],
+        },
+        { did: 30, name: 'Чужое', parts: [] },
+      ],
+    }));
+    const [saved] = store.devices;
+    store.addRows(saved, [relay('r/K3'), { type: 'switch', name: '', bind: {} }]);
+    const device = store.addDevice('Свет', [relay('r/K1')]);
+
+    await store.save(live, async () => true);
+
+    expect(saved.rows.map((row) => row.pid)).toEqual([2, 11, undefined]);
+    expect(device.did).toBe(41);
+    expect(device.rows.map((row) => row.pid)).toEqual([10]);
+    expect(store.raw).toEqual([{ did: 30, name: 'Чужое', parts: [] }]);
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('saves a device already on the controller after its name is cleared', async () => {
+    converter();
+    const store = new ConfiguratorStore();
+    store.importConfig(JSON.stringify({
+      schema_version: '0.5',
+      devices: [{
+        did: 12, name: 'Щит',
+        parts: [savedPart(1)],
+      }],
+    }));
+    const [device] = store.devices;
+
+    store.setName(device, '');
+
+    expect(store.nameless.size).toBe(0);
+    await expect(store.save(live, async () => true)).resolves.not.toThrow();
+  });
+});
+
+describe('devices without did in the file', () => {
+  it('reads them under distinct ids and writes them back without did, keeping the pids', () => {
+    const parsed = fromConfig({
+      schema_version: '0.5',
+      devices: [{ name: 'Первое', parts: [savedPart(1)] }, { name: 'Второе', parts: [savedPart(2)] }],
+    });
+
+    expect(parsed.devices.map((device) => device.id)).toEqual(['file:0', 'file:1']);
+    expect(parsed.devices[0]).not.toHaveProperty('did');
+
+    const { config } = toConfig({ devices: parsed.devices, raw: parsed.raw }, live, parsed.orig);
+
+    expect(config.devices.map((device) => [device.did, device.parts.map(({ pid }) => pid)]))
+      .toEqual([[undefined, [1]], [undefined, [2]]]);
+    expect(config.devices[0]).not.toHaveProperty('did');
   });
 });
