@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@/test/render';
-import { DEVICES, CLIMATE_HUMIDITY } from '../fixtures';
+import {
+  DEVICES, CLIMATE_HUMIDITY, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND,
+} from '../fixtures';
 import { DevicesCard } from './devices-card';
 
 const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
@@ -13,7 +15,7 @@ const show = (onOpen = vi.fn()) => render(
 
 const rowOf = (text: string) => screen.getByText(text).closest('tr');
 
-/** The list of /status in the shape of the config format 0.5 (Р89): a row is a part, `card` its device. */
+/** The list of /status in the shape of the config format 0.6 (Р89): a row is a part, `card` its device. */
 describe('DevicesCard over the parts of the devices of the configurator', () => {
   it('names a device of two parts once, and a part with no name of its own by its type alone', () => {
     show();
@@ -60,9 +62,9 @@ describe('DevicesCard over the parts of the devices of the configurator', () => 
     show();
 
     expect(screen.getByRole('button', { name: 'matter.labels.device-unnamed' })).toBeInTheDocument();
-    expect(screen.queryByText('Device 15')).not.toBeInTheDocument();
+    expect(screen.queryByText(NAMELESS_SOCKET.name)).not.toBeInTheDocument();
     expect(screen.getByText('matter.labels.device-unnamed 2')).toBeInTheDocument();
-    expect(screen.queryByText('Device 15 2')).not.toBeInTheDocument();
+    expect(screen.queryByText(NAMELESS_SOCKET_SECOND.name)).not.toBeInTheDocument();
   });
 
   it('tells apart the parts of a device with no names: the first by its device, the rest by their names', () => {

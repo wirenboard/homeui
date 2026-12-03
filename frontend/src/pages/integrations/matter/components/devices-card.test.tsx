@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@/test/render';
+import { didOf, keyOf, tagOf } from '../fixtures';
 import { DevicesCard } from './devices-card';
 
 const SOCKET = {
-  key: '10-1',
-  did: 10,
+  key: keyOf(10, 1),
+  did: didOf(10),
+  tag: tagOf(10, 1),
   pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
@@ -20,13 +22,15 @@ const SOCKET = {
   matter: { type: 'Outlet', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
   card: {
-    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+    did: didOf(10), tag: tagOf(10),
+    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
 
 const NOT_GIVEN = {
-  key: '11-1',
-  did: 11,
+  key: keyOf(11, 1),
+  did: didOf(11),
+  tag: tagOf(11, 1),
   pid: 1,
   name: 'Blinds',
   type: 'cover',
@@ -40,7 +44,7 @@ const NOT_GIVEN = {
   matter: null,
   followed_by: null,
   card: {
-    did: 11, name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tagOf(11), name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 
@@ -89,13 +93,14 @@ describe('DevicesCard on a wide screen', () => {
 
   it('names a device once, beside the first of its parts, and draws no line until the last', () => {
     const part = (pid: number, name: string, first: boolean, last: boolean) => ({
-      ...SOCKET, key: `1-${pid}`, did: 1, pid, name, card: {
-        did: 1, name: 'Board', unnamed: false, zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
+      ...SOCKET, key: keyOf(1, pid), did: didOf(1), tag: tagOf(1, pid), pid, name, card: {
+        did: didOf(1), tag: tagOf(1),
+        name: 'Board', unnamed: false, zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
       },
     });
     const alone = {
-      ...SOCKET, key: '20-1', did: 20, name: 'Probe', card: {
-        did: 20, name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
+      ...SOCKET, key: keyOf(20, 1), did: didOf(20), tag: tagOf(20, 1), name: 'Probe', card: {
+        did: didOf(20), tag: tagOf(20), name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
       },
     };
     show([

@@ -6,7 +6,7 @@ export interface MatterPairedVia {
 }
 
 export type MatterWatchingKind = 'all' | 'some' | 'none';
-// The one name of a part of a device: "<did>-<pid>", e.g. "12-1" (Р89).
+// The one name of a part of a device: "<did>/<pid>", as the configurator keys it (Р89, format 0.6).
 export type MatterPartKey = string;
 
 /** Which parts of the bridge the subscriptions of a fabric name, by the key of a part. */
@@ -17,7 +17,7 @@ export interface MatterWatching {
   of?: number;
   parts: MatterPartKey[];
   missing: MatterPartKey[];
-  missing_names?: string[]; // what a person calls them; "#<did>-<pid>" for one the bridge does not know
+  missing_names?: string[]; // what a person calls them; "#<tag>" for one the bridge does not know
 }
 
 /** One command of a fabric: what it asked of which part, and which controller sent it. */
@@ -282,8 +282,9 @@ export interface MatterZone {
 
 // The device of the configurator a part belongs to; worked out by the bridge, which orders the parts.
 export interface MatterCard {
-  did: number;
-  name: string; // "Device <did>" for a device with no name: `unnamed`, said in the words of the page
+  did: string; // as the configurator writes it: "c57426fe-261203144000-<UUID v4>"
+  tag: string; // what a person tells it by: the last group of the UUID of its did, cut by the bridge
+  name: string; // "Device <tag>" for a device with no name: `unnamed`, said in the words of the page
   unnamed: boolean;
   zone: MatterZone | null; // one for the whole card, as the configurator keeps it
   parts: number;
@@ -295,8 +296,9 @@ export interface MatterCard {
 // A row of the list: a part of a device of the configurator, one Matter device (Р89).
 export interface MatterDevice {
   key: MatterPartKey;
-  did: number; // its device
+  did: string; // its device
   pid: number; // its number in that device
+  tag: string; // what a person tells it by: "<tag of its card>/<pid>", cut by the bridge
   name: string;
   // No name of its own: called as its device (`unnamed`, the first such part; the page says
   // none) or "<device name> <pid>" by the bridge (`derived`, a later one; the page says it).
@@ -337,10 +339,9 @@ export interface MatterDevices {
  * applied without a restart of the service.
  */
 export interface MatterSettings {
-  // The name of a device is given where an app shows its model. On by default: the hub
-  // of Aqara names a bridged device by its model and Alice prints the model in the
-  // device card, and neither shows the name. See docs/ecosystems.md of
-  // wb-mqtt-matter-bridge, finding Я31.
+  // The name of a device is given where an app shows its model. On by default: the hub of Aqara names a bridged
+  // device by its model and Alice prints the model in the device card, and neither shows the name. See
+  // docs/ecosystems.md of wb-mqtt-matter-bridge, finding Я31.
   name_in_model: boolean;
   // Every part of a device is given to Matter as a device of its own. The one way the
   // bridge has so far: shown as a setting, and named in settings_fixed of the status.
@@ -371,10 +372,9 @@ export interface MatterStatus {
   version: string;
   // Undefined from a service older than this page, null while there is no node to read.
   bridge?: MatterBridgeAbout | null;
-  // The clock of the controller at the moment it answered, in milliseconds since the
-  // epoch. closes_at is on that clock and the countdown runs in the browser, whose clock
-  // is another one: a controller with no time server can be hours away. Undefined from a
-  // service older than this page.
+  // The clock of the controller at the moment it answered, in milliseconds since the epoch. closes_at is on that
+  // clock and the countdown runs in the browser, whose clock is another one: a controller with no time server can
+  // be hours away. Undefined from a service older than this page.
   now?: number;
   // Null while all is well, undefined from a service older than this page. With a
   // network error Matter has not started at all, and no button of this page will work.

@@ -6,6 +6,7 @@ import { matterStore } from '@/stores/matter';
 import { getMatterStatus, unpairFabric } from '@/stores/matter/api';
 import { act, cleanup, render, screen, fireEvent, waitFor } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
+import { didOf, keyOf, tagOf } from './fixtures';
 import MatterPage from './matter';
 
 const { uiMock, navigateMock } = vi.hoisted(() => ({
@@ -42,8 +43,9 @@ vi.mock('@/components/tooltip', () => ({
 
 /** A device of a WB module, named in the configurator after the module, of one part. */
 const WB_DEVICE = {
-  key: '10-1',
-  did: 10,
+  key: keyOf(10, 1),
+  did: didOf(10),
+  tag: tagOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
@@ -59,14 +61,16 @@ const WB_DEVICE = {
   matter: { type: 'Switch', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
   card: {
-    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+    did: didOf(10), tag: tagOf(10),
+    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
 
 /** A device composed by hand: its properties read controls of other devices. */
 const OWN_DEVICE = {
-  key: '11-1',
-  did: 11,
+  key: keyOf(11, 1),
+  did: didOf(11),
+  tag: tagOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
@@ -80,7 +84,7 @@ const OWN_DEVICE = {
   matter: null,
   followed_by: null,
   card: {
-    did: 11, name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tagOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 
@@ -310,7 +314,7 @@ describe('MatterPage', () => {
     // The device, by the name its card has in the configurator.
     fireEvent.click(await screen.findByRole('button', { name: 'wb-mr6c_21' }));
 
-    expect(configuratorStore.selection).toEqual({ id: 'did:10' });
+    expect(configuratorStore.selection).toEqual({ id: `did:${didOf(10)}` });
     expect(navigateMock).toHaveBeenCalledWith('/configurator');
   });
 

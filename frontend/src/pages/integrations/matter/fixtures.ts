@@ -1,7 +1,18 @@
 import type { MatterDevice, MatterDevices, MatterFabric } from '@/stores/matter';
 
 /**
- * The devices of /status in the shape the bridge prints for the config format 0.5 (Р89 in
+ * A did as the configurator of the format 0.6 writes it, the hash of the serial number and
+ * the time the same for all, and the tag the bridge cuts from it: the last group of the
+ * UUID, here the number `n`, so a failing test still says which device it was.
+ */
+export const tagOf = (n: number, pid?: number): string => (
+  pid === undefined ? String(n).padStart(12, '0') : `${tagOf(n)}/${pid}`
+);
+export const didOf = (n: number) => `c57426fe-261203144000-4d914145-f5d9-4ad9-b366-${tagOf(n)}`;
+export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
+
+/**
+ * The devices of /status in the shape the bridge prints for the config format 0.6 (Р89, Р90 in
  * docs/design-config-and-pairing.md of wb-mqtt-matter-bridge): a row is a part, `card` is
  * its device. A device of two parts - the first with no name of its own, the second with
  * one - a part of a type the bridge holds back (Р88), a device of three parts none of which
@@ -11,9 +22,10 @@ import type { MatterDevice, MatterDevices, MatterFabric } from '@/stores/matter'
 const LIVING_ROOM = { id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Гостиная' };
 
 export const CLIMATE_TEMPERATURE: MatterDevice = {
-  key: '12-1',
-  did: 12,
+  key: keyOf(12, 1),
+  did: didOf(12),
   pid: 1,
+  tag: tagOf(12, 1),
   name: 'Климат в гостиной',
   unnamed: true,
   type: 'sensor.temperature',
@@ -29,14 +41,16 @@ export const CLIMATE_TEMPERATURE: MatterDevice = {
   matter: { type: 'Temperature sensor', power: null, endpoint: 3 },
   followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
   card: {
-    did: 12, name: 'Климат в гостиной', unnamed: false, zone: LIVING_ROOM, parts: 2, first: true, last: false,
+    did: didOf(12), tag: tagOf(12),
+    name: 'Климат в гостиной', unnamed: false, zone: LIVING_ROOM, parts: 2, first: true, last: false,
   },
 };
 
 export const CLIMATE_HUMIDITY: MatterDevice = {
   ...CLIMATE_TEMPERATURE,
-  key: '12-2',
+  key: keyOf(12, 2),
   pid: 2,
+  tag: tagOf(12, 2),
   name: 'Влажность у окна',
   unnamed: false,
   type: 'sensor.humidity',
@@ -50,9 +64,10 @@ export const CLIMATE_HUMIDITY: MatterDevice = {
 };
 
 export const HELD_SMOKE: MatterDevice = {
-  key: '14-1',
-  did: 14,
+  key: keyOf(14, 1),
+  did: didOf(14),
   pid: 1,
+  tag: tagOf(14, 1),
   name: 'Датчик дыма на кухне',
   unnamed: true,
   type: 'sensor.smoke',
@@ -66,19 +81,22 @@ export const HELD_SMOKE: MatterDevice = {
   matter: null,
   followed_by: null,
   card: {
-    did: 14, name: 'Датчик дыма на кухне', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(14), tag: tagOf(14),
+    name: 'Датчик дыма на кухне', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 
 const TRIPLE_CARD = {
-  did: 16, name: 'Тройная розетка', unnamed: false, zone: null, parts: 3, first: true, last: false,
+  did: didOf(16), tag: tagOf(16),
+  name: 'Тройная розетка', unnamed: false, zone: null, parts: 3, first: true, last: false,
 };
 
 /** The first part with no name of its own: called as its device, which stands beside it. */
 export const TRIPLE_FIRST: MatterDevice = {
   ...HELD_SMOKE,
-  key: '16-1',
-  did: 16,
+  key: keyOf(16, 1),
+  did: didOf(16),
+  tag: tagOf(16, 1),
   name: 'Тройная розетка',
   type: 'outlet',
   roles: ['on_off'],
@@ -97,8 +115,9 @@ export const TRIPLE_FIRST: MatterDevice = {
 /** The parts after it with no name either: the bridge calls them after the device, with their number. */
 export const TRIPLE_SECOND: MatterDevice = {
   ...TRIPLE_FIRST,
-  key: '16-2',
+  key: keyOf(16, 2),
   pid: 2,
+  tag: tagOf(16, 2),
   name: 'Тройная розетка 2',
   unnamed: false,
   derived: true,
@@ -112,8 +131,9 @@ export const TRIPLE_SECOND: MatterDevice = {
 
 export const TRIPLE_THIRD: MatterDevice = {
   ...TRIPLE_SECOND,
-  key: '16-3',
+  key: keyOf(16, 3),
   pid: 3,
+  tag: tagOf(16, 3),
   name: 'Тройная розетка 3',
   channels: [{
     role: 'on_off', control: 'wb-mr3_30/K3', status: 'ok', text: 'off',
@@ -126,9 +146,10 @@ export const TRIPLE_THIRD: MatterDevice = {
 /** A device the configurator has no name for: the bridge calls it and its parts in English. */
 export const NAMELESS_SOCKET: MatterDevice = {
   ...HELD_SMOKE,
-  key: '15-1',
-  did: 15,
-  name: 'Device 15',
+  key: keyOf(15, 1),
+  did: didOf(15),
+  tag: tagOf(15, 1),
+  name: `Device ${tagOf(15)}`,
   type: 'outlet',
   roles: ['on_off'],
   exposed: true,
@@ -141,15 +162,17 @@ export const NAMELESS_SOCKET: MatterDevice = {
   matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 5 },
   followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
   card: {
-    did: 15, name: 'Device 15', unnamed: true, zone: null, parts: 2, first: true, last: false,
+    did: didOf(15), tag: tagOf(15),
+    name: `Device ${tagOf(15)}`, unnamed: true, zone: null, parts: 2, first: true, last: false,
   },
 };
 
 export const NAMELESS_SOCKET_SECOND: MatterDevice = {
   ...NAMELESS_SOCKET,
-  key: '15-2',
+  key: keyOf(15, 2),
   pid: 2,
-  name: 'Device 15 2',
+  tag: tagOf(15, 2),
+  name: `Device ${tagOf(15)} 2`,
   unnamed: false,
   derived: true,
   channels: [{
@@ -188,21 +211,21 @@ export const YANDEX_FOLLOWING_SOME: MatterFabric = {
   commands: {
     count: 2,
     last_at: 1_799_999_000_000,
-    last_part: '15-2',
-    last_name: 'Device 15 2',
+    last_part: keyOf(15, 2),
+    last_name: `Device ${tagOf(15)} 2`,
     recent: [
       {
         at: 1_799_999_000_000,
-        part: '15-2',
-        name: 'Device 15 2',
+        part: keyOf(15, 2),
+        name: `Device ${tagOf(15)} 2`,
         asked: [{ role: 'on_off', value: '1' }],
         action: 'on',
         from: { name: 'station.local', address: 'fd00::9' },
       },
       {
         at: 1_799_998_000_000,
-        part: '99-1',
-        name: '#99-1',
+        part: keyOf(99, 1),
+        name: `#${tagOf(99, 1)}`,
         asked: [{ role: 'on_off', value: '0' }],
         action: 'off',
         from: { name: 'station.local', address: 'fd00::9' },
@@ -219,9 +242,9 @@ export const YANDEX_FOLLOWING_SOME: MatterFabric = {
       all: false,
       kind: 'some',
       of: 7,
-      parts: ['12-1', '16-1', '16-3', '15-1'],
-      missing: ['12-2', '16-2', '15-2'],
-      missing_names: ['Влажность у окна', 'Тройная розетка 2', 'Device 15 2'],
+      parts: [keyOf(12, 1), keyOf(16, 1), keyOf(16, 3), keyOf(15, 1)],
+      missing: [keyOf(12, 2), keyOf(16, 2), keyOf(15, 2)],
+      missing_names: ['Влажность у окна', 'Тройная розетка 2', `Device ${tagOf(15)} 2`],
     },
     role: 'works',
     role_name: 'controller',

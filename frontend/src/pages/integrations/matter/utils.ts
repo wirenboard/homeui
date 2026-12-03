@@ -16,16 +16,17 @@ export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok'
 
 /**
  * What a device of the configurator is called: the name a person gave it, or, for one
- * with none, "Device 12" in the words of the page - the bridge says it in English.
+ * with none, "Device c81f12f95580" in the words of the page - the bridge says it in
+ * English, by the tag it cut from the did.
  */
 export const cardName = (card: MatterCard, t: TFunction) => (
-  card.unnamed ? t('matter.labels.device-unnamed', { did: card.did }) : card.name
+  card.unnamed ? t('matter.labels.device-unnamed', { tag: card.tag }) : card.name
 );
 
 /**
  * What a part is called. One with no name of its own is called by the bridge after its
- * device - as it (`unnamed`) or with its number after it (`derived`): "Device 12",
- * "Device 12 2" - and the name of a device with none is said here in the words of the page.
+ * device - as it (`unnamed`) or with its number after it (`derived`): "Device c81f12f95580",
+ * "Device c81f12f95580 2" - and the name of a device with none is said here in the words of the page.
  */
 export const partName = ({
   name, unnamed, derived, card,
@@ -38,13 +39,14 @@ export const partName = ({
 /**
  * A part a fabric speaks of by its key, called as its row in the list of devices calls it:
  * a device with no name is one name all over the page. The name the bridge sent is for a
- * key the list does not hold, and the bare key for one it had no name for.
+ * key the list does not hold. For one it had no name for either, the key is cut after the
+ * last dash of the did, to what the bridge would say: "#c81f12f95580/2", not a line of 60.
  */
 export const partNameByKey = (
   parts: MatterDevice[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
 ) => {
   const part = parts.find((one) => one.key === key);
-  return part ? partName(part, t) : bridgeName ?? `#${key}`;
+  return part ? partName(part, t) : bridgeName ?? `#${key.slice(key.lastIndexOf('-') + 1)}`;
 };
 
 /**
@@ -60,8 +62,8 @@ export const groupManualCode = (code: string) => (
 );
 
 /**
- * The card of the configurator a part belongs to: its device, whose id there is the number
- * of the device with a prefix. The rule is the configurator's own, so it is applied here,
+ * The card of the configurator a part belongs to: its device, whose id there is the did of
+ * the device with a prefix. The rule is the configurator's own, so it is applied here,
  * in the frontend, over the plain fact the bridge reports - and not in the bridge, whose
  * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р89
  * in the design doc of the bridge.

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@/test/render';
+import { didOf, keyOf, tagOf } from '../fixtures';
 import { DevicesCard } from './devices-card';
 
 const devices = (list: unknown[]) => ({
@@ -7,8 +8,9 @@ const devices = (list: unknown[]) => ({
 });
 
 const SOCKET = {
-  key: '10-1',
-  did: 10,
+  key: keyOf(10, 1),
+  did: didOf(10),
+  tag: tagOf(10, 1),
   pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
@@ -22,7 +24,7 @@ const SOCKET = {
   matter: null,
   followed_by: null,
   card: {
-    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(10), tag: tagOf(10), name: 'wb-mr6c_21', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 

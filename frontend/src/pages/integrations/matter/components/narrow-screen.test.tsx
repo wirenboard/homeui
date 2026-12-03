@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
 import { render, screen, fireEvent } from '@/test/render';
+import { didOf, keyOf, tagOf } from '../fixtures';
 import { DevicesCard } from './devices-card';
 import { FabricsCard } from './fabrics-card';
 
 vi.mock('react-responsive', () => ({ useMediaQuery: () => true }));
 
 const LAMP = {
-  key: '10-1',
-  did: 10,
+  key: keyOf(10, 1),
+  did: didOf(10),
+  tag: tagOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
@@ -20,13 +22,15 @@ const LAMP = {
     role: 'on_off', control: 'wb-mr6c_21/K1', status: 'ok', text: 'on',
   }],
   card: {
-    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+    did: didOf(10), tag: tagOf(10),
+    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
 
 const PROBE = {
-  key: '11-1',
-  did: 11,
+  key: keyOf(11, 1),
+  did: didOf(11),
+  tag: tagOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
@@ -39,7 +43,7 @@ const PROBE = {
     role: 'temperature', control: 'boiler/T1', status: 'ok', text: '21.5 °C',
   }],
   card: {
-    did: 11, name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tagOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 

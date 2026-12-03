@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { render, screen, within } from '@/test/render';
+import { didOf, keyOf, tagOf } from '../fixtures';
 import { DeviceDetails } from './device-details';
 
 const LAMP = {
-  key: '12-1',
-  did: 12,
+  key: keyOf(12, 1),
+  did: didOf(12),
+  tag: tagOf(12, 1),
   pid: 1,
   name: 'Kitchen lamp',
   type: 'light',
@@ -28,7 +30,8 @@ const LAMP = {
   matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
   followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
   card: {
-    did: 12, name: 'wb-led_150', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+    did: didOf(12), tag: tagOf(12),
+    name: 'wb-led_150', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
 

@@ -27,6 +27,7 @@ const REASON_CODES = [
   'role_needs_others',
   'silent',
   'control_gone',
+  'did_tail_repeated',
 ];
 
 describe('the reasons a device is not given to Matter', () => {

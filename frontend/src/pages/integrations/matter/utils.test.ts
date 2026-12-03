@@ -2,6 +2,7 @@ import { type TFunction } from 'i18next';
 import type { MatterFabric } from '@/stores/matter';
 import {
   CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, DEVICES, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, TRIPLE_SECOND,
+  didOf, keyOf, tagOf,
 } from './fixtures';
 import {
   cardName, configuratorSelection, fabricDisplayLabel, groupManualCode, partName, partNameByKey, replacedLabelText,
@@ -23,25 +24,25 @@ describe('groupManualCode', () => {
 
 describe('configuratorSelection', () => {
   it('is the card of the device of the part, by the number of the device as the configurator keys it', () => {
-    expect(configuratorSelection(CLIMATE_TEMPERATURE)).toEqual({ id: 'did:12' });
+    expect(configuratorSelection(CLIMATE_TEMPERATURE)).toEqual({ id: `did:${didOf(12)}` });
   });
 
   it('is the same card for every part of one device', () => {
-    expect(configuratorSelection(CLIMATE_HUMIDITY)).toEqual({ id: 'did:12' });
+    expect(configuratorSelection(CLIMATE_HUMIDITY)).toEqual({ id: `did:${didOf(12)}` });
   });
 });
 
 describe('cardName and partName, a device with no name', () => {
-  const t = ((key: string, params?: { did: number }) => `${key}:${params?.did}`) as unknown as TFunction;
+  const t = ((key: string, params?: { tag: string }) => `${key}:${params?.tag}`) as unknown as TFunction;
 
-  it('says a device with no name in the words of the page, by its number', () => {
-    expect(cardName(NAMELESS_SOCKET.card, t)).toBe('matter.labels.device-unnamed:15');
+  it('says a device with no name in the words of the page, by the tag the bridge cut from its did', () => {
+    expect(cardName(NAMELESS_SOCKET.card, t)).toBe(`matter.labels.device-unnamed:${tagOf(15)}`);
     expect(cardName(CLIMATE_TEMPERATURE.card, t)).toBe('Климат в гостиной');
   });
 
   it('says a part with no name of its own after its device, the place of the part kept', () => {
-    expect(partName(NAMELESS_SOCKET, t)).toBe('matter.labels.device-unnamed:15');
-    expect(partName(NAMELESS_SOCKET_SECOND, t)).toBe('matter.labels.device-unnamed:15 2');
+    expect(partName(NAMELESS_SOCKET, t)).toBe(`matter.labels.device-unnamed:${tagOf(15)}`);
+    expect(partName(NAMELESS_SOCKET_SECOND, t)).toBe(`matter.labels.device-unnamed:${tagOf(15)} 2`);
   });
 
   it('leaves the name the bridge said for a part of a named device and for a part with a name', () => {
@@ -51,10 +52,15 @@ describe('cardName and partName, a device with no name', () => {
   });
 
   it('calls a part named by its key as its row does, and one the list has not by the name of the bridge', () => {
-    expect(partNameByKey(DEVICES.list, '15-2', 'Device 15 2', t)).toBe('matter.labels.device-unnamed:15 2');
-    expect(partNameByKey(DEVICES.list, '16-2', 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
-    expect(partNameByKey(DEVICES.list, '99-1', '#99-1', t)).toBe('#99-1');
-    expect(partNameByKey([], '99-1', undefined, t)).toBe('#99-1');
+    expect(partNameByKey(DEVICES.list, keyOf(15, 2), NAMELESS_SOCKET_SECOND.name, t))
+      .toBe(`matter.labels.device-unnamed:${tagOf(15)} 2`);
+    expect(partNameByKey(DEVICES.list, keyOf(16, 2), 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
+    expect(partNameByKey(DEVICES.list, keyOf(99, 1), `#${tagOf(99, 1)}`, t)).toBe(`#${tagOf(99, 1)}`);
+  });
+
+  it('cuts the key of a part nobody named to the tail of its did and the part, not a line of sixty', () => {
+    expect(partNameByKey([], 'c57426fe-261203144000-4d914145-f5d9-4ad9-b366-c81f12f95580/12', undefined, t))
+      .toBe('#c81f12f95580/12');
   });
 });
 
