@@ -15,7 +15,7 @@ const show = (onOpen = vi.fn()) => render(
 
 const rowOf = (text: string) => screen.getByText(text).closest('tr');
 
-/** The list of /status in the shape of the config format 0.6 (Р89): a row is a part, `card` its device. */
+/** The list of /status in the shape of the config format 0.6 (Р90): a row is a part, `card` its device. */
 describe('DevicesCard over the parts of the devices of the configurator', () => {
   it('names a device of two parts once, and a part with no name of its own by its type alone', () => {
     show();

@@ -6,7 +6,7 @@ export interface MatterPairedVia {
 }
 
 export type MatterWatchingKind = 'all' | 'some' | 'none';
-// The one name of a part of a device: "<did>/<pid>", as the configurator keys it (Р89, format 0.6).
+// The one name of a part of a device: "<did>/<pid>", as the configurator keys it (Р90, format 0.6).
 export type MatterPartKey = string;
 
 /** Which parts of the bridge the subscriptions of a fabric name, by the key of a part. */
@@ -101,7 +101,7 @@ export type MatterPairedKind = 'dated' | 'before' | 'unknown';
 
 /**
  * Passed, something to do, nothing to say. The bridge says the same three of a channel of
- * a device, of the reason a device is not given, of a line of a fabric, and in its counts.
+ * a part, of the reason a part is not given, of a line of a fabric, and in its counts.
  */
 export type MatterOutcome = 'ok' | 'error' | 'off';
 
@@ -109,7 +109,7 @@ export type MatterOutcome = 'ok' | 'error' | 'off';
 // or the trouble a check of the bridge found.
 export type MatterLinkWord = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
 
-// Which of the devices given to Matter a fabric follows. 'nothing' - the bridge gives none;
+// Which of the parts given to Matter a fabric follows. 'nothing' - the bridge gives none;
 // 'unknown' - the fabric holds no subscription now and cannot be asked.
 export type MatterFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
 
@@ -117,13 +117,13 @@ export type MatterFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
 export interface MatterFabricOverview {
   // `since` goes with 'quiet': the moment it went silent.
   link: { status: MatterOutcome; word: MatterLinkWord; since?: number };
-  // It follows `followed` of the `of` devices; both absent for 'nothing' and 'unknown'.
+  // It follows `followed` of the `of` parts; both absent for 'nothing' and 'unknown'.
   devices: { status: MatterOutcome; kind: MatterFollowsKind; followed?: number; of?: number };
   // Its last command since the bridge started, or null.
   commands: { status: MatterOutcome; last_at: number | null };
 }
 
-/** One role of a device of the config, and what became of it in Matter. */
+/** One role of a part in the config, and what became of it in Matter. */
 export interface MatterChannel {
   // A role of the configurator, translated through its keys.
   role: string;
@@ -141,11 +141,11 @@ export interface MatterChannel {
 export type MatterAnswer = 'yes' | 'no' | 'unknown';
 
 /**
- * Which apps follow a device. The bridge sees only that: an app that follows a device
- * shows it, and one that follows others and not this one did not take it.
+ * Which apps follow a part. The bridge sees only that: an app that follows a part shows
+ * it, and one that follows others and not this one did not take it.
  */
 export interface MatterFollowedBy {
-  // The worst of the answers: one app that did not take a device is the news about it.
+  // The worst of the answers: one app that did not take a part is the news about it.
   answer: MatterAnswer;
   of: number;
   // Every app by the index of its fabric, in the order of the fabrics. Unknown is an app
@@ -153,7 +153,7 @@ export interface MatterFollowedBy {
   answers: { index: number; answer: MatterAnswer }[];
 }
 
-/** What an app is given for a device. */
+/** What an app is given for a part. */
 export interface MatterEndpoint {
   // The name of the Matter device, in the words of Matter: "Dimmable light".
   type: string;
@@ -293,7 +293,7 @@ export interface MatterCard {
   last: boolean;
 }
 
-// A row of the list: a part of a device of the configurator, one Matter device (Р89).
+// A row of the list: a part of a device of the configurator, one Matter device (Р89, Р90).
 export interface MatterDevice {
   key: MatterPartKey;
   did: string; // its device
@@ -310,7 +310,7 @@ export interface MatterDevice {
   zone: MatterZone | null;
   card: MatterCard;
   roles: string[];
-  // Whether the device became a Matter endpoint, and why not: the code is what this page
+  // Whether the part became a Matter endpoint, and why not: the code is what this page
   // puts into words, the sentence is the detail of the service, in English like its
   // journal, kept for support. The status says whether there is something to fix.
   exposed: boolean;
@@ -319,7 +319,7 @@ export interface MatterDevice {
   reason_status?: MatterOutcome | null;
   // Every role of the config, the first the one it is read by; undefined, like the two below, from an older service.
   channels?: MatterChannel[];
-  // Null, both, for a device that is not exposed.
+  // Null, both, for a part that is not exposed.
   matter?: MatterEndpoint | null;
   followed_by?: MatterFollowedBy | null;
 }

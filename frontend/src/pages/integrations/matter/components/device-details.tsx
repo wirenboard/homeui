@@ -8,10 +8,10 @@ import { Details, Facts, Section } from './details';
 import { ChannelReading } from './device-parts';
 
 /**
- * What the bridge knows of one device, under its row: what every app says of it, every
- * channel with the control it is read from, and what an app is given for it. A device
- * that is not given to Matter has one thing to say: why. Above it all, the number of the
- * part, its tag.
+ * What the bridge knows of one part, under its row: what every app says of it, every
+ * channel with the control it is read from, and what an app is given for it. A part that
+ * is not given to Matter has one thing to say: why. Above it all, the number of the part,
+ * its tag.
  *
  * Everything here is worked out by the bridge and only put into words.
  */
@@ -21,7 +21,7 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
   const unknown = t('matter.labels.unknown');
   const { matter, followed_by: followed } = device;
 
-  // Each row with how it came out: the app that did not take the device and the channel
+  // Each row with how it came out: the app that did not take the part and the channel
   // that has a problem carry the sign the row of the table marked them with.
   const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
     appLabel(fabrics, index, t),

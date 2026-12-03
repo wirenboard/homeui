@@ -133,7 +133,7 @@ describe('DevicesCard on a wide screen', () => {
     expect(document.querySelector('table')).toBeNull();
   });
 
-  it('opens a row into the details of its device and of no other, and closes it again', () => {
+  it('opens a row into the details of its part and of no other, and closes it again', () => {
     show([SOCKET, NOT_GIVEN]);
     const toggle = () => screen.getAllByRole('button', TOGGLE)[1];
     expect(toggle()).toHaveAttribute('aria-expanded', 'false');
@@ -147,7 +147,7 @@ describe('DevicesCard on a wide screen', () => {
     expect(screen.queryByText('matter.labels.section-not-passed')).not.toBeInTheDocument();
   });
 
-  it('hands the device to the page when its card is clicked, and opens nothing by that', () => {
+  it('hands the part to the page when the name of its device is clicked, and opens nothing by that', () => {
     const onOpen = vi.fn();
     show([SOCKET, NOT_GIVEN], { onOpen });
 
@@ -158,7 +158,7 @@ describe('DevicesCard on a wide screen', () => {
     expect(screen.queryByText('matter.labels.section-not-passed')).not.toBeInTheDocument();
   });
 
-  it('hands the device to the page from its details too, by the button at their foot', () => {
+  it('hands the part to the page from its details too, by the button at their foot', () => {
     const onOpen = vi.fn();
     show([SOCKET, NOT_GIVEN], { onOpen });
 
@@ -242,7 +242,7 @@ describe('DevicesCard, what a row says is passed', () => {
   });
 });
 
-describe('DevicesCard, which apps a row says show the device', () => {
+describe('DevicesCard, which apps a row says show the part', () => {
   const followed = (answer: string, ...answers: string[]) => ({
     ...SOCKET,
     followed_by: {
@@ -261,7 +261,7 @@ describe('DevicesCard, which apps a row says show the device', () => {
     expect(drawn(text)).toBe(how);
   });
 
-  it('says nothing of the apps for a device that is not given to any', () => {
+  it('says nothing of the apps for a part that is not given to any', () => {
     show([NOT_GIVEN], { fabrics: [YANDEX] });
 
     expect(screen.queryByText(/matter\.labels\.apps-/)).not.toBeInTheDocument();

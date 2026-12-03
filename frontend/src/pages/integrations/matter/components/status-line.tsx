@@ -3,7 +3,7 @@ import WarnIcon from '@/assets/icons/warn.svg';
 import type { NamedLineProps, StatusLineProps } from '../types';
 
 /**
- * One line of what the page says of a device or of a fabric, drawn by how it came out:
+ * One line of what the page says of a part or of a fabric, drawn by how it came out:
  *
  * - 'error' - there is something to do: the triangle stands before the line. It is the
  *   only sign this page draws;

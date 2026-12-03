@@ -79,8 +79,8 @@ export const ChannelReading = ({ channel }: ChannelProps) => {
 };
 
 /**
- * What of a device is passed to Matter, a line a channel: the reading of one that is
- * passed, the reason of one that is not. A device that is not given at all is one line
+ * What of a part is passed to Matter, a line a channel: the reading of one that is
+ * passed, the reason of one that is not. A part that is not given at all is one line
  * with its reason.
  */
 export const DeviceChannels = ({ device }: DeviceProps) => {
@@ -102,7 +102,7 @@ export const DeviceChannels = ({ device }: DeviceProps) => {
           <NamedLine
             status={channel.status}
             name={t(`configurator.roles.${channel.role}`, { defaultValue: channel.role })}
-            // The first channel is what the device is read by: its name is the type above.
+            // The first channel is what the part is read by: its name is the type above.
             isFirst={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}
           >
@@ -115,7 +115,7 @@ export const DeviceChannels = ({ device }: DeviceProps) => {
 };
 
 /**
- * Which apps show a device, in one line: all of them in two words, otherwise the ones
+ * Which apps show a part, in one line: all of them in two words, otherwise the ones
  * that gave the worst answer, by name. Every app with its own answer is in the details.
  */
 export const DeviceApps = ({ device, fabrics }: DeviceAppsProps) => {

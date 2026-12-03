@@ -51,7 +51,7 @@ const factIn = (section: string, label: string) => {
 const sections = () => screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
 
 describe('DeviceDetails', () => {
-  it('says of every app whether it shows the device, and advises when one does not', () => {
+  it('says of every app whether it shows the part, and advises when one does not', () => {
     const { unmount } = show();
     expect(factIn('apps', 'Yandex')).toBe('matter.labels.app-says-yes');
     expect(factIn('apps', 'Aqara')).toBe('matter.labels.app-says-no');
@@ -125,7 +125,7 @@ describe('DeviceDetails', () => {
     expect(numberOf()).toBe(tagOf(12, 1));
   });
 
-  it('has one thing to say of a device that is not given to Matter: why', () => {
+  it('has one thing to say of a part that is not given to Matter: why', () => {
     show({
       exposed: false,
       reason_code: 'type_unsupported',

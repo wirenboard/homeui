@@ -9,7 +9,7 @@ import type {
 export const said = (words: MatterWords, language: string) => (language === 'ru' ? words.ru : words.en);
 
 /**
- * How the answer of an app about a device is drawn: one that did not take it is a
+ * How the answer of an app about a part is drawn: one that did not take it is a
  * problem, one that cannot be asked now has nothing to say.
  */
 export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok', no: 'error', unknown: 'off' };
@@ -65,7 +65,7 @@ export const groupManualCode = (code: string) => (
  * The card of the configurator a part belongs to: its device, whose id there is the did of
  * the device with a prefix. The rule is the configurator's own, so it is applied here,
  * in the frontend, over the plain fact the bridge reports - and not in the bridge, whose
- * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р89
+ * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р90
  * in the design doc of the bridge.
  */
 export const configuratorSelection = ({ card }: MatterDevice): Selection => ({ id: `did:${card.did}` });
@@ -128,7 +128,7 @@ export const reasonText = (code: string, t: TFunction, fallback = code) => (
   t(`matter.labels.reason-${code}`, { defaultValue: fallback })
 );
 
-/** Why a device is not given to Matter; nothing while the bridge has not said. */
+/** Why a part is not given to Matter; nothing while the bridge has not said. */
 export const deviceReason = ({ reason_code: code, reason }: MatterDevice, t: TFunction) => (
   code ? reasonText(code, t, reason ?? code) : reason ?? ''
 );
