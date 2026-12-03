@@ -17,6 +17,7 @@ import {
   defaultColorSceneParameters,
 } from '@/stores/alice';
 import { devicesStore } from '@/stores/devices';
+import { withSelectedValue } from '@/utils/selected-option';
 import {
   CapabilityOptionsButton,
   ColorSettingCapability,
@@ -177,7 +178,7 @@ export const DeviceCapabilities = observer(({ capabilities, onCapabilityChange }
             id={topicId}
             className="aliceDeviceSkills-dropdown"
             value={capability.mqtt}
-            options={devicesStore.pickerTopics as any[]}
+            options={withSelectedValue(devicesStore.pickerTopics, capability.mqtt) as any[]}
             isSearchable
             onChange={({ value }: Option<string>) => {
               onCapabilityChange(capabilities.map((item, i) => (

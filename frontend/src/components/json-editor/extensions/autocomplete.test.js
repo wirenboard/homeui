@@ -230,7 +230,7 @@ describe('wb-autocomplete editor in a schema that forbids channel patterns', () 
     expect(menuOptions()).toEqual([]);
   });
 
-  test('a wildcard already in the config is reported as invalid instead of being shown', async () => {
+  test('a wildcard already in the config is shown and reported as invalid', async () => {
     const { editor, element } = await buildEditor({ channels: ['+/+'] }, singleControlSchema);
 
     expect(editor.validate()).toEqual([
@@ -239,9 +239,8 @@ describe('wb-autocomplete editor in a schema that forbids channel patterns', () 
 
     const cell = element.querySelector('[data-schemapath="root.channels.0"]');
     await waitFor(() => {
-      expect(cell.querySelector('.dropdown__control')).toBeTruthy();
+      expect(cell.textContent).toContain('+/+');
     });
-    expect(cell.textContent).not.toContain('+/+');
 
     editor.destroy();
   });
@@ -279,6 +278,31 @@ describe('wb-autocomplete editor with a channel of a hidden service device', () 
     expect(editor.getValue().channels).toEqual(['system__cloud/status']);
 
     await typeInto(element, 'Status');
+
+    expect(menuOptions()).toEqual([]);
+
+    const input = element.querySelector('input[aria-autocomplete="list"]');
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Escape' });
+    });
+    await act(async () => {
+      editor.destroy();
+    });
+    element.remove();
+  });
+});
+
+describe('wb-autocomplete editor with a channel of a device missing from MQTT', () => {
+  test('the channel from the config is shown as is, but the menu does not offer it', async () => {
+    const { editor, element } = await buildEditor({ channels: ['gone/A1'] }, singleControlSchema);
+
+    const cell = element.querySelector('[data-schemapath="root.channels.0"]');
+    await waitFor(() => {
+      expect(cell.textContent).toContain('gone/A1');
+    });
+    expect(editor.getValue().channels).toEqual(['gone/A1']);
+
+    await typeInto(element, 'gone');
 
     expect(menuOptions()).toEqual([]);
 

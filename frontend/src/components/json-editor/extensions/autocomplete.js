@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dropdown } from '@/components/dropdown';
+import { withSelectedValue } from '@/utils/selected-option';
 
 // wb-mqtt-db matches a pattern as one whole segment of device/control replaced by +, nothing else.
 const CHANNEL_PATTERN = /^(?:\+\/(?:\+|[^/+#]+)|[^/+#]+\/\+)$/;
@@ -22,9 +23,10 @@ const acceptsChannelPatterns = (schema) => {
 };
 
 // A field reads the topics on every render to show channels that arrive after the editor is built
-const TopicsDropdown = observer(({ getTopics, ...props }) => createElement(Dropdown, {
+const TopicsDropdown = observer(({ getTopics, value, ...props }) => createElement(Dropdown, {
   ...props,
-  options: getTopics() || [],
+  value,
+  options: withSelectedValue(getTopics() || [], value),
 }));
 
 export function makeAutocompleteEditor(getTopics) {

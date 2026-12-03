@@ -17,6 +17,7 @@ import {
   unitLabels,
 } from '@/stores/alice';
 import { devicesStore } from '@/stores/devices';
+import { withSelectedValue } from '@/utils/selected-option';
 import { PropertyOptionsButton } from './property-options-button';
 import { type DevicePropertiesProps } from './types';
 
@@ -241,7 +242,7 @@ export const DeviceProperties = observer(({ properties, onPropertyChange }: Devi
                     id={id('topic')}
                     className="aliceDeviceSkills-dropdown"
                     value={property.mqtt}
-                    options={devicesStore.pickerTopics as any[]}
+                    options={withSelectedValue(devicesStore.pickerTopics, property.mqtt) as any[]}
                     isSearchable
                     onChange={({ value }: Option<string>) => {
                       onPropertyChange(properties.map((item, i) => i === key ? { ...item, mqtt: value } : item));
