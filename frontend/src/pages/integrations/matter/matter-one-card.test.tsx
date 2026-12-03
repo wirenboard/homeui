@@ -74,6 +74,7 @@ describe('MatterPage, fabrics and the way to add one in one card', () => {
       matterStore.isLoading = true;
       matterStore.isUnreachable = false;
       matterStore.isChangingWindow = false;
+      matterStore.isRenewingCode = false;
       matterStore.hasWindowFailed = false;
       matterStore.hasWindowExpired = false;
     });

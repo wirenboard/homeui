@@ -85,6 +85,9 @@ const MatterPage = observer(() => {
   // not answer the page knows the last state, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
   const now = useNow(Boolean(pairing));
+  // A request about the way in or about the code is on its way: no button asks the bridge
+  // for the other one meanwhile.
+  const isAskingBridge = matterStore.isChangingWindow || matterStore.isRenewingCode;
 
   useEffect(() => {
     if (!isInstalled || !isAdmin) {
@@ -184,7 +187,7 @@ const MatterPage = observer(() => {
               configuredCount={status.devices.configured}
               skippedCount={status.devices.skipped}
               left={pairing ? timeLeft(pairing.closes_at, now + matterStore.clockOffset) : ''}
-              isChanging={matterStore.isChangingWindow}
+              isChanging={isAskingBridge}
               isOpening={matterStore.isOpeningWindow}
               hasFailed={matterStore.hasWindowFailed && !isUnreachable}
               hasExpired={matterStore.hasWindowExpired}
@@ -208,7 +211,7 @@ const MatterPage = observer(() => {
             hasFailed={matterStore.hasSettingsFailed}
             canChangeCode={!status.pairing}
             isOffline={Boolean(status.network_error) || isUnreachable}
-            isCodeBusy={matterStore.isChangingWindow}
+            isCodeBusy={isAskingBridge}
             onChange={matterStore.setSettings}
             onNewCode={() => setChangingCode(true)}
           />
@@ -216,7 +219,7 @@ const MatterPage = observer(() => {
           <AboutCard
             about={status.bridge}
             version={status.version}
-            isBusy={matterStore.isResetting || matterStore.isChangingWindow || isUnreachable}
+            isBusy={matterStore.isResetting || isAskingBridge || isUnreachable}
             onReset={() => setAskingReset(true)}
           />
 
@@ -257,7 +260,7 @@ const MatterPage = observer(() => {
             variant="danger"
             acceptLabel={t('matter.buttons.new-code-confirm')}
             cancelLabel={t('matter.buttons.new-code-cancel')}
-            isLoading={matterStore.isChangingWindow}
+            isLoading={matterStore.isRenewingCode}
             closeCallback={() => {
               setChangingCode(false);
               matterStore.forgetDialogFailures();

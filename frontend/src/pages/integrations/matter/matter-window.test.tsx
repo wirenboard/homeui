@@ -62,6 +62,7 @@ describe('MatterPage, the pairing window', () => {
       matterStore.isLoading = true;
       matterStore.isUnreachable = false;
       matterStore.isChangingWindow = false;
+      matterStore.isRenewingCode = false;
       matterStore.hasWindowFailed = false;
     });
   });

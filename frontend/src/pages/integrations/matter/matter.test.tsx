@@ -142,6 +142,7 @@ describe('MatterPage', () => {
       matterStore.unpairingIndex = null;
       matterStore.hasUnpairFailed = false;
       matterStore.isChangingWindow = false;
+      matterStore.isRenewingCode = false;
       matterStore.hasWindowFailed = false;
     });
   });

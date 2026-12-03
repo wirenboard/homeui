@@ -80,6 +80,7 @@ describe('MatterPage, what is not carried over', () => {
       matterStore.unpairingIndex = null;
       matterStore.hasUnpairFailed = false;
       matterStore.isChangingWindow = false;
+      matterStore.isRenewingCode = false;
       matterStore.hasWindowFailed = false;
       matterStore.hasCodeFailed = false;
     });

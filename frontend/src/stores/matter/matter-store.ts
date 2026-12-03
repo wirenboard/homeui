@@ -51,6 +51,8 @@ export default class MatterStore {
   // The window is being opened or closed right now, so the button cannot be pressed
   // twice and says it is busy.
   isChangingWindow = false;
+  // The pairing code is being replaced right now: its dialog waits for this request alone.
+  isRenewingCode = false;
   // The bridge refused to open or close the window, or did not answer. 409 lands here
   // too: an app is pairing at this very moment, or the bridge is making its Matter side
   // anew after the last app left - and the page says so rather than pretending.
@@ -283,14 +285,11 @@ export default class MatterStore {
   }
 
   /**
-   * Replaces the pairing code of this controller.
-   *
-   * Shares isChangingWindow with the two above on purpose: from the page's side it is one
-   * request to the bridge about the code and one busy state. The failure is its own: it
-   * is said in the dialog of the code, not under the button that adds a fabric.
+   * Replaces the pairing code of this controller. Busy and failed by flags of its own: its
+   * dialog waits for this request and says its failure, not the button that adds a fabric.
    */
   async changeCode() {
-    return this.#changeWindow(changeMatterCode, 'hasCodeFailed');
+    return this.#changeWindow(changeMatterCode, 'isRenewingCode', 'hasCodeFailed');
   }
 
   /**
@@ -378,9 +377,10 @@ export default class MatterStore {
 
   async #changeWindow(
     call: () => Promise<MatterWindow>,
+    busy: 'isChangingWindow' | 'isRenewingCode' = 'isChangingWindow',
     failure: 'hasWindowFailed' | 'hasCodeFailed' = 'hasWindowFailed',
   ) {
-    this.isChangingWindow = true;
+    this[busy] = true;
     this[failure] = false;
     let ok = true;
     try {
@@ -391,7 +391,7 @@ export default class MatterStore {
     }
     await this.fetch();
     runInAction(() => {
-      this.isChangingWindow = false;
+      this[busy] = false;
       this[failure] = !ok;
     });
     return ok;

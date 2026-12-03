@@ -232,6 +232,20 @@ describe('MatterStore', () => {
     expect(getMatterStatus).toHaveBeenCalledTimes(1);
   });
 
+  it('is busy with the code while the code is replaced, and not with the window', async () => {
+    let answer: (_value: { ok: boolean; closes_at: number | null }) => void;
+    vi.mocked(changeMatterCode).mockReturnValueOnce(new Promise((resolve) => {
+      answer = resolve;
+    }));
+
+    const asked = store.changeCode();
+    expect([store.isRenewingCode, store.isChangingWindow]).toEqual([true, false]);
+
+    answer({ ok: true, closes_at: null });
+    await asked;
+    expect(store.isRenewingCode).toBe(false);
+  });
+
   it('reports the refusal the bridge gives while a window is open', async () => {
     vi.mocked(changeMatterCode).mockResolvedValue({ ok: false, closes_at: null });
 
