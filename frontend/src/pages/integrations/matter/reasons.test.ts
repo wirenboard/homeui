@@ -16,6 +16,7 @@ import ru from '@/i18n/locales/ru.json';
 const REASON_CODES = [
   'adapter_off',
   'type_unsupported',
+  'type_held',
   'role_missing',
   'command_missing',
   'control_readonly',

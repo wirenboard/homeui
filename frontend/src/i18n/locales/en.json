@@ -1718,6 +1718,7 @@
          "not-passed": "not passed",
          "open-device": "Open {{- name}} in the device configurator",
          "reason-type_unsupported": "the bridge cannot do devices of this type yet",
+         "reason-type_held": "not passed to Matter in this version of the bridge",
          "reason-role_missing": "the device has no channel of the kind Matter needs",
          "reason-command_missing": "the bound channel has no command, so nothing can switch it",
          "reason-control_readonly": "the bound channel is read-only",
