@@ -203,6 +203,7 @@ export default class ConfiguratorStore {
         built.written.forEach(({ device, rows }, index) => {
           const given: ConfigDevice = config.devices[index];
           device.did = given.did;
+          device.lastPid = given.last_pid;
           rows.forEach((row, partIndex) => {
             row.pid = given.parts[partIndex].pid;
           });

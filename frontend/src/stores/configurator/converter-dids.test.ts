@@ -37,6 +37,23 @@ describe('did and pid given out by the converter', () => {
     expect(built.written).toEqual([{ device: saved, rows: saved.rows }, { device, rows: device.rows }]);
   });
 
+  it('reads last_pid of a device and writes it back unchanged', () => {
+    const parsed = fromConfig({
+      schema_version: '0.6',
+      devices: [{
+        did: 'd12', name: 'Щит', last_pid: 7,
+        parts: [{
+          pid: 2, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+        }],
+      }],
+    });
+
+    expect(parsed.devices[0].lastPid).toBe(7);
+    const { config } = toConfig({ devices: parsed.devices, raw: parsed.raw }, live, parsed.orig);
+    expect(config.devices[0].last_pid).toBe(7);
+    expect(Object.keys(config.devices[0]).slice(-2)).toEqual(['last_pid', 'parts']);
+  });
+
   it('takes the did and pids from the saved config the converter returns', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       if (init?.method === 'POST') {
@@ -48,6 +65,7 @@ describe('did and pid given out by the converter', () => {
             devices: sent.devices.map((item: ConfigDevice, index: number) => ({
               did: `d${40 + index}`,
               ...item,
+              last_pid: item.parts.length,
               parts: item.parts.map((part, partIndex) => ({ pid: partIndex + 1, ...part })),
             })),
           },
@@ -61,6 +79,7 @@ describe('did and pid given out by the converter', () => {
     await store.save(live, async () => true);
 
     expect(device.did).toBe('d40');
+    expect(device.lastPid).toBe(2);
     expect(device.rows.map((row) => row.pid)).toEqual([1, 2]);
     expect(store.selected).toBe(device);
     expect(store.isDirty).toBe(false);

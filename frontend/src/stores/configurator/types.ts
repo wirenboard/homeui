@@ -125,6 +125,8 @@ export interface ConfigDevice {
   name?: string;
   zone?: string;
   adapter_settings?: Record<string, boolean>;
+  // наибольший выданный pid; пишет конвертер
+  last_pid?: number;
   parts: ConfigPart[];
 }
 
@@ -165,6 +167,7 @@ export interface Device {
   zoneId: string;
   // adapter_settings из файла со всеми ключами, и адаптеров, которых нет в реестре; нет ключа — default адаптера
   adapterSettings: Record<string, boolean>;
+  lastPid?: number;
   rows: DeviceRow[];
 }
 

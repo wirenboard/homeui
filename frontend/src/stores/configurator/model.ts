@@ -134,6 +134,7 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
     const target: Device = {
       id: device.did === undefined ? `file:${devices.length}` : `did:${device.did}`,
       ...(device.did === undefined ? {} : { did: device.did }),
+      ...(typeof device.last_pid === 'number' ? { lastPid: device.last_pid } : {}),
       name: String(device.name || '').trim(),
       zoneId: String(device.zone || ''),
       adapterSettings: { ...device.adapter_settings },
@@ -251,6 +252,7 @@ export const toConfig = (
       ...(deviceName(device) ? { name: deviceName(device) } : {}),
       ...(device.zoneId ? { zone: device.zoneId } : {}),
       ...(Object.keys(settings).length ? { adapter_settings: settings } : {}),
+      ...(device.lastPid === undefined ? {} : { last_pid: device.lastPid }),
       parts,
     });
   });
