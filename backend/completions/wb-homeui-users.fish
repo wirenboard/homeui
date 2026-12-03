@@ -6,12 +6,12 @@
 
 
 # Parse current commandline:
-# - _shtab_wb_common_cmdpath=(sub)command path seen so far
-# - _shtab_wb_common_npos=number of positional arguments given after it
-# - options are skipped based on _shtab_wb_common_opts_with_value & _shtab_wb_common_commands lists
-function _shtab_wb_common_scan
-  set -g _shtab_wb_common_cmdpath ''
-  set -g _shtab_wb_common_npos 0
+# - _shtab_wb_homeui_users_cmdpath=(sub)command path seen so far
+# - _shtab_wb_homeui_users_npos=number of positional arguments given after it
+# - options are skipped based on _shtab_wb_homeui_users_opts_with_value & _shtab_wb_homeui_users_commands lists
+function _shtab_wb_homeui_users_scan
+  set -g _shtab_wb_homeui_users_cmdpath ''
+  set -g _shtab_wb_homeui_users_npos 0
   set -l tokens (commandline -opc)
   set -e tokens[1]
   set -l expect_value 0
@@ -24,50 +24,50 @@ function _shtab_wb_common_scan
       case '--*=*'
         continue
       case '-*'
-        if contains -- $t $_shtab_wb_common_opts_with_value
+        if contains -- $t $_shtab_wb_homeui_users_opts_with_value
           set expect_value 1
         end
         continue
       case '*'
-        if test $_shtab_wb_common_npos -eq 0
+        if test $_shtab_wb_homeui_users_npos -eq 0
           set -l candidate $t
-          if test -n "$_shtab_wb_common_cmdpath"
-            set candidate "$_shtab_wb_common_cmdpath $t"
+          if test -n "$_shtab_wb_homeui_users_cmdpath"
+            set candidate "$_shtab_wb_homeui_users_cmdpath $t"
           end
-          if contains -- $candidate $_shtab_wb_common_commands
-            set -g _shtab_wb_common_cmdpath $candidate
+          if contains -- $candidate $_shtab_wb_homeui_users_commands
+            set -g _shtab_wb_homeui_users_cmdpath $candidate
             continue
           end
         end
-        set -g _shtab_wb_common_npos (math $_shtab_wb_common_npos + 1)
+        set -g _shtab_wb_homeui_users_npos (math $_shtab_wb_homeui_users_npos + 1)
     end
   end
 end
 
 # Condition helper: true if the current (sub)command path equals the given one.
-function _shtab_wb_common_using
-  _shtab_wb_common_scan
-  test "$_shtab_wb_common_cmdpath" = "$argv"
+function _shtab_wb_homeui_users_using
+  _shtab_wb_homeui_users_scan
+  test "$_shtab_wb_homeui_users_cmdpath" = "$argv"
 end
 
-set -g _shtab_wb_common_commands add remove modify list
-set -g _shtab_wb_common_opts_with_value --name --password --socket --type
+set -g _shtab_wb_homeui_users_commands add remove modify list
+set -g _shtab_wb_homeui_users_opts_with_value --name --password --socket --type
 
 complete -c wb-homeui-users -e
 complete -c wb-homeui-users -f
 
-complete -c wb-homeui-users -n _shtab_wb_common_using -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-users -n _shtab_wb_common_using -l socket -x -d 'Path to the socket file'
-complete -c wb-homeui-users -n '_shtab_wb_common_using; and test $_shtab_wb_common_npos -eq 0' -a add -d 'Add a user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using add' -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-users -n '_shtab_wb_common_using add; and test $_shtab_wb_common_npos -eq 2' -ka "admin user operator" -d 'Type of the user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using; and test $_shtab_wb_common_npos -eq 0' -a remove -d 'Remove a user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using remove' -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-users -n '_shtab_wb_common_using; and test $_shtab_wb_common_npos -eq 0' -a modify -d 'Modify a user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using modify' -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-users -n '_shtab_wb_common_using modify' -l password -x -d 'New password for the user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using modify' -l name -x -d 'New name for the user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using modify' -l type -xka "admin user operator" -d 'New type for the user'
-complete -c wb-homeui-users -n '_shtab_wb_common_using; and test $_shtab_wb_common_npos -eq 0' -a list -d 'List users'
-complete -c wb-homeui-users -n '_shtab_wb_common_using list' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-users -n _shtab_wb_homeui_users_using -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-users -n _shtab_wb_homeui_users_using -l socket -x -d 'Path to the socket file'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using; and test $_shtab_wb_homeui_users_npos -eq 0' -a add -d 'Add a user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using add' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using add; and test $_shtab_wb_homeui_users_npos -eq 2' -ka "admin user operator" -d 'Type of the user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using; and test $_shtab_wb_homeui_users_npos -eq 0' -a remove -d 'Remove a user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using remove' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using; and test $_shtab_wb_homeui_users_npos -eq 0' -a modify -d 'Modify a user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using modify' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using modify' -l password -x -d 'New password for the user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using modify' -l name -x -d 'New name for the user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using modify' -l type -xka "admin user operator" -d 'New type for the user'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using; and test $_shtab_wb_homeui_users_npos -eq 0' -a list -d 'List users'
+complete -c wb-homeui-users -n '_shtab_wb_homeui_users_using list' -s h -l help -d 'show this help message and exit'
 

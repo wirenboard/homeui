@@ -84,6 +84,17 @@ describe('DevicesStore', () => {
 
       expect(store.filteredDevices.has('system__wb')).toBe(true);
     });
+
+    test('keeps devices sorted by name whether system devices are shown or not', () => {
+      seedDevice(store, 'zone');
+      seedDevice(store, 'system__wb');
+      seedDevice(store, 'lamp');
+
+      expect(Array.from(store.filteredDevices.keys())).toEqual(['lamp', 'zone']);
+
+      storage.set('show-system-devices', 'yes');
+      expect(Array.from(store.filteredDevices.keys())).toEqual(['lamp', 'system__wb', 'zone']);
+    });
   });
 
   describe('getDeviceCells', () => {
@@ -171,22 +182,6 @@ describe('DevicesStore', () => {
     });
   });
 
-  describe('topics', () => {
-    test('returns grouped options by device', () => {
-      seedDevice(store, 'lamp', ['brightness', 'power']);
-
-      const groups = store.topics;
-      expect(groups).toHaveLength(1);
-      expect(groups[0].label).toBe('lamp');
-      expect((groups[0] as any).options).toHaveLength(2);
-    });
-
-    test('skips devices with no visible cells', () => {
-      seedDevice(store, 'lamp', []);
-      expect(store.topics).toHaveLength(0);
-    });
-  });
-
   describe('filteredTopics', () => {
     test('hides system__ devices by default', () => {
       seedDevice(store, 'system__wb', ['uptime']);
@@ -206,6 +201,37 @@ describe('DevicesStore', () => {
       const allValues = store.filteredTopics.flatMap((g: any) => g.options.map((o: any) => o.value));
       expect(allValues).toContain('system__wb/uptime');
       expect(allValues).toContain('lamp/on');
+    });
+  });
+
+  describe('pickerTopics', () => {
+    test('marks channels of system__ devices as hidden by default', () => {
+      seedDevice(store, 'system__wb', ['uptime']);
+      seedDevice(store, 'lamp', ['on']);
+
+      expect(store.pickerTopics).toEqual([
+        { label: 'lamp', options: [{ value: 'lamp/on', label: 'on [lamp/on]' }] },
+        {
+          label: 'system__wb',
+          options: [{ value: 'system__wb/uptime', label: 'uptime [system__wb/uptime]', hidden: true }],
+        },
+      ]);
+    });
+
+    test('keeps channels of system__ devices visible when setting enabled', () => {
+      storage.set('show-system-devices', 'yes');
+      seedDevice(store, 'system__wb', ['uptime']);
+      seedDevice(store, 'lamp', ['on']);
+
+      expect(store.pickerTopics).toEqual([
+        { label: 'lamp', options: [{ value: 'lamp/on', label: 'on [lamp/on]' }] },
+        { label: 'system__wb', options: [{ value: 'system__wb/uptime', label: 'uptime [system__wb/uptime]' }] },
+      ]);
+    });
+
+    test('skips devices with no visible cells', () => {
+      seedDevice(store, 'lamp', []);
+      expect(store.pickerTopics).toHaveLength(0);
     });
   });
 

@@ -12,12 +12,14 @@ import {
   type RefObject,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import Select, { components, type SelectInstance } from 'react-select';
+import Select, { components, createFilter, type SelectInstance } from 'react-select';
 import PlusIcon from '@/assets/icons/plus.svg';
 import type { DropdownProps, Option } from './types';
 import './styles.css';
 
 const LazyCreatableSelect = lazy(() => import('react-select/creatable'));
+
+const defaultFilterOption = createFilter();
 
 const DropdownIndicator = (props: any, isButton: boolean) => (
   <components.DropdownIndicator {...props}>
@@ -199,6 +201,8 @@ export const Dropdown = ({
     }),
     classNamePrefix: 'dropdown' as const,
     options,
+    // A hidden option still gives a selected value its label, but the menu and search never offer it
+    filterOption: (option: any, inputValue: string) => !option.data?.hidden && defaultFilterOption(option, inputValue),
     value: resolveValue(),
     placeholder: placeholder || '',
     isDisabled,
@@ -234,10 +238,6 @@ export const Dropdown = ({
           ? { ...baseStyles, '--dropdown-menu-max-width': `${menuMaxWidth}px` }
           : baseStyles
       ),
-      option: (baseStyles: any, { data }: any) => ({
-        ...baseStyles,
-        display: data?.hidden ? 'none' : baseStyles.display,
-      }),
     },
     formatOptionLabel: (data: any) => {
       if (!data?.tag) {

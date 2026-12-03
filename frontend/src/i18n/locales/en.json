@@ -189,7 +189,8 @@
          "duplicate-topic": "There is a device with the same MQTT topic",
          "unknown-device-type": "unknown device type",
          "similar-device-signatures": "also matches templates:<br>{{types}}",
-         "device-in-config": "Devices in config"
+         "device-in-config": "Devices in config",
+         "notice": "For the selected device, the current settings will be applied, including port communication parameters. If the device is in bootloader mode, the latest firmware will be installed."
       }
    },
    "com": {
@@ -457,6 +458,7 @@
          "confirm-delete-port-devices": "Do you really want to delete all devices connected to {{item}}?",
          "add-device": "Add device",
          "port": "Port",
+         "target-port": "Move to port",
          "device-type": "Device type",
          "settings": "wb-mqtt-serial settings",
          "unknown-device-type": "Unknown device type",
@@ -464,6 +466,10 @@
          "address-conflicts": "Address conflicts",
          "copy-count": "Copy count",
          "copy-device": "Copy device",
+         "move-device": "Move device",
+         "move-devices": "Move devices from {{port}}",
+         "select-all": "Select all",
+         "address": "Address",
          "updating-firmware": "Updating firmware {{current}} to {{available}}",
          "updating-bootloader": "Updating bootloader {{current}} to {{available}}",
          "current-firmware": "Current firmware version: {{firmware}}",
@@ -503,7 +509,6 @@
          "reread-config-title": "Reread config?",
          "uncommitted-settings": "The settings of this device are modified and not saved yet. If you reread the config, your changes will be lost and replaced with the values from the device.",
          "delete-title": "Confirmation of deletion",
-         "notice": "For the selected device, the current settings will be applied, including port communication parameters. If the device is in bootloader mode, the latest firmware will be installed.",
          "not-polled": "The device is not being polled",
          "port-disabled": "The port is disabled",
          "user-defined": "Custom",
@@ -537,6 +542,8 @@
          "add-wb-device": "Scan devices",
          "add": "Add",
          "copy": "Copy",
+         "move": "Move",
+         "move-devices": "Move devices",
          "to-port-list": "To ports and devices list",
          "resolve-duplicate-mqtt-topic": "Set unique id",
          "search-disconnected-device": "Search for the device",

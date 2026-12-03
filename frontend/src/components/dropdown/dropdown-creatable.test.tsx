@@ -49,6 +49,13 @@ describe('Dropdown with isCreatable', () => {
     expect(await screen.findByText('A2 [wb-adc/A2]')).toBeDefined();
   });
 
+  test('a value of a hidden option is shown by its label, not as-is', async () => {
+    const withHidden = [...options, { value: 'system__x/status', label: 'Status [system__x/status]', hidden: true }];
+    render(<Dropdown options={withHidden} value="system__x/status" isCreatable isSearchable onChange={vi.fn()} />);
+    expect(await screen.findByText('Status [system__x/status]')).toBeDefined();
+    expect(screen.queryByText('system__x/status')).toBeNull();
+  });
+
   test('multiselect displays values missing from options instead of dropping them', async () => {
     render(
       <Dropdown

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { act, fireEvent, waitFor } from '@testing-library/react';
+import { observable, runInAction } from 'mobx';
 import { createJSONEditor } from './wb-json-editor';
 
 // mirrors the channels field of wb-mqtt-db.schema.json — no pattern of its own, +/+ is valid there
@@ -229,7 +230,7 @@ describe('wb-autocomplete editor in a schema that forbids channel patterns', () 
     expect(menuOptions()).toEqual([]);
   });
 
-  test('a wildcard already in the config is reported as invalid instead of being shown', async () => {
+  test('a wildcard already in the config is shown and reported as invalid', async () => {
     const { editor, element } = await buildEditor({ channels: ['+/+'] }, singleControlSchema);
 
     expect(editor.validate()).toEqual([
@@ -238,10 +239,113 @@ describe('wb-autocomplete editor in a schema that forbids channel patterns', () 
 
     const cell = element.querySelector('[data-schemapath="root.channels.0"]');
     await waitFor(() => {
-      expect(cell.querySelector('.dropdown__control')).toBeTruthy();
+      expect(cell.textContent).toContain('+/+');
     });
-    expect(cell.textContent).not.toContain('+/+');
 
     editor.destroy();
+  });
+});
+
+describe('wb-autocomplete editor with a channel of a hidden service device', () => {
+  // with service devices hidden, the topics list marks their channels as hidden options
+  const serviceTopics = [
+    {
+      label: 'Cloud status',
+      options: [{ value: 'system__cloud/status', label: 'Status [system__cloud/status]', hidden: true }],
+    },
+  ];
+
+  test('the channel from the config is shown by its label, but the menu does not offer it', async () => {
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    let editor;
+    await act(async () => {
+      editor = createJSONEditor(
+        element,
+        singleControlSchema,
+        { channels: ['system__cloud/status'] },
+        'en',
+        'root',
+        [...topics, ...serviceTopics],
+      );
+      await new Promise((resolve) => editor.on('ready', resolve));
+    });
+
+    const cell = element.querySelector('[data-schemapath="root.channels.0"]');
+    await waitFor(() => {
+      expect(cell.textContent).toContain('Status [system__cloud/status]');
+    });
+    expect(editor.getValue().channels).toEqual(['system__cloud/status']);
+
+    await typeInto(element, 'Status');
+
+    expect(menuOptions()).toEqual([]);
+
+    const input = element.querySelector('input[aria-autocomplete="list"]');
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Escape' });
+    });
+    await act(async () => {
+      editor.destroy();
+    });
+    element.remove();
+  });
+});
+
+describe('wb-autocomplete editor with a channel of a device missing from MQTT', () => {
+  test('the channel from the config is shown as is, but the menu does not offer it', async () => {
+    const { editor, element } = await buildEditor({ channels: ['gone/A1'] }, singleControlSchema);
+
+    const cell = element.querySelector('[data-schemapath="root.channels.0"]');
+    await waitFor(() => {
+      expect(cell.textContent).toContain('gone/A1');
+    });
+    expect(editor.getValue().channels).toEqual(['gone/A1']);
+
+    await typeInto(element, 'gone');
+
+    expect(menuOptions()).toEqual([]);
+
+    const input = element.querySelector('input[aria-autocomplete="list"]');
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Escape' });
+    });
+    await act(async () => {
+      editor.destroy();
+    });
+    element.remove();
+  });
+});
+
+describe('wb-autocomplete editor given a topics getter', () => {
+  test('a channel that arrives after the editor is built is shown by its label', async () => {
+    const box = observable.box([], { deep: false });
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    let editor;
+    await act(async () => {
+      editor = createJSONEditor(
+        element,
+        singleControlSchema,
+        { channels: ['wb-adc/A1'] },
+        'en',
+        'root',
+        () => box.get(),
+      );
+      await new Promise((resolve) => editor.on('ready', resolve));
+    });
+
+    await act(async () => {
+      runInAction(() => box.set(topics));
+    });
+
+    const cell = element.querySelector('[data-schemapath="root.channels.0"]');
+    await waitFor(() => {
+      expect(cell.textContent).toContain('A1 [wb-adc/A1]');
+    });
+    await act(async () => {
+      editor.destroy();
+    });
+    element.remove();
   });
 });

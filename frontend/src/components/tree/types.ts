@@ -20,3 +20,14 @@ export interface TreeItem {
   label: string | ReactNode;
   children?: TreeItem[];
 }
+
+export interface TreeNodeProps {
+  item: TreeItem;
+  level?: number;
+  active: string;
+  isDisabled: boolean;
+  selectable: boolean;
+  selectedIds: Set<string>;
+  onItemClick: (item: TreeItem) => void;
+  onItemToggle: (item: TreeItem) => void;
+}

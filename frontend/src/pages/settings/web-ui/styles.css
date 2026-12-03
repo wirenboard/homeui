@@ -2,6 +2,7 @@
     display: grid;
     gap: var(--content-gap);
     grid-template-columns: 1fr 1fr;
+    padding-block-end: var(--content-gap);
 
     @media (--max-mobile-width) {
         display: flex;

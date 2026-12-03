@@ -6,12 +6,12 @@
 
 
 # Parse current commandline:
-# - _shtab_wb_cmdpath=(sub)command path seen so far
-# - _shtab_wb_npos=number of positional arguments given after it
-# - options are skipped based on _shtab_wb_opts_with_value & _shtab_wb_commands lists
-function _shtab_wb_scan
-  set -g _shtab_wb_cmdpath ''
-  set -g _shtab_wb_npos 0
+# - _shtab_wb_homeui_gates_cmdpath=(sub)command path seen so far
+# - _shtab_wb_homeui_gates_npos=number of positional arguments given after it
+# - options are skipped based on _shtab_wb_homeui_gates_opts_with_value & _shtab_wb_homeui_gates_commands lists
+function _shtab_wb_homeui_gates_scan
+  set -g _shtab_wb_homeui_gates_cmdpath ''
+  set -g _shtab_wb_homeui_gates_npos 0
   set -l tokens (commandline -opc)
   set -e tokens[1]
   set -l expect_value 0
@@ -24,41 +24,41 @@ function _shtab_wb_scan
       case '--*=*'
         continue
       case '-*'
-        if contains -- $t $_shtab_wb_opts_with_value
+        if contains -- $t $_shtab_wb_homeui_gates_opts_with_value
           set expect_value 1
         end
         continue
       case '*'
-        if test $_shtab_wb_npos -eq 0
+        if test $_shtab_wb_homeui_gates_npos -eq 0
           set -l candidate $t
-          if test -n "$_shtab_wb_cmdpath"
-            set candidate "$_shtab_wb_cmdpath $t"
+          if test -n "$_shtab_wb_homeui_gates_cmdpath"
+            set candidate "$_shtab_wb_homeui_gates_cmdpath $t"
           end
-          if contains -- $candidate $_shtab_wb_commands
-            set -g _shtab_wb_cmdpath $candidate
+          if contains -- $candidate $_shtab_wb_homeui_gates_commands
+            set -g _shtab_wb_homeui_gates_cmdpath $candidate
             continue
           end
         end
-        set -g _shtab_wb_npos (math $_shtab_wb_npos + 1)
+        set -g _shtab_wb_homeui_gates_npos (math $_shtab_wb_homeui_gates_npos + 1)
     end
   end
 end
 
 # Condition helper: true if the current (sub)command path equals the given one.
-function _shtab_wb_using
-  _shtab_wb_scan
-  test "$_shtab_wb_cmdpath" = "$argv"
+function _shtab_wb_homeui_gates_using
+  _shtab_wb_homeui_gates_scan
+  test "$_shtab_wb_homeui_gates_cmdpath" = "$argv"
 end
 
-set -g _shtab_wb_commands check apply
-set -g _shtab_wb_opts_with_value 
+set -g _shtab_wb_homeui_gates_commands check apply
+set -g _shtab_wb_homeui_gates_opts_with_value 
 
 complete -c wb-homeui-gates -e
 complete -c wb-homeui-gates -f
 
-complete -c wb-homeui-gates -n _shtab_wb_using -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-gates -n '_shtab_wb_using; and test $_shtab_wb_npos -eq 0' -a check -d 'Validate gate configs without applying'
-complete -c wb-homeui-gates -n '_shtab_wb_using check' -s h -l help -d 'show this help message and exit'
-complete -c wb-homeui-gates -n '_shtab_wb_using; and test $_shtab_wb_npos -eq 0' -a apply -d 'Render gate configs and reload nginx'
-complete -c wb-homeui-gates -n '_shtab_wb_using apply' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-gates -n _shtab_wb_homeui_gates_using -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-gates -n '_shtab_wb_homeui_gates_using; and test $_shtab_wb_homeui_gates_npos -eq 0' -a check -d 'Validate gate configs without applying'
+complete -c wb-homeui-gates -n '_shtab_wb_homeui_gates_using check' -s h -l help -d 'show this help message and exit'
+complete -c wb-homeui-gates -n '_shtab_wb_homeui_gates_using; and test $_shtab_wb_homeui_gates_npos -eq 0' -a apply -d 'Render gate configs and reload nginx'
+complete -c wb-homeui-gates -n '_shtab_wb_homeui_gates_using apply' -s h -l help -d 'show this help message and exit'
 
