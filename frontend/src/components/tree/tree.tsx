@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import { Checkbox } from '@/components/checkbox';
-import type { TreeItem, TreeProps } from '@/components/tree/types';
+import type { TreeItem, TreeNodeProps, TreeProps } from '@/components/tree/types';
 import './styles.css';
 
 function getAllLeafIds(item: TreeItem): string[] {
@@ -25,6 +25,99 @@ function getCheckState(item: TreeItem, selectedIds: Set<string>): CheckState {
   if (selectedCount === leafIds.length) return 'checked';
   return 'indeterminate';
 }
+
+const TreeNode = ({
+  item,
+  level = 0,
+  active,
+  isDisabled,
+  selectable,
+  selectedIds,
+  onItemClick,
+  onItemToggle,
+}: TreeNodeProps) => {
+  const [collapsed, setCollapsed] = useState(false);
+  const hasChildren = !!item.children?.length;
+
+  useEffect(() => {
+    if (item.children?.length) setCollapsed(false);
+  }, [item.children?.length]);
+
+  const basePadding = level ? level * 18 : 4;
+  const collapseButtonWidth = 28; // 12px icon + 4px*2 padding + 8px gap
+  const paddingLeft = hasChildren
+    ? basePadding
+    : basePadding + (selectable ? collapseButtonWidth : 12);
+
+  const checkState = selectable && selectedIds ? getCheckState(item, selectedIds) : undefined;
+
+  return (
+    <li
+      role="treeitem"
+      className={classNames('tree-item', {
+        'tree-itemActive': !selectable && active === item.id,
+      })}
+    >
+      <button
+        className="tree-itemButton"
+        style={{ paddingLeft: `${paddingLeft}px` }}
+        disabled={isDisabled}
+        onClick={() => (selectable ? onItemToggle(item) : onItemClick(item))}
+      >
+        {hasChildren && (
+          <span
+            role="button"
+            tabIndex={0}
+            className="tree-collapseButton"
+            onClick={(ev) => {
+              ev.stopPropagation();
+              setCollapsed(!collapsed);
+            }}
+            onKeyDown={(ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                setCollapsed(!collapsed);
+              }
+            }}
+          >
+            {collapsed ? (
+              <ChevronRightIcon className="tree-collapseIcon" />
+            ) : (
+              <ChevronDownIcon className="tree-collapseIcon" />
+            )}
+          </span>
+        )}
+        {selectable && checkState !== undefined && (
+          <Checkbox
+            checked={checkState === 'checked'}
+            indeterminate={checkState === 'indeterminate'}
+            className="tree-checkbox"
+            onChange={() => onItemToggle(item)}
+          />
+        )}
+        {item.label}
+      </button>
+
+      {!collapsed && hasChildren && (
+        <ul className="tree-children" role="group">
+          {item.children!.map((child) => (
+            <TreeNode
+              key={child.id}
+              item={child}
+              level={level + 1}
+              active={active}
+              isDisabled={isDisabled}
+              selectable={selectable}
+              selectedIds={selectedIds}
+              onItemClick={onItemClick}
+              onItemToggle={onItemToggle}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
 
 export const Tree = ({
   data,
@@ -62,87 +155,11 @@ export const Tree = ({
     [selectedIds, onSelectionChange],
   );
 
-  const TreeNode = ({ item, level = 0 }: { item: TreeItem; level?: number }) => {
-    const [collapsed, setCollapsed] = useState(false);
-    const hasChildren = !!item.children?.length;
-
-    useEffect(() => {
-      if (item.children?.length) setCollapsed(false);
-    }, [item.children?.length]);
-
-    const basePadding = level ? level * 18 : 4;
-    const collapseButtonWidth = 28; // 12px icon + 4px*2 padding + 8px gap
-    const paddingLeft = hasChildren
-      ? basePadding
-      : basePadding + (selectable ? collapseButtonWidth : 12);
-
-    const checkState = selectable && selectedIds ? getCheckState(item, selectedIds) : undefined;
-
-    return (
-      <li
-        role="treeitem"
-        className={classNames('tree-item', {
-          'tree-itemActive': !selectable && active === item.id,
-        })}
-      >
-        <button
-          className="tree-itemButton"
-          style={{ paddingLeft: `${paddingLeft}px` }}
-          disabled={isDisabled}
-          onClick={() => {
-            if (selectable) {
-              toggleItem(item);
-            } else {
-              onItemClick?.(item);
-              if (!isControlled) {
-                setInternalActive(item.id);
-              }
-            }
-          }}
-        >
-          {hasChildren && (
-            <span
-              role="button"
-              tabIndex={0}
-              className="tree-collapseButton"
-              onClick={(ev) => {
-                ev.stopPropagation();
-                setCollapsed(!collapsed);
-              }}
-              onKeyDown={(ev) => {
-                if (ev.key === 'Enter' || ev.key === ' ') {
-                  ev.preventDefault();
-                  setCollapsed(!collapsed);
-                }
-              }}
-            >
-              {collapsed ? (
-                <ChevronRightIcon className="tree-collapseIcon" />
-              ) : (
-                <ChevronDownIcon className="tree-collapseIcon" />
-              )}
-            </span>
-          )}
-          {selectable && checkState !== undefined && (
-            <Checkbox
-              checked={checkState === 'checked'}
-              indeterminate={checkState === 'indeterminate'}
-              className="tree-checkbox"
-              onChange={() => toggleItem(item)}
-            />
-          )}
-          {item.label}
-        </button>
-
-        {!collapsed && hasChildren && (
-          <ul className="tree-children" role="group">
-            {item.children!.map((child) => (
-              <TreeNode key={child.id} item={child} level={level + 1} />
-            ))}
-          </ul>
-        )}
-      </li>
-    );
+  const handleItemClick = (item: TreeItem) => {
+    onItemClick?.(item);
+    if (!isControlled) {
+      setInternalActive(item.id);
+    }
   };
 
   return (
@@ -154,7 +171,17 @@ export const Tree = ({
       role="tree"
     >
       {data.map((item) => (
-        <TreeNode key={item.id} item={item} level={0} />
+        <TreeNode
+          key={item.id}
+          item={item}
+          level={0}
+          active={active}
+          isDisabled={isDisabled}
+          selectable={selectable}
+          selectedIds={selectedIds}
+          onItemClick={handleItemClick}
+          onItemToggle={toggleItem}
+        />
       ))}
     </ul>
   );

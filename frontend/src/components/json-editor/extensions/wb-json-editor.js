@@ -1,5 +1,6 @@
 import { JSONEditor } from '@wirenboard/json-editor';
 import DOMPurify from 'dompurify';
+import { languages } from '@/i18n/languages';
 import { makeAutocompleteEditor } from './autocomplete';
 import { makeCollapsibleArrayEditor } from './collapsible-array-editor';
 import { makeCollapsibleMultipleEditor } from './collapsible-multiple-editor';
@@ -10,7 +11,6 @@ import { makeEditWithDropdownEditor } from './edit-with-dropdown';
 import { makeFitTabsToWindowArrayEditor } from './fit-tabs-to-window-array-editor';
 import { makeFirstOneOfEditor } from './first-oneof-editor';
 import { makeIntegerEditorWithSpecialValue } from './integer-editor-with-special-value';
-import { JsonEditorRussianTranslation } from './json-editor-ru';
 import { makeLazyTabsArrayEditor } from './lazy-tabs-array-editor';
 import { makeMergedDefaultValuesEditor } from './merged-default-values-editor';
 import { makeObjectEditorWithButtonsOnTop } from './object-editor-with-buttons-on-top';
@@ -86,7 +86,8 @@ export function createJSONEditor(element, schema, value, locale, root, data) {
     options.disable_edit_json = true;
   }
 
-  JSONEditor.defaults.language = locale;
+  // json-editor throws on a language it has no strings for; it has English built in.
+  JSONEditor.defaults.language = JSONEditor.defaults.languages[locale] ? locale : 'en';
 
   return new JSONEditor(element, options);
 }
@@ -128,7 +129,11 @@ function overrideJSONEditor() {
     return errors;
   });
 
-  JSONEditor.defaults.languages.ru = JsonEditorRussianTranslation;
+  languages.forEach(({ code, jsonEditorTranslation }) => {
+    if (jsonEditorTranslation) {
+      JSONEditor.defaults.languages[code] = jsonEditorTranslation;
+    }
+  });
 
   JSONEditor.defaults.resolvers.unshift((schema) => {
     if (schema.options && schema.options.show_opt_in) {

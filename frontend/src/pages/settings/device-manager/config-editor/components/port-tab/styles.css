@@ -14,9 +14,13 @@
     background: var(--background-accent-color) !important;
 }
 
-
 .portTab-title {
-    flex-grow: 1;
+    flex: 1 1 0;
+}
+
+.portTab-collapse {
+    margin-right: 3px;
+    margin-left: -5px;
 }
 
 .portTab-errorAlert {
@@ -31,6 +35,13 @@
     width: 18px;
     min-width: 18px;
     height: 18px;
+}
+
+.portTab-disconnectedIcon {
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    color: var(--gray-color);
 }
 
 .portTab-header {

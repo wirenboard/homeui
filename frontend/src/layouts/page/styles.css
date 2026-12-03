@@ -98,6 +98,12 @@
     margin-block-start: -6px;
 }
 
+.defaultLayout-pageWrapper:not(.defaultLayout-pageWrapperHmi) > .page-container {
+    max-height: calc(100% + 18px);
+    padding-block-end: 12px;
+    margin-block-end: -12px;
+}
+
 .defaultLayout-pageWrapperHmi .page-container {
     padding-block-start: 0;
     margin-block-start: 0;
