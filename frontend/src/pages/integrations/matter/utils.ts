@@ -1,7 +1,7 @@
 import { type TFunction } from 'i18next';
 import type { Selection } from '@/stores/configurator';
 import type {
-  MatterAnswer, MatterConfigDevice, MatterDeviceRole, MatterFabric, MatterLabel, MatterOutcome, MatterPart,
+  MatterAnswer, MatterConfigDevice, MatterControllerRole, MatterFabric, MatterLabel, MatterOutcome, MatterPart,
   MatterPartKey, MatterWords,
 } from '@/stores/matter';
 
@@ -174,7 +174,7 @@ export const detailsText = (title: string, details: HTMLElement) => {
 export const vendorHex = (vendorId: number) => `0x${vendorId.toString(16).toUpperCase().padStart(4, '0')}`;
 
 /** What the role means for this controller, said after its name. A pairing with no date kept has its own wording. */
-export const roleSaysKey = (role: MatterDeviceRole, isDated: boolean) => {
+export const roleSaysKey = (role: MatterControllerRole, isDated: boolean) => {
   const key = {
     works: 'role-says-works',
     works_paired: 'role-says-works-paired',

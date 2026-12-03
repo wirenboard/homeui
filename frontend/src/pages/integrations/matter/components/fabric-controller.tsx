@@ -13,7 +13,7 @@ const MISSING_SHOWN = 3;
  * so two of them are compared by reading down. What is not known is said in a word, not
  * left out.
  *
- * A controller that does not follow every device has a problem, and the two rows that say
+ * A controller that does not follow every part has a problem, and the two rows that say
  * so and the advice under them carry its sign.
  */
 export const FabricController = ({
@@ -30,7 +30,7 @@ export const FabricController = ({
   const title = () => {
     const { role, role_name: roleName, name } = controller;
     if (!role || !roleName) {
-      return name ?? t('matter.labels.device-nameless');
+      return name ?? t('matter.labels.controller-nameless');
     }
     const isDated = Number.isFinite(pairedAt);
     return (
@@ -66,13 +66,13 @@ export const FabricController = ({
     : unknown);
 
   return (
-    <div className="matter-detailsDevice">
-      <h5 className="matter-detailsDeviceTitle">{title()}</h5>
+    <div className="matter-detailsController">
+      <h5 className="matter-detailsControllerTitle">{title()}</h5>
       <Facts
         rows={[
-          [label('device-name'), controller.name ?? t('matter.labels.device-nameless')],
-          [label('device-mac'), controller.mac ?? unknown],
-          [label('device-address'), controller.address ?? unknown],
+          [label('controller-name'), controller.name ?? t('matter.labels.controller-nameless')],
+          [label('controller-mac'), controller.mac ?? unknown],
+          [label('controller-address'), controller.address ?? unknown],
           [label('subscriptions'), controller.subscriptions > 0 ? controller.subscriptions : none],
           [label('watching'), follows, followsOnlySome ? 'error' : undefined],
           ...(followsOnlySome

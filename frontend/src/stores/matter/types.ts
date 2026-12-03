@@ -61,29 +61,29 @@ export interface MatterCertificate {
 }
 
 /**
- * What a device does for its fabric, as the bridge worked it out: holds subscriptions,
+ * What a controller does for its fabric, as the bridge worked it out: holds subscriptions,
  * was the one the fabric was paired from, both, or neither. `paired_alone` is the pairing
- * device of a fabric nobody works for, `silent` any other device of such a fabric.
+ * controller of a fabric nobody works for, `silent` any other controller of such a fabric.
  */
-export type MatterDeviceRole = 'works' | 'works_paired' | 'paired' | 'paired_alone' | 'silent' | 'idle';
+export type MatterControllerRole = 'works' | 'works_paired' | 'paired' | 'paired_alone' | 'silent' | 'idle';
 
-/** What the standard calls a device of a fabric by its role. */
+/** What the standard calls a controller of a fabric by its role. */
 export type MatterRoleName = 'controller' | 'commissioner' | 'controller_commissioner';
 
-/** One device a fabric talks to the bridge from. */
-export interface MatterFabricDevice {
-  // Null until the device said its name, or the bridge saw its MAC.
+/** One controller of a fabric: a device of the app that talks to the bridge. */
+export interface MatterFabricController {
+  // Null until the controller said its name, or the bridge saw its MAC.
   name: string | null;
   mac: string | null;
   address: string | null;
   online: boolean;
   subscriptions: number;
-  // What this device alone follows. Absent for one with no session.
+  // What this controller alone follows. Absent for one with no session.
   watching?: MatterWatching;
   heard_at?: number;
   matter?: MatterDeclared;
   // Absent from a bridge older than this page.
-  role?: MatterDeviceRole;
+  role?: MatterControllerRole;
   role_name?: MatterRoleName;
 }
 
@@ -248,7 +248,7 @@ export interface MatterFabric {
   heard_at?: number;
   watching?: MatterWatching;
   commands?: MatterCommands;
-  devices?: MatterFabricDevice[];
+  devices?: MatterFabricController[];
   link?: MatterLink;
   certificate?: MatterCertificate;
 }

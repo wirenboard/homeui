@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type {
-  MatterAdvice, MatterBridgeAbout, MatterChannel, MatterFabric, MatterFabricDevice, MatterOutcome, MatterPairing,
+  MatterAdvice, MatterBridgeAbout, MatterChannel, MatterFabric, MatterFabricController, MatterOutcome, MatterPairing,
   MatterPart, MatterParts, MatterSettings,
 } from '@/stores/matter';
 
@@ -101,7 +101,7 @@ export interface AskedAdvice {
 }
 
 export interface FabricControllerProps {
-  controller: MatterFabricDevice;
+  controller: MatterFabricController;
   // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
   parts?: MatterPart[];
   // When the fabric was paired, for the controller it was paired from.

@@ -73,7 +73,7 @@ export const FabricDetails = ({
         <span className="matter-detailsNote">
           {command.from.name ?? command.from.address
             ? t('matter.labels.command-from', { controller: command.from.name ?? command.from.address })
-            : t('matter.labels.device-nameless')}
+            : t('matter.labels.controller-nameless')}
         </span>
       </span>,
     ]);

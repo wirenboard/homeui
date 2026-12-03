@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type {
-  MatterCommand, MatterFabric, MatterFabricDevice, MatterWatching,
+  MatterCommand, MatterFabric, MatterFabricController, MatterWatching,
 } from '@/stores/matter';
 import { fireEvent, render, screen, within } from '@/test/render';
 import { keyOf } from '../fixtures';
@@ -18,7 +18,7 @@ const ALL: MatterWatching = {
   all: true, kind: 'all', of: 2, parts: [FIRST_PART, SOCKET], missing: [],
 };
 
-const hub = (over: Partial<MatterFabricDevice> = {}): MatterFabricDevice => ({
+const hub = (over: Partial<MatterFabricController> = {}): MatterFabricController => ({
   name: 'hub.local',
   mac: '58:3b:d9:04:71:c2',
   address: 'fd00::7',
@@ -32,7 +32,7 @@ const hub = (over: Partial<MatterFabricDevice> = {}): MatterFabricDevice => ({
   ...over,
 });
 
-const phone = (over: Partial<MatterFabricDevice> = {}): MatterFabricDevice => ({
+const phone = (over: Partial<MatterFabricController> = {}): MatterFabricController => ({
   name: null,
   mac: null,
   address: '192.168.1.21',
@@ -83,7 +83,7 @@ const show = (over: Partial<MatterFabric> = {}, props: Partial<Parameters<typeof
 
 const sections = () => screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
 const sectionOf = (title: string) => screen.getByRole('heading', { level: 4, name: title }).closest('section');
-const controllers = () => Array.from(document.querySelectorAll<HTMLElement>('.matter-detailsDevice'));
+const controllers = () => Array.from(document.querySelectorAll<HTMLElement>('.matter-detailsController'));
 const labelsOf = (block: HTMLElement) => Array.from(block.querySelectorAll('dt')).map((label) => label.textContent);
 // By the row and not by the next element: a name that carries a sign stands one element deeper.
 const valueIn = (block: HTMLElement, label: string) => (
@@ -95,9 +95,9 @@ const isMarked = (block: HTMLElement, label: string) => (
 );
 
 const ROWS = [
-  'matter.labels.fact-device-name',
-  'matter.labels.fact-device-mac',
-  'matter.labels.fact-device-address',
+  'matter.labels.fact-controller-name',
+  'matter.labels.fact-controller-mac',
+  'matter.labels.fact-controller-address',
   'matter.labels.fact-subscriptions',
   'matter.labels.fact-watching',
   'matter.labels.fact-heard',
@@ -147,8 +147,8 @@ describe('FabricDetails, the controllers of a fabric', () => {
     show();
     const [, quiet] = controllers();
 
-    expect(valueIn(quiet, 'matter.labels.fact-device-name')).toBe('matter.labels.device-nameless');
-    expect(valueIn(quiet, 'matter.labels.fact-device-mac')).toBe('matter.labels.unknown');
+    expect(valueIn(quiet, 'matter.labels.fact-controller-name')).toBe('matter.labels.controller-nameless');
+    expect(valueIn(quiet, 'matter.labels.fact-controller-mac')).toBe('matter.labels.unknown');
     expect(valueIn(quiet, 'matter.labels.fact-subscriptions')).toBe('matter.labels.none');
     expect(valueIn(quiet, 'matter.labels.fact-watching')).toBe('matter.labels.none');
     expect(valueIn(quiet, 'matter.labels.fact-heard')).toBe('matter.labels.unknown');
@@ -287,7 +287,7 @@ describe('FabricDetails, the commands of a fabric', () => {
     expect(commandsSection().getByText('matter.labels.commands-none')).toBeInTheDocument();
   });
 
-  it('lists the last commands: what was asked of which device, and which controller sent it', () => {
+  it('lists the last commands: what was asked of which part, and which controller sent it', () => {
     show({
       commands: {
         count: 2,
@@ -310,7 +310,7 @@ describe('FabricDetails, the commands of a fabric', () => {
     });
 
     // In its own words, not inside "sent by the controller ...": that read as a name.
-    expect(commandsSection().getByText('matter.labels.device-nameless')).toBeInTheDocument();
+    expect(commandsSection().getByText('matter.labels.controller-nameless')).toBeInTheDocument();
     expect(commandsSection().queryByText('matter.labels.command-from')).not.toBeInTheDocument();
   });
 
