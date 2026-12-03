@@ -7,13 +7,14 @@ import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import PlusIcon from '@/assets/icons/plus.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
+import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, primaryRole, rowKey, rowName,
-  splitKey,
+  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, primaryRole, rowKey,
+  rowName, splitKey,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -86,6 +87,8 @@ export const DevicePanel = observer(({
     );
   };
 
+  const isPartsFull = item.rows.length >= MAX_PARTS;
+
   return (
     <div className="configurator-panel">
       <div className="configurator-fields">
@@ -123,10 +126,17 @@ export const DevicePanel = observer(({
               icon={<PlusIcon />}
               label={t('configurator.buttons.add-channel')}
               aria-haspopup="dialog"
+              disabled={isPartsFull}
+              title={isPartsFull ? t('configurator.labels.parts-limit', { max: MAX_PARTS }) : undefined}
               onClick={onAddRows}
             />
           </div>
         </div>
+        {configuratorStore.overPartLimit.has(item.id) && (
+          <Alert variant="danger" size="small" className="configurator-alertInline">
+            {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
+          </Alert>
+        )}
         {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.channels-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {

@@ -12,6 +12,7 @@ import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError, configuratorStore,
+  MAX_DEVICES, MAX_PARTS,
   type Device,
 } from '@/stores/configurator';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
@@ -54,6 +55,7 @@ const ConfiguratorPage = observer(() => {
   const hasDevices = !!configuratorStore.devices.length;
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
   const hasNameless = !!configuratorStore.nameless.size;
+  const isOverLimit = configuratorStore.isOverDeviceLimit || !!configuratorStore.overPartLimit.size;
   // В одну колонку на экране либо список устройств, либо панель выбранного, как в менеджере устройств.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
 
@@ -176,9 +178,12 @@ const ConfiguratorPage = observer(() => {
     <Button
       size={buttonSize}
       label={t('configurator.buttons.save')}
-      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || isConfigLoadFailed}
+      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || isOverLimit
+        || isConfigLoadFailed}
       title={(hasNameConflicts && t('configurator.labels.names-duplicate'))
         || (hasNameless && t('configurator.labels.names-missing'))
+        || (configuratorStore.isOverDeviceLimit && t('configurator.labels.too-many-devices', { max: MAX_DEVICES }))
+        || (isOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
         || undefined}
       isLoading={isSaving}
       onClick={() => save()}

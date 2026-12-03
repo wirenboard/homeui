@@ -20,6 +20,9 @@ import type {
 import { sortZones } from './zones';
 
 export const SCHEMA_VERSION = '0.5';
+// Те же лимиты проверяет конвертер при сохранении.
+export const MAX_DEVICES = 254;
+export const MAX_PARTS = 25;
 
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
