@@ -1,11 +1,50 @@
-wb-mqtt-homeui (2.294.2) stable; urgency=medium
+wb-mqtt-homeui (2.295.4) stable; urgency=medium
 
   * Show a selected channel of a hidden service device in channel pickers
   * Show a selected channel of a device missing from MQTT in channel pickers
   * Sort devices by name when service devices are shown
   * Fix Enter in the device type search picking a hidden deprecated type
 
- -- Valerii Trofimov <valeriy.trofimov@wirenboard.com>  Tue, 01 Dec 2026 16:48:00 +0300
+ -- Valerii Trofimov <valeriy.trofimov@wirenboard.com>  Thu, 03 Dec 2026 12:02:00 +0300
+
+wb-mqtt-homeui (2.295.3) stable; urgency=medium
+
+  * Switch the license to The WB License (MIT-WB): Wiren Board
+    as the copyright holder, 2015 as the first publication year, use restricted to Wiren Board equipment
+  * Keep MIT for the frontend, which runs in the browser: frontend/LICENSE
+  * Fill debian/copyright in the DEP-5 format, the Roboto fonts keep
+    the SIL Open Font License
+
+ -- Ekaterina Volkova <ekaterina.volkova@wirenboard.com>  Thu, 26 Nov 2026 18:22:05 +0300
+
+wb-mqtt-homeui (2.295.2) stable; urgency=medium
+
+  * Fix a syntax error in the trackMqtt autocomplete snippet
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Thu, 03 Dec 2026 11:20:29 +0400
+
+wb-mqtt-homeui (2.295.1) stable; urgency=medium
+
+  * Fix the console panel docked on the right not moving to the bottom on narrow
+    screens and not returning to the right when the window is widened again
+  * Fix an empty strip between the page content and the console panel docked
+    at the bottom on mobile screens
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Wed, 02 Dec 2026 11:10:23 +0500
+
+wb-mqtt-homeui (2.295.0) stable; urgency=medium
+
+  * Device manager: add moving a device, or several devices at once, from one port to another
+  * Change update alert level to info
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Tue, 01 Dec 2026 18:26:00 +0300
+
+wb-mqtt-homeui (2.294.2) stable; urgency=medium
+
+  * Fix collapsed tree nodes (e.g. DALI gateways) expanding again on every click
+  * Fix missing English text of the notice on the disconnected devices search page
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 01 Dec 2026 17:53:50 +0500
 
 wb-mqtt-homeui (2.294.1) stable; urgency=medium
 
