@@ -2,10 +2,10 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Tag } from '@/components/tag';
 import type {
-  CardNameProps, ChannelProps, DeviceAppsProps, DeviceProps,
+  DeviceNameProps, ChannelProps, PartAppsProps, PartProps,
 } from '../types';
 import {
-  appLabel, cardName, deviceReason, partName, reasonText, STATUS_OF_ANSWER,
+  appLabel, deviceName, partReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { NamedLine, StatusLine } from './status-line';
 
@@ -17,20 +17,20 @@ const TRANSLATED_READINGS = new Set(['on', 'off']);
  * Said once for a card, at its first part: the parts after it have nothing to say here.
  * In one line on a phone, where it stands over the name of the part.
  */
-export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
+export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: DeviceNameProps) => {
   const { t } = useTranslation();
-  const { card } = device;
+  const { card } = part;
   if (!card.first) {
     return null;
   }
-  const name = cardName(card, t);
+  const name = deviceName(card, t);
   return (
     <>
       <button
         type="button"
-        className={isLine ? 'matter-rowCard matter-deviceLink' : 'matter-cardName matter-deviceLink'}
+        className={isLine ? 'matter-rowDevice matter-deviceLink' : 'matter-deviceName matter-deviceLink'}
         title={t('matter.labels.open-device', { name })}
-        onClick={onOpen}
+        onClick={onOpenInConfigurator}
       >
         {isLine && card.zone ? `${name} · ${card.zone.name}` : name}
       </button>
@@ -49,14 +49,14 @@ export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
  * quieter than a name a person gave: apps show that name, and the details of a fabric
  * speak of the part by it.
  */
-export const PartName = ({ device }: DeviceProps) => {
+export const PartName = ({ part }: PartProps) => {
   const { t } = useTranslation();
-  const type = t(`configurator.types.${device.type}.name`, { defaultValue: device.type });
+  const type = t(`configurator.types.${part.type}.name`, { defaultValue: part.type });
   return (
     <>
-      {!device.unnamed && (
-        <span className={classNames('matter-rowName', { 'matter-rowNameDerived': device.derived })}>
-          {partName(device, t)}
+      {!part.unnamed && (
+        <span className={classNames('matter-rowName', { 'matter-rowNameDerived': part.derived })}>
+          {partName(part, t)}
         </span>
       )}
       <span className="matter-rowLine">{type}</span>
@@ -83,21 +83,21 @@ export const ChannelReading = ({ channel }: ChannelProps) => {
  * passed, the reason of one that is not. A part that is not given at all is one line
  * with its reason.
  */
-export const DeviceChannels = ({ device }: DeviceProps) => {
+export const PartChannels = ({ part }: PartProps) => {
   const { t } = useTranslation();
 
-  if (!device.exposed) {
+  if (!part.exposed) {
     return (
       <NamedLine
-        status={device.reason_status ?? 'off'}
+        status={part.reason_status ?? 'off'}
         name={t('matter.labels.not-passed')}
-        reason={deviceReason(device, t)}
+        reason={partReason(part, t)}
       />
     );
   }
   return (
     <ul className="matter-lines">
-      {(device.channels ?? []).map((channel, place) => (
+      {(part.channels ?? []).map((channel, place) => (
         <li key={channel.role}>
           <NamedLine
             status={channel.status}
@@ -118,9 +118,9 @@ export const DeviceChannels = ({ device }: DeviceProps) => {
  * Which apps show a part, in one line: all of them in two words, otherwise the ones
  * that gave the worst answer, by name. Every app with its own answer is in the details.
  */
-export const DeviceApps = ({ device, fabrics }: DeviceAppsProps) => {
+export const PartApps = ({ part, fabrics }: PartAppsProps) => {
   const { t } = useTranslation();
-  const followed = device.followed_by;
+  const followed = part.followed_by;
   if (!followed || followed.of === 0) {
     return null;
   }

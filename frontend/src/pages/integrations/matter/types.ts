@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type {
-  MatterAdvice, MatterBridgeAbout, MatterChannel, MatterDevice, MatterDevices, MatterFabric, MatterFabricDevice,
-  MatterOutcome, MatterPairing, MatterSettings,
+  MatterAdvice, MatterBridgeAbout, MatterChannel, MatterFabric, MatterFabricDevice, MatterOutcome, MatterPairing,
+  MatterPart, MatterParts, MatterSettings,
 } from '@/stores/matter';
 
 export interface StatusLineProps {
@@ -56,7 +56,7 @@ export interface DetailsFactsProps {
 export interface FabricDetailsProps {
   fabric: MatterFabric;
   // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
-  parts?: MatterDevice[];
+  parts?: MatterPart[];
   // The clock of the controller, in milliseconds: the times of the bridge are on it.
   now: number;
   isChecking: boolean;
@@ -103,7 +103,7 @@ export interface AskedAdvice {
 export interface FabricControllerProps {
   controller: MatterFabricDevice;
   // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
-  parts?: MatterDevice[];
+  parts?: MatterPart[];
   // When the fabric was paired, for the controller it was paired from.
   pairedAt?: number;
   now: number;
@@ -112,7 +112,7 @@ export interface FabricControllerProps {
 export interface FabricsCardProps {
   fabrics: MatterFabric[];
   // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
-  parts?: MatterDevice[];
+  parts?: MatterPart[];
   // When this controller started keeping pairing dates, for the fabrics that have no date
   // of their own. Null or undefined from a service that keeps none.
   fabricsSince?: number | null;
@@ -136,7 +136,7 @@ export interface PairingWindowProps {
   // How many parts the bridge gives away, for the invitation to say what the first
   // fabric will get - and why it will get nothing: none is picked, none picked could be
   // read, or none picked is given.
-  devicesCount: number;
+  exposedCount: number;
   configuredCount: number;
   skippedCount?: number;
   // What is left of an open window, as the text to show.
@@ -149,26 +149,27 @@ export interface PairingWindowProps {
   hasExpired: boolean;
   // Matter has not started, so the button cannot help and says why instead.
   isOffline: boolean;
-  onOpen: () => void;
+  // Asks the bridge to open the way in: the button "Add a fabric".
+  onAdd: () => void;
   onClose: () => void;
 }
 
 export interface DevicesCardProps {
-  devices: MatterDevices;
-  // Opens the card of a device in the configurator.
-  onOpen: (_device: MatterDevice) => void;
-  // For the names of the apps that follow a device, or do not.
+  parts: MatterParts;
+  // Opens the card of the device of a part in the configurator.
+  onOpenInConfigurator: (_part: MatterPart) => void;
+  // For the names of the apps that follow a part, or do not.
   fabrics?: MatterFabric[];
   // The config could not be read: an empty list is then not "nothing is configured".
   isUnread?: boolean;
 }
 
-export interface DeviceProps {
-  device: MatterDevice;
+export interface PartProps {
+  part: MatterPart;
 }
 
-export interface CardNameProps extends DeviceProps {
-  onOpen: () => void;
+export interface DeviceNameProps extends PartProps {
+  onOpenInConfigurator: () => void;
   // One line, the zone beside the name: the way it stands over a part on a phone.
   isLine?: boolean;
 }
@@ -177,12 +178,12 @@ export interface ChannelProps {
   channel: MatterChannel;
 }
 
-export interface DeviceAppsProps extends DeviceProps {
+export interface PartAppsProps extends PartProps {
   fabrics: MatterFabric[];
 }
 
-export interface DeviceDetailsProps extends DeviceAppsProps {
-  onOpen: () => void;
+export interface PartDetailsProps extends PartAppsProps {
+  onOpenInConfigurator: () => void;
 }
 
 export interface FabricLabelDialogProps {

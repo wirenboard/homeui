@@ -8,13 +8,13 @@ import { DevicesCard } from './devices-card';
 
 const LIST = [CLIMATE_TEMPERATURE, CLIMATE_HUMIDITY, CLIMATE_COPY, CLIMATE_COPY_HUMIDITY];
 
-const show = (onOpen = vi.fn()) => render(
+const show = (onOpenInConfigurator = vi.fn()) => render(
   <DevicesCard
-    devices={{
+    parts={{
       configured: LIST.length, exposed: 2, skipped: 0, config_error: null, list: LIST,
     }}
     fabrics={[]}
-    onOpen={onOpen}
+    onOpenInConfigurator={onOpenInConfigurator}
   />,
 );
 
@@ -32,12 +32,12 @@ describe('DevicesCard with a device copied by hand', () => {
   });
 
   it('leads from the name of the copy to the copy in the configurator, not to the device it copies', () => {
-    const onOpen = vi.fn();
-    show(onOpen);
+    const onOpenInConfigurator = vi.fn();
+    show(onOpenInConfigurator);
 
     fireEvent.click(screen.getAllByRole('button', { name: CLIMATE_COPY.card.name })[1]);
 
-    expect(onOpen).toHaveBeenCalledWith(CLIMATE_COPY);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(CLIMATE_COPY);
     expect(configuratorSelection(CLIMATE_COPY)).toEqual({ id: `did:${CLIMATE_COPY.did}` });
     expect(configuratorSelection(CLIMATE_COPY)).not.toEqual(configuratorSelection(CLIMATE_TEMPERATURE));
   });

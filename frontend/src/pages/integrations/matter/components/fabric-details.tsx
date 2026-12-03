@@ -66,7 +66,7 @@ export const FabricDetails = ({
       <span className="matter-detailsCommand" key={command.at}>
         <span>
           {t('matter.labels.command', {
-            device: partNameByKey(parts, command.part, command.name, t),
+            part: partNameByKey(parts, command.part, command.name, t),
             asked: asked(command),
           })}
         </span>

@@ -21,8 +21,10 @@ const FREE_TEXT: [string, string, string][] = [
   ['labels', 'apps-unknown', 'names'],
   ['labels', 'zone-as-room', 'zone'],
   ['labels', 'device-unnamed', 'tag'],
+  ['labels', 'command', 'part'],
+  ['labels', 'command', 'asked'],
   ['buttons', 'fabric-actions', 'label'],
-  ['buttons', 'device-details', 'name'],
+  ['buttons', 'part-details', 'name'],
 ];
 
 // What the page interpolates escaped: counts, the number of a fabric, a revision, and what

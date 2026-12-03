@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
 import { render, screen, within } from '@/test/render';
-import { didOf, keyOf, tagOf } from '../fixtures';
+import {
+  didOf, keyOf, shortIdOf, tailOf,
+} from '../fixtures';
 import { detailsText } from '../utils';
-import { DeviceDetails } from './device-details';
+import { PartDetails } from './part-details';
 
 const LAMP = {
   key: keyOf(12, 1),
   did: didOf(12),
-  tag: tagOf(12, 1),
+  tag: shortIdOf(12, 1),
   pid: 1,
   name: 'Kitchen lamp',
   type: 'light',
@@ -31,7 +33,7 @@ const LAMP = {
   matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
   followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
   card: {
-    did: didOf(12), tag: tagOf(12),
+    did: didOf(12), tag: tailOf(12),
     name: 'wb-led_150', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
@@ -40,7 +42,7 @@ const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yan
 const AQARA = { index: 2, vendor_id: 4447, label: { source: 'admin', text: 'Aqara' } };
 
 const show = (over: Record<string, unknown> = {}, fabrics: unknown[] = [YANDEX, AQARA]) => render(
-  <DeviceDetails device={{ ...LAMP, ...over } as any} fabrics={fabrics as any} onOpen={vi.fn()} />,
+  <PartDetails part={{ ...LAMP, ...over } as any} fabrics={fabrics as any} onOpenInConfigurator={vi.fn()} />,
 );
 
 /** What stands beside a label in one section of the details. */
@@ -50,7 +52,7 @@ const factIn = (section: string, label: string) => {
 };
 const sections = () => screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
 
-describe('DeviceDetails', () => {
+describe('PartDetails', () => {
   it('says of every app whether it shows the part, and advises when one does not', () => {
     const { unmount } = show();
     expect(factIn('apps', 'Yandex')).toBe('matter.labels.app-says-yes');
@@ -114,15 +116,15 @@ describe('DeviceDetails', () => {
     const numberOf = () => screen.getByText('matter.labels.fact-tag').closest('.matter-fact').querySelector('dd')
       .textContent;
     const { container, unmount } = show();
-    expect(numberOf()).toBe(tagOf(12, 1));
+    expect(numberOf()).toBe(shortIdOf(12, 1));
     expect(detailsText('Kitchen lamp', container.querySelector('.matter-detailsBody')).split('\n').slice(0, 3))
-      .toEqual(['Kitchen lamp', `matter.labels.fact-tag: ${tagOf(12, 1)}`, '']);
+      .toEqual(['Kitchen lamp', `matter.labels.fact-tag: ${shortIdOf(12, 1)}`, '']);
     unmount();
 
     show({
       exposed: false, reason_code: 'tag_repeated', reason_status: 'error', matter: null, followed_by: null,
     });
-    expect(numberOf()).toBe(tagOf(12, 1));
+    expect(numberOf()).toBe(shortIdOf(12, 1));
   });
 
   it('has one thing to say of a part that is not given to Matter: why', () => {

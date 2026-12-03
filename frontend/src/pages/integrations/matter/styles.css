@@ -195,13 +195,13 @@
     overflow-wrap: anywhere;
 }
 
-.matter-cardName {
+.matter-deviceName {
     display: block;
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.matter-deviceLink.matter-rowCard {
+.matter-deviceLink.matter-rowDevice {
     display: block;
     margin-bottom: 4px;
     font-size: var(--font-size-small);
@@ -209,8 +209,8 @@
     overflow-wrap: anywhere;
 }
 
-.matter-devices .matter-rowInCard .wb-tableCell.matter-cardCell,
-.matter-devices .matter-row.matter-rowInCard {
+.matter-devices .matter-rowInDevice .wb-tableCell.matter-deviceCell,
+.matter-devices .matter-row.matter-rowInDevice {
     border-bottom-color: transparent;
 }
 

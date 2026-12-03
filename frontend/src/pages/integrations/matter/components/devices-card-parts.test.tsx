@@ -7,10 +7,10 @@ import { DevicesCard } from './devices-card';
 
 const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
 
-const TOGGLE = { name: 'matter.buttons.device-details' };
+const TOGGLE = { name: 'matter.buttons.part-details' };
 
-const show = (onOpen = vi.fn()) => render(
-  <DevicesCard devices={DEVICES} fabrics={[YANDEX] as any} onOpen={onOpen} />,
+const show = (onOpenInConfigurator = vi.fn()) => render(
+  <DevicesCard parts={DEVICES} fabrics={[YANDEX] as any} onOpenInConfigurator={onOpenInConfigurator} />,
 );
 
 const rowOf = (text: string) => screen.getByText(text).closest('tr');
@@ -41,13 +41,13 @@ describe('DevicesCard over the parts of the devices of the configurator', () => 
   });
 
   it('hands the part to the page from the name of its device', () => {
-    const onOpen = vi.fn();
-    show(onOpen);
+    const onOpenInConfigurator = vi.fn();
+    show(onOpenInConfigurator);
 
     fireEvent.click(screen.getByRole('button', { name: 'Климат в гостиной' }));
 
-    expect(onOpen).toHaveBeenCalledWith(DEVICES.list[0]);
-    expect(onOpen).not.toHaveBeenCalledWith(CLIMATE_HUMIDITY);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(DEVICES.list[0]);
+    expect(onOpenInConfigurator).not.toHaveBeenCalledWith(CLIMATE_HUMIDITY);
   });
 
   it('says a part held back from this version with its reason, drawn quiet', () => {

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
-import type { DetailsFactsProps, DeviceDetailsProps } from '../types';
+import type { DetailsFactsProps, PartDetailsProps } from '../types';
 import {
-  appLabel, deviceReason, partName, reasonText, STATUS_OF_ANSWER,
+  appLabel, partReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { Details, Facts, Section } from './details';
 import { ChannelReading } from './device-parts';
@@ -15,11 +15,11 @@ import { ChannelReading } from './device-parts';
  *
  * Everything here is worked out by the bridge and only put into words.
  */
-export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) => {
+export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetailsProps) => {
   const { t } = useTranslation();
   const label = (name: string) => t(`matter.labels.fact-${name}`);
   const unknown = t('matter.labels.unknown');
-  const { matter, followed_by: followed } = device;
+  const { matter, followed_by: followed } = part;
 
   // Each row with how it came out: the app that did not take the part and the channel
   // that has a problem carry the sign the row of the table marked them with.
@@ -29,7 +29,7 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
     STATUS_OF_ANSWER[answer],
   ]);
 
-  const channelRows: DetailsFactsProps['rows'] = (device.channels ?? []).map((channel) => [
+  const channelRows: DetailsFactsProps['rows'] = (part.channels ?? []).map((channel) => [
     t(`configurator.roles.${channel.role}`, { defaultValue: channel.role }),
     <span className="matter-detailsCommand" key={channel.role}>
       {channel.status === 'ok' ? <ChannelReading channel={channel} /> : <span>{reasonText(channel.code, t)}</span>}
@@ -40,19 +40,24 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
 
   return (
     <Details
-      title={partName(device, t)}
+      title={partName(part, t)}
       footer={(
-        <Button size="small" variant="secondary" label={t('matter.buttons.open-configurator')} onClick={onOpen} />
+        <Button
+          size="small"
+          variant="secondary"
+          label={t('matter.buttons.open-configurator')}
+          onClick={onOpenInConfigurator}
+        />
       )}
     >
       {/* The tag first and for every part: by it the journal of the bridge speaks of the part. */}
       <div className="matter-detailsSection">
-        <Facts rows={[[label('tag'), device.tag]]} />
+        <Facts rows={[[label('tag'), part.tag]]} />
       </div>
 
-      {!device.exposed && (
+      {!part.exposed && (
         <Section title={t('matter.labels.section-not-passed')}>
-          <Facts rows={[[label('reason'), deviceReason(device, t) || unknown]]} />
+          <Facts rows={[[label('reason'), partReason(part, t) || unknown]]} />
         </Section>
       )}
 
@@ -82,10 +87,10 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
           <Facts
             rows={[
               [label('matter-type'), matter.type],
-              [label('matter-name'), device.name],
+              [label('matter-name'), part.name],
               [
                 label('matter-zone'),
-                device.zone ? t('matter.labels.zone-as-room', { zone: device.zone.name }) : t('matter.labels.none'),
+                part.zone ? t('matter.labels.zone-as-room', { zone: part.zone.name }) : t('matter.labels.none'),
               ],
               [label('power'), t(`matter.labels.power-${matter.power ?? 'none'}`)],
               [label('endpoint'), matter.endpoint ?? unknown],

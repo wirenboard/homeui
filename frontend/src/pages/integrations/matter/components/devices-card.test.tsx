@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@/test/render';
-import { didOf, keyOf, tagOf } from '../fixtures';
+import {
+  didOf, keyOf, shortIdOf, tailOf,
+} from '../fixtures';
 import { DevicesCard } from './devices-card';
 
 const SOCKET = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: tagOf(10, 1),
+  tag: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
@@ -22,7 +24,7 @@ const SOCKET = {
   matter: { type: 'Outlet', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
   card: {
-    did: didOf(10), tag: tagOf(10),
+    did: didOf(10), tag: tailOf(10),
     name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
@@ -30,7 +32,7 @@ const SOCKET = {
 const NOT_GIVEN = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: tagOf(11, 1),
+  tag: shortIdOf(11, 1),
   pid: 1,
   name: 'Blinds',
   type: 'cover',
@@ -44,22 +46,22 @@ const NOT_GIVEN = {
   matter: null,
   followed_by: null,
   card: {
-    did: didOf(11), tag: tagOf(11), name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tailOf(11), name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 
 const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
 const AQARA = { index: 2, vendor_id: 4447, label: { source: 'admin', text: 'Aqara' } };
 
-const TOGGLE = { name: 'matter.buttons.device-details' };
+const TOGGLE = { name: 'matter.buttons.part-details' };
 
-const show = (list: unknown[], { fabrics = [] as unknown[], onOpen = vi.fn() } = {}) => render(
+const show = (list: unknown[], { fabrics = [] as unknown[], onOpenInConfigurator = vi.fn() } = {}) => render(
   <DevicesCard
-    devices={{
+    parts={{
       configured: list.length, exposed: list.length, skipped: 0, config_error: null, list,
     } as any}
     fabrics={fabrics as any}
-    onOpen={onOpen}
+    onOpenInConfigurator={onOpenInConfigurator}
   />,
 );
 
@@ -93,14 +95,14 @@ describe('DevicesCard on a wide screen', () => {
 
   it('names a device once, beside the first of its parts, and draws no line until the last', () => {
     const part = (pid: number, name: string, first: boolean, last: boolean) => ({
-      ...SOCKET, key: keyOf(1, pid), did: didOf(1), tag: tagOf(1, pid), pid, name, card: {
-        did: didOf(1), tag: tagOf(1),
+      ...SOCKET, key: keyOf(1, pid), did: didOf(1), tag: shortIdOf(1, pid), pid, name, card: {
+        did: didOf(1), tag: tailOf(1),
         name: 'Board', unnamed: false, zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
       },
     });
     const alone = {
-      ...SOCKET, key: keyOf(20, 1), did: didOf(20), tag: tagOf(20, 1), name: 'Probe', card: {
-        did: didOf(20), tag: tagOf(20), name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
+      ...SOCKET, key: keyOf(20, 1), did: didOf(20), tag: shortIdOf(20, 1), name: 'Probe', card: {
+        did: didOf(20), tag: tailOf(20), name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
       },
     };
     show([
@@ -113,7 +115,7 @@ describe('DevicesCard on a wide screen', () => {
     expect(rowOf('Socket A1').querySelector('td').textContent).toBe('BoardSwitchboard');
     expect(rowOf('Socket A2').querySelector('td').textContent).toBe('');
     const names = ['Socket A1', 'Socket A2', 'Socket A3', 'Probe'];
-    expect(names.map((name) => rowOf(name).classList.contains('matter-rowInCard')))
+    expect(names.map((name) => rowOf(name).classList.contains('matter-rowInDevice')))
       .toEqual([true, true, false, false]);
   });
 
@@ -148,24 +150,24 @@ describe('DevicesCard on a wide screen', () => {
   });
 
   it('hands the part to the page when the name of its device is clicked, and opens nothing by that', () => {
-    const onOpen = vi.fn();
-    show([SOCKET, NOT_GIVEN], { onOpen });
+    const onOpenInConfigurator = vi.fn();
+    show([SOCKET, NOT_GIVEN], { onOpenInConfigurator });
 
     fireEvent.click(screen.getByRole('button', { name: 'Blinds' }));
 
-    expect(onOpen).toHaveBeenCalledWith(NOT_GIVEN);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(NOT_GIVEN);
     // The details are opened by the button of the row and by nothing else.
     expect(screen.queryByText('matter.labels.section-not-passed')).not.toBeInTheDocument();
   });
 
   it('hands the part to the page from its details too, by the button at their foot', () => {
-    const onOpen = vi.fn();
-    show([SOCKET, NOT_GIVEN], { onOpen });
+    const onOpenInConfigurator = vi.fn();
+    show([SOCKET, NOT_GIVEN], { onOpenInConfigurator });
 
     fireEvent.click(screen.getAllByRole('button', TOGGLE)[0]);
     fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.open-configurator' }));
 
-    expect(onOpen).toHaveBeenCalledWith(SOCKET);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(SOCKET);
   });
 });
 

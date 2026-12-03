@@ -281,7 +281,7 @@ export interface MatterZone {
 }
 
 // The device of the configurator a part belongs to; worked out by the bridge, which orders the parts.
-export interface MatterCard {
+export interface MatterConfigDevice {
   did: string; // as the configurator writes it: "c57426fe-261203144000-<UUID v4>"
   tag: string; // what a person tells it by: the last group of the UUID of its did, cut by the bridge
   name: string; // "Device <tag>" for a device with no name: `unnamed`, said in the words of the page
@@ -294,7 +294,7 @@ export interface MatterCard {
 }
 
 // A row of the list: a part of a device of the configurator, one Matter device (Р89, Р90).
-export interface MatterDevice {
+export interface MatterPart {
   key: MatterPartKey;
   did: string; // its device
   pid: number; // its number in that device
@@ -308,7 +308,7 @@ export interface MatterDevice {
   type: string;
   // The zone of its device in the config. Matter is told it as a room.
   zone: MatterZone | null;
-  card: MatterCard;
+  card: MatterConfigDevice;
   roles: string[];
   // Whether the part became a Matter endpoint, and why not: the code is what this page
   // puts into words, the sentence is the detail of the service, in English like its
@@ -324,14 +324,14 @@ export interface MatterDevice {
   followed_by?: MatterFollowedBy | null;
 }
 
-export interface MatterDevices {
+export interface MatterParts {
   // Parts the config gives to Matter, how many reached an endpoint, how many devices or parts it skipped.
   configured: number;
   exposed: number;
   skipped: number;
   config_error: string | null;
   config_missing?: boolean; // the file is not there; the page reads it from the code of network_error (Р84)
-  list: MatterDevice[];
+  list: MatterPart[];
 }
 
 /**
@@ -392,7 +392,7 @@ export interface MatterStatus {
   // controller out of the box is not pairable until somebody opens the window here.
   // Also null right after pairing, when the window closes on its own.
   pairing: MatterPairing | null;
-  devices: MatterDevices;
+  devices: MatterParts;
   // Undefined from a service older than this page, which has no settings to show.
   settings?: MatterSettings;
   // The settings that are shown and cannot be changed yet, by name.

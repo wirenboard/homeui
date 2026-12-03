@@ -1,8 +1,8 @@
 import { type TFunction } from 'i18next';
 import type { Selection } from '@/stores/configurator';
 import type {
-  MatterAnswer, MatterCard, MatterDevice, MatterDeviceRole, MatterFabric, MatterLabel, MatterOutcome, MatterPartKey,
-  MatterWords,
+  MatterAnswer, MatterConfigDevice, MatterDeviceRole, MatterFabric, MatterLabel, MatterOutcome, MatterPart,
+  MatterPartKey, MatterWords,
 } from '@/stores/matter';
 
 /** Words the bridge said itself, in the language of the page. */
@@ -19,8 +19,8 @@ export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok'
  * with none, "Device c81f12f95580" in the words of the page - the bridge says it in
  * English, by the tag it cut from the did.
  */
-export const cardName = (card: MatterCard, t: TFunction) => (
-  card.unnamed ? t('matter.labels.device-unnamed', { tag: card.tag }) : card.name
+export const deviceName = (device: MatterConfigDevice, t: TFunction) => (
+  device.unnamed ? t('matter.labels.device-unnamed', { tag: device.tag }) : device.name
 );
 
 /**
@@ -30,9 +30,9 @@ export const cardName = (card: MatterCard, t: TFunction) => (
  */
 export const partName = ({
   name, unnamed, derived, card,
-}: MatterDevice, t: TFunction) => (
+}: MatterPart, t: TFunction) => (
   (unnamed || derived) && card.unnamed && name.startsWith(card.name)
-    ? `${cardName(card, t)}${name.slice(card.name.length)}`
+    ? `${deviceName(card, t)}${name.slice(card.name.length)}`
     : name
 );
 
@@ -43,7 +43,7 @@ export const partName = ({
  * is said whole then, the page does not cut it the way the bridge would.
  */
 export const partNameByKey = (
-  parts: MatterDevice[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
+  parts: MatterPart[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
 ) => {
   const part = parts.find((one) => one.key === key);
   return part ? partName(part, t) : bridgeName ?? `#${key}`;
@@ -68,7 +68,7 @@ export const groupManualCode = (code: string) => (
  * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р90
  * in the design doc of the bridge.
  */
-export const configuratorSelection = ({ card }: MatterDevice): Selection => ({ id: `did:${card.did}` });
+export const configuratorSelection = ({ card }: MatterPart): Selection => ({ id: `did:${card.did}` });
 
 const NO_LABEL: MatterLabel = { source: 'none', text: null };
 
@@ -129,7 +129,7 @@ export const reasonText = (code: string, t: TFunction, fallback = code) => (
 );
 
 /** Why a part is not given to Matter; nothing while the bridge has not said. */
-export const deviceReason = ({ reason_code: code, reason }: MatterDevice, t: TFunction) => (
+export const partReason = ({ reason_code: code, reason }: MatterPart, t: TFunction) => (
   code ? reasonText(code, t, reason ?? code) : reason ?? ''
 );
 

@@ -7,7 +7,7 @@ import { type ErrorInfo, PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { configuratorStore } from '@/stores/configurator';
 import {
-  MatterAdviceActionKind, type MatterDevice, type MatterFabric, matterStore,
+  MatterAdviceActionKind, type MatterFabric, type MatterPart, matterStore,
 } from '@/stores/matter';
 import { uiStore } from '@/stores/ui';
 import { AboutCard } from './components/about-card';
@@ -95,13 +95,13 @@ const MatterPage = observer(() => {
   }, [isInstalled, isAdmin]);
 
   /**
-   * Opens the card of the device in the configurator. The selection is set on the store
+   * Opens the card of the device of a part in the configurator. The selection is set on the store
    * of that page, which keeps it through its own load: no file of the configurator is
    * touched for this. On a narrow screen its page opens on the list, with the device
    * already selected there.
    */
-  const openInConfigurator = (device: MatterDevice) => {
-    configuratorStore.select(configuratorSelection(device));
+  const openInConfigurator = (part: MatterPart) => {
+    configuratorStore.select(configuratorSelection(part));
     navigate('/configurator');
   };
 
@@ -180,7 +180,7 @@ const MatterPage = observer(() => {
             <PairingWindow
               pairing={pairing}
               isEmpty={status.fabrics.length === 0}
-              devicesCount={status.devices.exposed}
+              exposedCount={status.devices.exposed}
               configuredCount={status.devices.configured}
               skippedCount={status.devices.skipped}
               left={pairing ? timeLeft(pairing.closes_at, now + matterStore.clockOffset) : ''}
@@ -189,16 +189,16 @@ const MatterPage = observer(() => {
               hasFailed={matterStore.hasWindowFailed && !isUnreachable}
               hasExpired={matterStore.hasWindowExpired}
               isOffline={Boolean(status.network_error) || isUnreachable}
-              onOpen={() => matterStore.openWindow()}
+              onAdd={() => matterStore.openWindow()}
               onClose={() => matterStore.closeWindow()}
             />
           </FabricsCard>
 
           <DevicesCard
-            devices={status.devices}
+            parts={status.devices}
             fabrics={status.fabrics}
             isUnread={Boolean(status.devices.config_error)}
-            onOpen={openInConfigurator}
+            onOpenInConfigurator={openInConfigurator}
           />
 
           <SettingsCard

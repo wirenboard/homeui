@@ -6,7 +6,9 @@ import { matterStore } from '@/stores/matter';
 import { getMatterStatus, unpairFabric } from '@/stores/matter/api';
 import { act, cleanup, render, screen, fireEvent, waitFor } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
-import { didOf, keyOf, tagOf } from './fixtures';
+import {
+  didOf, keyOf, shortIdOf, tailOf,
+} from './fixtures';
 import MatterPage from './matter';
 
 const { uiMock, navigateMock } = vi.hoisted(() => ({
@@ -45,7 +47,7 @@ vi.mock('@/components/tooltip', () => ({
 const WB_DEVICE = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: tagOf(10, 1),
+  tag: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
@@ -61,7 +63,7 @@ const WB_DEVICE = {
   matter: { type: 'Switch', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
   card: {
-    did: didOf(10), tag: tagOf(10),
+    did: didOf(10), tag: tailOf(10),
     name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
@@ -70,7 +72,7 @@ const WB_DEVICE = {
 const OWN_DEVICE = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: tagOf(11, 1),
+  tag: shortIdOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
@@ -84,7 +86,7 @@ const OWN_DEVICE = {
   matter: null,
   followed_by: null,
   card: {
-    did: didOf(11), tag: tagOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tailOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 

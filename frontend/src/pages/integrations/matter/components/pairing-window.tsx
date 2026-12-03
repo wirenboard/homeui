@@ -20,8 +20,8 @@ import { CopyField } from './copy-field';
  * a box inside a box, and it set a second and a third left edge beside the list's.
  */
 export const PairingWindow = ({
-  pairing, isEmpty, devicesCount, configuredCount, skippedCount = 0, left, isChanging, isOpening, hasFailed,
-  hasExpired, isOffline, onOpen, onClose,
+  pairing, isEmpty, exposedCount, configuredCount, skippedCount = 0, left, isChanging, isOpening, hasFailed,
+  hasExpired, isOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
@@ -82,7 +82,7 @@ export const PairingWindow = ({
   // What the line beside the button says. The reasons the button will not help come
   // first: a person told only what a fabric is would press it and learn nothing.
   let note = isEmpty
-    ? t('matter.labels.window-closed', { count: devicesCount })
+    ? t('matter.labels.window-closed', { count: exposedCount })
     : t('matter.labels.window-closed-paired');
   if (hasExpired) {
     note = t('matter.labels.window-expired');
@@ -99,7 +99,7 @@ export const PairingWindow = ({
   // picked could not be read - a file edited by hand, said in the journal - or what is
   // picked the bridge does not give - a part held back or with a problem, said in the table.
   let nothingToGive = null;
-  if (isEmpty && devicesCount === 0 && !hasExpired && !isOffline) {
+  if (isEmpty && exposedCount === 0 && !hasExpired && !isOffline) {
     nothingToGive = t('matter.labels.window-none-passed');
     if (configuredCount === 0) {
       nothingToGive = t(skippedCount > 0 ? 'matter.labels.window-none-read' : 'matter.labels.window-no-devices');
@@ -127,7 +127,7 @@ export const PairingWindow = ({
           label={t('matter.buttons.open-window')}
           isLoading={isChanging}
           disabled={isChanging || isOffline}
-          onClick={onOpen}
+          onClick={onAdd}
         />
       </div>
       {failure}

@@ -15,14 +15,14 @@ const windowOf = (props = {}) => (
   <PairingWindow
     pairing={null}
     isEmpty={false}
-    devicesCount={7}
+    exposedCount={7}
     configuredCount={7}
     left=""
     isChanging={false}
     hasFailed={false}
     hasExpired={false}
     isOffline={false}
-    onOpen={vi.fn()}
+    onAdd={vi.fn()}
     onClose={vi.fn()}
     {...props}
   />
@@ -74,18 +74,18 @@ describe('PairingWindow', () => {
   });
 
   it('warns an empty bridge that has no device to give, and still lets it be added', () => {
-    render(windowOf({ isEmpty: true, devicesCount: 0, configuredCount: 0 }));
+    render(windowOf({ isEmpty: true, exposedCount: 0, configuredCount: 0 }));
 
     expect(screen.getByText('matter.labels.window-no-devices')).toBeInTheDocument();
     expect(addButton()).toBeEnabled();
   });
 
   it('asks for a fabric when the button is pressed', () => {
-    const onOpen = vi.fn();
-    render(windowOf({ onOpen }));
+    const onAdd = vi.fn();
+    render(windowOf({ onAdd }));
 
     fireEvent.click(addButton());
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
   it('says the time ran out where the code was, instead of what a fabric is', () => {
@@ -97,23 +97,23 @@ describe('PairingWindow', () => {
   });
 
   it('locks the button of a bridge that is off the network and says where the reason is', () => {
-    const onOpen = vi.fn();
-    render(windowOf({ isOffline: true, hasExpired: true, onOpen }));
+    const onAdd = vi.fn();
+    render(windowOf({ isOffline: true, hasExpired: true, onAdd }));
 
     expect(screen.getByText('matter.labels.window-offline')).toBeInTheDocument();
     expect(screen.queryByText('matter.labels.window-expired')).not.toBeInTheDocument();
     expect(addButton()).toBeDisabled();
     fireEvent.click(addButton());
-    expect(onOpen).not.toHaveBeenCalled();
+    expect(onAdd).not.toHaveBeenCalled();
   });
 
   it('takes no second press while the bridge is still answering the first', () => {
-    const onOpen = vi.fn();
-    render(windowOf({ isChanging: true, onOpen }));
+    const onAdd = vi.fn();
+    render(windowOf({ isChanging: true, onAdd }));
 
     expect(addButton()).toBeDisabled();
     fireEvent.click(addButton());
-    expect(onOpen).not.toHaveBeenCalled();
+    expect(onAdd).not.toHaveBeenCalled();
   });
 
   it('never offers to change the code: that lives in the settings', () => {

@@ -17,14 +17,14 @@ const waiting = (props = {}) => (
   <PairingWindow
     pairing={OPEN}
     isEmpty={false}
-    devicesCount={7}
+    exposedCount={7}
     configuredCount={7}
     left="14:55"
     isChanging={false}
     hasFailed={false}
     hasExpired={false}
     isOffline={false}
-    onOpen={vi.fn()}
+    onAdd={vi.fn()}
     onClose={vi.fn()}
     {...props}
   />

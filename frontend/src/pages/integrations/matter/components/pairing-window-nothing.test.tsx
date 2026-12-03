@@ -2,10 +2,10 @@
 import { render, screen } from '@/test/render';
 import { PairingWindow } from './pairing-window';
 
-const emptyBridge = (devicesCount: number, configuredCount: number, skippedCount = 0) => (
+const emptyBridge = (exposedCount: number, configuredCount: number, skippedCount = 0) => (
   <PairingWindow
     pairing={null}
-    devicesCount={devicesCount}
+    exposedCount={exposedCount}
     configuredCount={configuredCount}
     skippedCount={skippedCount}
     left=""
@@ -14,7 +14,7 @@ const emptyBridge = (devicesCount: number, configuredCount: number, skippedCount
     hasExpired={false}
     isOffline={false}
     isEmpty={true}
-    onOpen={vi.fn()}
+    onAdd={vi.fn()}
     onClose={vi.fn()}
   />
 );

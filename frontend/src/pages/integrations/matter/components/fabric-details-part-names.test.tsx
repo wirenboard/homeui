@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@/test/render';
 import {
-  DEVICES, YANDEX_FOLLOWING_SOME, tagOf,
+  DEVICES, YANDEX_FOLLOWING_SOME, shortIdOf, tailOf,
 } from '../fixtures';
 import { FabricDetails } from './fabric-details';
 
@@ -44,21 +44,22 @@ describe('FabricDetails, the parts a fabric speaks of, called as the list of dev
     show();
 
     expect(valueOf('matter.labels.fact-not-watching'))
-      .toBe(`Влажность у окна, Тройная розетка 2, matter.labels.device-unnamed(${tagOf(15)}) 2`);
+      .toBe(`Влажность у окна, Тройная розетка 2, matter.labels.device-unnamed(${tailOf(15)}) 2`);
   });
 
   it('names the part of a command as its row does, and one gone from the list by the name of the bridge', () => {
     show();
 
-    const unnamed = `matter.labels.device-unnamed(${tagOf(15)}) 2`;
+    const unnamed = `matter.labels.device-unnamed(${tailOf(15)}) 2`;
     expect(screen.getByText((text) => text.startsWith(`matter.labels.command(${unnamed}|`))).toBeInTheDocument();
-    expect(screen.getByText((text) => text.startsWith(`matter.labels.command(#${tagOf(99, 1)}|`))).toBeInTheDocument();
+    expect(screen.getByText((text) => text.startsWith(`matter.labels.command(#${shortIdOf(99, 1)}|`)))
+      .toBeInTheDocument();
     expect(screen.queryByText(/Device /)).not.toBeInTheDocument();
   });
 
   it('names the last command as its row does, from a bridge that keeps the count alone', () => {
     show({ ...YANDEX_FOLLOWING_SOME, commands: { ...YANDEX_FOLLOWING_SOME.commands, recent: undefined } });
 
-    expect(screen.getByText(`matter.labels.device-unnamed(${tagOf(15)}) 2`)).toBeInTheDocument();
+    expect(screen.getByText(`matter.labels.device-unnamed(${tailOf(15)}) 2`)).toBeInTheDocument();
   });
 });

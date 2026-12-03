@@ -31,7 +31,7 @@ export const FabricsCard = ({
 }: PropsWithChildren<FabricsCardProps>) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  const [isOpened, toggle] = useOpened();
+  const [isOpened, toggle] = useOpened<number>();
   const { minute, longDay } = useTimes(now);
 
   /**

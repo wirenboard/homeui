@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { render, screen, fireEvent } from '@/test/render';
-import { didOf, keyOf, tagOf } from '../fixtures';
+import {
+  didOf, keyOf, shortIdOf, tailOf,
+} from '../fixtures';
 import { DevicesCard } from './devices-card';
 import { FabricsCard } from './fabrics-card';
 
@@ -9,7 +11,7 @@ vi.mock('react-responsive', () => ({ useMediaQuery: () => true }));
 const LAMP = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: tagOf(10, 1),
+  tag: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
@@ -22,7 +24,7 @@ const LAMP = {
     role: 'on_off', control: 'wb-mr6c_21/K1', status: 'ok', text: 'on',
   }],
   card: {
-    did: didOf(10), tag: tagOf(10),
+    did: didOf(10), tag: tailOf(10),
     name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
   },
 };
@@ -30,7 +32,7 @@ const LAMP = {
 const PROBE = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: tagOf(11, 1),
+  tag: shortIdOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
@@ -43,7 +45,7 @@ const PROBE = {
     role: 'temperature', control: 'boiler/T1', status: 'ok', text: '21.5 °C',
   }],
   card: {
-    did: didOf(11), tag: tagOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+    did: didOf(11), tag: tailOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
   },
 };
 
@@ -76,7 +78,7 @@ describe('the Matter page on a phone', () => {
   });
 
   it('lists devices as stacked blocks, the same three a wide screen has in columns', () => {
-    render(<DevicesCard devices={devicesOf([LAMP, PROBE])} onOpen={vi.fn()} />);
+    render(<DevicesCard parts={devicesOf([LAMP, PROBE])} onOpenInConfigurator={vi.fn()} />);
 
     expect(document.querySelector('table')).toBeNull();
     expect(screen.getByText('Kitchen light')).toBeInTheDocument();
@@ -91,14 +93,14 @@ describe('the Matter page on a phone', () => {
   });
 
   it('opens the details of the device the operator tapped, and its card in the configurator from there', () => {
-    const onOpen = vi.fn();
-    render(<DevicesCard devices={devicesOf([LAMP, PROBE])} onOpen={onOpen} />);
+    const onOpenInConfigurator = vi.fn();
+    render(<DevicesCard parts={devicesOf([LAMP, PROBE])} onOpenInConfigurator={onOpenInConfigurator} />);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'matter.buttons.device-details' })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'matter.buttons.part-details' })[1]);
     expect(screen.getByText('matter.labels.section-channels')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.open-configurator' }));
-    expect(onOpen).toHaveBeenCalledWith(PROBE);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(PROBE);
   });
 
   it('lists fabrics as stacked lines, naming the date instead of giving it its own column', () => {
