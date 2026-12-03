@@ -62,6 +62,12 @@ describe('AdapterSwitches', () => {
       .toBe('/integrations/matter');
   });
 
+  it('does not warn about a stopped service when the adapter is off for the device', () => {
+    show([{ ...matter, active: false }], device({ adapterSettings: { matter: false } }));
+
+    expect(screen.queryByText('configurator.labels.adapter-stopped', { exact: false })).toBeNull();
+  });
+
   it('warns that the device goes nowhere when the only adapter of the registry is off', () => {
     show([matter], device({ adapterSettings: { matter: false } }));
 

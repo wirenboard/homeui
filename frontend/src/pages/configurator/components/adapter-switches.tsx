@@ -38,7 +38,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
           </span>
         ))}
       </div>
-      {shown.filter(({ active }) => active === false).map(({ id, label, url }) => (
+      {shown.filter(({ active, isOn }) => isOn && active === false).map(({ id, label, url }) => (
         <Alert key={id} variant="warn" size="small" className="configurator-alertInline">
           {t('configurator.labels.adapter-stopped', { title: label })}
           {url && (
