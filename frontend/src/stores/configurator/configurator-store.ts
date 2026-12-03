@@ -4,7 +4,7 @@ import { findType, hasUnit } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
 } from './errors';
-import { clone, fromConfig, moduleName, SCHEMA_VERSION, stable, toConfig } from './model';
+import { clone, deviceName, fromConfig, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -35,7 +35,6 @@ export default class ConfiguratorStore {
   zones: Zone[] = [];
   raw: unknown[] = [];
   orig: ParsedConfig['orig'] = {};
-  mixed: Record<string, boolean> = {};
   selection: Selection = null;
   isOverview = true;
   backendState: BackendState = 'checking';
@@ -48,8 +47,8 @@ export default class ConfiguratorStore {
 
   private _savedModel = stable({ devices: [] });
   private _modifiedAt: number | null = null;
-  private _savedExtras: Pick<ParsedConfig, 'zones' | 'raw' | 'orig' | 'mixed'> = {
-    zones: [], raw: [], orig: {}, mixed: {},
+  private _savedExtras: Pick<ParsedConfig, 'zones' | 'raw' | 'orig'> = {
+    zones: [], raw: [], orig: {},
   };
   private _newCount = 0;
 
@@ -80,11 +79,11 @@ export default class ConfiguratorStore {
     return used;
   }
 
-  // id карточек, чьё название в module совпадает с другой карточкой.
+  // id карточек, чьё название совпадает с другой карточкой.
   get nameConflicts(): Set<string> {
     const byName = new Map<string, string[]>();
     this.devices.forEach((device) => {
-      const name = moduleName(device);
+      const name = deviceName(device);
       if (name) {
         byName.set(name, [...(byName.get(name) ?? []), device.id]);
       }
@@ -92,9 +91,11 @@ export default class ConfiguratorStore {
     return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
   }
 
-  // id карточек без названия, чей первый канал ещё не сохранён: им нечего писать в module.
+  // id карточек без названия, ещё не сохранённых на контроллере.
   get nameless(): Set<string> {
-    return new Set(this.devices.filter((device) => device.rows.length && !moduleName(device)).map(({ id }) => id));
+    return new Set(this.devices
+      .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
+      .map(({ id }) => id));
   }
 
   build(live: LiveControls): BuiltConfig {
@@ -180,18 +181,18 @@ export default class ConfiguratorStore {
       const { config } = await response.json();
       const saved = await fetchStatus();
       runInAction(() => {
-        const given = config.devices.filter((_device: ConfigDevice, index: number) => (
-          built.config.devices[index].did === undefined
-        ));
-        built.added.forEach((row, index) => {
-          row.did = given[index].did;
+        built.written.forEach(({ device, rows }, index) => {
+          const given: ConfigDevice = config.devices[index];
+          device.did = given.did;
+          rows.forEach((row, partIndex) => {
+            row.pid = given.parts[partIndex].pid;
+          });
         });
         this.devices = this.devices.filter((device) => device.rows.length);
         ({ orig: this.orig, raw: this.raw } = fromConfig(config));
-        this.mixed = {};
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ devices: this.devices });
-        this._savedExtras = clone({ zones: this.zones, raw: this.raw, orig: this.orig, mixed: this.mixed });
+        this._savedExtras = clone({ zones: this.zones, raw: this.raw, orig: this.orig });
         this._keepSelection();
       });
       return built;
@@ -228,7 +229,6 @@ export default class ConfiguratorStore {
     this.zones = parsed.zones;
     this.raw = parsed.raw;
     this.orig = parsed.orig;
-    this.mixed = parsed.mixed;
     this.selection = null;
     this.isConfigLoadFailed = false;
     this._keepSelection();
@@ -257,7 +257,7 @@ export default class ConfiguratorStore {
 
   // Занятое название получает суффикс « 2», « 3», ...; единственный канал зовётся как устройство.
   addDevice(name: string, rows: NewDeviceRow[]): Device {
-    const taken = new Set(this.devices.map(moduleName));
+    const taken = new Set(this.devices.map(deviceName));
     let freeName = name;
     for (let index = 2; name.trim() && taken.has(freeName.trim()); index += 1) {
       freeName = `${name.trim()} ${index}`;
@@ -382,10 +382,9 @@ export default class ConfiguratorStore {
       this.zones = parsed.zones;
       this.raw = parsed.raw;
       this.orig = parsed.orig;
-      this.mixed = parsed.mixed;
       this._modifiedAt = modifiedAt;
       this._savedModel = stable({ devices: parsed.devices });
-      this._savedExtras = clone({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig, mixed: parsed.mixed });
+      this._savedExtras = clone({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig });
       this._keepSelection();
     });
   }

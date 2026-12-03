@@ -12,23 +12,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('channel did given out by the converter', () => {
-  it('builds new channels without did, after the saved ones, and lists them as added', () => {
+describe('did and pid given out by the converter', () => {
+  it('builds a new device and new parts without numbers and lists them as written in config order', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.2',
-      devices: [{ did: 12, name: 'A', type: 'switch', module: 'Щит', services: [] }],
+      schema_version: '0.5',
+      devices: [{
+        did: 12, name: 'Щит',
+        parts: [{
+          pid: 2, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+        }],
+      }],
     }));
+    const [saved] = store.devices;
+    store.addRows(saved, [relay('r/K3')]);
     const device = store.addDevice('Свет', [relay('r/K1'), relay('r/K2')]);
 
     const built = toConfig({ devices: store.devices, raw: store.raw }, live, store.orig);
 
-    expect(built.config.devices.map((item) => item.did)).toEqual([12, undefined, undefined]);
+    expect(built.config.devices.map((item) => [item.did, item.parts.map((part) => part.pid)]))
+      .toEqual([[12, [2, undefined]], [undefined, [undefined, undefined]]]);
     expect(built.config.devices[1]).not.toHaveProperty('did');
-    expect(built.added).toEqual(device.rows);
+    expect(built.config.devices[0].parts[1]).not.toHaveProperty('pid');
+    expect(built.written).toEqual([{ device: saved, rows: saved.rows }, { device, rows: device.rows }]);
   });
 
-  it('takes the did of new channels from the saved config the converter returns', async () => {
+  it('takes the did and pids from the saved config the converter returns', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       if (init?.method === 'POST') {
         const sent = JSON.parse(init.body);
@@ -36,7 +45,11 @@ describe('channel did given out by the converter', () => {
           ok: true,
           config: {
             ...sent,
-            devices: sent.devices.map((item: ConfigDevice, index: number) => ({ did: 40 + index, ...item })),
+            devices: sent.devices.map((item: ConfigDevice, index: number) => ({
+              did: 40 + index,
+              ...item,
+              parts: item.parts.map((part, partIndex) => ({ pid: partIndex + 1, ...part })),
+            })),
           },
         });
       }
@@ -47,12 +60,13 @@ describe('channel did given out by the converter', () => {
 
     await store.save(live, async () => true);
 
-    expect(device.rows.map((row) => row.did)).toEqual([40, 41]);
+    expect(device.did).toBe(40);
+    expect(device.rows.map((row) => row.pid)).toEqual([1, 2]);
     expect(store.selected).toBe(device);
     expect(store.isDirty).toBe(false);
   });
 
-  it('blocks saving a device without a name whose first channel is not saved yet', async () => {
+  it('blocks saving a device without a name that is not saved yet', async () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Свет', [relay('r/K1')]);
 

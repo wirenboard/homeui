@@ -11,11 +11,11 @@ const KITCHEN = '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93';
 const EMPTY = '9a1c2b3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
 
 const fileWithZones = () => JSON.stringify({
-  schema_version: '0.4',
+  schema_version: '0.5',
   zones: [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }],
   devices: [{
-    did: 10, type: 'switch', module: 'Свет', zone: KITCHEN,
-    services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/r/controls/K1' } }],
+    did: 10, name: 'Свет', zone: KITCHEN,
+    parts: [{ pid: 1, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K1' } }] }],
   }],
 });
 
@@ -100,9 +100,9 @@ describe('configurator zones', () => {
   it('keeps a zone that only an entry the page could not parse refers to', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.4',
+      schema_version: '0.5',
       zones: [{ id: KITCHEN, name: 'Кухня' }],
-      devices: [{ did: 30, type: 'thermostat', module: 'm', zone: KITCHEN, services: [] }],
+      devices: [{ did: 30, name: 'm', zone: KITCHEN, parts: [{ pid: 1, type: 'thermostat', properties: [] }] }],
     }));
 
     expect(store.devices).toEqual([]);

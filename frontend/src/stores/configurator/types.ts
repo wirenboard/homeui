@@ -103,26 +103,32 @@ export interface ConfigBinding {
   transform?: TransformSpec;
 }
 
-export interface ConfigService {
-  sid: number;
+export interface ConfigProperty {
   role: string;
   unit?: string;
   range?: Range;
   binding: ConfigBinding;
 }
 
-export interface ConfigDevice {
-  // у нового канала в теле сохранения нет: номер выдаёт конвертер
-  did?: number;
-  name?: string;
+export interface ConfigPart {
+  // у новой части в теле сохранения нет: номер выдаёт конвертер
+  pid?: number;
   type: string;
-  module: string;
-  zone?: string;
-  adapter_settings?: Record<string, boolean>;
-  services: ConfigService[];
+  // только своё имя, отличное от имени устройства
+  name?: string;
+  properties: ConfigProperty[];
 }
 
-// Зона: id — UUID v4, на него ссылается zone частей; имя меняется, id — никогда.
+export interface ConfigDevice {
+  // у нового устройства в теле сохранения нет: номер выдаёт конвертер
+  did?: number;
+  name?: string;
+  zone?: string;
+  adapter_settings?: Record<string, boolean>;
+  parts: ConfigPart[];
+}
+
+// Зона: id — UUID v4, на него ссылается zone устройств; имя меняется, id — никогда.
 export interface Zone {
   id: string;
   name: string;
@@ -136,10 +142,10 @@ export interface Config {
   devices: ConfigDevice[];
 }
 
-// Строка устройства приложений: один канал; bind — роль → "device/control".
+// Строка устройства — часть конфига; bind — роль → "device/control".
 export interface DeviceRow {
-  // номер для приложений; у канала, ещё не сохранённого на контроллере, его нет
-  did?: number;
+  // номер части в устройстве; у части, ещё не сохранённой на контроллере, его нет
+  pid?: number;
   name: string;
   type: string;
   // единицы числового датчика или настройки
@@ -147,12 +153,13 @@ export interface DeviceRow {
   bind: Partial<Record<RoleId, string>>;
 }
 
-// Строка при добавлении: did выдаёт конвертер при сохранении.
-export type NewDeviceRow = Omit<DeviceRow, 'did'>;
+// Строка при добавлении: pid выдаёт конвертер при сохранении.
+export type NewDeviceRow = Omit<DeviceRow, 'pid'>;
 
-// Устройство приложений: name пишется в module конфига, zoneId — в zone каждого канала.
+// Устройство конфига; у ещё не сохранённого на контроллере нет did.
 export interface Device {
   id: string;
+  did?: number;
   name: string;
   // id зоны или ''
   zoneId: string;
@@ -229,8 +236,8 @@ export interface EditorModel {
 export interface ParsedConfig extends EditorModel {
   zones: Zone[];
   raw: unknown[];
-  orig: Record<number, Partial<Record<RoleId, OrigBinding>>>;
-  mixed: Record<string, boolean>;
+  // по ключу origKey(did, pid)
+  orig: Record<string, Partial<Record<RoleId, OrigBinding>>>;
 }
 
 export interface Draft {
@@ -241,8 +248,8 @@ export interface Draft {
 export interface BuiltConfig {
   config: Config;
   drafts: Draft[];
-  // каналы, ушедшие в конфиг без did, в порядке конфига
-  added: DeviceRow[];
+  // устройства и строки в порядке devices и parts конфига, без нераспознанных записей
+  written: { device: Device; rows: DeviceRow[] }[];
 }
 
 export type Selection = { id: string } | null;

@@ -7,7 +7,6 @@ import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import PlusIcon from '@/assets/icons/plus.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
@@ -101,11 +100,6 @@ export const DevicePanel = observer(({
         />
         <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
-      {configuratorStore.mixed[item.id] && (
-        <Alert variant="info" size="small" className="configurator-alertInline">
-          {t('configurator.labels.mixed-text')}
-        </Alert>
-      )}
 
       <AdapterSwitches target={item} />
 

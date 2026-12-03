@@ -59,8 +59,8 @@ describe('DeviceList actions', () => {
       configuratorStore.devices = [{
         ...lamp,
         rows: [
-          { did: 10, name: '', type: 'switch', bind: {} },
-          { did: 11, name: '', type: 'switch', bind: { on_off: 'ghost/K1' } },
+          { pid: 1, name: '', type: 'switch', bind: {} },
+          { pid: 2, name: '', type: 'switch', bind: { on_off: 'ghost/K1' } },
         ],
       }];
     });

@@ -25,7 +25,7 @@ describe('ConfiguratorStore.load of a config the backend rejects', () => {
 
 describe('ConfiguratorStore.checkConfig', () => {
   it('posts the file text to the converter check and throws its reason when the file is rejected', async () => {
-    const reason = 'devices/0/module: is a required property';
+    const reason = 'devices/0/parts: is a required property';
     const fetchMock = vi.fn(async () => answer(400, { ok: false, error: reason }));
     vi.stubGlobal('fetch', fetchMock);
 

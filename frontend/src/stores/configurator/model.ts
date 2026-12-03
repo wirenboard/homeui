@@ -4,7 +4,8 @@ import type {
   BuiltConfig,
   Config,
   ConfigDevice,
-  ConfigService,
+  ConfigPart,
+  ConfigProperty,
   Device,
   DeviceRow,
   Draft,
@@ -17,7 +18,7 @@ import type {
 } from './types';
 import { sortZones } from './zones';
 
-export const SCHEMA_VERSION = '0.4';
+export const SCHEMA_VERSION = '0.5';
 
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
@@ -53,14 +54,14 @@ export const rowServices = (row: DeviceRow) => {
   };
 };
 
-// Название карточки так, как оно пишется в module; '' у безымянной карточки без строк или с новой первой.
-export const moduleName = (device: Pick<Device, 'name' | 'rows'>) =>
-  device.name.trim() || (device.rows[0]?.did === undefined ? '' : `own-${device.rows[0].did}`);
+export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
+
+export const origKey = (did: number, pid: number) => `${did}/${pid}`;
 
 const rowKeys = new WeakMap<DeviceRow, number>();
 let lastRowKey = 0;
 
-// Ключ канала на странице: did есть не у всех каналов, а ключ — у каждого.
+// Ключ строки на странице: pid есть не у всех строк, а ключ — у каждой.
 export const rowKey = (row: DeviceRow) => {
   if (!rowKeys.has(row)) {
     lastRowKey += 1;
@@ -89,66 +90,60 @@ export const isUnnamed = (device: Pick<Device, 'rows'>, row: DeviceRow) =>
 
 const isRole = (role: unknown): role is RoleId => typeof role === 'string' && role in ROLES;
 
-// Конфиг -> модель: записи собираются в устройства по module, нераспознанные — в raw.
+const isPart = (part: ConfigPart) => part && typeof part === 'object' && findType(part.type)
+  && Array.isArray(part.properties) && part.properties.length
+  && part.properties.every((property) => parseTopic(property?.binding?.state) && isRole(property?.role));
+
+const toRow = (part: ConfigPart): DeviceRow => {
+  const bind: DeviceRow['bind'] = {};
+  part.properties.forEach((property) => {
+    const topic = parseTopic(property.binding.state);
+    bind[property.role as RoleId] = `${topic.dev}/${topic.ctl}`;
+  });
+  const unit = part.properties.find((property) => ROLES[property.role as RoleId].unit)?.unit;
+  return { pid: part.pid, type: part.type, name: part.name || '', bind, ...(unit ? { unit } : {}) };
+};
+
+// Конфиг -> модель: устройства с нераспознанной частью уходят в raw целиком.
 export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
   const devices: Device[] = [];
   const raw: unknown[] = [];
   const orig: ParsedConfig['orig'] = {};
-  const mixed: Record<string, boolean> = {};
   const list = Array.isArray(config?.devices) ? config.devices : [];
   const zones: Zone[] = (Array.isArray(config?.zones) ? config.zones : [])
     .filter((zone) => typeof zone?.id === 'string' && typeof zone?.name === 'string')
     .map(({ id, name }) => ({ id, name }));
 
   list.forEach((device: ConfigDevice) => {
-    if (!device || typeof device !== 'object' || !findType(device.type)
-      || !Array.isArray(device.services) || !device.services.length) {
+    if (!device || typeof device !== 'object' || !Array.isArray(device.parts) || !device.parts.length
+      || !device.parts.every(isPart)) {
       raw.push(device);
       return;
     }
-    const services = device.services.map((service) => ({
-      role: service?.role,
-      topic: parseTopic(service?.binding?.state),
-      service,
-    }));
-    if (!services.every((item) => item.topic && isRole(item.role))) {
-      raw.push(device);
-      return;
-    }
-    orig[device.did] = {};
-    services.forEach(({ role, service }) => {
-      orig[device.did][role] = { binding: service.binding, range: service.range, unit: service.unit };
+    device.parts.forEach((part) => {
+      const key = origKey(device.did, part.pid);
+      orig[key] = {};
+      part.properties.forEach(({ role, binding, range, unit }) => {
+        orig[key][role] = { binding, range, unit };
+      });
     });
-    const unit = services.find((item) => ROLES[item.role as RoleId]?.unit)?.service.unit;
-    const settings = { ...device.adapter_settings };
-    const bind: DeviceRow['bind'] = {};
-    services.forEach((item) => {
-      bind[item.role as RoleId] = `${item.topic.dev}/${item.topic.ctl}`;
-    });
-    const row: DeviceRow = {
-      did: device.did, type: device.type, name: device.name || '', bind,
-      ...(unit ? { unit } : {}),
+    const target: Device = {
+      id: device.did === undefined ? `file:${devices.length}` : `did:${device.did}`,
+      ...(device.did === undefined ? {} : { did: device.did }),
+      name: String(device.name || '').trim(),
+      zoneId: String(device.zone || ''),
+      adapterSettings: { ...device.adapter_settings },
+      rows: device.parts.map(toRow),
     };
-
-    const name = String(device.module || '').trim();
-    const id = `module:${name}`;
-    let target = devices.find((item) => item.id === id);
-    if (!target) {
-      target = { id, name, zoneId: '', adapterSettings: settings, rows: [] };
-      devices.push(target);
-    } else if (stable(target.adapterSettings) !== stable(settings)) {
-      mixed[id] = true;
-    }
-    target.zoneId ||= String(device.zone || '');
-    target.rows.push(row);
+    target.rows.forEach((row) => {
+      if (row.name.trim() === inheritedName(target, row)) {
+        row.name = '';
+      }
+    });
+    devices.push(target);
   });
-  devices.forEach((device) => device.rows.forEach((row) => {
-    if (row.name.trim() === inheritedName(device, row)) {
-      row.name = '';
-    }
-  }));
 
-  return { devices, zones, raw, orig, mixed };
+  return { devices, zones, raw, orig };
 };
 
 const toNumber = (value: unknown): number | undefined => {
@@ -156,20 +151,20 @@ const toNumber = (value: unknown): number | undefined => {
   return value === undefined || value === null || value === '' || Number.isNaN(parsed) ? undefined : parsed;
 };
 
-const buildService = (
-  sid: number, role: RoleId, deviceId: string, controlId: string, live: LiveControls, orig?: OrigBinding,
-): ConfigService => {
+const buildProperty = (
+  role: RoleId, deviceId: string, controlId: string, live: LiveControls, orig?: OrigBinding,
+): ConfigProperty => {
   const topic = topicOf(deviceId, controlId);
   const meta = live.meta(deviceId, controlId);
   // Канал сейчас не публикуется — сохраняем исходную привязку без изменений.
   if (!meta && orig?.binding?.state === topic) {
     return {
-      sid, role, binding: orig.binding,
+      role, binding: orig.binding,
       ...(orig.range ? { range: orig.range } : {}),
       ...(orig.unit && !ROLES[role].unit ? { unit: orig.unit } : {}),
     };
   }
-  const binding: ConfigService['binding'] = { state: topic };
+  const binding: ConfigProperty['binding'] = { state: topic };
   if (ROLES[role].rw) {
     binding.command = `${topic}/on`;
   }
@@ -184,7 +179,7 @@ const buildService = (
       binding.transform = { type: 'scale', from: { min, max }, to: { min: 0, max: 100 } };
     }
   }
-  const service: ConfigService = { sid, role, binding };
+  const service: ConfigProperty = { role, binding };
   // Единицы значения в MQTT; у числовых ролей их задаёт поле части.
   if (meta?.units?.trim() && !ROLES[role].unit) {
     service.unit = meta.units.trim();
@@ -202,56 +197,62 @@ const buildService = (
   return service;
 };
 
-// Модель -> конфиг. Устройства без канала для обязательной роли не пишутся, а попадают в drafts.
+// Модель -> конфиг. Части без канала для обязательной роли не пишутся, а попадают в drafts.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
   orig: ParsedConfig['orig'],
 ): BuiltConfig => {
-  let devices: ConfigDevice[] = [];
+  const devices: ConfigDevice[] = [];
   const drafts: Draft[] = [];
-  const added: DeviceRow[] = [];
+  const written: BuiltConfig['written'] = [];
 
-  const makeDevice = (
-    did: number, name: string | null, type: string, module: string, zoneId: string, settings: Record<string, boolean>,
-    services: [RoleId, string, string][], rawUnit?: string,
-  ): ConfigDevice => {
-    const unit = rawUnit?.trim();
+  const makePart = (device: Device, row: DeviceRow, list: { role: RoleId; key: string }[]): ConfigPart => {
+    const unit = row.unit?.trim();
+    const name = row.name.trim();
+    const own = device.did === undefined || row.pid === undefined ? undefined : orig[origKey(device.did, row.pid)];
     return {
-      ...(did === undefined ? {} : { did }),
-      ...(name === null ? {} : { name: name.trim() || `did ${did}` }),
-      type,
-      module,
-      ...(zoneId ? { zone: zoneId } : {}),
-      ...(Object.keys(settings).length ? { adapter_settings: { ...settings } } : {}),
-      services: services.map(([role, deviceId, controlId], index) => {
-        const service = buildService(index + 1, role, deviceId, controlId, live, orig[did]?.[role]);
-        return unit && ROLES[role].unit ? { ...service, unit } : service;
+      ...(row.pid === undefined ? {} : { pid: row.pid }),
+      type: row.type,
+      ...(name && name !== deviceName(device) ? { name } : {}),
+      properties: list.map(({ role, key }) => {
+        const property = buildProperty(role, ...splitKey(key), live, own?.[role]);
+        return unit && ROLES[role].unit ? { ...property, unit } : property;
       }),
     };
   };
 
   model.devices.forEach((device) => {
-    const module = moduleName(device);
+    const rows: DeviceRow[] = [];
+    const parts: ConfigPart[] = [];
     device.rows.forEach((row) => {
       const { list, missing } = rowServices(row);
       if (missing.length) {
         drafts.push({ name: rowName(device, row), role: missing[0] });
         return;
       }
-      if (row.did === undefined) {
-        added.push(row);
-      }
-      devices.push(makeDevice(
-        row.did, isUnnamed(device, row) ? null : rowName(device, row), row.type, module,
-        device.zoneId, device.adapterSettings,
-        list.map(({ role, key }) => [role, ...splitKey(key)]),
-        row.unit,
-      ));
+      rows.push(row);
+      parts.push(makePart(device, row, list));
+    });
+    if (!parts.length) {
+      return;
+    }
+    written.push({ device, rows });
+    devices.push({
+      ...(device.did === undefined ? {} : { did: device.did }),
+      ...(deviceName(device) ? { name: deviceName(device) } : {}),
+      ...(device.zoneId ? { zone: device.zoneId } : {}),
+      ...(Object.keys(device.adapterSettings).length ? { adapter_settings: { ...device.adapterSettings } } : {}),
+      parts,
     });
   });
 
-  devices = devices.concat(model.raw as ConfigDevice[]);
-  // Каналы без did — в конец, в порядке added: по этому порядку им раздаются номера из ответа конвертера.
-  devices.sort((a, b) => (a?.did ?? Number.MAX_SAFE_INTEGER) - (b?.did ?? Number.MAX_SAFE_INTEGER));
-  return { config: { schema_version: SCHEMA_VERSION, zones: sortZones(model.zones ?? []), devices }, drafts, added };
+  return {
+    config: {
+      schema_version: SCHEMA_VERSION,
+      zones: sortZones(model.zones ?? []),
+      devices: devices.concat(model.raw as ConfigDevice[]),
+    },
+    drafts,
+    written,
+  };
 };

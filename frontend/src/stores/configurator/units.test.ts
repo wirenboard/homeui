@@ -9,8 +9,8 @@ const liveOf = (controls: Record<string, ControlMeta>): LiveControls => ({
 
 const device = (rows: Device['rows']): Device => ({ id: 'd', name: 'd', zoneId: '', adapterSettings: {}, rows });
 
-describe('units of services', () => {
-  it('writes the MQTT units of every service that has them, and none where /meta has none', () => {
+describe('units of properties', () => {
+  it('writes the MQTT units of every property that has them, and none where /meta has none', () => {
     const live = liveOf({
       'msw/Temperature': { type: 'value', readonly: true, units: 'deg C' },
       'lamp/brightness': { type: 'range', max: 100, units: '%' },
@@ -21,36 +21,40 @@ describe('units of services', () => {
     const built = toConfig({
       raw: [],
       devices: [device([
-        { did: 10, name: 'Т', type: 'temperature_sensor', bind: { temperature: 'msw/Temperature' } },
+        { pid: 1, name: 'Т', type: 'temperature_sensor', bind: { temperature: 'msw/Temperature' } },
         {
-          did: 11, name: 'Л', type: 'light',
+          pid: 2, name: 'Л', type: 'light',
           bind: { on_off: 'lamp/on', brightness: 'lamp/brightness', color_temperature: 'lamp/color_temp' },
         },
       ])],
     }, live, {});
 
-    expect(built.config.devices.map((item) => item.services.map((service) => [service.role, service.unit])))
+    const units = built.config.devices[0].parts
+      .map((part) => part.properties.map((property) => [property.role, property.unit]));
+    expect(units)
       .toEqual([
         [['temperature', 'deg C']],
         [['on_off', undefined], ['brightness', '%'], ['color_temperature', 'K']],
       ]);
   });
 
-  it('keeps the saved unit of a service whose control is not published now', () => {
+  it('keeps the saved unit of a property whose control is not published now', () => {
     const config = {
-      schema_version: '0.4',
+      schema_version: '0.5',
       zones: [],
       devices: [{
-        did: 10, name: 'Т', type: 'temperature_sensor', module: 'm',
-        services: [
-          { sid: 1, role: 'temperature', unit: 'deg C', binding: { state: '/devices/msw/controls/Temperature' } },
-        ],
+        did: 10, name: 'Т',
+        parts: [{
+          pid: 1,
+          type: 'temperature_sensor',
+          properties: [{ role: 'temperature', unit: 'deg C', binding: { state: '/devices/msw/controls/Temperature' } }],
+        }],
       }],
     };
     const parsed = fromConfig(config);
 
     const built = toConfig({ devices: parsed.devices, raw: parsed.raw }, liveOf({}), parsed.orig);
 
-    expect(built.config.devices[0].services[0].unit).toBe('deg C');
+    expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 });

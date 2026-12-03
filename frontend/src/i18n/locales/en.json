@@ -1277,7 +1277,6 @@
          "first-text": "Press \"Add\" and choose a way: create a device of the needed type and bind channels to it, check channels of controller devices, or take a whole WB device, for example WB-MSW or WB-MR6C. Then set the names and press \"Save\".",
          "channels-none": "No parts",
          "not-found": "Not found",
-         "mixed-text": "Parts of this device had different app settings. On save, all parts get the switches below.",
          "show-in-apps": "Show in apps",
          "no-apps": "No app is selected, the device goes nowhere",
          "adapter-stopped": "{{title}}: the service is not running, devices are not passed on.",

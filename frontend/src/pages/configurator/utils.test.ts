@@ -44,7 +44,7 @@ describe('formatValue', () => {
 describe('hasLostBinding', () => {
   const card = (key: string): Device => ({
     id: 'd', name: 'd', zoneId: '', adapterSettings: { matter: true },
-    rows: [{ did: 10, name: 'K1', type: 'switch', bind: { on_off: key } }],
+    rows: [{ pid: 1, name: 'K1', type: 'switch', bind: { on_off: key } }],
   });
 
   afterEach(() => {
@@ -64,7 +64,7 @@ describe('matchesQuery', () => {
   it('finds a device by a part name or a bound control, ignoring case and spaces, and misses an unrelated text', () => {
     const device = {
       id: 'd', name: 'Щит', zoneId: '', adapterSettings: {},
-      rows: [{ did: 10, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
+      rows: [{ pid: 1, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
     } as Device;
 
     expect([' насос ', 'MR6C_1/k1', '', 'лампа'].map((query) => matchesQuery(device, query)))

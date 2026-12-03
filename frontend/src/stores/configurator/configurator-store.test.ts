@@ -1,17 +1,20 @@
 import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
 
 const config = {
-  schema_version: '0.2',
+  schema_version: '0.5',
   devices: [
     {
       did: 10,
-      name: 'Реле',
-      type: 'switch',
-      module: 'wb-gpio',
+      name: 'wb-gpio',
       adapter_settings: { matter: true },
-      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/wb-gpio/controls/A1_OUT' } }],
+      parts: [{
+        pid: 1,
+        type: 'switch',
+        name: 'Реле',
+        properties: [{ role: 'on_off', binding: { state: '/devices/wb-gpio/controls/A1_OUT' } }],
+      }],
     },
-    { did: 30, name: 'X', type: 'thermostat', module: 'm', services: [] },
+    { did: 30, name: 'X', parts: [{ pid: 1, type: 'thermostat', properties: [] }] },
   ],
 };
 const json = JSON.stringify(config);
@@ -23,7 +26,7 @@ describe('ConfiguratorStore.importConfig', () => {
     expect(store.importConfig(json)).toBe(2);
     expect(store.devices.map((device) => device.name)).toEqual(['wb-gpio']);
     expect(store.raw).toHaveLength(1);
-    expect(store.selection).toEqual({ id: 'module:wb-gpio' });
+    expect(store.selection).toEqual({ id: 'did:10' });
     expect(store.isDirty).toBe(true);
 
     store.revert();
@@ -83,56 +86,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const mixedConfig = {
-  schema_version: '0.2',
-  devices: [
-    {
-      did: 10,
-      name: 'A',
-      type: 'switch',
-      module: 'Кухня',
-      adapter_settings: { matter: true },
-      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/r/controls/K1' } }],
-    },
-    {
-      did: 11,
-      name: 'B',
-      type: 'switch',
-      module: 'Кухня',
-      adapter_settings: { matter: false },
-      services: [{ sid: 1, role: 'on_off', binding: { state: '/devices/r/controls/K2' } }],
-    },
-  ],
-};
-
-describe('ConfiguratorStore mixed adapter settings', () => {
-  it('marks a module with different adapter settings on import and clears the mark on revert', () => {
-    const store = new ConfiguratorStore();
-
-    store.importConfig(JSON.stringify(mixedConfig));
-    expect(store.mixed).toEqual({ 'module:Кухня': true });
-
-    store.revert();
-    expect(store.mixed).toEqual({});
-  });
-
-  it('brings the loaded mark back after revert and clears it after a successful save', async () => {
-    stubBackend({ status: [status({ modified_at: 1 })], config: respond(mixedConfig) });
-    const store = new ConfiguratorStore();
-    await store.load();
-    expect(store.mixed).toEqual({ 'module:Кухня': true });
-
-    store.importConfig(json);
-    expect(store.mixed).toEqual({});
-    store.revert();
-    expect(store.mixed).toEqual({ 'module:Кухня': true });
-
-    stubBackend({ status: [status({ modified_at: 1 })] });
-    await store.save(live, async () => true);
-    expect(store.mixed).toEqual({});
-  });
-});
-
 describe('ConfiguratorStore.load', () => {
   it('marks the backend unavailable and starts empty when the status request fails', async () => {
     stubBackend({ status: [new Error('offline')] });
@@ -173,7 +126,7 @@ describe('ConfiguratorStore.load', () => {
 
     await store.load();
 
-    expect(store.devices[0].rows[0]).toMatchObject({ did: 10, type: 'switch', bind: { on_off: 'wb-gpio/A1_OUT' } });
+    expect(store.devices[0].rows[0]).toMatchObject({ pid: 1, type: 'switch', bind: { on_off: 'wb-gpio/A1_OUT' } });
     expect(store.raw).toHaveLength(1);
     expect(store.isDirty).toBe(false);
   });
@@ -195,7 +148,7 @@ describe('ConfiguratorStore.save', () => {
     const built = await store.save(live, confirm);
 
     expect(confirm).not.toHaveBeenCalled();
-    expect(JSON.parse(posts[0]).devices[0].name).toBe('Насос');
+    expect(JSON.parse(posts[0]).devices[0].parts[0].name).toBe('Насос');
     expect(built.config.devices).toHaveLength(2);
     expect(store.isDirty).toBe(false);
   });
@@ -238,7 +191,7 @@ describe('ConfiguratorStore.save', () => {
 describe('ConfiguratorStore editing', () => {
   const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
 
-  it('adds a device with channels without did and selects it', () => {
+  it('adds a device and its parts without numbers and selects it', () => {
     const store = new ConfiguratorStore();
 
     const device = store.addDevice('WB-MR6C 1', [relay('wb-mr6c_1/K1'), relay('wb-mr6c_1/K2')]);
@@ -246,7 +199,8 @@ describe('ConfiguratorStore editing', () => {
     expect(store.devices).toEqual([device]);
     expect(store.selected).toBe(device);
     expect(device.zoneId).toBe('');
-    expect(device.rows.map((row) => row.did)).toEqual([undefined, undefined]);
+    expect(device).not.toHaveProperty('did');
+    expect(device.rows.map((row) => row.pid)).toEqual([undefined, undefined]);
     expect(store.isDirty).toBe(true);
   });
 
