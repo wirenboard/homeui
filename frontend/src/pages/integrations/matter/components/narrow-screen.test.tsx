@@ -23,7 +23,7 @@ const LAMP = {
 const PROBE = {
   did: 11,
   name: 'Boiler',
-  type: 'temperature_sensor',
+  type: 'sensor.temperature',
   module: 'Boiler',
   zone: null,
   roles: ['temperature'],
@@ -73,7 +73,7 @@ describe('the Matter page on a phone', () => {
     expect(device.compareDocumentPosition(screen.getByText('Kitchen light')) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();
     expect(screen.getByText('configurator.types.switch.name')).toBeInTheDocument();
-    expect(screen.getByText('configurator.types.temperature_sensor.name')).toBeInTheDocument();
+    expect(screen.getByText('configurator.types.sensor.temperature.name')).toBeInTheDocument();
     expect(screen.getByText('matter.labels.state-on')).toBeInTheDocument();
     expect(screen.getByText('21.5 °C')).toBeInTheDocument();
   });
