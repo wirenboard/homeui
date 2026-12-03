@@ -5,7 +5,6 @@ Source: https://github.com/wirenboard/homeui
 
 Files: *
 Copyright: 2015 Wiren Board
-           2015 Carbonfay
 License: MIT-WB
 
 Files: frontend/*
@@ -19,7 +18,6 @@ License: OFL-1.1
 
 License: MIT-WB
  Copyright (c) 2015 Wiren Board
- Copyright (c) 2015 Carbonfay
  .
  Permission is hereby granted, free of charge, to any person obtaining a copy of
  this software and associated documentation files (the "Software"), to deal in
@@ -43,7 +41,6 @@ License: MIT-WB
  .
  .
  Copyright (c) 2015 Wiren Board
- Copyright (c) 2015 Carbonfay
  .
  Данная лицензия разрешает лицам, получившим копию данного программного
  обеспечения и сопутствующей документации (в дальнейшем именуемыми
