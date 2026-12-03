@@ -1,3 +1,13 @@
+wb-mqtt-homeui (2.295.3) stable; urgency=medium
+
+  * Switch the license to The WB License (MIT-WB): Wiren Board
+    as the copyright holder, 2015 as the first publication year, use restricted to Wiren Board equipment
+  * Keep MIT for the frontend, which runs in the browser: frontend/LICENSE
+  * Fill debian/copyright in the DEP-5 format, the Roboto fonts keep
+    the SIL Open Font License
+
+ -- Ekaterina Volkova <ekaterina.volkova@wirenboard.com>  Thu, 26 Nov 2026 18:22:05 +0300
+
 wb-mqtt-homeui (2.295.2) stable; urgency=medium
 
   * Fix a syntax error in the trackMqtt autocomplete snippet
