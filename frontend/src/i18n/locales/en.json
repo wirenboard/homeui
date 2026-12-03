@@ -1734,7 +1734,7 @@
          "reason-control_gone": "the channel is gone from the controller",
          "reason-role_unused": "the bridge does not pass this channel for a part of this type",
          "reason-role_needs_others": "passed only together with other channels, which are missing or in error",
-         "reason-did_tail_repeated": "the number of the device repeats another one - copied by hand?",
+         "reason-tag_repeated": "the number repeats the one of another device - looks like a copy made by hand: add the device again in the configurator",
          "apps-all": "all {{count}}",
          "apps-no": "not shown by: {{- names}}",
          "apps-unknown": "not known yet: {{- names}}",
