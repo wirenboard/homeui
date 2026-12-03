@@ -201,7 +201,7 @@ describe('ConfiguratorStore.save', () => {
 describe('ConfiguratorStore editing', () => {
   const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
 
-  it('marks devices over 25 parts and more than 254 devices with parts and refuses to save them', async () => {
+  it('marks devices over 25 parts and a config over 254 parts and refuses to save them', async () => {
     const posts = stubBackend({ status: [status({ modified_at: 1 })] });
     const store = new ConfiguratorStore();
     const big = store.addDevice('Big', Array.from({ length: 26 }, (_, index) => relay(`wb-mr6c_1/K${index}`)));
@@ -211,8 +211,11 @@ describe('ConfiguratorStore editing', () => {
 
     store.removeRow(big, big.rows[0]);
     expect(store.overPartLimit.size).toBe(0);
-    Array.from({ length: 254 }, (_, index) => store.addDevice(`D${index}`, [relay(`d/K${index}`)]));
-    expect(store.isOverDeviceLimit).toBe(true);
+    Array.from({ length: 229 }, (_, index) => store.addDevice(`D${index}`, [relay(`d/K${index}`)]));
+    expect(store.partCount).toBe(254);
+    expect(store.isOverTotalPartLimit).toBe(false);
+    store.addDevice('Extra', [relay('d/K999')]);
+    expect(store.isOverTotalPartLimit).toBe(true);
     await expect(store.save(live, async () => true)).rejects.toThrow('Too many');
     expect(posts).toEqual([]);
   });

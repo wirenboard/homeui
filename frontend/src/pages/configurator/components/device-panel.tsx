@@ -13,8 +13,8 @@ import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, primaryRole, rowKey,
-  rowName, splitKey,
+  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
+  primaryRole, rowKey, rowName, splitKey,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -88,6 +88,7 @@ export const DevicePanel = observer(({
   };
 
   const isPartsFull = item.rows.length >= MAX_PARTS;
+  const isConfigFull = configuratorStore.partCount >= MAX_PARTS_TOTAL;
 
   return (
     <div className="configurator-panel">
@@ -126,8 +127,10 @@ export const DevicePanel = observer(({
               icon={<PlusIcon />}
               label={t('configurator.buttons.add-channel')}
               aria-haspopup="dialog"
-              disabled={isPartsFull}
-              title={isPartsFull ? t('configurator.labels.parts-limit', { max: MAX_PARTS }) : undefined}
+              disabled={isPartsFull || isConfigFull}
+              title={(isPartsFull && t('configurator.labels.parts-limit', { max: MAX_PARTS }))
+                || (isConfigFull && t('configurator.labels.parts-total-limit', { max: MAX_PARTS_TOTAL }))
+                || undefined}
               onClick={onAddRows}
             />
           </div>

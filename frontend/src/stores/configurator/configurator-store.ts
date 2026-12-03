@@ -4,7 +4,7 @@ import { findType, hasUnit } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
 } from './errors';
-import { clone, deviceName, fromConfig, MAX_DEVICES, MAX_PARTS, SCHEMA_VERSION, stable, toConfig } from './model';
+import { clone, deviceName, fromConfig, MAX_PARTS, MAX_PARTS_TOTAL, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -91,9 +91,13 @@ export default class ConfiguratorStore {
     return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
   }
 
-  // Устройств с частями больше, чем примет конвертер.
-  get isOverDeviceLimit(): boolean {
-    return this.devices.filter((device) => device.rows.length).length > MAX_DEVICES;
+  get partCount(): number {
+    return this.devices.reduce((sum, device) => sum + device.rows.length, 0);
+  }
+
+  // Частей во всём конфиге больше, чем примет конвертер.
+  get isOverTotalPartLimit(): boolean {
+    return this.partCount > MAX_PARTS_TOTAL;
   }
 
   // id карточек, у которых частей больше, чем примет конвертер.
@@ -173,7 +177,7 @@ export default class ConfiguratorStore {
     if (this.nameless.size) {
       throw new Error('A device has no name');
     }
-    if (this.isOverDeviceLimit || this.overPartLimit.size) {
+    if (this.isOverTotalPartLimit || this.overPartLimit.size) {
       throw new Error('Too many devices or parts');
     }
     this.isSaving = true;
