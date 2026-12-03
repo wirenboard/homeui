@@ -109,7 +109,7 @@ const ConfigPage = observer(() => {
         <JsonEditor
           schema={configsStore.config?.schema}
           data={configsStore.config?.content}
-          cells={devicesStore.filteredTopics}
+          cells={devicesStore.pickerTopics}
           onChange={onChange}
         />
       )}

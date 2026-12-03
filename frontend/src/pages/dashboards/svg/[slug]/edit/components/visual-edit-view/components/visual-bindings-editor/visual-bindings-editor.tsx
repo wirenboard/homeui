@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { Card } from '@/components/card';
 import { BooleanField, OptionsField, StringField } from '@/components/form';
 import { RadioGroup } from '@/components/radio';
+import { withSelectedValue } from '@/utils/selected-option';
 import type {
   ClickBindingFormProps,
   ParamBindingFormProps,
@@ -34,7 +35,7 @@ const VisibleBindingForm = observer(({ store, devices }: VisibleBindingFormProps
           title={t('edit-svg-dashboard.labels.channel')}
           placeholder={t('edit-svg-dashboard.labels.select-channel-placeholder')}
           value={store.params.visible.channel}
-          options={devices}
+          options={withSelectedValue(devices, store.params.visible.channel)}
           error={!store.params.visible.channel ? t('validator.errors.empty') : null}
           isClearable
           isSearchable
@@ -163,7 +164,7 @@ const ClickBindingForm = observer(({
             placeholder={t('edit-svg-dashboard.labels.select-channel-placeholder')}
             value={store.params[writeParamName].channel}
             error={!store.params[writeParamName].channel ? t('validator.errors.empty') : null}
-            options={devices}
+            options={withSelectedValue(devices, store.params[writeParamName].channel)}
             isSearchable
             onChange={(value: string) => store.setParamValue(writeParamName, 'channel', value)}
           />
@@ -213,7 +214,7 @@ const ParamBindingForm = observer(({ store, paramName, devices }: ParamBindingFo
       <OptionsField
         title={t('edit-svg-dashboard.labels.channel')}
         value={store.params[paramName].channel}
-        options={devices}
+        options={withSelectedValue(devices, store.params[paramName].channel)}
         error={!store.params[paramName].channel ? t('validator.errors.empty') : null}
         placeholder={t('edit-svg-dashboard.labels.select-channel-placeholder')}
         isSearchable

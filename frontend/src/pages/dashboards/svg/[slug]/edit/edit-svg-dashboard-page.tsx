@@ -102,7 +102,7 @@ const EditSvgDashboardPage = observer(() => {
           <VisualEditView
             store={store}
             dashboardsStore={dashboardsStore}
-            devices={devicesStore.filteredTopics}
+            devices={devicesStore.pickerTopics}
           />
         )}
       </PageLayout>

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Dropdown } from './dropdown';
 
 const options = [
@@ -152,9 +152,7 @@ describe('Dropdown', () => {
     fireEvent.mouseDown(control);
 
     expect(await screen.findByText('Visible')).toBeDefined();
-    const hiddenEl = screen.getByText('Hidden');
-    expect((hiddenEl.closest('[style]') as HTMLElement)?.style?.display
-      || getComputedStyle(hiddenEl.closest('.dropdown__option')!).display).toBe('none');
+    expect(screen.queryByText('Hidden')).toBeNull();
   });
 
   test('multiselect displays selected values from array', () => {
@@ -182,5 +180,25 @@ describe('Dropdown', () => {
     );
     expect(screen.getByText('Item 1')).toBeDefined();
     expect(screen.getByText('Item 2')).toBeDefined();
+  });
+
+  test('a selected hidden option shows its label, but search and Enter pick only a visible option', async () => {
+    const onChange = vi.fn();
+    const opts = [
+      { label: 'Service', options: [{ value: 'system__x/status', label: 'Status [system__x/status]', hidden: true }] },
+      { label: 'ADC', options: [{ value: 'wb-adc/status', label: 'Status [wb-adc/status]' }] },
+    ];
+    render(<Dropdown options={opts} value="system__x/status" isSearchable onChange={onChange} />);
+    expect(screen.getByText('Status [system__x/status]')).toBeDefined();
+
+    const input = document.querySelector('input')!;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'Status' } });
+    await waitFor(() => expect(document.querySelector('.dropdown__option')).toBeTruthy());
+    const listed = [...document.querySelectorAll('.dropdown__option')].map((option) => option.textContent);
+    expect(listed).toEqual(['Status [wb-adc/status]']);
+
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ value: 'wb-adc/status' }));
   });
 });
