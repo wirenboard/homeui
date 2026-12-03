@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { findType, requiredRoles, ROLES } from './catalog';
 import type {
+  Adapter,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -198,9 +199,10 @@ const buildProperty = (
 };
 
 // Модель -> конфиг. Части без канала для обязательной роли не пишутся, а попадают в drafts.
+// Каждый адаптер из adapters пишется в adapter_settings явно, отсутствующий ключ — по его default.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
-  orig: ParsedConfig['orig'],
+  orig: ParsedConfig['orig'], adapters: Adapter[] = [],
 ): BuiltConfig => {
   const devices: ConfigDevice[] = [];
   const drafts: Draft[] = [];
@@ -237,11 +239,15 @@ export const toConfig = (
       return;
     }
     written.push({ device, rows });
+    const settings = { ...device.adapterSettings };
+    adapters.forEach(({ id, default: on }) => {
+      settings[id] ??= on ?? false;
+    });
     devices.push({
       ...(device.did === undefined ? {} : { did: device.did }),
       ...(deviceName(device) ? { name: deviceName(device) } : {}),
       ...(device.zoneId ? { zone: device.zoneId } : {}),
-      ...(Object.keys(device.adapterSettings).length ? { adapter_settings: { ...device.adapterSettings } } : {}),
+      ...(Object.keys(settings).length ? { adapter_settings: settings } : {}),
       parts,
     });
   });

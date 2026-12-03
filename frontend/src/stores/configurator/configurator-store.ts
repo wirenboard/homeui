@@ -99,7 +99,7 @@ export default class ConfiguratorStore {
   }
 
   build(live: LiveControls): BuiltConfig {
-    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig);
+    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig, this.adapters);
   }
 
   toJson(config: Config) {
@@ -163,10 +163,16 @@ export default class ConfiguratorStore {
     if (this.nameless.size) {
       throw new Error('A device has no name');
     }
-    const built = this.build(live);
     this.isSaving = true;
     try {
       const status = await fetchStatus();
+      if (status) {
+        const adapters = await fetchAdapters(status);
+        runInAction(() => {
+          this.adapters = adapters;
+        });
+      }
+      const built = this.build(live);
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
       }

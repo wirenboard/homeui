@@ -177,6 +177,16 @@ describe('ConfiguratorStore.save', () => {
     expect(store.isSaving).toBe(false);
   });
 
+  it('rereads the adapter registry before saving and writes every adapter of it explicitly', async () => {
+    const registry = [{ id: 'matter', default: true }, { id: 'alice' }];
+    const { store, posts } = await loaded(1, { status: [status({ modified_at: 1 })], adapters: respond(registry) });
+
+    await store.save(live, async () => true);
+
+    expect(store.adapters.map(({ id }) => id)).toEqual(['matter', 'alice']);
+    expect(JSON.parse(posts[0]).devices[0].adapter_settings).toEqual({ matter: true, alice: false });
+  });
+
   it('drops devices left without rows after saving', async () => {
     const { store } = await loaded(1, { status: [status({ modified_at: 1 })] });
     store.removeRow(store.devices[0], store.devices[0].rows[0]);

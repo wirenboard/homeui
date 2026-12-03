@@ -200,6 +200,18 @@ describe('fromConfig / toConfig', () => {
     expect(bare.config.devices[0]).not.toHaveProperty('adapter_settings');
   });
 
+  it('writes every adapter of the registry explicitly, by its default when the device has no key', () => {
+    const live = liveOf({ 'wb-gpio/A1_OUT': { type: 'switch' } });
+    const parsed = fromConfig({
+      ...relayConfig,
+      devices: [{ ...relayConfig.devices[0], adapter_settings: { matter: false, zigbee: true } }],
+    });
+    const adapters = [{ id: 'matter', default: true }, { id: 'alice', default: true }, { id: 'homekit' }];
+
+    expect(toConfig(parsed, live, parsed.orig, adapters).config.devices[0].adapter_settings)
+      .toEqual({ matter: false, zigbee: true, alice: true, homekit: false });
+  });
+
   it('reads the parts of a device as its rows with their pids, even with channels from several devices', () => {
     const parsed = fromConfig({
       schema_version: '0.5',
