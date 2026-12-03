@@ -12,7 +12,7 @@ import { partName } from '../utils';
 import { DetailsToggle } from './details';
 import {
   DeviceName, PartApps, PartChannels, PartName,
-} from './device-parts';
+} from './device-row';
 import { PartDetails } from './part-details';
 
 /**

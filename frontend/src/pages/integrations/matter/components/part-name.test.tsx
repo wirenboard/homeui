@@ -4,7 +4,7 @@ import { render } from '@/test/render';
 import {
   didOf, keyOf, shortIdOf, tailOf,
 } from '../fixtures';
-import { PartName } from './device-parts';
+import { PartName } from './device-row';
 
 const part = (over: Partial<MatterPart> = {}) => ({
   key: keyOf(10, 1), did: didOf(10), pid: 1, tag: shortIdOf(10, 1), name: 'Hall light', type: 'light', zone: null,

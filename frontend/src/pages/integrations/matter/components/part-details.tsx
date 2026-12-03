@@ -5,7 +5,7 @@ import {
   appLabel, partReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { Details, Facts, Section } from './details';
-import { ChannelReading } from './device-parts';
+import { ChannelReading } from './device-row';
 
 /**
  * What the bridge knows of one part, under its row: what every app says of it, every

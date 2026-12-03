@@ -11,7 +11,7 @@ import { fabricDisplayLabel } from '../utils';
 import { DetailsToggle } from './details';
 import { FabricDetails } from './fabric-details';
 import { FabricMenu } from './fabric-menu';
-import { FabricLines, FabricName } from './fabric-parts';
+import { FabricLines, FabricName } from './fabric-row';
 
 /**
  * The fabrics paired with this bridge, in the same style as the devices under them: the

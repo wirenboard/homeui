@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { MatterFabric, MatterFabricOverview } from '@/stores/matter';
 import { render, screen } from '@/test/render';
-import { FabricLines, FabricName } from './fabric-parts';
+import { FabricLines, FabricName } from './fabric-row';
 
 const NOW = 1_800_000_000_000;
 

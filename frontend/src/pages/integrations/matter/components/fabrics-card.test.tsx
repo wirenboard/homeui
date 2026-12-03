@@ -80,7 +80,7 @@ describe('FabricsCard', () => {
   });
 
   it('says the status of a fabric in the three lines the bridge gave it, and whose it is under its name', () => {
-    // What each line says and how it is drawn: fabric-parts.test.tsx.
+    // What each line says and how it is drawn: fabric-row.test.tsx.
     const overview = {
       link: { status: 'ok', word: 'online' },
       devices: {

@@ -2,7 +2,7 @@
 import type { MatterAdvice, MatterFabric, MatterFabricOverview } from '@/stores/matter';
 import { fireEvent, render, screen } from '@/test/render';
 import { FabricAdvice } from './fabric-advice';
-import { FabricLines } from './fabric-parts';
+import { FabricLines } from './fabric-row';
 
 const NOW = 1_800_000_000_000;
 
