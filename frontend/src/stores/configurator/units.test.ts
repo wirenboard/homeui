@@ -40,10 +40,10 @@ describe('units of properties', () => {
 
   it('keeps the saved unit of a property whose control is not published now', () => {
     const config = {
-      schema_version: '0.5',
+      schema_version: '0.6',
       zones: [],
       devices: [{
-        did: 10, name: 'Т',
+        did: 'd10', name: 'Т',
         parts: [{
           pid: 1,
           type: 'sensor.temperature',

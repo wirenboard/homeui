@@ -19,7 +19,7 @@ import type {
 } from './types';
 import { sortZones } from './zones';
 
-export const SCHEMA_VERSION = '0.5';
+export const SCHEMA_VERSION = '0.6';
 // Те же лимиты проверяет конвертер при сохранении.
 export const MAX_DEVICES = 254;
 export const MAX_PARTS = 25;
@@ -60,7 +60,7 @@ export const rowServices = (row: DeviceRow) => {
 
 export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
 
-export const origKey = (did: number, pid: number) => `${did}/${pid}`;
+export const origKey = (did: string, pid: number) => `${did}/${pid}`;
 
 const rowKeys = new WeakMap<DeviceRow, number>();
 let lastRowKey = 0;

@@ -121,7 +121,7 @@ export interface ConfigPart {
 
 export interface ConfigDevice {
   // у нового устройства в теле сохранения нет: номер выдаёт конвертер
-  did?: number;
+  did?: string;
   name?: string;
   zone?: string;
   adapter_settings?: Record<string, boolean>;
@@ -159,7 +159,7 @@ export type NewDeviceRow = Omit<DeviceRow, 'pid'>;
 // Устройство конфига; у ещё не сохранённого на контроллере нет did.
 export interface Device {
   id: string;
-  did?: number;
+  did?: string;
   name: string;
   // id зоны или ''
   zoneId: string;

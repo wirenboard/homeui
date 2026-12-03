@@ -1,10 +1,10 @@
 import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
 
 const config = {
-  schema_version: '0.5',
+  schema_version: '0.6',
   devices: [
     {
-      did: 10,
+      did: 'd10',
       name: 'wb-gpio',
       adapter_settings: { matter: true },
       parts: [{
@@ -14,7 +14,7 @@ const config = {
         properties: [{ role: 'on_off', binding: { state: '/devices/wb-gpio/controls/A1_OUT' } }],
       }],
     },
-    { did: 30, name: 'X', parts: [{ pid: 1, type: 'thermostat', properties: [] }] },
+    { did: 'd30', name: 'X', parts: [{ pid: 1, type: 'thermostat', properties: [] }] },
   ],
 };
 const json = JSON.stringify(config);
@@ -26,7 +26,7 @@ describe('ConfiguratorStore.importConfig', () => {
     expect(store.importConfig(json)).toBe(2);
     expect(store.devices.map((device) => device.name)).toEqual(['wb-gpio']);
     expect(store.raw).toHaveLength(1);
-    expect(store.selection).toEqual({ id: 'did:10' });
+    expect(store.selection).toEqual({ id: 'did:d10' });
     expect(store.isDirty).toBe(true);
 
     store.revert();

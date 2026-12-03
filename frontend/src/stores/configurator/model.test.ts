@@ -16,10 +16,10 @@ const onOff = (pid: number, state: string, fields: Partial<ConfigPart> = {}): Co
 });
 
 const relayConfig: Config = {
-  schema_version: '0.5',
+  schema_version: '0.6',
   zones: [{ id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Прихожая' }],
   devices: [{
-    did: 10,
+    did: 'd10',
     name: 'Реле',
     zone: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93',
     adapter_settings: { matter: true },
@@ -123,9 +123,9 @@ describe('inheritedName / rowName', () => {
 
   it('reads a part named like its device as inherited and writes only own part names', () => {
     const parsed = fromConfig({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [{
-        did: 10,
+        did: 'd10',
         name: 'Свет',
         parts: [
           onOff(1, '/devices/wb-gpio/controls/A1_OUT', { name: 'Свет' }),
@@ -146,7 +146,7 @@ describe('fromConfig / toConfig', () => {
     const parsed = fromConfig(relayConfig);
     expect(parsed.devices).toHaveLength(1);
     expect(parsed.devices[0]).toMatchObject({
-      id: 'did:10', did: 10, name: 'Реле', zoneId: relayConfig.zones[0].id, adapterSettings: { matter: true },
+      id: 'did:d10', did: 'd10', name: 'Реле', zoneId: relayConfig.zones[0].id, adapterSettings: { matter: true },
     });
     expect(parsed.devices[0].rows[0]).toMatchObject({
       pid: 1, name: '', bind: { on_off: 'wb-gpio/A1_OUT' },
@@ -159,7 +159,7 @@ describe('fromConfig / toConfig', () => {
   });
 
   it('keeps unrecognized entries and the binding of a control that is offline', () => {
-    const unknown = { did: 30, name: 'X', parts: [{ pid: 1, type: 'thermostat', properties: [] }] };
+    const unknown = { did: 'd30', name: 'X', parts: [{ pid: 1, type: 'thermostat', properties: [] }] };
     const parsed = fromConfig({ ...relayConfig, devices: [...relayConfig.devices, unknown] });
     expect(parsed.raw).toEqual([unknown]);
 
@@ -171,14 +171,14 @@ describe('fromConfig / toConfig', () => {
 
   it('puts a whole device into raw for an unknown role or a foreign topic in any of its parts', () => {
     const badRole = {
-      did: 11, name: 'A',
+      did: 'd11', name: 'A',
       parts: [
         onOff(1, '/devices/d/controls/a'),
         { pid: 2, type: 'switch', properties: [{ role: 'rotate', binding: { state: '/devices/d/controls/c' } }] },
       ],
     };
-    const badTopic = { did: 12, name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
-    const parsed = fromConfig({ schema_version: '0.5', devices: [badRole, badTopic] as Config['devices'] });
+    const badTopic = { did: 'd12', name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
+    const parsed = fromConfig({ schema_version: '0.6', devices: [badRole, badTopic] as Config['devices'] });
     expect(parsed.devices).toEqual([]);
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
@@ -214,15 +214,15 @@ describe('fromConfig / toConfig', () => {
 
   it('reads the parts of a device as its rows with their pids, even with channels from several devices', () => {
     const parsed = fromConfig({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [{
-        did: 11, name: 'Кухня',
+        did: 'd11', name: 'Кухня',
         parts: [onOff(1, '/devices/relay/controls/K1'), onOff(3, '/devices/dimmer/controls/K1')],
       }],
     });
 
     expect(parsed.devices.map((item) => [item.id, item.did, item.rows.map((row) => row.pid)]))
-      .toEqual([['did:11', 11, [1, 3]]]);
+      .toEqual([['did:d11', 'd11', [1, 3]]]);
     expect(parsed.devices[0].rows[1].bind).toEqual({ on_off: 'dimmer/K1' });
   });
 
@@ -249,7 +249,9 @@ describe('fromConfig / toConfig', () => {
       raw: [],
       devices: [
         device({ name: ' Щит ', rows: [{ pid: 1, name: '', type: 'switch', bind: { on_off: 'r/K1' } }] }),
-        device({ id: 'x', did: 11, name: '', rows: [{ pid: 1, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } }] }),
+        device({
+          id: 'x', did: 'd11', name: '', rows: [{ pid: 1, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } }],
+        }),
       ],
     }, liveOf({}), {});
 

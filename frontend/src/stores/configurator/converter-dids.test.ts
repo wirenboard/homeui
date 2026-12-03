@@ -16,9 +16,9 @@ describe('did and pid given out by the converter', () => {
   it('builds a new device and new parts without numbers and lists them as written in config order', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [{
-        did: 12, name: 'Щит',
+        did: 'd12', name: 'Щит',
         parts: [{
           pid: 2, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
         }],
@@ -31,7 +31,7 @@ describe('did and pid given out by the converter', () => {
     const built = toConfig({ devices: store.devices, raw: store.raw }, live, store.orig);
 
     expect(built.config.devices.map((item) => [item.did, item.parts.map((part) => part.pid)]))
-      .toEqual([[12, [2, undefined]], [undefined, [undefined, undefined]]]);
+      .toEqual([['d12', [2, undefined]], [undefined, [undefined, undefined]]]);
     expect(built.config.devices[1]).not.toHaveProperty('did');
     expect(built.config.devices[0].parts[1]).not.toHaveProperty('pid');
     expect(built.written).toEqual([{ device: saved, rows: saved.rows }, { device, rows: device.rows }]);
@@ -46,7 +46,7 @@ describe('did and pid given out by the converter', () => {
           config: {
             ...sent,
             devices: sent.devices.map((item: ConfigDevice, index: number) => ({
-              did: 40 + index,
+              did: `d${40 + index}`,
               ...item,
               parts: item.parts.map((part, partIndex) => ({ pid: partIndex + 1, ...part })),
             })),
@@ -60,7 +60,7 @@ describe('did and pid given out by the converter', () => {
 
     await store.save(live, async () => true);
 
-    expect(device.did).toBe(40);
+    expect(device.did).toBe('d40');
     expect(device.rows.map((row) => row.pid)).toEqual([1, 2]);
     expect(store.selected).toBe(device);
     expect(store.isDirty).toBe(false);
@@ -87,7 +87,7 @@ const converter = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: 
         ...sent,
         devices: sent.devices.map((item: ConfigDevice, index: number) => ({
           ...item,
-          did: item.did ?? 40 + index,
+          did: item.did ?? `d${40 + index}`,
           parts: item.parts.map((part, partIndex) => ({ ...part, pid: part.pid ?? 10 + partIndex })),
         })),
       },
@@ -105,13 +105,13 @@ describe('save response applied to the page', () => {
     converter();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [
         {
-          did: 12, name: 'Щит',
+          did: 'd12', name: 'Щит',
           parts: [savedPart(2)],
         },
-        { did: 30, name: 'Чужое', parts: [] },
+        { did: 'd30', name: 'Чужое', parts: [] },
       ],
     }));
     const [saved] = store.devices;
@@ -121,9 +121,9 @@ describe('save response applied to the page', () => {
     await store.save(live, async () => true);
 
     expect(saved.rows.map((row) => row.pid)).toEqual([2, 11, undefined]);
-    expect(device.did).toBe(41);
+    expect(device.did).toBe('d41');
     expect(device.rows.map((row) => row.pid)).toEqual([10]);
-    expect(store.raw).toEqual([{ did: 30, name: 'Чужое', parts: [] }]);
+    expect(store.raw).toEqual([{ did: 'd30', name: 'Чужое', parts: [] }]);
     expect(store.isDirty).toBe(false);
   });
 
@@ -131,9 +131,9 @@ describe('save response applied to the page', () => {
     converter();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [{
-        did: 12, name: 'Щит',
+        did: 'd12', name: 'Щит',
         parts: [savedPart(1)],
       }],
     }));
@@ -149,7 +149,7 @@ describe('save response applied to the page', () => {
 describe('devices without did in the file', () => {
   it('reads them under distinct ids and writes them back without did, keeping the pids', () => {
     const parsed = fromConfig({
-      schema_version: '0.5',
+      schema_version: '0.6',
       devices: [{ name: 'Первое', parts: [savedPart(1)] }, { name: 'Второе', parts: [savedPart(2)] }],
     });
 
