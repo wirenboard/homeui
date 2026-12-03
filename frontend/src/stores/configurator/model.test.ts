@@ -121,7 +121,7 @@ describe('inheritedName / rowName', () => {
     expect(rowName(lamp, lamp.rows[1])).toBe('Лампа configurator.types.light.short 2');
   });
 
-  it('reads a part named like its device as inherited and writes only own part names', () => {
+  it('reads a part named like its device as inherited and writes the first name and own part names', () => {
     const parsed = fromConfig({
       schema_version: '0.6',
       devices: [{
@@ -137,7 +137,7 @@ describe('inheritedName / rowName', () => {
     expect(parsed.devices[0].rows.map((item) => item.name)).toEqual(['', 'Бра', '']);
     const built = toConfig(parsed, liveOf({}), parsed.orig);
     expect(built.config.devices[0].name).toBe('Свет');
-    expect(built.config.devices[0].parts.map((item) => item.name)).toEqual([undefined, 'Бра', undefined]);
+    expect(built.config.devices[0].parts.map((item) => item.name)).toEqual(['Свет', 'Бра', undefined]);
   });
 });
 

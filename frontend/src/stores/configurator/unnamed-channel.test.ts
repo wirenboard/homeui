@@ -20,9 +20,19 @@ describe('unnamed channel', () => {
     expect(names(lamp([row(1, 'Над столом')]))).toEqual(['Над столом']);
   });
 
-  it('writes no part name without an own one or with the name of the device, however many parts', () => {
-    expect(names(lamp([row(1), row(2)]))).toEqual([undefined, undefined]);
-    expect(names(lamp([row(1, 'Лампа'), row(2, 'Бра')]))).toEqual([undefined, 'Бра']);
+  it('always writes the name of the first of several parts and of the others only an own one', () => {
+    expect(names(lamp([row(1), row(2)]))).toEqual(['Лампа', undefined]);
+    expect(names(lamp([row(1, 'Лампа'), row(2, 'Бра')]))).toEqual(['Лампа', 'Бра']);
+    expect(names(lamp([row(1, 'Торшер'), row(2)]))).toEqual(['Торшер', undefined]);
+  });
+
+  it('writes the name of the first part right after its type and reads it back as inherited', () => {
+    const store = new ConfiguratorStore();
+    const text = store.toJson(toConfig({ devices: [lamp([row(1), row(2)])], raw: [] }, live, {}).config);
+    expect(Object.keys(JSON.parse(text).devices[0].parts[0])).toEqual(['pid', 'type', 'name', 'properties']);
+
+    store.importConfig(text);
+    expect(store.devices[0].rows.map((item) => item.name)).toEqual(['', '']);
   });
 
   it('saves the part without a name key and reads it back as a part named like its device', () => {
@@ -36,7 +46,7 @@ describe('unnamed channel', () => {
   });
 
   it('keeps the name of a second part named exactly like its device and drops one equal to the inherited name', () => {
-    expect(names(lamp([row(1), row(2, 'Лампа')]))).toEqual([undefined, 'Лампа']);
-    expect(names(lamp([row(1), row(2, 'Лампа configurator.types.light.short 2')]))).toEqual([undefined, undefined]);
+    expect(names(lamp([row(1), row(2, 'Лампа')]))).toEqual(['Лампа', 'Лампа']);
+    expect(names(lamp([row(1), row(2, 'Лампа configurator.types.light.short 2')]))).toEqual(['Лампа', undefined]);
   });
 });

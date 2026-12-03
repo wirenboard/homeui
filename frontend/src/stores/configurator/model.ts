@@ -203,6 +203,7 @@ const buildProperty = (
 };
 
 // Модель -> конфиг. Части без канала для обязательной роли не пишутся, а попадают в drafts.
+// Если частей больше одной, имя первой пишется всегда, иначе — только своё.
 // Каждый адаптер из adapters пишется в adapter_settings явно, отсутствующий ключ — по его default.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
@@ -241,6 +242,11 @@ export const toConfig = (
     });
     if (!parts.length) {
       return;
+    }
+    const firstName = rowName(device, rows[0]);
+    if (parts.length > 1 && !parts[0].name && firstName) {
+      const { pid, type, ...rest } = parts[0];
+      parts[0] = { ...(pid === undefined ? {} : { pid }), type, name: firstName, ...rest };
     }
     written.push({ device, rows });
     const settings = { ...device.adapterSettings };
