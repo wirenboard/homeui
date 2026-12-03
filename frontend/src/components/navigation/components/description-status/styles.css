@@ -55,7 +55,8 @@
 .descriptionStatus-status {
     padding: 2px 6px;
     color: var(--nav-status-color);
-    width: 96px;
+    min-width: 96px;
+    width: fit-content;
     text-align: center;
     border-width: 1px;
     border-style: solid;
@@ -78,6 +79,15 @@
 
 .descriptionStatus-statusDisconnectedBadge {
     background: var(--danger-color);
+}
+
+.descriptionStatus-statusReconnecting {
+    border-color: var(--warn-color);
+}
+
+.descriptionStatus-statusReconnectingBadge {
+    background: var(--warn-color);
+    animation: pulse 1.4s ease-in-out infinite;
 }
 
 .descriptionStatus-tooltip {

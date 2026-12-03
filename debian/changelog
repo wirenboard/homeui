@@ -5,9 +5,12 @@ wb-mqtt-homeui (2.295.2) stable; urgency=medium
     access to the device's special HTTPS domain)
   * Force an immediate MQTT reconnect when the page wakes up still disconnected,
     instead of waiting out the backoff timer (iPadOS/iOS Safari closes the WebSocket
-    while the screen is off)
+    while the screen is off, and locking the screen without switching away fires none
+    of the usual wake-up events there, so a short-lived fallback timer covers that case)
+  * Show a "Connecting" status while the MQTT connection is being (re-)established,
+    instead of just "Disconnected" until it succeeds
 
- -- Victor Vedenin <victor.vedenin@wirenboard.com>  Wed, 02 Dec 2026 15:46:35 +0300
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Thu, 03 Dec 2026 17:07:16 +0300
 
 wb-mqtt-homeui (2.295.1) stable; urgency=medium
 

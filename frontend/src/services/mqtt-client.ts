@@ -16,6 +16,9 @@ class MqttClient {
   #id = '';
   #globalPrefix = '';
   #connected = false;
+  #connecting = false;
+  #resumeWatchdog: ReturnType<typeof setTimeout> | null = null;
+  #resumeAttempts = 0;
   #callbackMap: Record<string, MqttCallback[]> = Object.create(null);
   #sortedPatterns: string[] = [];
   #stickySubscriptions: Array<{ topic: string; callback: MqttCallback }> = [];
@@ -29,8 +32,12 @@ class MqttClient {
     if (localStorage['prefix'] === 'true') {
       this.#globalPrefix = '/client/' + localStorage['user'];
     }
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => this.#onVisibilityChange());
+    // None of these fire on iOS Safari for a screen lock (known WebKit bugs), only for an
+    // app/tab switch - #startResumeWatchdog is the fallback for a lock.
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => this.#onResume());
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', () => this.#onResume());
+      window.addEventListener('pageshow', () => this.#onResume());
     }
   }
 
@@ -104,24 +111,42 @@ class MqttClient {
       options.username = user;
       options.password = password;
     }
+    this.#setConnecting(true);
     this.#client = mqtt.connect(wsUrl, options);
-    this.#client.on('connect', () => this.#onConnect());
+    this.#client.on('connect', () => {
+      this.#setConnecting(false);
+      this.#onConnect();
+    });
     this.#client.on('message', (topic: string, payload: Buffer, packet: IPublishPacket) =>
       this.#onMessage(topic, decodeMqttPayload(payload), packet),
     );
-    this.#client.on('close', () => this.#onConnectionLost());
-    this.#client.on('reconnect', () => this.#checkAuth());
+    this.#client.on('close', () => {
+      this.#setConnecting(false);
+      this.#onConnectionLost();
+    });
+    this.#client.on('reconnect', () => {
+      this.#setConnecting(true);
+      this.#checkAuth();
+    });
+  }
+
+  #setConnecting(value: boolean): void {
+    this.#connecting = value;
+    uiStore.setIsReconnecting(value);
   }
 
   #onWorkerMessage(msg: any): void {
     switch (msg.type) {
       case 'connected':
+        uiStore.setIsReconnecting(false);
         this.#onConnect();
         break;
       case 'connectionLost':
+        uiStore.setIsReconnecting(false);
         this.#onConnectionLost();
         break;
       case 'reconnecting':
+        uiStore.setIsReconnecting(true);
         this.#checkAuth();
         break;
       case 'retainReady':
@@ -219,9 +244,12 @@ class MqttClient {
   }
 
   disconnect(): void {
+    this.#stopResumeWatchdog();
     this.#callbackMap = Object.create(null);
     this.#sortedPatterns = [];
     this.#connected = false;
+    this.#connecting = false;
+    uiStore.setIsReconnecting(false);
     if (this.#worker) {
       this.#worker.postMessage({ type: 'disconnect' });
       this.#worker.terminate();
@@ -288,6 +316,7 @@ class MqttClient {
 
   #onConnect(): void {
     if (this.#connected) return;
+    this.#stopResumeWatchdog();
     this.#connected = true;
     this.isConnected();
 
@@ -315,16 +344,39 @@ class MqttClient {
     this.#sortedPatterns = [];
     console.warn('Server connection lost');
     this.isConnected();
+    this.#startResumeWatchdog();
   }
 
-  // iOS/iPadOS closes the WebSocket while the screen is off, so a reconnect is often already
-  // overdue by the time the page wakes up (JS is frozen until then, 'close' included). Skip
-  // mqtt.js's own backoff wait and retry right away, rather than a tab merely losing focus.
-  #onVisibilityChange(): void {
-    if (document.visibilityState !== 'visible' || this.#connected) return;
+  // Backs off (2s/4s/8s/15s, capped at mqtt.js's own reconnectPeriod) so a real outage isn't
+  // hammered at a fixed 2s forever.
+  #startResumeWatchdog(): void {
+    if (this.#resumeWatchdog !== null) return;
+    this.#resumeAttempts = 0;
+    this.#scheduleResumeWatchdogTick();
+  }
+
+  #scheduleResumeWatchdogTick(): void {
+    const delay = Math.min(2000 * 2 ** this.#resumeAttempts, 15000);
+    this.#resumeWatchdog = setTimeout(() => {
+      this.#resumeAttempts++;
+      this.#onResume();
+      this.#scheduleResumeWatchdogTick();
+    }, delay);
+  }
+
+  #stopResumeWatchdog(): void {
+    if (this.#resumeWatchdog !== null) clearTimeout(this.#resumeWatchdog);
+    this.#resumeWatchdog = null;
+    this.#resumeAttempts = 0;
+  }
+
+  // #connected/#connecting may be stale here (worker messages still in flight) - the worker
+  // re-checks its own state before acting.
+  #onResume(): void {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     if (this.#worker) {
       this.#worker.postMessage({ type: 'forceReconnect' });
-    } else {
+    } else if (!this.#connected && !this.#connecting) {
       this.#client?.reconnect();
     }
   }
