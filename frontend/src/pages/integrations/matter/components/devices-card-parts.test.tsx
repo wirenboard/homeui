@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@/test/render';
 import {
-  DEVICES, CLIMATE_HUMIDITY, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND,
+  CLIMATE_HUMIDITY, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, PARTS,
 } from '../fixtures';
 import { DevicesCard } from './devices-card';
 
@@ -10,12 +10,12 @@ const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yan
 const TOGGLE = { name: 'matter.buttons.part-details' };
 
 const show = (onOpenInConfigurator = vi.fn()) => render(
-  <DevicesCard parts={DEVICES} fabrics={[YANDEX] as any} onOpenInConfigurator={onOpenInConfigurator} />,
+  <DevicesCard parts={PARTS} fabrics={[YANDEX] as any} onOpenInConfigurator={onOpenInConfigurator} />,
 );
 
 const rowOf = (text: string) => screen.getByText(text).closest('tr');
 
-/** The list of /status in the shape of the config format 0.6 (Р90): a row is a part, `card` its device. */
+/** The list of /status in the shape of the config format 0.6 (Р90): a row is a part, `device` its device. */
 describe('DevicesCard over the parts of the devices of the configurator', () => {
   it('names a device of two parts once, and a part with no name of its own by its type alone', () => {
     show();
@@ -46,7 +46,7 @@ describe('DevicesCard over the parts of the devices of the configurator', () => 
 
     fireEvent.click(screen.getByRole('button', { name: 'Климат в гостиной' }));
 
-    expect(onOpenInConfigurator).toHaveBeenCalledWith(DEVICES.list[0]);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(PARTS.list[0]);
     expect(onOpenInConfigurator).not.toHaveBeenCalledWith(CLIMATE_HUMIDITY);
   });
 

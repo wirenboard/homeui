@@ -51,7 +51,7 @@ const status = (networkError: object, configError: string, fabrics: unknown[] = 
   pairing: null,
   network_error: networkError,
   broker_error: null,
-  devices: {
+  parts: {
     configured: 0, exposed: 0, skipped: 0, config_error: configError, list: [],
   },
 });

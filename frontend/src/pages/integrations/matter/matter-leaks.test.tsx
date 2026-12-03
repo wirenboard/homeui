@@ -33,7 +33,7 @@ const CLOSED = {
   paired: true,
   fabrics: [fabric(1, 'First'), fabric(2, 'Second')],
   pairing: null,
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 };
 
 const OPEN = {

@@ -15,7 +15,7 @@ const status = (code: MatterLinkCode): MatterStatus => ({
     index: 2, adminFabricLabel: '', vendor_id: 0x132F, link: { code, says: '' },
   }],
   pairing: null,
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 });
 
 describe('MatterStore, the check of the link to a fabric', () => {

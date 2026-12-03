@@ -12,12 +12,11 @@ const devices = (list: unknown[]) => ({
 const SOCKET = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: shortIdOf(10, 1),
+  short_id: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
   zone: null,
-  roles: ['on_off'],
   exposed: true,
   reason_code: null,
   reason: null,
@@ -25,8 +24,8 @@ const SOCKET = {
   channels: [],
   matter: null,
   followed_by: null,
-  card: {
-    did: didOf(10), tag: tailOf(10), name: 'wb-mr6c_21', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(10), tail: tailOf(10), name: 'wb-mr6c_21', derived: false, zone: null, first: true, last: true,
   },
 };
 

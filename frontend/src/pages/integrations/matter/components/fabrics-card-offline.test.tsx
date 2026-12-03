@@ -14,7 +14,7 @@ const FABRIC: MatterFabric = {
   online: true,
   subscriptions: 6,
   heard_at: NOW - 5000,
-  devices: [],
+  controllers: [],
   link: { code: 'online', says: 'on the line' },
 };
 

@@ -14,16 +14,16 @@ const TRANSLATED_READINGS = new Set(['on', 'off']);
 
 /**
  * The device as the configurator has it - its card - which leads there, and its zone.
- * Said once for a card, at its first part: the parts after it have nothing to say here.
+ * Said once for a device, at its first part: the parts after it have nothing to say here.
  * In one line on a phone, where it stands over the name of the part.
  */
 export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: DeviceNameProps) => {
   const { t } = useTranslation();
-  const { card } = part;
-  if (!card.first) {
+  const { device } = part;
+  if (!device.first) {
     return null;
   }
-  const name = deviceName(card, t);
+  const name = deviceName(device, t);
   return (
     <>
       <button
@@ -32,9 +32,9 @@ export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: Devic
         title={t('matter.labels.open-device', { name })}
         onClick={onOpenInConfigurator}
       >
-        {isLine && card.zone ? `${name} · ${card.zone.name}` : name}
+        {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
       </button>
-      {!isLine && card.zone && <span className="matter-rowLine">{card.zone.name}</span>}
+      {!isLine && device.zone && <span className="matter-rowLine">{device.zone.name}</span>}
     </>
   );
 };
@@ -44,7 +44,7 @@ export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: Devic
  * shows, and under it what it is. The type is named by the configurator, so the names of
  * the types live in one place.
  *
- * A part called as its device (`unnamed`) says no name: the name of its device stands
+ * A part called as its device (`as_device`) says no name: the name of its device stands
  * beside it. A part the bridge named after its device with a number (`derived`) says it,
  * quieter than a name a person gave: apps show that name, and the details of a fabric
  * speak of the part by it.
@@ -54,7 +54,7 @@ export const PartName = ({ part }: PartProps) => {
   const type = t(`configurator.types.${part.type}.name`, { defaultValue: part.type });
   return (
     <>
-      {!part.unnamed && (
+      {!part.as_device && (
         <span className={classNames('matter-rowName', { 'matter-rowNameDerived': part.derived })}>
           {partName(part, t)}
         </span>

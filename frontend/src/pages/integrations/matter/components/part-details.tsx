@@ -11,7 +11,7 @@ import { ChannelReading } from './device-row';
  * What the bridge knows of one part, under its row: what every app says of it, every
  * channel with the control it is read from, and what an app is given for it. A part that
  * is not given to Matter has one thing to say: why. Above it all, the number of the part,
- * its tag.
+ * its short id.
  *
  * Everything here is worked out by the bridge and only put into words.
  */
@@ -50,9 +50,9 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
         />
       )}
     >
-      {/* The tag first and for every part: by it the journal of the bridge speaks of the part. */}
+      {/* The short id first and for every part: by it the journal of the bridge speaks of the part. */}
       <div className="matter-detailsSection">
-        <Facts rows={[[label('tag'), part.tag]]} />
+        <Facts rows={[[label('tag'), part.short_id]]} />
       </div>
 
       {!part.exposed && (

@@ -17,7 +17,7 @@ const fabric = (over: Partial<MatterFabric> = {}): MatterFabric => ({
   online: true,
   subscriptions: 6,
   heard_at: NOW - 5000,
-  devices: [],
+  controllers: [],
   link: { code: 'online', says: 'on the line' },
   ...over,
 });

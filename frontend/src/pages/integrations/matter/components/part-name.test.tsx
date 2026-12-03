@@ -7,7 +7,8 @@ import {
 import { PartName } from './device-row';
 
 const part = (over: Partial<MatterPart> = {}) => ({
-  key: keyOf(10, 1), did: didOf(10), pid: 1, tag: shortIdOf(10, 1), name: 'Hall light', type: 'light', zone: null,
+  key: keyOf(10, 1), did: didOf(10), pid: 1, short_id: shortIdOf(10, 1), name: 'Hall light', type: 'light',
+  zone: null,
   ...over,
 } as MatterPart);
 
@@ -21,32 +22,32 @@ describe('PartName, the name of a part of a device', () => {
   });
 
   it('says no name for a part that is called as its device, only what it is', () => {
-    const { container } = render(<PartName part={part({ unnamed: true })} />);
+    const { container } = render(<PartName part={part({ as_device: true })} />);
     expect(namesIn(container)).toEqual([]);
     expect(container.querySelector('.matter-rowLine').textContent).toContain('light');
   });
 
   it('says the name the bridge made after the device for a later part with no name, quieter', () => {
-    const card = {
-      did: didOf(10), tag: tailOf(10), name: 'Hall', unnamed: false, zone: null, parts: 2, first: false, last: true,
+    const device = {
+      did: didOf(10), tail: tailOf(10), name: 'Hall', derived: false, zone: null, first: false, last: true,
     };
-    const device = part({
-      pid: 2, tag: shortIdOf(10, 2), name: 'Hall 2', unnamed: false, derived: true, card,
+    const later = part({
+      pid: 2, short_id: shortIdOf(10, 2), name: 'Hall 2', as_device: false, derived: true, device,
     });
-    const { container } = render(<PartName part={device} />);
+    const { container } = render(<PartName part={later} />);
     expect(namesIn(container)).toEqual(['Hall 2']);
     expect(container.querySelector('.matter-rowName').classList.contains('matter-rowNameDerived')).toBe(true);
   });
 
   it('says that name in the words of the page for a device with no name', () => {
-    const card = {
-      did: didOf(10), tag: tailOf(10),
-      name: `Device ${tailOf(10)}`, unnamed: true, zone: null, parts: 2, first: false, last: true,
+    const device = {
+      did: didOf(10), tail: tailOf(10),
+      name: `Device ${tailOf(10)}`, derived: true, zone: null, first: false, last: true,
     };
-    const device = part({
-      pid: 2, tag: shortIdOf(10, 2), name: `Device ${tailOf(10)} 2`, unnamed: false, derived: true, card,
+    const later = part({
+      pid: 2, short_id: shortIdOf(10, 2), name: `Device ${tailOf(10)} 2`, as_device: false, derived: true, device,
     });
-    const { container } = render(<PartName part={device} />);
+    const { container } = render(<PartName part={later} />);
     expect(namesIn(container)).toEqual(['matter.labels.device-unnamed 2']);
   });
 });

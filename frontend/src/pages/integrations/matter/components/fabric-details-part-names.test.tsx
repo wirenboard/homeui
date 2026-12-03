@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@/test/render';
 import {
-  DEVICES, YANDEX_FOLLOWING_SOME, shortIdOf, tailOf,
+  PARTS, YANDEX_FOLLOWING_SOME, shortIdOf, tailOf,
 } from '../fixtures';
 import { FabricDetails } from './fabric-details';
 
@@ -25,7 +25,7 @@ const NOW = 1_800_000_000_000;
 const show = (fabric = YANDEX_FOLLOWING_SOME) => render(
   <FabricDetails
     fabric={fabric}
-    parts={DEVICES.list}
+    parts={PARTS.list}
     now={NOW}
     isChecking={false}
     hasCheckFailed={false}

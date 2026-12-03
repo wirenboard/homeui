@@ -11,41 +11,39 @@ vi.mock('react-responsive', () => ({ useMediaQuery: () => true }));
 const LAMP = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: shortIdOf(10, 1),
+  short_id: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
   zone: { id: 'z1', name: 'Kitchen' },
-  roles: ['on_off'],
   exposed: true,
   reason_code: null,
   reason: null,
   channels: [{
     role: 'on_off', control: 'wb-mr6c_21/K1', status: 'ok', text: 'on',
   }],
-  card: {
-    did: didOf(10), tag: tailOf(10),
-    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(10), tail: tailOf(10),
+    name: 'wb-mr6c_21', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
   },
 };
 
 const PROBE = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: shortIdOf(11, 1),
+  short_id: shortIdOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
   zone: null,
-  roles: ['temperature'],
   exposed: true,
   reason_code: null,
   reason: null,
   channels: [{
     role: 'temperature', control: 'boiler/T1', status: 'ok', text: '21.5 °C',
   }],
-  card: {
-    did: didOf(11), tag: tailOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(11), tail: tailOf(11), name: 'Boiler', derived: false, zone: null, first: true, last: true,
   },
 };
 
@@ -57,7 +55,7 @@ const ONLINE_FABRIC = {
   label: { source: 'admin', text: 'Yandex' },
   overview: {
     link: { status: 'ok', word: 'online' },
-    devices: {
+    parts: {
       status: 'ok', kind: 'all', followed: 2, of: 2,
     },
     commands: { status: 'off', last_at: null },

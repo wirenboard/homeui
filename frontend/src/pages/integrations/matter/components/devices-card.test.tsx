@@ -8,12 +8,11 @@ import { DevicesCard } from './devices-card';
 const SOCKET = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: shortIdOf(10, 1),
+  short_id: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
   zone: { id: 'z1', name: 'Kitchen' },
-  roles: ['on_off'],
   exposed: true,
   reason_code: null,
   reason: null,
@@ -23,21 +22,20 @@ const SOCKET = {
   }],
   matter: { type: 'Outlet', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
-  card: {
-    did: didOf(10), tag: tailOf(10),
-    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(10), tail: tailOf(10),
+    name: 'wb-mr6c_21', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
   },
 };
 
 const NOT_GIVEN = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: shortIdOf(11, 1),
+  short_id: shortIdOf(11, 1),
   pid: 1,
   name: 'Blinds',
   type: 'cover',
   zone: null,
-  roles: ['position'],
   exposed: false,
   reason_code: 'type_unsupported',
   reason: 'type cover cannot be exposed yet',
@@ -45,8 +43,8 @@ const NOT_GIVEN = {
   channels: [],
   matter: null,
   followed_by: null,
-  card: {
-    did: didOf(11), tag: tailOf(11), name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(11), tail: tailOf(11), name: 'Blinds', derived: false, zone: null, first: true, last: true,
   },
 };
 
@@ -95,14 +93,14 @@ describe('DevicesCard on a wide screen', () => {
 
   it('names a device once, beside the first of its parts, and draws no line until the last', () => {
     const part = (pid: number, name: string, first: boolean, last: boolean) => ({
-      ...SOCKET, key: keyOf(1, pid), did: didOf(1), tag: shortIdOf(1, pid), pid, name, card: {
-        did: didOf(1), tag: tailOf(1),
-        name: 'Board', unnamed: false, zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
+      ...SOCKET, key: keyOf(1, pid), did: didOf(1), short_id: shortIdOf(1, pid), pid, name, device: {
+        did: didOf(1), tail: tailOf(1),
+        name: 'Board', derived: false, zone: { id: 'z1', name: 'Switchboard' }, first, last,
       },
     });
     const alone = {
-      ...SOCKET, key: keyOf(20, 1), did: didOf(20), tag: shortIdOf(20, 1), name: 'Probe', card: {
-        did: didOf(20), tag: tailOf(20), name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
+      ...SOCKET, key: keyOf(20, 1), did: didOf(20), short_id: shortIdOf(20, 1), name: 'Probe', device: {
+        did: didOf(20), tail: tailOf(20), name: 'Sensor', derived: false, zone: null, first: true, last: true,
       },
     };
     show([

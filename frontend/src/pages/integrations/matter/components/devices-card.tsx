@@ -19,7 +19,7 @@ import { PartDetails } from './part-details';
  * The devices of the configurator and what became of each in Matter. A device there is a
  * card, and what Matter is given as a device is a part of it: so a row is a part, and its
  * device is named once, in a column of its own, beside the first of its parts. The bridge
- * puts the parts of a device together and says where each stands (`card`).
+ * puts the parts of a device together and says where each stands (`device`).
  *
  * Two names, two columns: the device leads to its card in the configurator, the part is
  * what an app shows. Then the two questions people bring here - what of it is passed and
@@ -45,7 +45,7 @@ export const DevicesCard = ({
 
   // No line between the parts of one device: they read as one.
   const rowClass = (part: MatterPart) => (
-    classNames({ 'matter-rowOff': !part.exposed, 'matter-rowInDevice': !part.card.last })
+    classNames({ 'matter-rowOff': !part.exposed, 'matter-rowInDevice': !part.device.last })
   );
 
   const detailsOf = (part: MatterPart) => (

@@ -25,7 +25,7 @@ describe('DevicesCard with a device copied by hand', () => {
 
     const rows = Array.from(container.querySelectorAll('tbody tr'));
     expect(rows.map((row) => row.classList.contains('matter-rowOff'))).toEqual([false, false, true, true]);
-    const lines = screen.getAllByText(/matter\.labels\.reason-tag_repeated/)
+    const lines = screen.getAllByText(/matter\.labels\.reason-tail_repeated/)
       .map((text) => text.closest('.matter-line'));
     expect(lines).toHaveLength(2);
     expect(lines.every((line) => line.querySelector('svg.matter-sign'))).toBe(true);
@@ -35,7 +35,7 @@ describe('DevicesCard with a device copied by hand', () => {
     const onOpenInConfigurator = vi.fn();
     show(onOpenInConfigurator);
 
-    fireEvent.click(screen.getAllByRole('button', { name: CLIMATE_COPY.card.name })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: CLIMATE_COPY.device.name })[1]);
 
     expect(onOpenInConfigurator).toHaveBeenCalledWith(CLIMATE_COPY);
     expect(configuratorSelection(CLIMATE_COPY)).toEqual({ id: `did:${CLIMATE_COPY.did}` });

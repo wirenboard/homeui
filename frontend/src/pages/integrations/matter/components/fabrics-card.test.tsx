@@ -83,7 +83,7 @@ describe('FabricsCard', () => {
     // What each line says and how it is drawn: fabric-row.test.tsx.
     const overview = {
       link: { status: 'ok', word: 'online' },
-      devices: {
+      parts: {
         status: 'error', kind: 'some', followed: 7, of: 9,
       },
       commands: { status: 'off', last_at: null },

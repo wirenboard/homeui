@@ -27,7 +27,7 @@ const FINE = {
   pairing: null,
   network_error: null,
   broker_error: null,
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 };
 
 const NO_IPV6 = { code: 'no_ipv6', reason: 'no network card has an IPv6 address', detail: 'eth0 has none' };
@@ -104,7 +104,7 @@ describe('MatterPage, what the bridge says is wrong with it', () => {
       ...FINE,
       network_error: NO_IPV6,
       broker_error: BROKER,
-      devices: { ...FINE.devices, config_error: 'cannot parse /var/lib/wb-converter-ext/devices.yaml' },
+      parts: { ...FINE.parts, config_error: 'cannot parse /var/lib/wb-converter-ext/devices.yaml' },
     } as any);
     render(<MatterPage />);
 

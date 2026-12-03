@@ -33,7 +33,7 @@ const PAIRED = {
     index: 1, adminFabricLabel: 'Aqara', vendor_id: 4447, label: { source: 'admin', text: 'Aqara' },
   }],
   pairing: null,
-  devices: { configured: 4, exposed: 4, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 4, exposed: 4, skipped: 0, config_error: null, list: [] },
 };
 const RESET = { ...PAIRED, paired: false, fabrics: [] };
 

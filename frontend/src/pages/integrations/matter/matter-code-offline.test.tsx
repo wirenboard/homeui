@@ -26,7 +26,7 @@ const status = (networkError: { code: string; reason: string } | null) => ({
   network_error: networkError,
   broker_error: null,
   settings: { name_in_model: true },
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 });
 
 /** The line of the pairing code says why there is no button, and offers none. */

@@ -15,9 +15,9 @@ export interface MatterWatching {
   // How many of the parts given to Matter are followed, and out of how many.
   kind?: MatterWatchingKind;
   of?: number;
-  parts: MatterPartKey[];
+  followed: MatterPartKey[];
   missing: MatterPartKey[];
-  missing_names?: string[]; // what a person calls them; "#<tag>" for one the bridge does not know
+  missing_names?: string[]; // what a person calls them; "#<short_id>" for one the bridge does not know
 }
 
 /** One command of a fabric: what it asked of which part, and which controller sent it. */
@@ -38,7 +38,7 @@ export interface MatterCommands {
   count: number;
   last_at: number;
   last_part: MatterPartKey;
-  last_name?: string;
+  last_part_name?: string;
   // The last few, newest first. Absent from a bridge that keeps the count alone.
   recent?: MatterCommand[];
 }
@@ -118,7 +118,7 @@ export interface MatterFabricOverview {
   // `since` goes with 'quiet': the moment it went silent.
   link: { status: MatterOutcome; word: MatterLinkWord; since?: number };
   // It follows `followed` of the `of` parts; both absent for 'nothing' and 'unknown'.
-  devices: { status: MatterOutcome; kind: MatterFollowsKind; followed?: number; of?: number };
+  parts: { status: MatterOutcome; kind: MatterFollowsKind; followed?: number; of?: number };
   // Its last command since the bridge started, or null.
   commands: { status: MatterOutcome; last_at: number | null };
 }
@@ -208,7 +208,7 @@ export enum MatterAdviceActionKind {
  */
 export interface MatterAdvice {
   code: string;
-  line?: 'link' | 'devices';
+  line?: 'link' | 'parts';
   text: MatterWords;
   action?: { kind: string; label: MatterWords; confirm: MatterWords };
 }
@@ -232,10 +232,6 @@ export interface MatterFabric {
   // not count (М49), and an app that is not on the line is not broken either: ecosystems
   // let subscriptions lapse and make them anew.
   online?: boolean;
-  // When the app was last heard before it went quiet. Written by the bridge only at that
-  // break and kept in its file over restarts - see FabricHistory#wentQuiet there - so it
-  // is missing for an app that has never dropped.
-  last_seen?: number;
   // Everything below is undefined from a bridge older than this page.
   label?: MatterLabel;
   paired_kind?: MatterPairedKind;
@@ -248,7 +244,7 @@ export interface MatterFabric {
   heard_at?: number;
   watching?: MatterWatching;
   commands?: MatterCommands;
-  devices?: MatterFabricController[];
+  controllers?: MatterFabricController[];
   link?: MatterLink;
   certificate?: MatterCertificate;
 }
@@ -283,12 +279,11 @@ export interface MatterZone {
 // The device of the configurator a part belongs to; worked out by the bridge, which orders the parts.
 export interface MatterConfigDevice {
   did: string; // as the configurator writes it: "c57426fe-261203144000-<UUID v4>"
-  tag: string; // what a person tells it by: the last group of the UUID of its did, cut by the bridge
-  name: string; // "Device <tag>" for a device with no name: `unnamed`, said in the words of the page
-  unnamed: boolean;
-  zone: MatterZone | null; // one for the whole card, as the configurator keeps it
-  parts: number;
-  // Whether this is the first part of its card and the last: named at the first, a line after the last.
+  tail: string; // what a person tells it by: the last group of the UUID of its did, 12 characters
+  name: string; // "Device <tail>" made by the bridge for a device with no name: `derived`, said in page words
+  derived: boolean;
+  zone: MatterZone | null; // one for the whole device, as the configurator keeps it
+  // Whether this is the first part of its device and the last: named at the first, a line after the last.
   first: boolean;
   last: boolean;
 }
@@ -298,18 +293,18 @@ export interface MatterPart {
   key: MatterPartKey;
   did: string; // its device
   pid: number; // its number in that device
-  tag: string; // what a person tells it by: "<tag of its card>/<pid>", cut by the bridge
+  short_id: string; // what a person and the journal tell it by: "<tail of its device>/<pid>"
   name: string;
-  // No name of its own: called as its device (`unnamed`, the first such part; the page says
-  // none) or "<device name> <pid>" by the bridge (`derived`, a later one; the page says it).
-  unnamed: boolean;
+  // Called as its device: the first part of a device, named as that device - a name of its own
+  // equal to it or none (`as_device`; the page says none). A later part with no name is
+  // "<device name> <pid>" by the bridge (`derived`; the page says it).
+  as_device: boolean;
   derived?: boolean;
   // Type of the configurator, e.g. switch or sensor.temperature, translated through its keys.
   type: string;
   // The zone of its device in the config. Matter is told it as a room.
   zone: MatterZone | null;
-  card: MatterConfigDevice;
-  roles: string[];
+  device: MatterConfigDevice;
   // Whether the part became a Matter endpoint, and why not: the code is what this page
   // puts into words, the sentence is the detail of the service, in English like its
   // journal, kept for support. The status says whether there is something to fix.
@@ -329,8 +324,8 @@ export interface MatterParts {
   configured: number;
   exposed: number;
   skipped: number;
+  // A missing file is not said here: it is the code of network_error (Р84).
   config_error: string | null;
-  config_missing?: boolean; // the file is not there; the page reads it from the code of network_error (Р84)
   list: MatterPart[];
 }
 
@@ -392,7 +387,7 @@ export interface MatterStatus {
   // controller out of the box is not pairable until somebody opens the window here.
   // Also null right after pairing, when the window closes on its own.
   pairing: MatterPairing | null;
-  devices: MatterParts;
+  parts: MatterParts;
   // Undefined from a service older than this page, which has no settings to show.
   settings?: MatterSettings;
   // The settings that are shown and cannot be changed yet, by name.

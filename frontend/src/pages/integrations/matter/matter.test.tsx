@@ -47,12 +47,11 @@ vi.mock('@/components/tooltip', () => ({
 const WB_DEVICE = {
   key: keyOf(10, 1),
   did: didOf(10),
-  tag: shortIdOf(10, 1),
+  short_id: shortIdOf(10, 1),
   pid: 1,
   name: 'Kitchen light',
   type: 'switch',
   zone: { id: 'z1', name: 'Kitchen' },
-  roles: ['on_off'],
   exposed: true,
   reason_code: null,
   reason: null,
@@ -62,9 +61,9 @@ const WB_DEVICE = {
   }],
   matter: { type: 'Switch', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
-  card: {
-    did: didOf(10), tag: tailOf(10),
-    name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(10), tail: tailOf(10),
+    name: 'wb-mr6c_21', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
   },
 };
 
@@ -72,12 +71,11 @@ const WB_DEVICE = {
 const OWN_DEVICE = {
   key: keyOf(11, 1),
   did: didOf(11),
-  tag: shortIdOf(11, 1),
+  short_id: shortIdOf(11, 1),
   pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
   zone: null,
-  roles: ['temperature'],
   exposed: false,
   reason_code: 'type_unsupported',
   reason: 'type sensor.temperature cannot be exposed yet',
@@ -85,8 +83,8 @@ const OWN_DEVICE = {
   channels: [],
   matter: null,
   followed_by: null,
-  card: {
-    did: didOf(11), tag: tailOf(11), name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(11), tail: tailOf(11), name: 'Boiler', derived: false, zone: null, first: true, last: true,
   },
 };
 
@@ -100,7 +98,7 @@ const NOT_PAIRED = {
     payload: 'MT:Y.K9042C00KA0648G00',
     qr_version: 'abcdef12',
   },
-  devices: {
+  parts: {
     configured: 2, exposed: 1, skipped: 0, config_error: null, list: [WB_DEVICE, OWN_DEVICE],
   },
 };
@@ -201,7 +199,7 @@ describe('MatterPage', () => {
   it('mentions the devices it skipped', async () => {
     vi.mocked(getMatterStatus).mockResolvedValue({
       ...NOT_PAIRED,
-      devices: { ...NOT_PAIRED.devices, skipped: 1 },
+      parts: { ...NOT_PAIRED.parts, skipped: 1 },
     } as any);
     render(<MatterPage />);
 
@@ -211,7 +209,7 @@ describe('MatterPage', () => {
   it('warns about a config it cannot read, and still shows the pairing data', async () => {
     vi.mocked(getMatterStatus).mockResolvedValue({
       ...NOT_PAIRED,
-      devices: { ...NOT_PAIRED.devices, config_error: 'cannot parse devices.yaml' },
+      parts: { ...NOT_PAIRED.parts, config_error: 'cannot parse devices.yaml' },
     } as any);
     render(<MatterPage />);
 

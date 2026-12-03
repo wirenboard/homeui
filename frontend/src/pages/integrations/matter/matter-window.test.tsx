@@ -34,7 +34,7 @@ const OPEN = {
     payload: 'MT:Y.K9042C00KA0648G00',
     qr_version: 'abcdef12',
   },
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 };
 
 const CLOSED = { ...OPEN, pairing: null };

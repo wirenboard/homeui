@@ -8,7 +8,7 @@ vi.mock('./api', () => ({ getMatterStatus: vi.fn() }));
 const NOW = 1_800_000_000_000;
 const MINUTE = 60 * 1000;
 
-const DEVICES = { configured: 2, exposed: 2, skipped: 0, config_error: null, list: [] };
+const PARTS = { configured: 2, exposed: 2, skipped: 0, config_error: null, list: [] };
 
 const status = (extra: Partial<MatterStatus> = {}): MatterStatus => ({
   version: '1.0.0',
@@ -16,7 +16,7 @@ const status = (extra: Partial<MatterStatus> = {}): MatterStatus => ({
   paired: false,
   fabrics: [],
   pairing: null,
-  devices: DEVICES,
+  parts: PARTS,
   ...extra,
 } as MatterStatus);
 
@@ -63,7 +63,7 @@ describe('MatterStore, how long the pairing code is kept', () => {
     store.stopWatching();
 
     expect(store.status.pairing).toBeNull();
-    expect(store.status.devices).toEqual(DEVICES);
+    expect(store.status.parts).toEqual(PARTS);
   });
 
   it('does not take the code from an answer that comes after the page was left', async () => {
@@ -93,7 +93,7 @@ describe('MatterStore, how long the pairing code is kept', () => {
     await store.fetch();
     expect(store.status.pairing).toBeNull();
     // Only the code goes: the page with a warning over the data is still the page.
-    expect(store.status.devices).toEqual(DEVICES);
+    expect(store.status.parts).toEqual(PARTS);
   });
 
   it('goes by the clock of the controller when it decides the time is over', async () => {

@@ -23,7 +23,7 @@ const STATUS: MatterStatus = {
     payload: 'MT:Y.K9042C00KA0648G00',
     qr_version: 'abcdef12',
   },
-  devices: { configured: 2, exposed: 1, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 2, exposed: 1, skipped: 0, config_error: null, list: [] },
 };
 
 /** happy-dom has no page lifecycle, so visibility is set by hand. */

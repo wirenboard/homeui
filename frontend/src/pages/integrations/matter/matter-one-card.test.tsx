@@ -26,7 +26,7 @@ const EMPTY = {
   paired: false,
   fabrics: [],
   pairing: null,
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 };
 
 const PAIRED = {
@@ -107,7 +107,7 @@ describe('MatterPage, fabrics and the way to add one in one card', () => {
     matterStore.stopWatching();
 
     vi.mocked(getMatterStatus).mockResolvedValue({
-      ...EMPTY, devices: { ...EMPTY.devices, configured: 3, exposed: 3 },
+      ...EMPTY, parts: { ...EMPTY.parts, configured: 3, exposed: 3 },
     } as any);
     runInAction(() => {
       matterStore.status = null;

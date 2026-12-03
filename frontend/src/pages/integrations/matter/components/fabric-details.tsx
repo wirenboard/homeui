@@ -25,7 +25,7 @@ export const FabricDetails = ({
   const { ago, day, second } = useTimes(now);
   const label = (name: string) => t(`matter.labels.fact-${name}`);
 
-  const controllers = fabric.devices ?? [];
+  const controllers = fabric.controllers ?? [];
   const { link, commands } = fabric;
 
   const vendor = fabric.vendor_name
@@ -59,7 +59,7 @@ export const FabricDetails = ({
   const commandRows = (): DetailsFactsProps['rows'] => {
     if (!commands.recent) {
       // A bridge that keeps the count alone.
-      return [[second(commands.last_at), partNameByKey(parts, commands.last_part, commands.last_name, t)]];
+      return [[second(commands.last_at), partNameByKey(parts, commands.last_part, commands.last_part_name, t)]];
     }
     return commands.recent.map((command) => [
       second(command.at),
@@ -164,7 +164,7 @@ export const FabricDetails = ({
         </Section>
       )}
 
-      {fabric.devices && (
+      {fabric.controllers && (
         <Section title={t(controllers.length > 1 ? 'matter.labels.controllers' : 'matter.labels.controller')}>
           <span className="matter-detailsNote">
             {t(controllers.length === 0 ? 'matter.labels.controllers-none' : 'matter.labels.controllers-about')}

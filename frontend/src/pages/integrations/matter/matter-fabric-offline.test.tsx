@@ -27,14 +27,14 @@ const status = (networkError: { code: string; reason: string } | null) => ({
     adminFabricLabel: 'Yandex',
     vendor_id: 0x1349,
     label: { source: 'admin', text: 'Yandex' },
-    devices: [],
+    controllers: [],
     link: { code: 'online', says: 'on the line' },
   }],
   pairing: null,
   network_error: networkError,
   broker_error: null,
   settings: { name_in_model: true },
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 });
 
 const OFF = { code: 'config_missing', reason: 'r' };

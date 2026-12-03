@@ -15,7 +15,7 @@ const MATTER_141 = {
 
 // As the bridge counts it: every one of the two devices it gives to Matter.
 const ALL: MatterWatching = {
-  all: true, kind: 'all', of: 2, parts: [FIRST_PART, SOCKET], missing: [],
+  all: true, kind: 'all', of: 2, followed: [FIRST_PART, SOCKET], missing: [],
 };
 
 const hub = (over: Partial<MatterFabricController> = {}): MatterFabricController => ({
@@ -65,7 +65,7 @@ const fabric = (over: Partial<MatterFabric> = {}): MatterFabric => ({
   paired_at: NOW - 3_600_000,
   paired_via: { by: 'page' },
   watching: ALL,
-  devices: [hub(), phone()],
+  controllers: [hub(), phone()],
   link: { code: 'online', says: 'on the line' },
   ...over,
 });
@@ -169,7 +169,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
 
   it('says a controller that declared no version is older than 1.3', () => {
     show({
-      devices: [hub({
+      controllers: [hub({
         matter: {
           version: null, specification_version: 0, data_model_revision: null, interaction_model_revision: null,
         },
@@ -189,7 +189,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
   ] as const)(
     'titles the role "%s" by the name the bridge gives it and, after a dash, what it means here',
     (role, roleName, name, says) => {
-      show({ devices: [hub({ role, role_name: roleName })] });
+      show({ controllers: [hub({ role, role_name: roleName })] });
 
       const title = screen.getByRole('heading', { level: 5 });
       expect(within(title).getByText(`matter.labels.${name}`)).toHaveClass('matter-detailsRole');
@@ -200,7 +200,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
   it('says a pairing without its date when the bridge kept none', () => {
     show({
       paired_at: undefined,
-      devices: [phone(), hub({ role: 'works_paired', role_name: 'controller_commissioner' })],
+      controllers: [phone(), hub({ role: 'works_paired', role_name: 'controller_commissioner' })],
     });
 
     expect(screen.getAllByRole('heading', { level: 5 }).map((title) => title.textContent)).toEqual([
@@ -210,16 +210,16 @@ describe('FabricDetails, the controllers of a fabric', () => {
   });
 
   it('names a controller of a bridge that tells no roles by what it calls itself', () => {
-    show({ devices: [hub({ role: undefined, role_name: undefined })] });
+    show({ controllers: [hub({ role: undefined, role_name: undefined })] });
     expect(screen.getByRole('heading', { level: 5 }).textContent).toBe('hub.local');
   });
 
   it('names the devices a controller does not follow, under that controller', () => {
     show({
-      devices: [hub({
+      controllers: [hub({
         subscriptions: 3,
         watching: {
-          all: false, kind: 'some', of: 2, parts: [FIRST_PART], missing: [SOCKET], missing_names: ['Hall socket'],
+          all: false, kind: 'some', of: 2, followed: [FIRST_PART], missing: [SOCKET], missing_names: ['Hall socket'],
         },
       }), phone()],
     });
@@ -232,10 +232,10 @@ describe('FabricDetails, the controllers of a fabric', () => {
 
   it('marks the problem of a controller at the facts that say it, and nothing else', () => {
     show({
-      devices: [hub({
+      controllers: [hub({
         subscriptions: 3,
         watching: {
-          all: false, kind: 'some', of: 2, parts: [FIRST_PART], missing: [SOCKET], missing_names: ['Hall socket'],
+          all: false, kind: 'some', of: 2, followed: [FIRST_PART], missing: [SOCKET], missing_names: ['Hall socket'],
         },
       }), phone()],
     });
@@ -252,9 +252,9 @@ describe('FabricDetails, the controllers of a fabric', () => {
     const keys = [keyOf(20, 1), keyOf(21, 1), keyOf(22, 1), keyOf(23, 1), keyOf(24, 1)];
     const names = keys.map((key) => `Relay ${key}`);
     show({
-      devices: [hub({
+      controllers: [hub({
         watching: {
-          all: false, kind: 'some', of: 7, parts: [FIRST_PART, SOCKET], missing: keys, missing_names: names,
+          all: false, kind: 'some', of: 7, followed: [FIRST_PART, SOCKET], missing: keys, missing_names: names,
         },
       })],
     });
@@ -263,17 +263,17 @@ describe('FabricDetails, the controllers of a fabric', () => {
   });
 
   it('says it does not know what a controller follows when the bridge did not count it', () => {
-    show({ devices: [hub({ watching: { all: true, parts: [FIRST_PART, SOCKET], missing: [] } })] });
+    show({ controllers: [hub({ watching: { all: true, followed: [FIRST_PART, SOCKET], missing: [] } })] });
     expect(valueIn(controllers()[0], 'matter.labels.fact-watching')).toBe('matter.labels.unknown');
   });
 
   it('says one controller under a heading in the singular, and none with a sentence', () => {
-    const { unmount } = show({ devices: [hub()] });
+    const { unmount } = show({ controllers: [hub()] });
     expect(sections()).toContain('matter.labels.controller');
     expect(screen.getByText('matter.labels.controllers-about')).toBeInTheDocument();
     unmount();
 
-    show({ devices: [] });
+    show({ controllers: [] });
     expect(screen.getByText('matter.labels.controllers-none')).toBeInTheDocument();
     expect(controllers()).toHaveLength(0);
   });
@@ -335,7 +335,7 @@ describe('FabricDetails, the commands of a fabric', () => {
   it('shows the last command of a bridge that keeps the count alone', () => {
     show({
       commands: {
-        count: 4, last_at: NOW - 60000, last_part: SOCKET, last_name: 'Hall socket',
+        count: 4, last_at: NOW - 60000, last_part: SOCKET, last_part_name: 'Hall socket',
       },
     });
 

@@ -18,8 +18,8 @@ export const FabricName = ({ fabric }: FabricProps) => {
 };
 
 /**
- * The status of a fabric in three lines - the link, the devices, the commands - read as
- * the channels of a device are: the link by its words alone, the other two named.
+ * The status of a fabric in three lines - the link, the parts, the commands - read as
+ * the channels of a part are: the link by its words alone, the other two named.
  *
  * What each line is and how it came out is the bridge's answer (`overview` in /status);
  * this only puts it into words. A line that is a problem says its words as the reason.
@@ -32,7 +32,7 @@ export const FabricLines = ({ fabric, now, onAdvice }: FabricLinesProps) => {
   if (!fabric.overview) {
     return null;
   }
-  const { link, devices, commands } = fabric.overview;
+  const { link, parts, commands } = fabric.overview;
 
   const line = (name: string, status: MatterOutcome, words: string, isFirst = false) => {
     const advice = (fabric.advice ?? []).filter((one) => one.line === name);
@@ -56,8 +56,8 @@ export const FabricLines = ({ fabric, now, onAdvice }: FabricLinesProps) => {
       {line('link', link.status, t(`matter.labels.status-${link.word}`, {
         ago: Number.isFinite(link.since) ? span(link.since) : '',
       }), true)}
-      {line('devices', devices.status, t(`matter.labels.follows-${devices.kind}`, {
-        count: devices.followed, of: devices.of,
+      {line('parts', parts.status, t(`matter.labels.follows-${parts.kind}`, {
+        count: parts.followed, of: parts.of,
       }))}
       {line('commands', commands.status, commands.last_at === null
         ? t('matter.labels.commands-never')

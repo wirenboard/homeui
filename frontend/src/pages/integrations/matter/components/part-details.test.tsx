@@ -9,12 +9,11 @@ import { PartDetails } from './part-details';
 const LAMP = {
   key: keyOf(12, 1),
   did: didOf(12),
-  tag: shortIdOf(12, 1),
+  short_id: shortIdOf(12, 1),
   pid: 1,
   name: 'Kitchen lamp',
   type: 'light',
   zone: { id: 'z1', name: 'Kitchen' },
-  roles: ['on_off', 'brightness', 'color_temperature'],
   exposed: true,
   reason_code: null,
   reason: null,
@@ -32,9 +31,9 @@ const LAMP = {
   ],
   matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
   followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
-  card: {
-    did: didOf(12), tag: tailOf(12),
-    name: 'wb-led_150', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  device: {
+    did: didOf(12), tail: tailOf(12),
+    name: 'wb-led_150', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
   },
 };
 
@@ -122,7 +121,7 @@ describe('PartDetails', () => {
     unmount();
 
     show({
-      exposed: false, reason_code: 'tag_repeated', reason_status: 'error', matter: null, followed_by: null,
+      exposed: false, reason_code: 'tail_repeated', reason_status: 'error', matter: null, followed_by: null,
     });
     expect(numberOf()).toBe(shortIdOf(12, 1));
   });

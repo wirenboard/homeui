@@ -1,7 +1,7 @@
 import { type TFunction } from 'i18next';
 import type { MatterFabric } from '@/stores/matter';
 import {
-  CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, DEVICES, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, TRIPLE_SECOND,
+  CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, PARTS, TRIPLE_SECOND,
   didOf, keyOf, shortIdOf, tailOf,
 } from './fixtures';
 import {
@@ -33,11 +33,11 @@ describe('configuratorSelection', () => {
 });
 
 describe('deviceName and partName, a device with no name', () => {
-  const t = ((key: string, params?: { tag: string }) => `${key}:${params?.tag}`) as unknown as TFunction;
+  const t = ((key: string, params?: { tail: string }) => `${key}:${params?.tail}`) as unknown as TFunction;
 
-  it('says a device with no name in the words of the page, by the tag the bridge cut from its did', () => {
-    expect(deviceName(NAMELESS_SOCKET.card, t)).toBe(`matter.labels.device-unnamed:${tailOf(15)}`);
-    expect(deviceName(CLIMATE_TEMPERATURE.card, t)).toBe('Климат в гостиной');
+  it('says a device with no name in the words of the page, by the tail of its did', () => {
+    expect(deviceName(NAMELESS_SOCKET.device, t)).toBe(`matter.labels.device-unnamed:${tailOf(15)}`);
+    expect(deviceName(CLIMATE_TEMPERATURE.device, t)).toBe('Климат в гостиной');
   });
 
   it('says a part with no name of its own after its device, the place of the part kept', () => {
@@ -48,14 +48,14 @@ describe('deviceName and partName, a device with no name', () => {
   it('leaves the name the bridge said for a part of a named device and for a part with a name', () => {
     expect(partName(CLIMATE_TEMPERATURE, t)).toBe('Климат в гостиной');
     expect(partName(TRIPLE_SECOND, t)).toBe('Тройная розетка 2');
-    expect(partName({ ...NAMELESS_SOCKET, name: 'Socket', unnamed: false }, t)).toBe('Socket');
+    expect(partName({ ...NAMELESS_SOCKET, name: 'Socket', as_device: false }, t)).toBe('Socket');
   });
 
   it('calls a part named by its key as its row does, and one the list has not by the name of the bridge', () => {
-    expect(partNameByKey(DEVICES.list, keyOf(15, 2), NAMELESS_SOCKET_SECOND.name, t))
+    expect(partNameByKey(PARTS.list, keyOf(15, 2), NAMELESS_SOCKET_SECOND.name, t))
       .toBe(`matter.labels.device-unnamed:${tailOf(15)} 2`);
-    expect(partNameByKey(DEVICES.list, keyOf(16, 2), 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
-    expect(partNameByKey(DEVICES.list, keyOf(99, 1), `#${shortIdOf(99, 1)}`, t)).toBe(`#${shortIdOf(99, 1)}`);
+    expect(partNameByKey(PARTS.list, keyOf(16, 2), 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
+    expect(partNameByKey(PARTS.list, keyOf(99, 1), `#${shortIdOf(99, 1)}`, t)).toBe(`#${shortIdOf(99, 1)}`);
   });
 
   it('says the whole key of a part nobody named, rather than cutting it the way the bridge would', () => {

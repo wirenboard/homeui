@@ -20,7 +20,7 @@ const FREE_TEXT: [string, string, string][] = [
   ['labels', 'apps-no', 'names'],
   ['labels', 'apps-unknown', 'names'],
   ['labels', 'zone-as-room', 'zone'],
-  ['labels', 'device-unnamed', 'tag'],
+  ['labels', 'device-unnamed', 'tail'],
   ['labels', 'command', 'part'],
   ['labels', 'command', 'asked'],
   ['buttons', 'fabric-actions', 'label'],

@@ -13,7 +13,7 @@ const STATUS = {
   paired: false,
   fabrics: [],
   pairing: null,
-  devices: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
 };
 
 describe('MatterStore, reconnecting a fabric as an advice of the bridge offers', () => {

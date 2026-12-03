@@ -8,7 +8,7 @@ const NOW = 1_800_000_000_000;
 
 const RECONNECT: MatterAdvice = {
   code: 'reconnect_for_new_devices',
-  line: 'devices',
+  line: 'parts',
   text: { ru: 'Алиса берёт новые устройства только при подключении', en: 'Alice takes new devices only at pairing' },
   action: {
     kind: 'reconnect',
@@ -72,7 +72,7 @@ describe('FabricAdvice, what the bridge advises about a line of a fabric', () =>
 describe('FabricLines, where the way to an advice stands', () => {
   const OVERVIEW: MatterFabricOverview = {
     link: { status: 'ok', word: 'online' },
-    devices: {
+    parts: {
       status: 'error', kind: 'some', followed: 10, of: 24,
     },
     commands: { status: 'off', last_at: null },

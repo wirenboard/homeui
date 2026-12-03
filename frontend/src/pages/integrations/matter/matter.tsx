@@ -150,10 +150,10 @@ const MatterPage = observer(() => {
       errors.push({ variant: 'danger', text: t('matter.labels.broker-lost') });
     }
     // Said already by the line above, when that line is about the config being gone.
-    if (status?.devices.config_error && !isConfigMissing) {
+    if (status?.parts.config_error && !isConfigMissing) {
       // A config that cannot be read leaves the bridge working on the last good one, so
       // this is a warning over the data and not an error instead of it.
-      errors.push({ variant: 'warn', text: t('matter.labels.config-error', { error: status.devices.config_error }) });
+      errors.push({ variant: 'warn', text: t('matter.labels.config-error', { error: status.parts.config_error }) });
     }
   }
 
@@ -170,7 +170,7 @@ const MatterPage = observer(() => {
 
           <FabricsCard
             fabrics={status.fabrics}
-            parts={status.devices.list}
+            parts={status.parts.list}
             fabricsSince={status.fabrics_since}
             now={Date.now() + matterStore.clockOffset}
             checkingIndex={matterStore.checkingIndex}
@@ -183,9 +183,9 @@ const MatterPage = observer(() => {
             <PairingWindow
               pairing={pairing}
               isEmpty={status.fabrics.length === 0}
-              exposedCount={status.devices.exposed}
-              configuredCount={status.devices.configured}
-              skippedCount={status.devices.skipped}
+              exposedCount={status.parts.exposed}
+              configuredCount={status.parts.configured}
+              skippedCount={status.parts.skipped}
               left={pairing ? timeLeft(pairing.closes_at, now + matterStore.clockOffset) : ''}
               isChanging={isAskingBridge}
               isOpening={matterStore.isOpeningWindow}
@@ -198,9 +198,9 @@ const MatterPage = observer(() => {
           </FabricsCard>
 
           <DevicesCard
-            parts={status.devices}
+            parts={status.parts}
             fabrics={status.fabrics}
-            isUnread={Boolean(status.devices.config_error)}
+            isUnread={Boolean(status.parts.config_error)}
             onOpenInConfigurator={openInConfigurator}
           />
 

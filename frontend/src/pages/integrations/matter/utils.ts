@@ -17,22 +17,22 @@ export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok'
 /**
  * What a device of the configurator is called: the name a person gave it, or, for one
  * with none, "Device c81f12f95580" in the words of the page - the bridge says it in
- * English, by the tag it cut from the did.
+ * English (`derived`), by the tail of the did.
  */
 export const deviceName = (device: MatterConfigDevice, t: TFunction) => (
-  device.unnamed ? t('matter.labels.device-unnamed', { tag: device.tag }) : device.name
+  device.derived ? t('matter.labels.device-unnamed', { tail: device.tail }) : device.name
 );
 
 /**
  * What a part is called. One with no name of its own is called by the bridge after its
- * device - as it (`unnamed`) or with its number after it (`derived`): "Device c81f12f95580",
+ * device - as it (`as_device`) or with its number after it (`derived`): "Device c81f12f95580",
  * "Device c81f12f95580 2" - and the name of a device with none is said here in the words of the page.
  */
 export const partName = ({
-  name, unnamed, derived, card,
+  name, as_device: asDevice, derived, device,
 }: MatterPart, t: TFunction) => (
-  (unnamed || derived) && card.unnamed && name.startsWith(card.name)
-    ? `${deviceName(card, t)}${name.slice(card.name.length)}`
+  (asDevice || derived) && device.derived && name.startsWith(device.name)
+    ? `${deviceName(device, t)}${name.slice(device.name.length)}`
     : name
 );
 
@@ -68,7 +68,7 @@ export const groupManualCode = (code: string) => (
  * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р90
  * in the design doc of the bridge.
  */
-export const configuratorSelection = ({ card }: MatterPart): Selection => ({ id: `did:${card.did}` });
+export const configuratorSelection = ({ device }: MatterPart): Selection => ({ id: `did:${device.did}` });
 
 const NO_LABEL: MatterLabel = { source: 'none', text: null };
 

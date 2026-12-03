@@ -7,7 +7,7 @@ const NOW = 1_800_000_000_000;
 
 const WELL: MatterFabricOverview = {
   link: { status: 'ok', word: 'online' },
-  devices: {
+  parts: {
     status: 'ok', kind: 'all', followed: 9, of: 9,
   },
   commands: { status: 'ok', last_at: NOW - 300_000 },
@@ -43,7 +43,7 @@ describe('FabricLines, the status of a fabric in three lines', () => {
     expect(drawn('matter.labels.status-online')).toBe('plain');
     expect(screen.queryByText('matter.labels.line-link')).not.toBeInTheDocument();
     expect(drawn('matter.labels.follows-all')).toBe('plain');
-    expect(screen.getByText('matter.labels.line-devices')).toBeInTheDocument();
+    expect(screen.getByText('matter.labels.line-parts')).toBeInTheDocument();
     expect(screen.getByText('matter.labels.line-commands')).toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('FabricLines, the status of a fabric in three lines', () => {
     ['nothing', 'off', 'quiet'],
     ['unknown', 'off', 'quiet'],
   ] as const)('says of the devices it follows "%s" as the bridge marked it: %s', (kind, status, how) => {
-    lines({ devices: { status, kind } });
+    lines({ parts: { status, kind } });
 
     expect(drawn(new RegExp(`matter\\.labels\\.follows-${kind}`))).toBe(how);
   });
