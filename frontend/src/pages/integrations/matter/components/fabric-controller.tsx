@@ -42,7 +42,7 @@ export const FabricController = ({ controller, pairedAt, now }: FabricController
   // A controller with no session follows nothing; a bridge that does not count says nothing.
   const follows = {
     all: t('matter.labels.watching-all', { count: watching?.of }),
-    some: t('matter.labels.watching-some', { count: watching?.dids.length, of: watching?.of }),
+    some: t('matter.labels.watching-some', { count: watching?.parts.length, of: watching?.of }),
     none,
   }[watching ? watching.kind : 'none'] ?? unknown;
 

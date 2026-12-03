@@ -57,11 +57,11 @@ export const useCopy = (text: () => string) => {
  * place: a poll reorders nothing, but a row that leaves must not hand its open details
  * to the one below it.
  */
-export const useOpened = () => {
-  const [opened, setOpened] = useState<number[]>([]);
-  const toggle = (id: number) => setOpened((before) => (
+export const useOpened = <Id extends number | string>() => {
+  const [opened, setOpened] = useState<Id[]>([]);
+  const toggle = (id: Id) => setOpened((before) => (
     before.includes(id) ? before.filter((one) => one !== id) : [...before, id]
   ));
 
-  return [(id: number) => opened.includes(id), toggle] as const;
+  return [(id: Id) => opened.includes(id), toggle] as const;
 };

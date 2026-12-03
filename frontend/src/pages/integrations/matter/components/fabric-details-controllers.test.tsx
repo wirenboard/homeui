@@ -13,7 +13,7 @@ const MATTER_141 = {
 
 // As the bridge counts it: every one of the two devices it gives to Matter.
 const ALL: MatterWatching = {
-  all: true, kind: 'all', of: 2, dids: [10, 11], missing: [],
+  all: true, kind: 'all', of: 2, parts: ['10-1', '11-1'], missing: [],
 };
 
 const hub = (over: Partial<MatterFabricDevice> = {}): MatterFabricDevice => ({
@@ -43,7 +43,7 @@ const phone = (over: Partial<MatterFabricDevice> = {}): MatterFabricDevice => ({
 
 const command = (over: Partial<MatterCommand> = {}): MatterCommand => ({
   at: NOW - 60000,
-  did: 11,
+  part: '11-1',
   name: 'Hall socket',
   asked: [{ role: 'on_off', value: '1' }],
   action: 'on',
@@ -217,7 +217,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
       devices: [hub({
         subscriptions: 3,
         watching: {
-          all: false, kind: 'some', of: 2, dids: [10], missing: [11], missing_names: ['Hall socket'],
+          all: false, kind: 'some', of: 2, parts: ['10-1'], missing: ['11-1'], missing_names: ['Hall socket'],
         },
       }), phone()],
     });
@@ -233,7 +233,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
       devices: [hub({
         subscriptions: 3,
         watching: {
-          all: false, kind: 'some', of: 2, dids: [10], missing: [11], missing_names: ['Hall socket'],
+          all: false, kind: 'some', of: 2, parts: ['10-1'], missing: ['11-1'], missing_names: ['Hall socket'],
         },
       }), phone()],
     });
@@ -247,11 +247,12 @@ describe('FabricDetails, the controllers of a fabric', () => {
   });
 
   it('names the first three of many devices a controller does not follow and counts the rest', () => {
-    const names = [20, 21, 22, 23, 24].map((did) => `Relay ${did}`);
+    const keys = ['20-1', '21-1', '22-1', '23-1', '24-1'];
+    const names = keys.map((key) => `Relay ${key}`);
     show({
       devices: [hub({
         watching: {
-          all: false, kind: 'some', of: 7, dids: [10, 11], missing: [20, 21, 22, 23, 24], missing_names: names,
+          all: false, kind: 'some', of: 7, parts: ['10-1', '11-1'], missing: keys, missing_names: names,
         },
       })],
     });
@@ -260,7 +261,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
   });
 
   it('says it does not know what a controller follows when the bridge did not count it', () => {
-    show({ devices: [hub({ watching: { all: true, dids: [10, 11], missing: [] } })] });
+    show({ devices: [hub({ watching: { all: true, parts: ['10-1', '11-1'], missing: [] } })] });
     expect(valueIn(controllers()[0], 'matter.labels.fact-watching')).toBe('matter.labels.unknown');
   });
 
@@ -289,7 +290,7 @@ describe('FabricDetails, the commands of a fabric', () => {
       commands: {
         count: 2,
         last_at: NOW - 60000,
-        last_did: 11,
+        last_part: '11-1',
         recent: [command({ asked: [{ role: 'on_off', value: '0' }] }), command({ at: NOW - 64000 })],
       },
     });
@@ -302,7 +303,7 @@ describe('FabricDetails, the commands of a fabric', () => {
   it('says a command came from a controller that gave no name, where the bridge knows neither name nor address', () => {
     show({
       commands: {
-        count: 1, last_at: NOW - 60000, last_did: 11, recent: [command({ from: { name: null, address: null } })],
+        count: 1, last_at: NOW - 60000, last_part: '11-1', recent: [command({ from: { name: null, address: null } })],
       },
     });
 
@@ -314,7 +315,7 @@ describe('FabricDetails, the commands of a fabric', () => {
   it('says how many there were in all when it shows fewer', () => {
     show({
       commands: {
-        count: 9, last_at: NOW - 60000, last_did: 11, recent: [command()],
+        count: 9, last_at: NOW - 60000, last_part: '11-1', recent: [command()],
       },
     });
     expect(commandsSection().getByText('matter.labels.commands-total-more')).toBeInTheDocument();
@@ -323,7 +324,7 @@ describe('FabricDetails, the commands of a fabric', () => {
   it('keeps two commands of one second apart', () => {
     show({
       commands: {
-        count: 2, last_at: NOW, last_did: 11, recent: [command({ at: NOW }), command({ at: NOW })],
+        count: 2, last_at: NOW, last_part: '11-1', recent: [command({ at: NOW }), command({ at: NOW })],
       },
     });
     expect(commandsSection().getAllByText('matter.labels.command')).toHaveLength(2);
@@ -332,7 +333,7 @@ describe('FabricDetails, the commands of a fabric', () => {
   it('shows the last command of a bridge that keeps the count alone', () => {
     show({
       commands: {
-        count: 4, last_at: NOW - 60000, last_did: 11, last_name: 'Hall socket',
+        count: 4, last_at: NOW - 60000, last_part: '11-1', last_name: 'Hall socket',
       },
     });
 

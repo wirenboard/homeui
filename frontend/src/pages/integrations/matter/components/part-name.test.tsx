@@ -4,7 +4,7 @@ import { render } from '@/test/render';
 import { PartName } from './device-parts';
 
 const part = (over: Partial<MatterDevice> = {}) => ({
-  did: 10, name: 'Hall light', type: 'light', module: 'Hall light', zone: null, ...over,
+  key: '10-1', did: 10, pid: 1, name: 'Hall light', type: 'light', zone: null, ...over,
 } as MatterDevice);
 
 const namesIn = (container: HTMLElement) => Array.from(container.querySelectorAll('.matter-rowName'))

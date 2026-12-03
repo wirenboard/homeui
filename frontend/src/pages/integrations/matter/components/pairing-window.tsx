@@ -20,7 +20,8 @@ import { CopyField } from './copy-field';
  * a box inside a box, and it set a second and a third left edge beside the list's.
  */
 export const PairingWindow = ({
-  pairing, isEmpty, devicesCount, left, isChanging, isOpening, hasFailed, hasExpired, isOffline, onOpen, onClose,
+  pairing, isEmpty, devicesCount, configuredCount, left, isChanging, isOpening, hasFailed, hasExpired, isOffline,
+  onOpen, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
@@ -94,6 +95,12 @@ export const PairingWindow = ({
   if (isOpening) {
     note = t('matter.labels.window-opening');
   }
+  // Why the first fabric would get nothing: nothing is picked for the bridge, or what is
+  // picked the bridge does not give - a part held back or with a problem, said in the table.
+  let nothingToGive = null;
+  if (isEmpty && devicesCount === 0 && !hasExpired && !isOffline) {
+    nothingToGive = t(configuredCount === 0 ? 'matter.labels.window-no-devices' : 'matter.labels.window-none-passed');
+  }
 
   return (
     <div className="matter-window">
@@ -108,9 +115,7 @@ export const PairingWindow = ({
             {t(isEmpty ? 'matter.labels.fabrics-empty' : 'matter.labels.new-fabric')}
           </span>
           <span className="matter-newFabricNote">{note}</span>
-          {isEmpty && devicesCount === 0 && !hasExpired && !isOffline && (
-            <span className="matter-newFabricNote">{t('matter.labels.window-no-devices')}</span>
-          )}
+          {nothingToGive && <span className="matter-newFabricNote">{nothingToGive}</span>}
         </span>
         <Button
           variant="primary"

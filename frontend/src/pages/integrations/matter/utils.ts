@@ -14,19 +14,23 @@ export const said = (words: MatterWords, language: string) => (language === 'ru'
 export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok', no: 'error', unknown: 'off' };
 
 /**
- * The card of the configurator a device is a part of, as the bridge says it. A bridge
- * older than this page says nothing, and then every device is a card of its own.
+ * What a device of the configurator is called: the name a person gave it, or, for one
+ * with none, "Device 12" in the words of the page - the bridge says it in English.
  */
-export const cardOf = (device: MatterDevice): MatterCard | null => {
-  if (device.card !== undefined) {
-    return device.card;
-  }
-  return device.module
-    ? {
-      name: device.module, zone: device.zone, parts: 1, first: true, last: true,
-    }
-    : null;
-};
+export const cardName = (card: MatterCard, t: TFunction) => (
+  card.unnamed ? t('matter.labels.device-unnamed', { did: card.did }) : card.name
+);
+
+/**
+ * What a part is called. One with no name of its own is called by the bridge after its
+ * device ("Device 12", "Device 12 2"), and the name of a device with none is said here in
+ * the words of the page.
+ */
+export const partName = ({ name, unnamed, card }: MatterDevice, t: TFunction) => (
+  unnamed && card.unnamed && name.startsWith(card.name)
+    ? `${cardName(card, t)}${name.slice(card.name.length)}`
+    : name
+);
 
 /**
  * The manual pairing code, grouped the way the smart home apps print it. The service
@@ -41,20 +45,13 @@ export const groupManualCode = (code: string) => (
 );
 
 /**
- * The card of the configurator a device belongs to.
- *
- * The configurator groups the devices of the config by their module, and the id of a
- * card is that module with a prefix. The rule is the configurator's own, so it is
- * applied here, in the frontend, over the plain fact the bridge reports - and not in the
- * bridge, whose wire format would then hold a detail of somebody else's page. See
- * decision Р9 in the design doc of the bridge.
- *
- * Null for a device with no module: there is nothing to open, and the page falls back to
- * the configurator without a selection.
+ * The card of the configurator a part belongs to: its device, whose id there is the number
+ * of the device with a prefix. The rule is the configurator's own, so it is applied here,
+ * in the frontend, over the plain fact the bridge reports - and not in the bridge, whose
+ * wire format would then hold a detail of somebody else's page. See decisions Р9 and Р89
+ * in the design doc of the bridge.
  */
-export const configuratorSelection = ({ module }: MatterDevice): Selection => (
-  module ? { id: `module:${module}` } : null
-);
+export const configuratorSelection = ({ card }: MatterDevice): Selection => ({ id: `did:${card.did}` });
 
 const NO_LABEL: MatterLabel = { source: 'none', text: null };
 

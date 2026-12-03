@@ -1,7 +1,9 @@
 import { type TFunction } from 'i18next';
-import type { MatterDevice, MatterFabric } from '@/stores/matter';
+import type { MatterFabric } from '@/stores/matter';
+import { CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, NAMELESS_SOCKET } from './fixtures';
 import {
-  configuratorSelection, fabricDisplayLabel, groupManualCode, replacedLabelText, timeLeft, vendorHex,
+  cardName, configuratorSelection, fabricDisplayLabel, groupManualCode, partName, replacedLabelText, timeLeft,
+  vendorHex,
 } from './utils';
 
 describe('groupManualCode', () => {
@@ -18,32 +20,31 @@ describe('groupManualCode', () => {
 });
 
 describe('configuratorSelection', () => {
-  const device = (fields: Partial<MatterDevice>) => ({
-    did: 10,
-    name: 'Kitchen light',
-    type: 'switch',
-    module: 'wb-mr6c_21',
-    zone: null,
-    roles: ['on_off'],
-    exposed: true,
-    reason_code: null,
-    reason: null,
-    state: 'on' as const,
-    ...fields,
+  it('is the card of the device of the part, by the number of the device as the configurator keys it', () => {
+    expect(configuratorSelection(CLIMATE_TEMPERATURE)).toEqual({ id: 'did:12' });
   });
 
-  it('is the card the configurator groups this module under', () => {
-    expect(configuratorSelection(device({}))).toEqual({ id: 'module:wb-mr6c_21' });
+  it('is the same card for every part of one device', () => {
+    expect(configuratorSelection(CLIMATE_HUMIDITY)).toEqual({ id: 'did:12' });
+  });
+});
+
+describe('cardName and partName, a device with no name', () => {
+  const t = ((key: string, params?: { did: number }) => `${key}:${params?.did}`) as unknown as TFunction;
+
+  it('says a device with no name in the words of the page, by its number', () => {
+    expect(cardName(NAMELESS_SOCKET.card, t)).toBe('matter.labels.device-unnamed:15');
+    expect(cardName(CLIMATE_TEMPERATURE.card, t)).toBe('Климат в гостиной');
   });
 
-  it('is the module and nothing else', () => {
-    // The configurator groups the devices of the config by module alone: which controls
-    // a device reads does not change the card it belongs to.
-    expect(configuratorSelection(device({ module: 'Boiler' }))).toEqual({ id: 'module:Boiler' });
+  it('says a part with no name of its own after its device, the place of the part kept', () => {
+    expect(partName(NAMELESS_SOCKET, t)).toBe('matter.labels.device-unnamed:15');
+    expect(partName({ ...NAMELESS_SOCKET, name: 'Device 15 2' }, t)).toBe('matter.labels.device-unnamed:15 2');
   });
 
-  it('is nothing when the device has no module to open', () => {
-    expect(configuratorSelection(device({ module: null }))).toBe(null);
+  it('leaves the name the bridge said for a part of a named device and for a part with a name', () => {
+    expect(partName(CLIMATE_TEMPERATURE, t)).toBe('Климат в гостиной');
+    expect(partName({ ...NAMELESS_SOCKET, name: 'Socket', unnamed: false }, t)).toBe('Socket');
   });
 });
 

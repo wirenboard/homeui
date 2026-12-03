@@ -16,6 +16,7 @@ const windowOf = (props = {}) => (
     pairing={null}
     isEmpty={false}
     devicesCount={7}
+    configuredCount={7}
     left=""
     isChanging={false}
     hasFailed={false}
@@ -73,7 +74,7 @@ describe('PairingWindow', () => {
   });
 
   it('warns an empty bridge that has no device to give, and still lets it be added', () => {
-    render(windowOf({ isEmpty: true, devicesCount: 0 }));
+    render(windowOf({ isEmpty: true, devicesCount: 0, configuredCount: 0 }));
 
     expect(screen.getByText('matter.labels.window-no-devices')).toBeInTheDocument();
     expect(addButton()).toBeEnabled();

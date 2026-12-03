@@ -101,10 +101,7 @@ const MatterPage = observer(() => {
    * already selected there.
    */
   const openInConfigurator = (device: MatterDevice) => {
-    const selection = configuratorSelection(device);
-    if (selection) {
-      configuratorStore.select(selection);
-    }
+    configuratorStore.select(configuratorSelection(device));
     navigate('/configurator');
   };
 
@@ -183,6 +180,7 @@ const MatterPage = observer(() => {
               pairing={pairing}
               isEmpty={status.fabrics.length === 0}
               devicesCount={status.devices.exposed}
+              configuredCount={status.devices.configured}
               left={pairing ? timeLeft(pairing.closes_at, now + matterStore.clockOffset) : ''}
               isChanging={matterStore.isChangingWindow}
               isOpening={matterStore.isOpeningWindow}

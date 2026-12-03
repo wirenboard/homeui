@@ -127,9 +127,10 @@ export interface PairingWindowProps {
   pairing: MatterPairing | null;
   // No fabric is paired yet: the closed window is then an invitation and not a remark.
   isEmpty: boolean;
-  // How many devices the bridge gives away, for the invitation to say what the first
-  // fabric will get - and that it will get nothing while none is picked.
+  // How many parts the bridge gives away, for the invitation to say what the first
+  // fabric will get - and why it will get nothing: none is picked, or none picked is given.
   devicesCount: number;
+  configuredCount: number;
   // What is left of an open window, as the text to show.
   left: string;
   isChanging: boolean;

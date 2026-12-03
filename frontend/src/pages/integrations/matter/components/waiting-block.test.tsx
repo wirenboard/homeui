@@ -18,6 +18,7 @@ const waiting = (props = {}) => (
     pairing={OPEN}
     isEmpty={false}
     devicesCount={7}
+    configuredCount={7}
     left="14:55"
     isChanging={false}
     hasFailed={false}

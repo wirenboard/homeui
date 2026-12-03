@@ -7,10 +7,11 @@ const devices = (list: unknown[]) => ({
 });
 
 const SOCKET = {
+  key: '10-1',
   did: 10,
+  pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
-  module: 'wb-mr6c_21',
   zone: null,
   roles: ['on_off'],
   exposed: true,
@@ -20,6 +21,9 @@ const SOCKET = {
   channels: [],
   matter: null,
   followed_by: null,
+  card: {
+    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  },
 };
 
 /**

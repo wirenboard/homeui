@@ -1,0 +1,65 @@
+// @vitest-environment happy-dom
+import { fireEvent, render, screen } from '@/test/render';
+import { DEVICES, CLIMATE_HUMIDITY } from '../fixtures';
+import { DevicesCard } from './devices-card';
+
+const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
+
+const TOGGLE = { name: 'matter.buttons.device-details' };
+
+const show = (onOpen = vi.fn()) => render(
+  <DevicesCard devices={DEVICES} fabrics={[YANDEX] as any} onOpen={onOpen} />,
+);
+
+const rowOf = (text: string) => screen.getByText(text).closest('tr');
+
+/** The list of /status in the shape of the config format 0.5 (Р89): a row is a part, `card` its device. */
+describe('DevicesCard over the parts of the devices of the configurator', () => {
+  it('names a device of two parts once, and a part with no name of its own by its type alone', () => {
+    show();
+
+    expect(screen.getAllByRole('button', { name: 'Климат в гостиной' })).toHaveLength(1);
+    const [device, part] = Array.from(rowOf('Влажность у окна').querySelectorAll('td'));
+    expect(device.textContent).toBe('');
+    expect(part.textContent).toBe('Влажность у окнаconfigurator.types.sensor.humidity.name');
+    const [first, firstPart] = Array.from(rowOf('22.5 °C').querySelectorAll('td'));
+    expect(first.textContent).toBe('Климат в гостинойГостиная');
+    expect(firstPart.textContent).toBe('configurator.types.sensor.temperature.name');
+  });
+
+  it('opens the details of one part and not of the other part of the same device', () => {
+    show();
+    const toggles = () => screen.getAllByRole('button', TOGGLE);
+
+    fireEvent.click(toggles()[1]);
+
+    expect(toggles().map((toggle) => toggle.getAttribute('aria-expanded')))
+      .toEqual(['false', 'true', 'false', 'false']);
+    expect(screen.getAllByText('matter.labels.section-channels')).toHaveLength(1);
+  });
+
+  it('hands the part to the page from the name of its device', () => {
+    const onOpen = vi.fn();
+    show(onOpen);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Климат в гостиной' }));
+
+    expect(onOpen).toHaveBeenCalledWith(DEVICES.list[0]);
+    expect(onOpen).not.toHaveBeenCalledWith(CLIMATE_HUMIDITY);
+  });
+
+  it('says a part held back from this version with its reason, drawn quiet', () => {
+    show();
+
+    const line = rowOf('Датчик дыма на кухне').querySelector('.matter-line');
+    expect(line.textContent).toContain('matter.labels.reason-type_held');
+    expect(line.classList.contains('matter-lineQuiet')).toBe(true);
+  });
+
+  it('calls a device with no name in the words of the page, not in the English of the bridge', () => {
+    show();
+
+    expect(screen.getByRole('button', { name: 'matter.labels.device-unnamed' })).toBeInTheDocument();
+    expect(screen.queryByText('Device 15')).not.toBeInTheDocument();
+  });
+});

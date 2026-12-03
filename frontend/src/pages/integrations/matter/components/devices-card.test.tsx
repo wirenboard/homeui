@@ -3,10 +3,11 @@ import { fireEvent, render, screen } from '@/test/render';
 import { DevicesCard } from './devices-card';
 
 const SOCKET = {
+  key: '10-1',
   did: 10,
+  pid: 1,
   name: 'Kitchen socket',
   type: 'outlet',
-  module: 'wb-mr6c_21',
   zone: { id: 'z1', name: 'Kitchen' },
   roles: ['on_off'],
   exposed: true,
@@ -18,13 +19,17 @@ const SOCKET = {
   }],
   matter: { type: 'Outlet', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
+  card: {
+    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  },
 };
 
 const NOT_GIVEN = {
+  key: '11-1',
   did: 11,
+  pid: 1,
   name: 'Blinds',
   type: 'cover',
-  module: 'Blinds',
   zone: null,
   roles: ['position'],
   exposed: false,
@@ -34,6 +39,9 @@ const NOT_GIVEN = {
   channels: [],
   matter: null,
   followed_by: null,
+  card: {
+    did: 11, name: 'Blinds', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  },
 };
 
 const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
@@ -80,14 +88,14 @@ describe('DevicesCard on a wide screen', () => {
   });
 
   it('names a device once, beside the first of its parts, and draws no line until the last', () => {
-    const part = (did: number, name: string, first: boolean, last: boolean) => ({
-      ...SOCKET, did, name, module: 'Board', card: {
-        name: 'Board', zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
+    const part = (pid: number, name: string, first: boolean, last: boolean) => ({
+      ...SOCKET, key: `1-${pid}`, did: 1, pid, name, card: {
+        did: 1, name: 'Board', unnamed: false, zone: { id: 'z1', name: 'Switchboard' }, parts: 3, first, last,
       },
     });
     const alone = {
-      ...SOCKET, did: 20, name: 'Probe', module: 'Sensor', card: {
-        name: 'Sensor', zone: null, parts: 1, first: true, last: true,
+      ...SOCKET, key: '20-1', did: 20, name: 'Probe', card: {
+        did: 20, name: 'Sensor', unnamed: false, zone: null, parts: 1, first: true, last: true,
       },
     };
     show([
@@ -102,14 +110,6 @@ describe('DevicesCard on a wide screen', () => {
     const names = ['Socket A1', 'Socket A2', 'Socket A3', 'Probe'];
     expect(names.map((name) => rowOf(name).classList.contains('matter-rowInCard')))
       .toEqual([true, true, false, false]);
-  });
-
-  it('leaves a part with no card without a device, and says its zone under its own name', () => {
-    show([{ ...SOCKET, module: null, card: null }]);
-
-    const [device, part] = Array.from(screen.getByText('Kitchen socket').closest('tr').querySelectorAll('td'));
-    expect(device.textContent).toBe('');
-    expect(part.textContent).toBe('Kitchen socketconfigurator.types.outlet.name · Kitchen');
   });
 
   it('has a column for the apps only when there is an app: without one it is a column of blanks', () => {

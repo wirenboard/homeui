@@ -24,9 +24,9 @@ const FREE_TEXT: [string, string, string][] = [
   ['buttons', 'device-details', 'name'],
 ];
 
-// What the page interpolates escaped: counts, the number of a fabric, a revision, and
-// what is left of the countdown as m:ss.
-const NUMBERS = ['count', 'of', 'index', 'revision', 'shown', 'left'];
+// What the page interpolates escaped: counts, the number of a fabric, of a device with no
+// name, a revision, and what is left of the countdown as m:ss.
+const NUMBERS = ['count', 'of', 'index', 'did', 'revision', 'shown', 'left'];
 
 // Every text the page can put over itself: see `errors` in matter.tsx.
 const PAGE_PROBLEMS = [

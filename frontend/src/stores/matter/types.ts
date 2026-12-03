@@ -6,25 +6,25 @@ export interface MatterPairedVia {
 }
 
 export type MatterWatchingKind = 'all' | 'some' | 'none';
+// The one name of a part of a device: "<did>-<pid>", e.g. "12-1" (Р89).
+export type MatterPartKey = string;
 
-/** Which devices of the bridge the subscriptions of a fabric name, by did. */
+/** Which parts of the bridge the subscriptions of a fabric name, by the key of a part. */
 export interface MatterWatching {
   all: boolean;
-  // How many of the devices given to Matter are followed, and out of how many.
+  // How many of the parts given to Matter are followed, and out of how many.
   kind?: MatterWatchingKind;
   of?: number;
-  dids: number[];
-  missing: number[];
-  // What a person calls the devices in `missing`.
-  missing_names?: string[];
+  parts: MatterPartKey[];
+  missing: MatterPartKey[];
+  missing_names?: string[]; // what a person calls them; "#<did>-<pid>" for one the bridge does not know
 }
 
-/** One command of a fabric: what it asked of which device, and which controller sent it. */
+/** One command of a fabric: what it asked of which part, and which controller sent it. */
 export interface MatterCommand {
   at: number;
-  did: number;
-  // The name of that device.
-  name?: string;
+  part: MatterPartKey;
+  name?: string; // the name of that part
   // What was written to the controls of the device for it.
   asked: { role: string; value: string }[];
   // A plain switching in one word; null for anything else.
@@ -37,7 +37,7 @@ export interface MatterCommand {
 export interface MatterCommands {
   count: number;
   last_at: number;
-  last_did: number;
+  last_part: MatterPartKey;
   last_name?: string;
   // The last few, newest first. Absent from a bridge that keeps the count alone.
   recent?: MatterCommand[];
@@ -281,9 +281,11 @@ export interface MatterZone {
   name: string;
 }
 
-// The card of the configurator a device is a part of; worked out by the bridge, which orders the parts.
+// The device of the configurator a part belongs to; worked out by the bridge, which orders the parts.
 export interface MatterCard {
-  name: string;
+  did: number;
+  name: string; // "Device <did>" for a device with no name: `unnamed`, said in the words of the page
+  unnamed: boolean;
   zone: MatterZone | null; // one for the whole card, as the configurator keeps it
   parts: number;
   // Whether this is the first part of its card and the last: named at the first, a line after the last.
@@ -291,21 +293,20 @@ export interface MatterCard {
   last: boolean;
 }
 
+// A row of the list: a part of a device of the configurator, one Matter device (Р89).
 export interface MatterDevice {
-  did: number;
+  key: MatterPartKey;
+  did: number; // its device
+  pid: number; // its number in that device
   name: string;
-  unnamed?: boolean; // the part has no name of its own: `name` is the name of its device
+  // No name of its own: the bridge calls the first part as its device, the others "<device name> N".
+  unnamed?: boolean;
   // Type of the configurator, e.g. switch or sensor.temperature. Translated through the
   // keys of the configurator, so the names of the types live in one place.
   type: string;
-  // The card of the configurator this device was made from: a WB device id, or the name
-  // of a device composed by hand. Null in a config written by hand.
-  module: string | null;
-  // What the operator put the device into: its zone in the config. Matter is told it as a room.
+  // The zone of its device in the config. Matter is told it as a room.
   zone: MatterZone | null;
-  // Null for a device with no card, a config written by hand. Undefined from a service
-  // older than this page.
-  card?: MatterCard | null;
+  card: MatterCard;
   roles: string[];
   // Whether the device became a Matter endpoint, and why not: the code is what this page
   // puts into words, the sentence is the detail of the service, in English like its
@@ -323,7 +324,7 @@ export interface MatterDevice {
 }
 
 export interface MatterDevices {
-  // Devices the config gives to Matter, and how many of them reached an endpoint.
+  // Parts the config gives to Matter, how many reached an endpoint, how many devices or parts it skipped.
   configured: number;
   exposed: number;
   skipped: number;

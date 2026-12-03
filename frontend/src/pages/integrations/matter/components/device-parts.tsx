@@ -4,7 +4,7 @@ import type {
   CardNameProps, ChannelProps, DeviceAppsProps, DeviceProps,
 } from '../types';
 import {
-  appLabel, cardOf, deviceReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, cardName, deviceReason, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { NamedLine, StatusLine } from './status-line';
 
@@ -18,19 +18,20 @@ const TRANSLATED_READINGS = new Set(['on', 'off']);
  */
 export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
   const { t } = useTranslation();
-  const card = cardOf(device);
-  if (!card?.first) {
+  const { card } = device;
+  if (!card.first) {
     return null;
   }
+  const name = cardName(card, t);
   return (
     <>
       <button
         type="button"
         className={isLine ? 'matter-rowCard matter-deviceLink' : 'matter-cardName matter-deviceLink'}
-        title={t('matter.labels.open-device', { name: card.name })}
+        title={t('matter.labels.open-device', { name })}
         onClick={onOpen}
       >
-        {isLine && card.zone ? `${card.name} · ${card.zone.name}` : card.name}
+        {isLine && card.zone ? `${name} · ${card.zone.name}` : name}
       </button>
       {!isLine && card.zone && <span className="matter-rowLine">{card.zone.name}</span>}
     </>
@@ -40,17 +41,16 @@ export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
 /**
  * A part of a device: what an app is given as one device. Its name is the one the app
  * shows, and under it what it is. The type is named by the configurator, so the names of
- * the types live in one place. A part with no card says its zone itself, and a part with
- * no name of its own says none: it is called as its device, which stands beside it.
+ * the types live in one place. A part with no name of its own says none: it is called as
+ * its device, which stands beside it.
  */
 export const PartName = ({ device }: DeviceProps) => {
   const { t } = useTranslation();
   const type = t(`configurator.types.${device.type}.name`, { defaultValue: device.type });
-  const ownZone = cardOf(device) ? null : device.zone?.name;
   return (
     <>
       {!device.unnamed && <span className="matter-rowName">{device.name}</span>}
-      <span className="matter-rowLine">{ownZone ? `${type} · ${ownZone}` : type}</span>
+      <span className="matter-rowLine">{type}</span>
     </>
   );
 };

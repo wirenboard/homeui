@@ -3,10 +3,11 @@ import { render, screen, within } from '@/test/render';
 import { DeviceDetails } from './device-details';
 
 const LAMP = {
+  key: '12-1',
   did: 12,
+  pid: 1,
   name: 'Kitchen lamp',
   type: 'light',
-  module: 'wb-led_150',
   zone: { id: 'z1', name: 'Kitchen' },
   roles: ['on_off', 'brightness', 'color_temperature'],
   exposed: true,
@@ -26,6 +27,9 @@ const LAMP = {
   ],
   matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
   followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
+  card: {
+    did: 12, name: 'wb-led_150', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  },
 };
 
 const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };

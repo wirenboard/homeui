@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import type { DetailsFactsProps, DeviceDetailsProps } from '../types';
 import {
-  appLabel, deviceReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, deviceReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { Details, Facts, Section } from './details';
 import { ChannelReading } from './device-parts';
@@ -39,7 +39,7 @@ export const DeviceDetails = ({ device, fabrics, onOpen }: DeviceDetailsProps) =
 
   return (
     <Details
-      title={device.name}
+      title={partName(device, t)}
       footer={(
         <Button size="small" variant="secondary" label={t('matter.buttons.open-configurator')} onClick={onOpen} />
       )}

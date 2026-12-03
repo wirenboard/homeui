@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
-import type { MatterCommand } from '@/stores/matter';
+import type { MatterCommand, MatterPartKey } from '@/stores/matter';
 import { useTimes } from '../hooks';
 import type { DetailsFactsProps, FabricDetailsProps } from '../types';
 import { fabricDisplayLabel, replacedLabelText, said, vendorHex } from '../utils';
@@ -22,7 +22,7 @@ export const FabricDetails = ({
   const { t, i18n } = useTranslation();
   const { ago, day, second } = useTimes(now);
   const label = (name: string) => t(`matter.labels.fact-${name}`);
-  const deviceName = (name: string | undefined, did: number) => name ?? `#${did}`;
+  const deviceName = (name: string | undefined, part: MatterPartKey) => name ?? `#${part}`;
 
   const controllers = fabric.devices ?? [];
   const { link, commands } = fabric;
@@ -58,13 +58,13 @@ export const FabricDetails = ({
   const commandRows = (): DetailsFactsProps['rows'] => {
     if (!commands.recent) {
       // A bridge that keeps the count alone.
-      return [[second(commands.last_at), deviceName(commands.last_name, commands.last_did)]];
+      return [[second(commands.last_at), deviceName(commands.last_name, commands.last_part)]];
     }
     return commands.recent.map((command) => [
       second(command.at),
       <span className="matter-detailsCommand" key={command.at}>
         <span>
-          {t('matter.labels.command', { device: deviceName(command.name, command.did), asked: asked(command) })}
+          {t('matter.labels.command', { device: deviceName(command.name, command.part), asked: asked(command) })}
         </span>
         <span className="matter-detailsNote">
           {command.from.name ?? command.from.address

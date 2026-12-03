@@ -8,7 +8,7 @@ import { Table, TableCell, TableRow } from '@/components/table';
 import type { MatterDevice } from '@/stores/matter';
 import { useOpened } from '../hooks';
 import type { DevicesCardProps } from '../types';
-import { cardOf } from '../utils';
+import { partName } from '../utils';
 import { DetailsToggle } from './details';
 import { DeviceDetails } from './device-details';
 import {
@@ -32,22 +32,21 @@ export const DevicesCard = ({
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  const [isOpened, toggle] = useOpened();
+  const [isOpened, toggle] = useOpened<string>();
   const hasApps = fabrics.length > 0;
 
   const toggleOf = (device: MatterDevice) => (
     <DetailsToggle
-      isOpened={isOpened(device.did)}
-      label={t('matter.buttons.device-details', { name: device.name })}
-      onToggle={() => toggle(device.did)}
+      isOpened={isOpened(device.key)}
+      label={t('matter.buttons.device-details', { name: partName(device, t) })}
+      onToggle={() => toggle(device.key)}
     />
   );
 
   // No line between the parts of one device: they read as one.
-  const rowClass = (device: MatterDevice) => {
-    const card = cardOf(device);
-    return classNames({ 'matter-rowOff': !device.exposed, 'matter-rowInCard': card && !card.last });
-  };
+  const rowClass = (device: MatterDevice) => (
+    classNames({ 'matter-rowOff': !device.exposed, 'matter-rowInCard': !device.card.last })
+  );
 
   const detailsOf = (device: MatterDevice) => (
     <DeviceDetails device={device} fabrics={fabrics} onOpen={() => onOpen(device)} />
@@ -56,7 +55,7 @@ export const DevicesCard = ({
   const deviceRows = (
     <ul className="matter-rows">
       {devices.list.map((device) => (
-        <li className={classNames('matter-row', 'matter-rowWithDetails', rowClass(device))} key={device.did}>
+        <li className={classNames('matter-row', 'matter-rowWithDetails', rowClass(device))} key={device.key}>
           <div className="matter-rowMain">
             <CardName device={device} isLine onOpen={() => onOpen(device)} />
             <PartName device={device} />
@@ -64,7 +63,7 @@ export const DevicesCard = ({
             <div className="matter-rowBlock"><DeviceApps device={device} fabrics={fabrics} /></div>
           </div>
           <div className="matter-rowAction">{toggleOf(device)}</div>
-          {isOpened(device.did) && detailsOf(device)}
+          {isOpened(device.key) && detailsOf(device)}
         </li>
       ))}
     </ul>
@@ -91,7 +90,7 @@ export const DevicesCard = ({
           </TableRow>
 
           {devices.list.flatMap((device) => [
-            <TableRow key={device.did} className={rowClass(device)}>
+            <TableRow key={device.key} className={rowClass(device)}>
               <TableCell className="matter-cardCell" verticalAlign="top">
                 <CardName device={device} onOpen={() => onOpen(device)} />
               </TableCell>
@@ -106,8 +105,8 @@ export const DevicesCard = ({
               )}
               <TableCell verticalAlign="top">{toggleOf(device)}</TableCell>
             </TableRow>,
-            isOpened(device.did) && (
-              <TableRow key={`${device.did}-details`} className="matter-detailsRow">
+            isOpened(device.key) && (
+              <TableRow key={`${device.key}-details`} className="matter-detailsRow">
                 <TableCell colSpan={hasApps ? 5 : 4}>{detailsOf(device)}</TableCell>
               </TableRow>
             ),

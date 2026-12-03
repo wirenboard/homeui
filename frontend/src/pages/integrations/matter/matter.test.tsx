@@ -40,12 +40,13 @@ vi.mock('@/components/tooltip', () => ({
   Tooltip: ({ children, text }: any) => <div data-tooltip={text}>{children}</div>,
 }));
 
-/** A device of a WB module: one source, and the module is that source. */
+/** A device of a WB module, named in the configurator after the module, of one part. */
 const WB_DEVICE = {
+  key: '10-1',
   did: 10,
+  pid: 1,
   name: 'Kitchen light',
   type: 'switch',
-  module: 'wb-mr6c_21',
   zone: { id: 'z1', name: 'Kitchen' },
   roles: ['on_off'],
   exposed: true,
@@ -57,14 +58,18 @@ const WB_DEVICE = {
   }],
   matter: { type: 'Switch', power: 'wired', endpoint: 3 },
   followed_by: { answer: 'yes', of: 0, answers: [] },
+  card: {
+    did: 10, name: 'wb-mr6c_21', unnamed: false, zone: { id: 'z1', name: 'Kitchen' }, parts: 1, first: true, last: true,
+  },
 };
 
-/** A device composed by hand: its services read controls of other devices. */
+/** A device composed by hand: its properties read controls of other devices. */
 const OWN_DEVICE = {
+  key: '11-1',
   did: 11,
+  pid: 1,
   name: 'Boiler',
   type: 'sensor.temperature',
-  module: 'Boiler',
   zone: null,
   roles: ['temperature'],
   exposed: false,
@@ -74,6 +79,9 @@ const OWN_DEVICE = {
   channels: [],
   matter: null,
   followed_by: null,
+  card: {
+    did: 11, name: 'Boiler', unnamed: false, zone: null, parts: 1, first: true, last: true,
+  },
 };
 
 const NOT_PAIRED = {
@@ -302,25 +310,7 @@ describe('MatterPage', () => {
     // The device, by the name its card has in the configurator.
     fireEvent.click(await screen.findByRole('button', { name: 'wb-mr6c_21' }));
 
-    expect(configuratorStore.selection).toEqual({ id: 'module:wb-mr6c_21' });
-    expect(navigateMock).toHaveBeenCalledWith('/configurator');
-  });
-
-  it('goes to the configurator without a selection when there is no module', async () => {
-    vi.mocked(getMatterStatus).mockResolvedValue({
-      ...NOT_PAIRED,
-      devices: { ...NOT_PAIRED.devices, list: [{ ...WB_DEVICE, module: null }] },
-    } as any);
-    render(<MatterPage />);
-
-    // No card to name beside it: the way to the configurator is in its details.
-    await screen.findByText('Kitchen light');
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.device-details' }));
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.open-configurator' }));
-
-    // Nothing to open: the page lets the configurator choose, instead of selecting a
-    // card that does not exist.
-    expect(configuratorStore.selection).toEqual(null);
+    expect(configuratorStore.selection).toEqual({ id: 'did:10' });
     expect(navigateMock).toHaveBeenCalledWith('/configurator');
   });
 
