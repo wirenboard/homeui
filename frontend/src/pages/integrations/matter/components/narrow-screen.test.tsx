@@ -62,7 +62,7 @@ const ONLINE_FABRIC = {
   },
 };
 
-const devicesOf = (list: unknown[]) => ({
+const partsOf = (list: unknown[]) => ({
   configured: list.length, exposed: list.length, skipped: 0, config_error: null, list,
 } as any);
 
@@ -76,7 +76,7 @@ describe('the Matter page on a phone', () => {
   });
 
   it('lists devices as stacked blocks, the same three a wide screen has in columns', () => {
-    render(<DevicesCard parts={devicesOf([LAMP, PROBE])} onOpenInConfigurator={vi.fn()} />);
+    render(<DevicesCard parts={partsOf([LAMP, PROBE])} onOpenInConfigurator={vi.fn()} />);
 
     expect(document.querySelector('table')).toBeNull();
     expect(screen.getByText('Kitchen light')).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe('the Matter page on a phone', () => {
 
   it('opens the details of the device the operator tapped, and its card in the configurator from there', () => {
     const onOpenInConfigurator = vi.fn();
-    render(<DevicesCard parts={devicesOf([LAMP, PROBE])} onOpenInConfigurator={onOpenInConfigurator} />);
+    render(<DevicesCard parts={partsOf([LAMP, PROBE])} onOpenInConfigurator={onOpenInConfigurator} />);
 
     fireEvent.click(screen.getAllByRole('button', { name: 'matter.buttons.part-details' })[1]);
     expect(screen.getByText('matter.labels.section-channels')).toBeInTheDocument();

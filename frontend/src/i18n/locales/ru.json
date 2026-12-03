@@ -1779,7 +1779,7 @@
          "section-apps": "В приложениях",
          "section-channels": "Каналы",
          "section-given": "Что получает приложение",
-         "fact-tag": "Номер",
+         "fact-short-id": "Номер",
          "fact-reason": "Причина",
          "fact-matter-type": "Тип в Matter",
          "fact-matter-name": "Имя",

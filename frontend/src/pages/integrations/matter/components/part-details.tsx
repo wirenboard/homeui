@@ -52,7 +52,7 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
     >
       {/* The short id first and for every part: by it the journal of the bridge speaks of the part. */}
       <div className="matter-detailsSection">
-        <Facts rows={[[label('tag'), part.short_id]]} />
+        <Facts rows={[[label('short-id'), part.short_id]]} />
       </div>
 
       {!part.exposed && (

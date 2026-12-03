@@ -1748,7 +1748,7 @@
          "section-apps": "In the apps",
          "section-channels": "Channels",
          "section-given": "What an app is given",
-         "fact-tag": "Number",
+         "fact-short-id": "Number",
          "fact-reason": "Reason",
          "fact-matter-type": "Type in Matter",
          "fact-matter-name": "Name",

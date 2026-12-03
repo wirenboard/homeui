@@ -112,12 +112,12 @@ describe('PartDetails', () => {
   });
 
   it('says the number of the part above the sections, given or not, and so in the text it copies', () => {
-    const numberOf = () => screen.getByText('matter.labels.fact-tag').closest('.matter-fact').querySelector('dd')
+    const numberOf = () => screen.getByText('matter.labels.fact-short-id').closest('.matter-fact').querySelector('dd')
       .textContent;
     const { container, unmount } = show();
     expect(numberOf()).toBe(shortIdOf(12, 1));
     expect(detailsText('Kitchen lamp', container.querySelector('.matter-detailsBody')).split('\n').slice(0, 3))
-      .toEqual(['Kitchen lamp', `matter.labels.fact-tag: ${shortIdOf(12, 1)}`, '']);
+      .toEqual(['Kitchen lamp', `matter.labels.fact-short-id: ${shortIdOf(12, 1)}`, '']);
     unmount();
 
     show({

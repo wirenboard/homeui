@@ -5,7 +5,7 @@ import {
 } from '../fixtures';
 import { DevicesCard } from './devices-card';
 
-const devices = (list: unknown[]) => ({
+const partsOf = (list: unknown[]) => ({
   configured: list.length, exposed: list.length, skipped: 0, config_error: 'no device config at /x', list,
 });
 
@@ -35,7 +35,7 @@ const SOCKET = {
  */
 describe('DevicesCard, while the config is not read', () => {
   it('says the list is not read, not that the configurator is empty', () => {
-    render(<DevicesCard parts={devices([]) as any} isUnread onOpenInConfigurator={() => {}} />);
+    render(<DevicesCard parts={partsOf([]) as any} isUnread onOpenInConfigurator={() => {}} />);
 
     expect(screen.getByText('matter.labels.devices-unread')).toBeInTheDocument();
     expect(screen.queryByText('matter.labels.devices-empty')).toBeNull();
@@ -45,7 +45,7 @@ describe('DevicesCard, while the config is not read', () => {
 
   it('says the picked devices could not be read when the bridge skipped every one of them', () => {
     render(
-      <DevicesCard parts={{ ...devices([]), skipped: 2, config_error: null } as any} onOpenInConfigurator={() => {}} />,
+      <DevicesCard parts={{ ...partsOf([]), skipped: 2, config_error: null } as any} onOpenInConfigurator={() => {}} />,
     );
 
     expect(screen.getByText('matter.labels.devices-none-read')).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('DevicesCard, while the config is not read', () => {
   });
 
   it('draws the devices it still has as ever: a broken file leaves the last good ones', () => {
-    render(<DevicesCard parts={devices([SOCKET]) as any} isUnread onOpenInConfigurator={() => {}} />);
+    render(<DevicesCard parts={partsOf([SOCKET]) as any} isUnread onOpenInConfigurator={() => {}} />);
 
     expect(screen.getByText('Kitchen socket')).toBeInTheDocument();
     expect(screen.queryByText('matter.labels.devices-unread')).toBeNull();
