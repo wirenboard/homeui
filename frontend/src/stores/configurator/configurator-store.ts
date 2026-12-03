@@ -1,10 +1,10 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { fetchAdapters, fetchStatus } from './backend';
+import { fetchRegistry, fetchStatus, statusAdapters } from './backend';
 import { findType, hasUnit } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
 } from './errors';
-import { clone, deviceName, fromConfig, MAX_PARTS, MAX_PARTS_TOTAL, SCHEMA_VERSION, stable, toConfig } from './model';
+import { clone, deviceName, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -26,7 +26,6 @@ import type {
 import { findZone, newZoneId, zoneNameError } from './zones';
 
 const CONFIG_URL = '/converter-ext/config';
-const CHECK_URL = '/converter-ext/config/check';
 
 export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError };
 
@@ -39,6 +38,8 @@ export default class ConfiguratorStore {
   isOverview = true;
   backendState: BackendState = 'checking';
   adapters: Adapter[] = [];
+  // Реестр прочитан из /adapters: без него default неизвестны и adapter_settings явно не пишутся.
+  hasRegistry = false;
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
   isSaving = false;
@@ -91,18 +92,8 @@ export default class ConfiguratorStore {
     return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
   }
 
-  get partCount(): number {
-    return this.devices.reduce((sum, device) => sum + device.rows.length, 0);
-  }
-
-  // Частей во всём конфиге больше, чем примет конвертер.
-  get isOverTotalPartLimit(): boolean {
-    return this.partCount > MAX_PARTS_TOTAL;
-  }
-
-  // id карточек, у которых частей больше, чем примет конвертер.
-  get overPartLimit(): Set<string> {
-    return new Set(this.devices.filter((device) => device.rows.length > MAX_PARTS).map(({ id }) => id));
+  get partLimits() {
+    return partLimits(this.devices, this.raw);
   }
 
   // id карточек без названия, ещё не сохранённых на контроллере.
@@ -113,7 +104,8 @@ export default class ConfiguratorStore {
   }
 
   build(live: LiveControls): BuiltConfig {
-    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig, this.adapters);
+    const adapters = this.hasRegistry ? this.adapters : [];
+    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig, adapters);
   }
 
   toJson(config: Config) {
@@ -125,14 +117,15 @@ export default class ConfiguratorStore {
     this.isConfigLoadFailed = false;
     try {
       const status = await fetchStatus();
-      const adapters = await fetchAdapters(status);
+      const registry = await fetchRegistry(status);
       const isIncompatible = !!status?.schema_version && status.schema_version !== SCHEMA_VERSION;
       runInAction(() => {
         this.backendState = status ? 'available' : 'unavailable';
         if (isIncompatible) {
           this.backendState = 'incompatible';
         }
-        this.adapters = adapters;
+        this.adapters = registry ?? statusAdapters(status);
+        this.hasRegistry = !!registry;
       });
       if (isIncompatible) {
         throw new ConverterVersionError(status.schema_version);
@@ -177,18 +170,17 @@ export default class ConfiguratorStore {
     if (this.nameless.size) {
       throw new Error('A device has no name');
     }
-    if (this.isOverTotalPartLimit || this.overPartLimit.size) {
+    if (this.partLimits.isOverTotal || this.partLimits.overDevices.size) {
       throw new Error('Too many devices or parts');
     }
     this.isSaving = true;
     try {
       const status = await fetchStatus();
-      if (status) {
-        const adapters = await fetchAdapters(status);
-        runInAction(() => {
-          this.adapters = adapters;
-        });
-      }
+      const registry = status && await fetchRegistry(status);
+      runInAction(() => {
+        this.adapters = registry || this.adapters;
+        this.hasRegistry ||= !!registry;
+      });
       const built = this.build(live);
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
@@ -224,21 +216,6 @@ export default class ConfiguratorStore {
       runInAction(() => {
         this.isSaving = false;
       });
-    }
-  }
-
-  // Проверяет конфиг на конвертере без записи; при отказе бросает ошибку с причиной.
-  async checkConfig(text: string) {
-    const response = await fetch(CHECK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: text,
-    });
-    if (!response.ok) {
-      const answer = await response.json().catch(() => null);
-      throw answer?.code === 'version'
-        ? new ConfigVersionError(answer.version, answer.expected)
-        : new Error(answer?.error ?? String(response.status));
     }
   }
 

@@ -88,7 +88,7 @@ export const DevicePanel = observer(({
   };
 
   const isPartsFull = item.rows.length >= MAX_PARTS;
-  const isConfigFull = configuratorStore.partCount >= MAX_PARTS_TOTAL;
+  const isConfigFull = configuratorStore.partLimits.count >= MAX_PARTS_TOTAL;
 
   return (
     <div className="configurator-panel">
@@ -135,7 +135,7 @@ export const DevicePanel = observer(({
             />
           </div>
         </div>
-        {configuratorStore.overPartLimit.has(item.id) && (
+        {configuratorStore.partLimits.overDevices.has(item.id) && (
           <Alert variant="danger" size="small" className="configurator-alertInline">
             {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
           </Alert>

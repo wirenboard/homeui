@@ -12,6 +12,7 @@ export {
   CHANNEL_CLASSES, classify, DEVICE_TYPES, findType, hasUnit, isAmbiguousClass, primaryRole, ROLES,
   TYPE_CATEGORIES
 } from './catalog';
+export { checkConfig } from './backend';
 export { MAX_PARTS, MAX_PARTS_TOTAL } from './model';
 export { inheritedName, isUnnamed, rowKey, rowName, rowServices, splitKey, topicOf } from './model';
 export { sortZones, zoneNameError } from './zones';

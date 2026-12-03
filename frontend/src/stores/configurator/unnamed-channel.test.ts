@@ -26,6 +26,11 @@ describe('unnamed channel', () => {
     expect(names(lamp([row(1, 'Торшер'), row(2)]))).toEqual(['Торшер', undefined]);
   });
 
+  it('names the first written part after the device when the first row is a draft', () => {
+    const draft: DeviceRow = { pid: 1, type: 'light', name: '', bind: {} };
+    expect(names(lamp([draft, row(2), row(3)]))).toEqual(['Лампа', undefined]);
+  });
+
   it('writes the name of the first part right after its type and reads it back as inherited', () => {
     const store = new ConfiguratorStore();
     const text = store.toJson(toConfig({ devices: [lamp([row(1), row(2)])], raw: [] }, live, {}).config);

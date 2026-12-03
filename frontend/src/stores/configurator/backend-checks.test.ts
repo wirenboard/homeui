@@ -1,3 +1,4 @@
+import { checkConfig } from './backend';
 import ConfiguratorStore, { ConfigInvalidError, ConfigVersionError, ConverterVersionError } from './configurator-store';
 
 const answer = (status: number, body: unknown) => ({ ok: status === 200, status, json: async () => body });
@@ -23,13 +24,13 @@ describe('ConfiguratorStore.load of a config the backend rejects', () => {
   });
 });
 
-describe('ConfiguratorStore.checkConfig', () => {
+describe('checkConfig', () => {
   it('posts the file text to the converter check and throws its reason when the file is rejected', async () => {
     const reason = 'devices/0/parts: is a required property';
     const fetchMock = vi.fn(async () => answer(400, { ok: false, error: reason }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(new ConfiguratorStore().checkConfig('{"devices": []}')).rejects.toThrow(reason);
+    await expect(checkConfig('{"devices": []}')).rejects.toThrow(reason);
     expect(fetchMock).toHaveBeenCalledWith('/converter-ext/config/check', expect.objectContaining({
       method: 'POST',
       body: '{"devices": []}',
@@ -39,7 +40,7 @@ describe('ConfiguratorStore.checkConfig', () => {
   it('passes when the converter accepts the file', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => answer(200, { ok: true })));
 
-    await expect(new ConfiguratorStore().checkConfig('{}')).resolves.toBeUndefined();
+    await expect(checkConfig('{}')).resolves.toBeUndefined();
   });
 });
 
@@ -77,7 +78,7 @@ describe('ConfiguratorStore and the config version', () => {
     const rejected = { ok: false, code: 'version', version: '0.1', expected: '0.2' };
     vi.stubGlobal('fetch', vi.fn(async () => answer(400, rejected)));
 
-    await expect(new ConfiguratorStore().checkConfig('{}')).rejects.toEqual(new ConfigVersionError('0.1', '0.2'));
+    await expect(checkConfig('{}')).rejects.toEqual(new ConfigVersionError('0.1', '0.2'));
   });
 });
 

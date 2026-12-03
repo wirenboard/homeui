@@ -60,6 +60,21 @@ export const rowServices = (row: DeviceRow) => {
 
 export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
 
+// Части, которые попадут в конфиг: строки без черновиков и части нераспознанных записей.
+export const partLimits = (devices: Device[], raw: unknown[]) => {
+  const written = (device: Device) => device.rows.filter((row) => !rowServices(row).missing.length).length;
+  const rawCount = raw.reduce<number>((sum, entry) => {
+    const parts = (entry as ConfigDevice)?.parts;
+    return sum + (Array.isArray(parts) ? parts.length : 0);
+  }, 0);
+  const count = devices.reduce((sum, device) => sum + written(device), rawCount);
+  return {
+    count,
+    isOverTotal: count > MAX_PARTS_TOTAL,
+    overDevices: new Set(devices.filter((device) => written(device) > MAX_PARTS).map(({ id }) => id)),
+  };
+};
+
 export const origKey = (did: string, pid: number) => `${did}/${pid}`;
 
 const rowKeys = new WeakMap<DeviceRow, number>();
@@ -202,9 +217,8 @@ const buildProperty = (
   return service;
 };
 
-// Модель -> конфиг. Части без канала для обязательной роли не пишутся, а попадают в drafts.
+// Модель -> конфиг: части без канала для обязательной роли уходят в drafts, адаптеры пишутся явно.
 // Если частей больше одной, имя первой пишется всегда, иначе — только своё.
-// Каждый адаптер из adapters пишется в adapter_settings явно, отсутствующий ключ — по его default.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
   orig: ParsedConfig['orig'], adapters: Adapter[] = [],
@@ -243,7 +257,7 @@ export const toConfig = (
     if (!parts.length) {
       return;
     }
-    const firstName = rowName(device, rows[0]);
+    const firstName = rows[0].name.trim() || deviceName(device);
     if (parts.length > 1 && !parts[0].name && firstName) {
       const { pid, type, ...rest } = parts[0];
       parts[0] = { ...(pid === undefined ? {} : { pid }), type, name: firstName, ...rest };

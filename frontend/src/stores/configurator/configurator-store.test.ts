@@ -187,6 +187,18 @@ describe('ConfiguratorStore.save', () => {
     expect(JSON.parse(posts[0]).devices[0].adapter_settings).toEqual({ matter: true, alice: false });
   });
 
+  it('writes no adapter explicitly when the registry is not read, keeping the keys of the file', async () => {
+    const adapters = [{ id: 'matter', active: true }, { id: 'alice', active: false }];
+    const posts = stubBackend({ status: [status({ modified_at: 1, adapters })], config: respond(config) });
+    const store = new ConfiguratorStore();
+    await store.load();
+
+    await store.save(live, async () => true);
+
+    expect(store.adapters.map(({ id }) => id)).toEqual(['matter', 'alice']);
+    expect(JSON.parse(posts[0]).devices[0].adapter_settings).toEqual({ matter: true });
+  });
+
   it('drops devices left without rows after saving', async () => {
     const { store } = await loaded(1, { status: [status({ modified_at: 1 })] });
     store.removeRow(store.devices[0], store.devices[0].rows[0]);
@@ -206,18 +218,27 @@ describe('ConfiguratorStore editing', () => {
     const store = new ConfiguratorStore();
     const big = store.addDevice('Big', Array.from({ length: 26 }, (_, index) => relay(`wb-mr6c_1/K${index}`)));
 
-    expect([...store.overPartLimit]).toEqual([big.id]);
+    expect([...store.partLimits.overDevices]).toEqual([big.id]);
     await expect(store.save(live, async () => true)).rejects.toThrow('Too many');
 
     store.removeRow(big, big.rows[0]);
-    expect(store.overPartLimit.size).toBe(0);
+    expect(store.partLimits.overDevices.size).toBe(0);
     Array.from({ length: 229 }, (_, index) => store.addDevice(`D${index}`, [relay(`d/K${index}`)]));
-    expect(store.partCount).toBe(254);
-    expect(store.isOverTotalPartLimit).toBe(false);
+    expect(store.partLimits.count).toBe(254);
+    expect(store.partLimits.isOverTotal).toBe(false);
     store.addDevice('Extra', [relay('d/K999')]);
-    expect(store.isOverTotalPartLimit).toBe(true);
+    expect(store.partLimits.isOverTotal).toBe(true);
     await expect(store.save(live, async () => true)).rejects.toThrow('Too many');
     expect(posts).toEqual([]);
+  });
+
+  it('counts the parts that get written: raw entries count, rows without a required channel do not', () => {
+    const store = new ConfiguratorStore();
+    store.importConfig(json);
+    expect(store.partLimits.count).toBe(2);
+
+    store.addDevice('Черновик', [{ type: 'switch', name: 'K1', bind: {} }]);
+    expect(store.partLimits.count).toBe(2);
   });
 
   it('adds a device and its parts without numbers and selects it', () => {
