@@ -58,13 +58,13 @@ const WB_DEVICE = {
 const OWN_DEVICE = {
   did: 11,
   name: 'Boiler',
-  type: 'temperature_sensor',
+  type: 'sensor.temperature',
   module: 'Boiler',
   area: null,
   roles: ['temperature'],
   exposed: false,
   reason_code: 'type_unsupported',
-  reason: 'type temperature_sensor cannot be exposed yet',
+  reason: 'type sensor.temperature cannot be exposed yet',
   state: null,
 };
 
@@ -285,7 +285,7 @@ describe('MatterPage', () => {
     expect(screen.getByText('configurator.types.switch.name')).toBeInTheDocument();
     expect(screen.getByText('Kitchen')).toBeInTheDocument();
     expect(screen.getByText('Boiler')).toBeInTheDocument();
-    expect(screen.getByText('configurator.types.temperature_sensor.name')).toBeInTheDocument();
+    expect(screen.getByText('configurator.types.sensor.temperature.name')).toBeInTheDocument();
   });
 
   it('shows the value of an exposed device and the reason of one that is not', async () => {

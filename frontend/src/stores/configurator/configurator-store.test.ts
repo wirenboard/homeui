@@ -249,21 +249,21 @@ describe('ConfiguratorStore editing', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
       { type: 'cover', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
-      { type: 'number_sensor', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
+      { type: 'sensor.number', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
     ]);
     store.changeType(device.rows[0], 'light', 'brightness', 'Свет');
-    store.changeType(device.rows[1], 'temperature_sensor', 'temperature', 'Температура');
+    store.changeType(device.rows[1], 'sensor.temperature', 'temperature', 'Температура');
 
     expect(device.rows).toEqual([
       { type: 'light', name: 'Свет', bind: { brightness: 'dimmer/Level', on_off: 'dimmer/K1' } },
-      { type: 'temperature_sensor', name: 'Температура', bind: { temperature: 'msw/level', battery: 'msw/battery' } },
+      { type: 'sensor.temperature', name: 'Температура', bind: { temperature: 'msw/level', battery: 'msw/battery' } },
     ]);
   });
 
   it('drops roles the new type does not have', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
-      { type: 'button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
+      { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
     ]);
 
     store.changeType(device.rows[0], 'switch', 'on_off', 'Кнопка');

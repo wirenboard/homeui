@@ -21,7 +21,7 @@ describe('units of properties', () => {
     const built = toConfig({
       raw: [],
       devices: [device([
-        { pid: 1, name: 'Т', type: 'temperature_sensor', bind: { temperature: 'msw/Temperature' } },
+        { pid: 1, name: 'Т', type: 'sensor.temperature', bind: { temperature: 'msw/Temperature' } },
         {
           pid: 2, name: 'Л', type: 'light',
           bind: { on_off: 'lamp/on', brightness: 'lamp/brightness', color_temperature: 'lamp/color_temp' },
@@ -46,7 +46,7 @@ describe('units of properties', () => {
         did: 10, name: 'Т',
         parts: [{
           pid: 1,
-          type: 'temperature_sensor',
+          type: 'sensor.temperature',
           properties: [{ role: 'temperature', unit: 'deg C', binding: { state: '/devices/msw/controls/Temperature' } }],
         }],
       }],

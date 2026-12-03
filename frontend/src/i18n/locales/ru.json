@@ -1486,61 +1486,65 @@
             "name": "Привод штор",
             "short": "Привод штор"
          },
-         "number_setting": {
-            "name": "Числовая настройка",
-            "short": "Настройка"
+         "setting": {
+            "number": {
+               "name": "Числовая настройка",
+               "short": "Настройка"
+            }
          },
-         "button": {
-            "name": "Кнопка",
-            "short": "Кнопка"
-         },
-         "temperature_sensor": {
-            "name": "Датчик температуры",
-            "short": "Температура"
-         },
-         "humidity_sensor": {
-            "name": "Датчик влажности",
-            "short": "Влажность"
-         },
-         "co2_sensor": {
-            "name": "Датчик CO₂",
-            "short": "CO₂"
-         },
-         "illuminance_sensor": {
-            "name": "Датчик освещённости",
-            "short": "Освещённость"
-         },
-         "leak_sensor": {
-            "name": "Датчик протечки",
-            "short": "Протечка"
-         },
-         "contact_sensor": {
-            "name": "Датчик открытия",
-            "short": "Открытие"
-         },
-         "motion_sensor": {
-            "name": "Датчик движения",
-            "short": "Движение"
-         },
-         "occupancy_sensor": {
-            "name": "Датчик присутствия",
-            "short": "Присутствие"
-         },
-         "smoke_sensor": {
-            "name": "Датчик дыма",
-            "short": "Дым"
-         },
-         "number_sensor": {
-            "name": "Числовой датчик",
-            "short": "Число"
-         },
-         "power_sensor": {
-            "name": "Датчик мощности",
-            "short": "Мощность"
-         },
-         "energy_meter": {
-            "name": "Счётчик энергии",
-            "short": "Энергия"
+         "sensor": {
+            "button": {
+               "name": "Кнопка",
+               "short": "Кнопка"
+            },
+            "temperature": {
+               "name": "Датчик температуры",
+               "short": "Температура"
+            },
+            "humidity": {
+               "name": "Датчик влажности",
+               "short": "Влажность"
+            },
+            "co2": {
+               "name": "Датчик CO₂",
+               "short": "CO₂"
+            },
+            "illuminance": {
+               "name": "Датчик освещённости",
+               "short": "Освещённость"
+            },
+            "leak": {
+               "name": "Датчик протечки",
+               "short": "Протечка"
+            },
+            "contact": {
+               "name": "Датчик открытия",
+               "short": "Открытие"
+            },
+            "motion": {
+               "name": "Датчик движения",
+               "short": "Движение"
+            },
+            "occupancy": {
+               "name": "Датчик присутствия",
+               "short": "Присутствие"
+            },
+            "smoke": {
+               "name": "Датчик дыма",
+               "short": "Дым"
+            },
+            "number": {
+               "name": "Числовой датчик",
+               "short": "Число"
+            },
+            "power": {
+               "name": "Датчик мощности",
+               "short": "Мощность"
+            },
+            "energy": {
+               "name": "Счётчик энергии",
+               "short": "Энергия"
+            }
          }
       },
       "categories": {

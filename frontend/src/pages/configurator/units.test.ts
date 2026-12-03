@@ -23,8 +23,8 @@ describe('plainUnits', () => {
     expect(summary('gpio', ['K1', 'K2', 'Input', 'temperature', 'offset'], ['gpio/K2'])).toEqual([
       ['K1', [['switch', { on_off: 'gpio/K1' }]]],
       ['GPIO', [
-        ['contact_sensor', { contact: 'gpio/Input' }],
-        ['temperature_sensor', { temperature: 'gpio/temperature' }],
+        ['sensor.contact', { contact: 'gpio/Input' }],
+        ['sensor.temperature', { temperature: 'gpio/temperature' }],
       ]],
     ]);
   });
@@ -37,8 +37,8 @@ describe('plainUnits', () => {
     ]);
     expect(summary('sensor', ['temperature', 'humidity', 'battery'])).toEqual([
       ['SENSOR', [
-        ['temperature_sensor', { temperature: 'sensor/temperature', battery: 'sensor/battery' }],
-        ['humidity_sensor', { humidity: 'sensor/humidity', battery: 'sensor/battery' }],
+        ['sensor.temperature', { temperature: 'sensor/temperature', battery: 'sensor/battery' }],
+        ['sensor.humidity', { humidity: 'sensor/humidity', battery: 'sensor/battery' }],
       ]],
     ]);
   });

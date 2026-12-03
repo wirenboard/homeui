@@ -6,12 +6,12 @@ import type {
 
 // Мощность и энергия счётчика: суммарные по каналу, а если их нет — по каждой фазе.
 const meterChannels = (prefix: string): WbRecipeChannel[] => [
-  { type: 'power_sensor', bind: { power: `${prefix}Total P` } },
-  { type: 'energy_meter', bind: { energy: `${prefix}Total AP energy` } },
+  { type: 'sensor.power', bind: { power: `${prefix}Total P` } },
+  { type: 'sensor.energy', bind: { energy: `${prefix}Total AP energy` } },
   ...[1, 2, 3].flatMap((phase): WbRecipeChannel[] => [
-    { type: 'power_sensor', bind: { power: `${prefix}P L${phase}` }, unless: `${prefix}Total P` },
+    { type: 'sensor.power', bind: { power: `${prefix}P L${phase}` }, unless: `${prefix}Total P` },
     {
-      type: 'energy_meter',
+      type: 'sensor.energy',
       bind: { energy: `${prefix}AP energy L${phase}` },
       unless: `${prefix}Total AP energy`,
     },
@@ -24,18 +24,18 @@ const RECIPES: WbRecipe[] = [
   {
     models: { 'wb-msw-v4': 'WB-MSW v.4' },
     channels: [
-      { type: 'temperature_sensor', bind: { temperature: 'Temperature' } },
-      { type: 'humidity_sensor', bind: { humidity: 'Humidity' } },
-      { type: 'co2_sensor', bind: { co2: 'CO2' } },
-      { type: 'illuminance_sensor', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
+      { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
+      { type: 'sensor.co2', bind: { co2: 'CO2' } },
+      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
     models: { 'wb-ms-thls-v2': 'WB-MS-THLS v.2' },
     channels: [
-      { type: 'temperature_sensor', bind: { temperature: 'Temperature' } },
-      { type: 'humidity_sensor', bind: { humidity: 'Humidity' } },
-      { type: 'illuminance_sensor', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
+      { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
+      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -70,9 +70,9 @@ const RECIPES: WbRecipe[] = [
     // Внешние датчики 1-Wire не берутся: по контролам не видно, какие из них подключены.
     models: { 'wb-ms': 'tpl1_wb_ms_v2' },
     channels: [
-      { type: 'temperature_sensor', bind: { temperature: 'Temperature' } },
-      { type: 'humidity_sensor', bind: { humidity: 'Humidity' } },
-      { type: 'illuminance_sensor', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
+      { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
+      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -82,8 +82,8 @@ const RECIPES: WbRecipe[] = [
     split: 'row',
     controlNames: true,
     channels: [
-      { type: 'temperature_sensor', bind: { temperature: 'External Sensor {n}' } },
-      { type: 'temperature_sensor', bind: { temperature: 'Temperature {n}:1' } },
+      { type: 'sensor.temperature', bind: { temperature: 'External Sensor {n}' } },
+      { type: 'sensor.temperature', bind: { temperature: 'Temperature {n}:1' } },
     ],
   },
   {
@@ -114,8 +114,8 @@ const RECIPES: WbRecipe[] = [
     split: 'index',
     controlNames: true,
     channels: [
-      { type: 'power_sensor', bind: { power: 'P {n}' } },
-      { type: 'energy_meter', bind: { energy: 'AP energy {n}' } },
+      { type: 'sensor.power', bind: { power: 'P {n}' } },
+      { type: 'sensor.energy', bind: { energy: 'AP energy {n}' } },
     ],
   },
   {
@@ -126,17 +126,17 @@ const RECIPES: WbRecipe[] = [
     controlNames: true,
     byChannel: true,
     channels: [
-      { type: 'leak_sensor', bind: { leak: 'Leakage Mode' } },
+      { type: 'sensor.leak', bind: { leak: 'Leakage Mode' } },
       {
-        type: 'leak_sensor',
+        type: 'sensor.leak',
         bind: { leak: 'Input F{n}' },
         condition: 'isDefined(in{n}_mode)==0||in{n}_mode==5',
       },
       // Шестой вход по умолчанию обычный дискретный, датчиком протечки он бывает только по настройке.
-      { type: 'leak_sensor', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
+      { type: 'sensor.leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
       { type: 'switch', bind: { on_off: 'Output K{n}' } },
       { type: 'switch', bind: { on_off: 'Cleaning Mode' } },
-      { type: 'number_sensor', bind: { number: 'P{n} Volume' } },
+      { type: 'sensor.number', bind: { number: 'P{n} Volume' } },
     ],
   },
   {
@@ -147,8 +147,8 @@ const RECIPES: WbRecipe[] = [
     controlNames: true,
     channels: [
       { type: 'switch', suggest: 'light', bind: { on_off: 'K{n}' } },
-      { type: 'power_sensor', bind: { power: 'P L{n}' } },
-      { type: 'energy_meter', bind: { energy: 'AP energy L{n}' } },
+      { type: 'sensor.power', bind: { power: 'P L{n}' } },
+      { type: 'sensor.energy', bind: { energy: 'AP energy L{n}' } },
     ],
   },
   {
@@ -156,11 +156,11 @@ const RECIPES: WbRecipe[] = [
     models: { wb_ups_v3: 'wb_ups_v3' },
     controlNames: true,
     channels: [
-      { type: 'number_sensor', bind: { number: 'battery_charge_level' } },
-      { type: 'number_sensor', bind: { number: 'input_voltage' } },
-      { type: 'number_sensor', bind: { number: 'output_voltage' } },
-      { type: 'number_sensor', bind: { number: 'charging_input_current' } },
-      { type: 'temperature_sensor', bind: { temperature: 'battery_temperature' } },
+      { type: 'sensor.number', bind: { number: 'battery_charge_level' } },
+      { type: 'sensor.number', bind: { number: 'input_voltage' } },
+      { type: 'sensor.number', bind: { number: 'output_voltage' } },
+      { type: 'sensor.number', bind: { number: 'charging_input_current' } },
+      { type: 'sensor.temperature', bind: { temperature: 'battery_temperature' } },
     ],
   },
   {

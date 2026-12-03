@@ -8,8 +8,8 @@ describe('TypeTiles', () => {
     render(<TypeTiles onPick={vi.fn()} />);
 
     expect(screen.getByRole('button', { name: typeShortName('switch') })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: typeShortName('smoke_sensor') })).toBeNull();
-    expect(screen.queryByRole('button', { name: typeShortName('number_setting') })).toBeNull();
+    expect(screen.queryByRole('button', { name: typeShortName('sensor.smoke') })).toBeNull();
+    expect(screen.queryByRole('button', { name: typeShortName('setting.number') })).toBeNull();
     expect(screen.queryByText('configurator.categories.energy')).toBeNull();
   });
 });

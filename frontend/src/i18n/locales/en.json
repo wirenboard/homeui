@@ -1455,61 +1455,65 @@
             "name": "Cover",
             "short": "Cover"
          },
-         "number_setting": {
-            "name": "Numeric setting",
-            "short": "Setting"
+         "setting": {
+            "number": {
+               "name": "Numeric setting",
+               "short": "Setting"
+            }
          },
-         "button": {
-            "name": "Button",
-            "short": "Button"
-         },
-         "temperature_sensor": {
-            "name": "Temperature sensor",
-            "short": "Temperature"
-         },
-         "humidity_sensor": {
-            "name": "Humidity sensor",
-            "short": "Humidity"
-         },
-         "co2_sensor": {
-            "name": "CO₂ sensor",
-            "short": "CO₂"
-         },
-         "illuminance_sensor": {
-            "name": "Illuminance sensor",
-            "short": "Illuminance"
-         },
-         "leak_sensor": {
-            "name": "Leak sensor",
-            "short": "Leak"
-         },
-         "contact_sensor": {
-            "name": "Contact sensor",
-            "short": "Contact"
-         },
-         "motion_sensor": {
-            "name": "Motion sensor",
-            "short": "Motion"
-         },
-         "occupancy_sensor": {
-            "name": "Occupancy sensor",
-            "short": "Occupancy"
-         },
-         "smoke_sensor": {
-            "name": "Smoke sensor",
-            "short": "Smoke"
-         },
-         "number_sensor": {
-            "name": "Numeric sensor",
-            "short": "Number"
-         },
-         "power_sensor": {
-            "name": "Power sensor",
-            "short": "Power"
-         },
-         "energy_meter": {
-            "name": "Energy meter",
-            "short": "Energy"
+         "sensor": {
+            "button": {
+               "name": "Button",
+               "short": "Button"
+            },
+            "temperature": {
+               "name": "Temperature sensor",
+               "short": "Temperature"
+            },
+            "humidity": {
+               "name": "Humidity sensor",
+               "short": "Humidity"
+            },
+            "co2": {
+               "name": "CO₂ sensor",
+               "short": "CO₂"
+            },
+            "illuminance": {
+               "name": "Illuminance sensor",
+               "short": "Illuminance"
+            },
+            "leak": {
+               "name": "Leak sensor",
+               "short": "Leak"
+            },
+            "contact": {
+               "name": "Contact sensor",
+               "short": "Contact"
+            },
+            "motion": {
+               "name": "Motion sensor",
+               "short": "Motion"
+            },
+            "occupancy": {
+               "name": "Occupancy sensor",
+               "short": "Occupancy"
+            },
+            "smoke": {
+               "name": "Smoke sensor",
+               "short": "Smoke"
+            },
+            "number": {
+               "name": "Numeric sensor",
+               "short": "Number"
+            },
+            "power": {
+               "name": "Power sensor",
+               "short": "Power"
+            },
+            "energy": {
+               "name": "Energy meter",
+               "short": "Energy"
+            }
          }
       },
       "categories": {

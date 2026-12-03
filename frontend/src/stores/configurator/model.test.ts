@@ -92,9 +92,9 @@ describe('catalog roles', () => {
   });
 
   it('marks only numeric sensor and setting types as having units', () => {
-    expect(hasUnit('number_sensor')).toBe(true);
-    expect(hasUnit('number_setting')).toBe(true);
-    expect(hasUnit('temperature_sensor')).toBe(false);
+    expect(hasUnit('sensor.number')).toBe(true);
+    expect(hasUnit('setting.number')).toBe(true);
+    expect(hasUnit('sensor.temperature')).toBe(false);
     expect(hasUnit('')).toBe(false);
   });
 
@@ -273,7 +273,7 @@ describe('fromConfig / toConfig', () => {
       raw: [],
       devices: [device({
         rows: [{
-          pid: 1, name: 'Кнопка', type: 'button', bind: { press: 'snzb/action', battery: 'snzb/battery' },
+          pid: 1, name: 'Кнопка', type: 'sensor.button', bind: { press: 'snzb/action', battery: 'snzb/battery' },
         }],
       })],
     }, liveOf({ 'snzb/action': { type: 'text' }, 'snzb/battery': { type: 'value', units: '%' } }), {});
@@ -290,7 +290,7 @@ describe('fromConfig / toConfig', () => {
       raw: [],
       devices: [device({
         rows: [{
-          pid: 1, name: 'LED Period (s)', type: 'number_setting', bind: { setting: 'msw/LED Period (s)' },
+          pid: 1, name: 'LED Period (s)', type: 'setting.number', bind: { setting: 'msw/LED Period (s)' },
         }],
       })],
     }, liveOf({ 'msw/LED Period (s)': { type: 'range', min: 1, max: 10, step: 1 } }), {});
@@ -308,7 +308,7 @@ describe('fromConfig / toConfig', () => {
       raw: [],
       devices: [device({
         rows: [{
-          pid: 1, name: 'Присутствие', type: 'number_sensor', unit: ' lvl ',
+          pid: 1, name: 'Присутствие', type: 'sensor.number', unit: ' lvl ',
           bind: { number: 'msw/occupancy_level' },
         }],
       })],
@@ -341,7 +341,7 @@ describe('fromConfig / toConfig', () => {
       'msw/battery': { type: 'value', readonly: true, units: '%' },
     });
     const sensor = (pid: number, unit: string) => ({
-      pid, name: 'Уровень', type: 'number_sensor', unit,
+      pid, name: 'Уровень', type: 'sensor.number', unit,
       bind: { number: 'msw/level', battery: 'msw/battery' },
     });
     const built = toConfig({
@@ -360,7 +360,7 @@ describe('fromConfig / toConfig', () => {
 
   it('fills range defaults of a numeric setting and omits the range without max', () => {
     const setting = (pid: number, key: string) => ({
-      pid, name: key, type: 'number_setting', bind: { setting: key },
+      pid, name: key, type: 'setting.number', bind: { setting: key },
     });
     const built = toConfig({
       raw: [],

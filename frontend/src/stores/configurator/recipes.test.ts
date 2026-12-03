@@ -13,9 +13,9 @@ describe('recipeRows', () => {
 
   it('makes WB-MSW v.4 sensors only of the controls the device really has', () => {
     expect(binds('wb-msw-v4_90', ['Temperature', 'Humidity', 'Illuminance', 'Buzzer'])).toEqual([
-      ['temperature_sensor', { temperature: 'wb-msw-v4_90/Temperature' }, null],
-      ['humidity_sensor', { humidity: 'wb-msw-v4_90/Humidity' }, null],
-      ['illuminance_sensor', { illuminance: 'wb-msw-v4_90/Illuminance' }, null],
+      ['sensor.temperature', { temperature: 'wb-msw-v4_90/Temperature' }, null],
+      ['sensor.humidity', { humidity: 'wb-msw-v4_90/Humidity' }, null],
+      ['sensor.illuminance', { illuminance: 'wb-msw-v4_90/Illuminance' }, null],
     ]);
   });
 

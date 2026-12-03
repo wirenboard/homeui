@@ -8,17 +8,17 @@ describe('WB-MRWM2 recipe', () => {
 
     expect(rows.map(({ row, index, byControl }) => [row.type, Object.values(row.bind)[0], index, byControl])).toEqual([
       ['switch', 'wb-mrwm2_21/K1', 1, true],
-      ['power_sensor', 'wb-mrwm2_21/P L1', 1, true],
-      ['energy_meter', 'wb-mrwm2_21/AP energy L1', 1, true],
+      ['sensor.power', 'wb-mrwm2_21/P L1', 1, true],
+      ['sensor.energy', 'wb-mrwm2_21/AP energy L1', 1, true],
       ['switch', 'wb-mrwm2_21/K2', 2, true],
-      ['power_sensor', 'wb-mrwm2_21/P L2', 2, true],
-      ['energy_meter', 'wb-mrwm2_21/AP energy L2', 2, true],
+      ['sensor.power', 'wb-mrwm2_21/P L2', 2, true],
+      ['sensor.energy', 'wb-mrwm2_21/AP energy L2', 2, true],
     ]);
   });
 
   it('is shown with its three channel types for two outputs', () => {
     expect(recipeModels().find(({ title }) => title === 'WB-MRWM2')).toEqual({
-      title: 'WB-MRWM2', types: ['switch', 'power_sensor', 'energy_meter'], count: 2,
+      title: 'WB-MRWM2', types: ['switch', 'sensor.power', 'sensor.energy'], count: 2,
     });
   });
 });

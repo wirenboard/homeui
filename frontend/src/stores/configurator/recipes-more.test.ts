@@ -10,9 +10,9 @@ describe('WB-MS v.2 recipe', () => {
     ];
 
     expect(binds('wb-ms_15', controls)).toEqual([
-      ['temperature_sensor', { temperature: 'wb-ms_15/Temperature' }],
-      ['humidity_sensor', { humidity: 'wb-ms_15/Humidity' }],
-      ['illuminance_sensor', { illuminance: 'wb-ms_15/Illuminance' }],
+      ['sensor.temperature', { temperature: 'wb-ms_15/Temperature' }],
+      ['sensor.humidity', { humidity: 'wb-ms_15/Humidity' }],
+      ['sensor.illuminance', { illuminance: 'wb-ms_15/Illuminance' }],
     ]);
   });
 
@@ -25,8 +25,8 @@ describe('WB-MS v.2 recipe', () => {
 describe('WB-M1W2 recipe', () => {
   it('takes the sensor of each input in the template with two external sensors', () => {
     expect(binds('wb-m1w2_30', ['External Sensor 1', 'External Sensor 2', 'Input 1'])).toEqual([
-      ['temperature_sensor', { temperature: 'wb-m1w2_30/External Sensor 1' }],
-      ['temperature_sensor', { temperature: 'wb-m1w2_30/External Sensor 2' }],
+      ['sensor.temperature', { temperature: 'wb-m1w2_30/External Sensor 1' }],
+      ['sensor.temperature', { temperature: 'wb-m1w2_30/External Sensor 2' }],
     ]);
   });
 
@@ -61,8 +61,8 @@ describe('list of supported models', () => {
     const models = recipeModels().filter(({ title }) => ['WB-MS v.2', 'WB-M1W2 v.3', 'WB-MAO4'].includes(title));
 
     expect(models).toEqual([
-      { title: 'WB-MS v.2', types: ['temperature_sensor', 'humidity_sensor', 'illuminance_sensor'], count: 1 },
-      { title: 'WB-M1W2 v.3', types: ['temperature_sensor'], count: 2 },
+      { title: 'WB-MS v.2', types: ['sensor.temperature', 'sensor.humidity', 'sensor.illuminance'], count: 1 },
+      { title: 'WB-M1W2 v.3', types: ['sensor.temperature'], count: 2 },
       { title: 'WB-MAO4', types: ['light'], count: 4 },
     ]);
   });

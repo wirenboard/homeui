@@ -27,7 +27,7 @@ export interface MatterWindow {
 export interface MatterDevice {
   did: number;
   name: string;
-  // Type of the configurator, e.g. switch or temperature_sensor. Translated through the
+  // Type of the configurator, e.g. switch or sensor.temperature. Translated through the
   // keys of the configurator, so the names of the types live in one place.
   type: string;
   // The card of the configurator this device was made from: a WB device id, or the name

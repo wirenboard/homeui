@@ -59,6 +59,6 @@ describe('meters in the list of supported models', () => {
     const meters = recipeModels().filter(({ title }) => title.startsWith('WB-MAP'));
 
     expect(meters.map(({ title }) => title)).toEqual(['WB-MAP12E', 'WB-MAP3E', 'WB-MAP3ET', 'WB-MAP6S']);
-    expect(meters.every(({ types }) => types.join() === 'power_sensor,energy_meter')).toBe(true);
+    expect(meters.every(({ types }) => types.join() === 'sensor.power,sensor.energy')).toBe(true);
   });
 });

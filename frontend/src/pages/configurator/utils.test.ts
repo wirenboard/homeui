@@ -13,11 +13,11 @@ beforeAll(async () => {
 describe('defaultName', () => {
   it('uses the channel name without a type and for numeric classes', () => {
     expect(defaultName('', cell({ name: 'K1' }), 'bin_rw')).toBe('K1');
-    expect(defaultName('number_setting', cell({ name: 'LED Period' }), 'setting')).toBe('LED Period');
+    expect(defaultName('setting.number', cell({ name: 'LED Period' }), 'setting')).toBe('LED Period');
   });
 
   it('uses the role for a class with a single type', () => {
-    expect(defaultName('temperature_sensor', cell({ name: 'Temp 1' }), 'temp')).toBe('Temperature');
+    expect(defaultName('sensor.temperature', cell({ name: 'Temp 1' }), 'temp')).toBe('Temperature');
   });
 
   it('prefixes the channel name with the type for an ambiguous class', () => {
