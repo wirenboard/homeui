@@ -34,7 +34,7 @@ describe('DevicesCard over the parts of the devices of the configurator', () => 
     fireEvent.click(toggles()[1]);
 
     expect(toggles().map((toggle) => toggle.getAttribute('aria-expanded')))
-      .toEqual(['false', 'true', 'false', 'false']);
+      .toEqual(['false', 'true', 'false', 'false', 'false', 'false', 'false', 'false']);
     expect(screen.getAllByText('matter.labels.section-channels')).toHaveLength(1);
   });
 
@@ -61,5 +61,17 @@ describe('DevicesCard over the parts of the devices of the configurator', () => 
 
     expect(screen.getByRole('button', { name: 'matter.labels.device-unnamed' })).toBeInTheDocument();
     expect(screen.queryByText('Device 15')).not.toBeInTheDocument();
+    expect(screen.getByText('matter.labels.device-unnamed 2')).toBeInTheDocument();
+    expect(screen.queryByText('Device 15 2')).not.toBeInTheDocument();
+  });
+
+  it('tells apart the parts of a device with no names: the first by its device, the rest by their names', () => {
+    const { container } = show();
+
+    expect(screen.getAllByRole('button', { name: 'Тройная розетка' })).toHaveLength(1);
+    const partColumn = Array.from(container.querySelectorAll('tr td:nth-child(2)')).map((cell) => cell.textContent);
+    const outlet = 'configurator.types.outlet.name';
+    expect(partColumn.slice(3, 6)).toEqual([outlet, `Тройная розетка 2${outlet}`, `Тройная розетка 3${outlet}`]);
+    expect(partColumn.slice(6)).toEqual([outlet, `matter.labels.device-unnamed 2${outlet}`]);
   });
 });

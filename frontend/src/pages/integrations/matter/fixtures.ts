@@ -1,10 +1,12 @@
-import type { MatterDevice, MatterDevices } from '@/stores/matter';
+import type { MatterDevice, MatterDevices, MatterFabric } from '@/stores/matter';
 
 /**
  * The devices of /status in the shape the bridge prints for the config format 0.5 (Р89 in
  * docs/design-config-and-pairing.md of wb-mqtt-matter-bridge): a row is a part, `card` is
  * its device. A device of two parts - the first with no name of its own, the second with
- * one - a part of a type the bridge holds back (Р88), and a device with no name.
+ * one - a part of a type the bridge holds back (Р88), a device of three parts none of which
+ * has a name, as the first device of the sample of the configurator, and a device with no
+ * name of two parts. Then a fabric that speaks of the parts with no name.
  */
 const LIVING_ROOM = { id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Гостиная' };
 
@@ -68,7 +70,60 @@ export const HELD_SMOKE: MatterDevice = {
   },
 };
 
-/** A device the configurator has no name for: the bridge calls it and its part in English. */
+const TRIPLE_CARD = {
+  did: 16, name: 'Тройная розетка', unnamed: false, zone: null, parts: 3, first: true, last: false,
+};
+
+/** The first part with no name of its own: called as its device, which stands beside it. */
+export const TRIPLE_FIRST: MatterDevice = {
+  ...HELD_SMOKE,
+  key: '16-1',
+  did: 16,
+  name: 'Тройная розетка',
+  type: 'outlet',
+  roles: ['on_off'],
+  exposed: true,
+  reason_code: null,
+  reason: null,
+  reason_status: null,
+  channels: [{
+    role: 'on_off', control: 'wb-mr3_30/K1', status: 'ok', text: 'on',
+  }],
+  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 6 },
+  followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
+  card: TRIPLE_CARD,
+};
+
+/** The parts after it with no name either: the bridge calls them after the device, with their number. */
+export const TRIPLE_SECOND: MatterDevice = {
+  ...TRIPLE_FIRST,
+  key: '16-2',
+  pid: 2,
+  name: 'Тройная розетка 2',
+  unnamed: false,
+  derived: true,
+  channels: [{
+    role: 'on_off', control: 'wb-mr3_30/K2', status: 'ok', text: 'off',
+  }],
+  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 7 },
+  followed_by: { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] },
+  card: { ...TRIPLE_CARD, first: false },
+};
+
+export const TRIPLE_THIRD: MatterDevice = {
+  ...TRIPLE_SECOND,
+  key: '16-3',
+  pid: 3,
+  name: 'Тройная розетка 3',
+  channels: [{
+    role: 'on_off', control: 'wb-mr3_30/K3', status: 'ok', text: 'off',
+  }],
+  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 8 },
+  followed_by: TRIPLE_FIRST.followed_by,
+  card: { ...TRIPLE_CARD, first: false, last: true },
+};
+
+/** A device the configurator has no name for: the bridge calls it and its parts in English. */
 export const NAMELESS_SOCKET: MatterDevice = {
   ...HELD_SMOKE,
   key: '15-1',
@@ -86,14 +141,89 @@ export const NAMELESS_SOCKET: MatterDevice = {
   matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 5 },
   followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
   card: {
-    did: 15, name: 'Device 15', unnamed: true, zone: null, parts: 1, first: true, last: true,
+    did: 15, name: 'Device 15', unnamed: true, zone: null, parts: 2, first: true, last: false,
   },
 };
 
+export const NAMELESS_SOCKET_SECOND: MatterDevice = {
+  ...NAMELESS_SOCKET,
+  key: '15-2',
+  pid: 2,
+  name: 'Device 15 2',
+  unnamed: false,
+  derived: true,
+  channels: [{
+    role: 'on_off', control: 'wb-mr6c_21/K2', status: 'ok', text: 'off',
+  }],
+  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 9 },
+  followed_by: TRIPLE_SECOND.followed_by,
+  card: { ...NAMELESS_SOCKET.card, first: false, last: true },
+};
+
 export const DEVICES: MatterDevices = {
-  configured: 4,
-  exposed: 3,
+  configured: 8,
+  exposed: 7,
   skipped: 0,
   config_error: null,
-  list: [CLIMATE_TEMPERATURE, CLIMATE_HUMIDITY, HELD_SMOKE, NAMELESS_SOCKET],
+  list: [
+    CLIMATE_TEMPERATURE, CLIMATE_HUMIDITY, HELD_SMOKE, TRIPLE_FIRST, TRIPLE_SECOND, TRIPLE_THIRD,
+    NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND,
+  ],
+};
+
+/**
+ * Yandex, whose station follows four of the seven parts given to Matter, and of the three it
+ * does not, two have no name of their own. Its last command went to one of them, and the one
+ * before to a part that is no longer in the config: the bridge sends that by its key.
+ */
+export const YANDEX_FOLLOWING_SOME: MatterFabric = {
+  index: 1,
+  adminFabricLabel: '',
+  vendor_id: 0x1217,
+  vendor_name: 'Yandex',
+  online: true,
+  paired_at: 1_799_990_000_000,
+  paired_via: { by: 'page' },
+  link: { code: 'partly', says: 'follows some of the devices' },
+  commands: {
+    count: 2,
+    last_at: 1_799_999_000_000,
+    last_part: '15-2',
+    last_name: 'Device 15 2',
+    recent: [
+      {
+        at: 1_799_999_000_000,
+        part: '15-2',
+        name: 'Device 15 2',
+        asked: [{ role: 'on_off', value: '1' }],
+        action: 'on',
+        from: { name: 'station.local', address: 'fd00::9' },
+      },
+      {
+        at: 1_799_998_000_000,
+        part: '99-1',
+        name: '#99-1',
+        asked: [{ role: 'on_off', value: '0' }],
+        action: 'off',
+        from: { name: 'station.local', address: 'fd00::9' },
+      },
+    ],
+  },
+  devices: [{
+    name: 'station.local',
+    mac: null,
+    address: 'fd00::9',
+    online: true,
+    subscriptions: 1,
+    watching: {
+      all: false,
+      kind: 'some',
+      of: 7,
+      parts: ['12-1', '16-1', '16-3', '15-1'],
+      missing: ['12-2', '16-2', '15-2'],
+      missing_names: ['Влажность у окна', 'Тройная розетка 2', 'Device 15 2'],
+    },
+    role: 'works',
+    role_name: 'controller',
+  }],
 };

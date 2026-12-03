@@ -26,8 +26,8 @@ import { FabricLines, FabricName } from './fabric-parts';
  * so that the way to add a fabric is the last line of the list of fabrics.
  */
 export const FabricsCard = ({
-  fabrics, fabricsSince, onAction, onAdvice, now = Date.now(), checkingIndex = null, failedCheckIndex = null,
-  isOffline, onCheck, children,
+  fabrics, parts = [], fabricsSince, onAction, onAdvice, now = Date.now(), checkingIndex = null,
+  failedCheckIndex = null, isOffline, onCheck, children,
 }: PropsWithChildren<FabricsCardProps>) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -68,6 +68,7 @@ export const FabricsCard = ({
   const detailsOf = (fabric: MatterFabric) => (
     <FabricDetails
       fabric={fabric}
+      parts={parts}
       now={now}
       isChecking={checkingIndex === fabric.index}
       hasCheckFailed={failedCheckIndex === fabric.index}

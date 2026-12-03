@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
-import type { MatterDevice } from '@/stores/matter';
+import type { MatterDevice, MatterPartKey } from '@/stores/matter';
 import { useOpened } from '../hooks';
 import type { DevicesCardProps } from '../types';
 import { partName } from '../utils';
@@ -32,7 +32,7 @@ export const DevicesCard = ({
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  const [isOpened, toggle] = useOpened<string>();
+  const [isOpened, toggle] = useOpened<MatterPartKey>();
   const hasApps = fabrics.length > 0;
 
   const toggleOf = (device: MatterDevice) => (
@@ -51,6 +51,15 @@ export const DevicesCard = ({
   const detailsOf = (device: MatterDevice) => (
     <DeviceDetails device={device} fabrics={fabrics} onOpen={() => onOpen(device)} />
   );
+
+  // Why the list is empty: the config is not read, what it picks could not be read, or it picks nothing.
+  let emptyKey = 'matter.labels.devices-empty';
+  if (devices.skipped > 0) {
+    emptyKey = 'matter.labels.devices-none-read';
+  }
+  if (isUnread) {
+    emptyKey = 'matter.labels.devices-unread';
+  }
 
   const deviceRows = (
     <ul className="matter-rows">
@@ -72,7 +81,7 @@ export const DevicesCard = ({
   return (
     <Card className="matter-card matter-devices" heading={t('matter.labels.devices')}>
       {devices.list.length === 0 && (
-        <p className="matter-empty">{t(isUnread ? 'matter.labels.devices-unread' : 'matter.labels.devices-empty')}</p>
+        <p className="matter-empty">{t(emptyKey)}</p>
       )}
       {devices.list.length > 0 && isMobile && deviceRows}
       {devices.list.length > 0 && !isMobile && (

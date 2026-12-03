@@ -1,7 +1,8 @@
 import { type TFunction } from 'i18next';
 import type { Selection } from '@/stores/configurator';
 import type {
-  MatterAnswer, MatterCard, MatterDevice, MatterDeviceRole, MatterFabric, MatterLabel, MatterOutcome, MatterWords,
+  MatterAnswer, MatterCard, MatterDevice, MatterDeviceRole, MatterFabric, MatterLabel, MatterOutcome, MatterPartKey,
+  MatterWords,
 } from '@/stores/matter';
 
 /** Words the bridge said itself, in the language of the page. */
@@ -23,14 +24,28 @@ export const cardName = (card: MatterCard, t: TFunction) => (
 
 /**
  * What a part is called. One with no name of its own is called by the bridge after its
- * device ("Device 12", "Device 12 2"), and the name of a device with none is said here in
- * the words of the page.
+ * device - as it (`unnamed`) or with its number after it (`derived`): "Device 12",
+ * "Device 12 2" - and the name of a device with none is said here in the words of the page.
  */
-export const partName = ({ name, unnamed, card }: MatterDevice, t: TFunction) => (
-  unnamed && card.unnamed && name.startsWith(card.name)
+export const partName = ({
+  name, unnamed, derived, card,
+}: MatterDevice, t: TFunction) => (
+  (unnamed || derived) && card.unnamed && name.startsWith(card.name)
     ? `${cardName(card, t)}${name.slice(card.name.length)}`
     : name
 );
+
+/**
+ * A part a fabric speaks of by its key, called as its row in the list of devices calls it:
+ * a device with no name is one name all over the page. The name the bridge sent is for a
+ * key the list does not hold, and the bare key for one it had no name for.
+ */
+export const partNameByKey = (
+  parts: MatterDevice[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
+) => {
+  const part = parts.find((one) => one.key === key);
+  return part ? partName(part, t) : bridgeName ?? `#${key}`;
+};
 
 /**
  * The manual pairing code, grouped the way the smart home apps print it. The service

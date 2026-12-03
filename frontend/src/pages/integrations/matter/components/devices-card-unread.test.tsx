@@ -40,6 +40,14 @@ describe('DevicesCard, while the config is not read', () => {
     expect(screen.getByRole('link', { name: 'matter.labels.devices-link' })).toBeInTheDocument();
   });
 
+  it('says the picked devices could not be read when the bridge skipped every one of them', () => {
+    render(<DevicesCard devices={{ ...devices([]), skipped: 2, config_error: null } as any} onOpen={() => {}} />);
+
+    expect(screen.getByText('matter.labels.devices-none-read')).toBeInTheDocument();
+    expect(screen.queryByText('matter.labels.devices-empty')).toBeNull();
+    expect(screen.getByText(/matter\.labels\.devices-skipped/)).toBeInTheDocument();
+  });
+
   it('draws the devices it still has as ever: a broken file leaves the last good ones', () => {
     render(<DevicesCard devices={devices([SOCKET]) as any} isUnread onOpen={() => {}} />);
 

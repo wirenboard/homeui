@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useTimes } from '../hooks';
 import type { FabricControllerProps } from '../types';
-import { roleSaysKey } from '../utils';
+import { partNameByKey, roleSaysKey } from '../utils';
 import { Facts } from './details';
 
 // More names than this in one cell push everything below them off the screen.
@@ -16,7 +16,9 @@ const MISSING_SHOWN = 3;
  * A controller that does not follow every device has a problem, and the two rows that say
  * so and the advice under them carry its sign.
  */
-export const FabricController = ({ controller, pairedAt, now }: FabricControllerProps) => {
+export const FabricController = ({
+  controller, parts = [], pairedAt, now,
+}: FabricControllerProps) => {
   const { t } = useTranslation();
   const { ago, minute } = useTimes(now);
   const label = (name: string) => t(`matter.labels.fact-${name}`);
@@ -46,7 +48,9 @@ export const FabricController = ({ controller, pairedAt, now }: FabricController
     none,
   }[watching ? watching.kind : 'none'] ?? unknown;
 
-  const missing = (names: string[]) => {
+  // The parts it does not follow, by the names of their rows; the bridge sends a name beside each key.
+  const missing = () => {
+    const names = watching.missing.map((key, place) => partNameByKey(parts, key, watching.missing_names?.[place], t));
     const shown = names.slice(0, MISSING_SHOWN).join(', ');
     return (
       <span className="matter-detailsMissing">
@@ -72,7 +76,7 @@ export const FabricController = ({ controller, pairedAt, now }: FabricController
           [label('subscriptions'), controller.subscriptions > 0 ? controller.subscriptions : none],
           [label('watching'), follows, followsOnlySome ? 'error' : undefined],
           ...(followsOnlySome
-            ? [[label('not-watching'), missing(watching.missing_names ?? []), 'error'] as const]
+            ? [[label('not-watching'), missing(), 'error'] as const]
             : []),
           [label('heard'), Number.isFinite(controller.heard_at) ? ago(controller.heard_at) : unknown],
           [label('matter'), matter ? matter.version ?? t('matter.labels.specification-old') : unknown],

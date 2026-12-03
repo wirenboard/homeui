@@ -1,10 +1,11 @@
+import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Tag } from '@/components/tag';
 import type {
   CardNameProps, ChannelProps, DeviceAppsProps, DeviceProps,
 } from '../types';
 import {
-  appLabel, cardName, deviceReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, cardName, deviceReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../utils';
 import { NamedLine, StatusLine } from './status-line';
 
@@ -41,15 +42,23 @@ export const CardName = ({ device, onOpen, isLine = false }: CardNameProps) => {
 /**
  * A part of a device: what an app is given as one device. Its name is the one the app
  * shows, and under it what it is. The type is named by the configurator, so the names of
- * the types live in one place. A part with no name of its own says none: it is called as
- * its device, which stands beside it.
+ * the types live in one place.
+ *
+ * A part called as its device (`unnamed`) says no name: the name of its device stands
+ * beside it. A part the bridge named after its device with a number (`derived`) says it,
+ * quieter than a name a person gave: apps show that name, and the details of a fabric
+ * speak of the part by it.
  */
 export const PartName = ({ device }: DeviceProps) => {
   const { t } = useTranslation();
   const type = t(`configurator.types.${device.type}.name`, { defaultValue: device.type });
   return (
     <>
-      {!device.unnamed && <span className="matter-rowName">{device.name}</span>}
+      {!device.unnamed && (
+        <span className={classNames('matter-rowName', { 'matter-rowNameDerived': device.derived })}>
+          {partName(device, t)}
+        </span>
+      )}
       <span className="matter-rowLine">{type}</span>
     </>
   );

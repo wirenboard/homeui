@@ -1,9 +1,11 @@
 import { type TFunction } from 'i18next';
 import type { MatterFabric } from '@/stores/matter';
-import { CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, NAMELESS_SOCKET } from './fixtures';
 import {
-  cardName, configuratorSelection, fabricDisplayLabel, groupManualCode, partName, replacedLabelText, timeLeft,
-  vendorHex,
+  CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, DEVICES, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, TRIPLE_SECOND,
+} from './fixtures';
+import {
+  cardName, configuratorSelection, fabricDisplayLabel, groupManualCode, partName, partNameByKey, replacedLabelText,
+  timeLeft, vendorHex,
 } from './utils';
 
 describe('groupManualCode', () => {
@@ -39,12 +41,20 @@ describe('cardName and partName, a device with no name', () => {
 
   it('says a part with no name of its own after its device, the place of the part kept', () => {
     expect(partName(NAMELESS_SOCKET, t)).toBe('matter.labels.device-unnamed:15');
-    expect(partName({ ...NAMELESS_SOCKET, name: 'Device 15 2' }, t)).toBe('matter.labels.device-unnamed:15 2');
+    expect(partName(NAMELESS_SOCKET_SECOND, t)).toBe('matter.labels.device-unnamed:15 2');
   });
 
   it('leaves the name the bridge said for a part of a named device and for a part with a name', () => {
     expect(partName(CLIMATE_TEMPERATURE, t)).toBe('Климат в гостиной');
+    expect(partName(TRIPLE_SECOND, t)).toBe('Тройная розетка 2');
     expect(partName({ ...NAMELESS_SOCKET, name: 'Socket', unnamed: false }, t)).toBe('Socket');
+  });
+
+  it('calls a part named by its key as its row does, and one the list has not by the name of the bridge', () => {
+    expect(partNameByKey(DEVICES.list, '15-2', 'Device 15 2', t)).toBe('matter.labels.device-unnamed:15 2');
+    expect(partNameByKey(DEVICES.list, '16-2', 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
+    expect(partNameByKey(DEVICES.list, '99-1', '#99-1', t)).toBe('#99-1');
+    expect(partNameByKey([], '99-1', undefined, t)).toBe('#99-1');
   });
 });
 

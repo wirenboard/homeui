@@ -167,6 +167,7 @@ const MatterPage = observer(() => {
 
           <FabricsCard
             fabrics={status.fabrics}
+            parts={status.devices.list}
             fabricsSince={status.fabrics_since}
             now={Date.now() + matterStore.clockOffset}
             checkingIndex={matterStore.checkingIndex}
@@ -181,6 +182,7 @@ const MatterPage = observer(() => {
               isEmpty={status.fabrics.length === 0}
               devicesCount={status.devices.exposed}
               configuredCount={status.devices.configured}
+              skippedCount={status.devices.skipped}
               left={pairing ? timeLeft(pairing.closes_at, now + matterStore.clockOffset) : ''}
               isChanging={matterStore.isChangingWindow}
               isOpening={matterStore.isOpeningWindow}

@@ -55,6 +55,8 @@ export interface DetailsFactsProps {
 
 export interface FabricDetailsProps {
   fabric: MatterFabric;
+  // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
+  parts?: MatterDevice[];
   // The clock of the controller, in milliseconds: the times of the bridge are on it.
   now: number;
   isChecking: boolean;
@@ -100,6 +102,8 @@ export interface AskedAdvice {
 
 export interface FabricControllerProps {
   controller: MatterFabricDevice;
+  // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
+  parts?: MatterDevice[];
   // When the fabric was paired, for the controller it was paired from.
   pairedAt?: number;
   now: number;
@@ -107,6 +111,8 @@ export interface FabricControllerProps {
 
 export interface FabricsCardProps {
   fabrics: MatterFabric[];
+  // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
+  parts?: MatterDevice[];
   // When this controller started keeping pairing dates, for the fabrics that have no date
   // of their own. Null or undefined from a service that keeps none.
   fabricsSince?: number | null;
@@ -128,9 +134,11 @@ export interface PairingWindowProps {
   // No fabric is paired yet: the closed window is then an invitation and not a remark.
   isEmpty: boolean;
   // How many parts the bridge gives away, for the invitation to say what the first
-  // fabric will get - and why it will get nothing: none is picked, or none picked is given.
+  // fabric will get - and why it will get nothing: none is picked, none picked could be
+  // read, or none picked is given.
   devicesCount: number;
   configuredCount: number;
+  skippedCount?: number;
   // What is left of an open window, as the text to show.
   left: string;
   isChanging: boolean;

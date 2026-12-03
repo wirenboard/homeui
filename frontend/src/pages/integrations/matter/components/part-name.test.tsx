@@ -16,9 +16,32 @@ describe('PartName, the name of a part of a device', () => {
     expect(namesIn(container)).toEqual(['Ceiling']);
   });
 
-  it('says no name for a part that has none of its own, only what it is', () => {
+  it('says no name for a part that is called as its device, only what it is', () => {
     const { container } = render(<PartName device={part({ unnamed: true })} />);
     expect(namesIn(container)).toEqual([]);
     expect(container.querySelector('.matter-rowLine').textContent).toContain('light');
+  });
+
+  it('says the name the bridge made after the device for a later part with no name, quieter', () => {
+    const card = {
+      did: 10, name: 'Hall', unnamed: false, zone: null, parts: 2, first: false, last: true,
+    };
+    const device = part({
+      pid: 2, name: 'Hall 2', unnamed: false, derived: true, card,
+    });
+    const { container } = render(<PartName device={device} />);
+    expect(namesIn(container)).toEqual(['Hall 2']);
+    expect(container.querySelector('.matter-rowName').classList.contains('matter-rowNameDerived')).toBe(true);
+  });
+
+  it('says that name in the words of the page for a device with no name', () => {
+    const card = {
+      did: 10, name: 'Device 10', unnamed: true, zone: null, parts: 2, first: false, last: true,
+    };
+    const device = part({
+      pid: 2, name: 'Device 10 2', unnamed: false, derived: true, card,
+    });
+    const { container } = render(<PartName device={device} />);
+    expect(namesIn(container)).toEqual(['matter.labels.device-unnamed 2']);
   });
 });

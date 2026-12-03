@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
-import type { MatterCommand, MatterPartKey } from '@/stores/matter';
+import type { MatterCommand } from '@/stores/matter';
 import { useTimes } from '../hooks';
 import type { DetailsFactsProps, FabricDetailsProps } from '../types';
-import { fabricDisplayLabel, replacedLabelText, said, vendorHex } from '../utils';
+import {
+  fabricDisplayLabel, partNameByKey, replacedLabelText, said, vendorHex,
+} from '../utils';
 import { Details, Facts, Section } from './details';
 import { FabricController } from './fabric-controller';
 import { StatusLine } from './status-line';
@@ -17,12 +19,11 @@ import { StatusLine } from './status-line';
  * says it. Everything is worked out by the bridge and only put into words.
  */
 export const FabricDetails = ({
-  fabric, now, isChecking, hasCheckFailed, isOffline, onCheck,
+  fabric, parts = [], now, isChecking, hasCheckFailed, isOffline, onCheck,
 }: FabricDetailsProps) => {
   const { t, i18n } = useTranslation();
   const { ago, day, second } = useTimes(now);
   const label = (name: string) => t(`matter.labels.fact-${name}`);
-  const deviceName = (name: string | undefined, part: MatterPartKey) => name ?? `#${part}`;
 
   const controllers = fabric.devices ?? [];
   const { link, commands } = fabric;
@@ -58,13 +59,16 @@ export const FabricDetails = ({
   const commandRows = (): DetailsFactsProps['rows'] => {
     if (!commands.recent) {
       // A bridge that keeps the count alone.
-      return [[second(commands.last_at), deviceName(commands.last_name, commands.last_part)]];
+      return [[second(commands.last_at), partNameByKey(parts, commands.last_part, commands.last_name, t)]];
     }
     return commands.recent.map((command) => [
       second(command.at),
       <span className="matter-detailsCommand" key={command.at}>
         <span>
-          {t('matter.labels.command', { device: deviceName(command.name, command.part), asked: asked(command) })}
+          {t('matter.labels.command', {
+            device: partNameByKey(parts, command.part, command.name, t),
+            asked: asked(command),
+          })}
         </span>
         <span className="matter-detailsNote">
           {command.from.name ?? command.from.address
@@ -169,6 +173,7 @@ export const FabricDetails = ({
             <FabricController
               key={`${controller.address}-${controller.mac}-${order}`}
               controller={controller}
+              parts={parts}
               pairedAt={fabric.paired_at}
               now={now}
             />

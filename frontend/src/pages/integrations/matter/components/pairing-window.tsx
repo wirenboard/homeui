@@ -20,8 +20,8 @@ import { CopyField } from './copy-field';
  * a box inside a box, and it set a second and a third left edge beside the list's.
  */
 export const PairingWindow = ({
-  pairing, isEmpty, devicesCount, configuredCount, left, isChanging, isOpening, hasFailed, hasExpired, isOffline,
-  onOpen, onClose,
+  pairing, isEmpty, devicesCount, configuredCount, skippedCount = 0, left, isChanging, isOpening, hasFailed,
+  hasExpired, isOffline, onOpen, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
@@ -95,11 +95,15 @@ export const PairingWindow = ({
   if (isOpening) {
     note = t('matter.labels.window-opening');
   }
-  // Why the first fabric would get nothing: nothing is picked for the bridge, or what is
+  // Why the first fabric would get nothing: nothing is picked for the bridge, what is
+  // picked could not be read - a file edited by hand, said in the journal - or what is
   // picked the bridge does not give - a part held back or with a problem, said in the table.
   let nothingToGive = null;
   if (isEmpty && devicesCount === 0 && !hasExpired && !isOffline) {
-    nothingToGive = t(configuredCount === 0 ? 'matter.labels.window-no-devices' : 'matter.labels.window-none-passed');
+    nothingToGive = t('matter.labels.window-none-passed');
+    if (configuredCount === 0) {
+      nothingToGive = t(skippedCount > 0 ? 'matter.labels.window-none-read' : 'matter.labels.window-no-devices');
+    }
   }
 
   return (

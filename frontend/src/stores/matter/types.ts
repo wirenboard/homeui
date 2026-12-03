@@ -239,7 +239,6 @@ export interface MatterFabric {
   // Everything below is undefined from a bridge older than this page.
   label?: MatterLabel;
   paired_kind?: MatterPairedKind;
-  // Undefined from a service older than this page.
   overview?: MatterFabricOverview;
   advice?: MatterAdvice[];
   vendor_name?: string | null;
@@ -299,10 +298,11 @@ export interface MatterDevice {
   did: number; // its device
   pid: number; // its number in that device
   name: string;
-  // No name of its own: the bridge calls the first part as its device, the others "<device name> N".
-  unnamed?: boolean;
-  // Type of the configurator, e.g. switch or sensor.temperature. Translated through the
-  // keys of the configurator, so the names of the types live in one place.
+  // No name of its own: called as its device (`unnamed`, the first such part; the page says
+  // none) or "<device name> <pid>" by the bridge (`derived`, a later one; the page says it).
+  unnamed: boolean;
+  derived?: boolean;
+  // Type of the configurator, e.g. switch or sensor.temperature, translated through its keys.
   type: string;
   // The zone of its device in the config. Matter is told it as a room.
   zone: MatterZone | null;
@@ -315,8 +315,7 @@ export interface MatterDevice {
   reason_code: string | null;
   reason: string | null;
   reason_status?: MatterOutcome | null;
-  // Every role of the config; the first is the one the device is read by. Undefined, like
-  // the two below, from a service older than this page.
+  // Every role of the config, the first the one it is read by; undefined, like the two below, from an older service.
   channels?: MatterChannel[];
   // Null, both, for a device that is not exposed.
   matter?: MatterEndpoint | null;
@@ -329,6 +328,7 @@ export interface MatterDevices {
   exposed: number;
   skipped: number;
   config_error: string | null;
+  config_missing?: boolean; // the file is not there; the page reads it from the code of network_error (Р84)
   list: MatterDevice[];
 }
 

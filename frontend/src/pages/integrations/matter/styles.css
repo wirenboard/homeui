@@ -256,7 +256,8 @@
     color: var(--gray-color);
 }
 
-.matter-rowOff .matter-rowName {
+.matter-rowOff .matter-rowName,
+.matter-rowNameDerived {
     font-weight: 400;
 }
 
