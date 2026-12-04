@@ -80,15 +80,15 @@ export const routes: RouteObject[] = [
         element: <DevicesPage />,
       },
       {
-        path: 'configurator',
-        element: <ConfiguratorPage />,
-      },
-      {
         path: 'integrations',
         children: [
           {
             path: 'alice',
             element: <AlicePage />,
+          },
+          {
+            path: 'configurator',
+            element: <ConfiguratorPage />,
           },
           {
             path: 'matter',
