@@ -5,6 +5,7 @@ import { devicesStore } from '@/stores/devices';
 import { historyProxyMock, mqttClientMock } from '@/test/mocks/services';
 import { ChartTraits } from './chart-traits';
 import HistoryStore from './history-store';
+import { encodeControls } from './history-url';
 import { ChartType, type HistoryValue } from './types';
 
 configure({ safeDescriptors: false });
@@ -478,6 +479,44 @@ describe('HistoryStore', () => {
       expect(store.controls[0].deviceId).toBe('lamp');
       expect(store.disableUi).toBe(false);
 
+      (devicesStore.cells as Map<string, any>).clear();
+      (devicesStore.devices as Map<string, any>).clear();
+      (devicesStore.filteredDevices as Map<string, any>).clear();
+    });
+
+    test('marks controls of devices left out of filteredDevices as hidden and charts a selected one by name', () => {
+      const lampCell = { deviceId: 'lamp', controlId: 'brightness', name: 'Brightness', valueType: 'number' };
+      const systemCell = { deviceId: 'system__wb', controlId: 'uptime', name: 'Uptime', valueType: 'number' };
+      (devicesStore.cells as Map<string, any>).set('brightness', lampCell);
+      (devicesStore.cells as Map<string, any>).set('uptime', systemCell);
+      (devicesStore.devices as Map<string, any>).set('lamp', { name: 'Lamp', cells: new Set(['brightness']) });
+      (devicesStore.devices as Map<string, any>).set('system__wb', { name: 'System', cells: new Set(['uptime']) });
+      (devicesStore.filteredDevices as Map<string, any>).set('lamp', true);
+      const spy = vi.spyOn(store, 'beforeLoadChunkedHistory').mockImplementation(() => {});
+
+      store.buildControls(encodeControls([{ d: 'system__wb', c: 'uptime' }]));
+
+      expect(store.controls).toEqual([
+        {
+          name: 'Lamp / Brightness',
+          group: 'history.labels.all_channels',
+          deviceId: 'lamp',
+          controlId: 'brightness',
+          valueType: 'number',
+        },
+        {
+          name: 'System / Uptime',
+          group: 'history.labels.all_channels',
+          deviceId: 'system__wb',
+          controlId: 'uptime',
+          valueType: 'number',
+          hidden: true,
+        },
+      ]);
+      expect(store.selectedControls).toEqual(['system__wb/uptime']);
+      expect(store.charts[0].channelName).toBe('System / Uptime');
+
+      spy.mockRestore();
       (devicesStore.cells as Map<string, any>).clear();
       (devicesStore.devices as Map<string, any>).clear();
       (devicesStore.filteredDevices as Map<string, any>).clear();

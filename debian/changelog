@@ -1,9 +1,47 @@
-wb-mqtt-homeui (2.295.2) stable; urgency=medium
+wb-mqtt-homeui (2.295.7) stable; urgency=medium
 
   * Fix SVG dashboards trusting dashboard scripts and markup, which could let
     a crafted dashboard execute arbitrary code
 
- -- Victor Vedenin <victor.vedenin@wirenboard.com>  Wed, 02 Dec 2026 12:00:00 +0300
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Fri, 04 Dec 2026 10:43:18 +0300
+
+wb-mqtt-homeui (2.295.6) stable; urgency=medium
+
+  * Fix the console close button pressed to the right edge on phones
+  * Fix cut-off letter tails in the autologin and login language dropdowns
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Fri, 04 Dec 2026 11:40:18 +0500
+
+wb-mqtt-homeui (2.295.5) stable; urgency=medium
+
+  * Fix device cards showing no controls after changing the device type filter
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Fri, 04 Dec 2026 11:13:41 +0500
+
+wb-mqtt-homeui (2.295.4) stable; urgency=medium
+
+  * Show a selected channel of a hidden service device in channel pickers
+  * Show a selected channel of a device missing from MQTT in channel pickers
+  * Sort devices by name when service devices are shown
+  * Fix Enter in the device type search picking a hidden deprecated type
+
+ -- Valerii Trofimov <valeriy.trofimov@wirenboard.com>  Thu, 03 Dec 2026 12:02:00 +0300
+
+wb-mqtt-homeui (2.295.3) stable; urgency=medium
+
+  * Switch the license to The WB License (MIT-WB): Wiren Board
+    as the copyright holder, 2015 as the first publication year, use restricted to Wiren Board equipment
+  * Keep MIT for the frontend, which runs in the browser: frontend/LICENSE
+  * Fill debian/copyright in the DEP-5 format, the Roboto fonts keep
+    the SIL Open Font License
+
+ -- Ekaterina Volkova <ekaterina.volkova@wirenboard.com>  Thu, 26 Nov 2026 18:22:05 +0300
+
+wb-mqtt-homeui (2.295.2) stable; urgency=medium
+
+  * Fix a syntax error in the trackMqtt autocomplete snippet
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Thu, 03 Dec 2026 11:20:29 +0400
 
 wb-mqtt-homeui (2.295.1) stable; urgency=medium
 

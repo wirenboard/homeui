@@ -29,11 +29,11 @@ export function createJSONEditor(element, schema, value, locale, root, data) {
     overrideJSONEditor();
     needOverride = false;
   }
-  // The wb-autocomplete editor class closes over whatever topics list it's built with,
-  // so it must be re-registered on every call (not just the one-time override above) -
-  // otherwise a device added after the first config editor opened in this session never
-  // shows up in the channel autocomplete until a full page reload.
-  JSONEditor.defaults.editors['wb-autocomplete'] = makeAutocompleteEditor(data);
+  // The wb-autocomplete editor class closes over the function that returns the channels of this editor.
+  // It is re-registered on each call, otherwise the next editor shows the channels of the previous one.
+  JSONEditor.defaults.editors['wb-autocomplete'] = makeAutocompleteEditor(
+    typeof data === 'function' ? data : () => data,
+  );
 
   // Commit changes in text fields immediately.
   // FIXME: should make this an option (and perhaps file a pull request for JSONEditor)

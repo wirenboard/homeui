@@ -18,6 +18,7 @@ import { dashboardsStore } from '@/stores/dashboards';
 import { devicesStore } from '@/stores/devices';
 import { HistoryStore } from '@/stores/history';
 import { downloadFile } from '@/utils/donwload-file';
+import { withSelectedValue } from '@/utils/selected-option';
 import { useStore } from '@/utils/use-store';
 import './styles.css';
 
@@ -78,6 +79,7 @@ const HistoryPage = observer(() => {
           value: id,
           isDisabled: store.selectedControls.includes(id),
           label: control.name,
+          hidden: control.hidden,
         };
       });
 
@@ -130,7 +132,7 @@ const HistoryPage = observer(() => {
                 id={`history-control-${index}`}
                 className="history-channel"
                 value={control}
-                options={channelOptions}
+                options={withSelectedValue(channelOptions, control)}
                 isDisabled={store.disableUi}
                 placeholder={t('history.labels.choose')}
                 isSearchable
