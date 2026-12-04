@@ -1,5 +1,5 @@
 import type { Option } from '@/components/dropdown';
-import type { Device, NewDeviceRow, RoleId } from '@/stores/integrations/device-configurator';
+import type { Device, NewDeviceRow, RoleId } from '@/stores/device-configurator';
 
 export interface PageStatus {
   variant: 'success' | 'warn' | 'danger' | 'info';

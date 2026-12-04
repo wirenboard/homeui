@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/alert';
-import { CHANNEL_CLASSES, configuratorStore, ROLES, splitKey } from '@/stores/integrations/device-configurator';
+import { CHANNEL_CLASSES, configuratorStore, ROLES, splitKey } from '@/stores/device-configurator';
 import { classifyCell, deviceControls, isVirtualDevice, listDevices } from '../utils';
 
 const DISMISSED_KEY = 'configurator-dismissed-devices';

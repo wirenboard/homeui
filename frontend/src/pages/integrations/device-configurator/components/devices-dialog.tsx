@@ -9,10 +9,10 @@ import { Checkbox } from '@/components/checkbox';
 import { Confirm } from '@/components/confirm';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { Input } from '@/components/input';
-import { DeviceType, devicesStore } from '@/stores/devices';
 import {
   configuratorStore, recipeModelTitle, recipeSkipped, splitKey, topicOf, typeRoles, type NewDeviceRow, type RoleId,
-} from '@/stores/integrations/device-configurator';
+} from '@/stores/device-configurator';
+import { DeviceType, devicesStore } from '@/stores/devices';
 import type { BoundChannel, DevicesDialogProps, RoleBinds, WbUnit } from '../types';
 import { plainUnits, recipeUnits, retype } from '../units';
 import {

@@ -1,8 +1,8 @@
-import { devicesStore, type Cell } from '@/stores/devices';
 import {
   CHANNEL_CLASSES, hasUnit, primaryRole, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
   type RoleId, type SerialDevice,
-} from '@/stores/integrations/device-configurator';
+} from '@/stores/device-configurator';
+import { devicesStore, type Cell } from '@/stores/devices';
 import type { WbUnit } from './types';
 import { classifyCell, controlMeta, defaultName, deviceTitle, recipeRowName } from './utils';
 

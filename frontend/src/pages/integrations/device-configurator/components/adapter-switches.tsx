@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Alert } from '@/components/alert';
 import { Loader } from '@/components/loader';
 import { Switch } from '@/components/switch';
-import { configuratorStore } from '@/stores/integrations/device-configurator';
+import { configuratorStore } from '@/stores/device-configurator';
 import type { AdapterSwitchesProps } from '../types';
 import { adapterLabel, exportReason, isAdapterOn } from '../utils';
 

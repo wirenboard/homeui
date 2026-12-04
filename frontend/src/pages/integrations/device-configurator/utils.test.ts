@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
 import i18n from '@/i18n/config';
+import { configuratorStore, type Device } from '@/stores/device-configurator';
 import type { Cell } from '@/stores/devices';
-import { configuratorStore, type Device } from '@/stores/integrations/device-configurator';
 import {
   defaultName, exportReason, formatValue, hasLostBinding, liveControls, matchesQuery, refusedText,
 } from './utils';

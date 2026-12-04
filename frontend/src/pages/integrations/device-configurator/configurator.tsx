@@ -14,7 +14,7 @@ import {
   checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
   configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL,
   type Device,
-} from '@/stores/integrations/device-configurator';
+} from '@/stores/device-configurator';
 import { downloadFile } from '@/utils/download';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';

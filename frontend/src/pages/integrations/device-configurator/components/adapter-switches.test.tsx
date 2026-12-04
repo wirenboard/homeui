@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
 import i18n from '@/i18n/config';
-import {
-  configuratorStore, type Adapter, type AdapterExports, type Device,
-} from '@/stores/integrations/device-configurator';
+import { configuratorStore, type Adapter, type AdapterExports, type Device } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { exportReason } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
