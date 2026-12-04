@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import type { MatterFabric } from '@/stores/matter';
-import { MINUTE, NOW } from '@/stores/matter/fixtures';
+import type { MatterFabric } from '@/stores/matter-bridge';
+import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
 import {
   keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, shortIdOf, tailOf,
@@ -13,7 +13,7 @@ import { FabricDetails } from './fabric-details';
 
 // The sections of the details of a fabric, but its controllers: fabric-details.controllers.test.tsx.
 // The words of the page show what they were given, so a test sees what a sentence says.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const showDetails = (fabric: MatterFabric, props: Partial<FabricDetailsProps> = {}) => render(
   <FabricDetails fabric={fabric} now={NOW} isChecking={false} hasCheckFailed={false} onCheck={vi.fn()} {...props} />,
@@ -24,8 +24,9 @@ describe('FabricDetails, its sections', () => {
     showDetails(makeFabric(2, 'Aqara', { controllers: [makeController(), makeBareController()] }));
 
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual([
-      'matter.labels.section-pairing', 'matter.labels.section-commands', 'matter.labels.section-status',
-      'matter.labels.controllers',
+      'matter-bridge.labels.section-pairing', 'matter-bridge.labels.section-commands',
+      'matter-bridge.labels.section-status',
+      'matter-bridge.labels.controllers',
     ]);
   });
 
@@ -34,8 +35,8 @@ describe('FabricDetails, its sections', () => {
     showDetails(makeFabric(2, 'Aqara', { link: undefined, controllers: undefined, commands: undefined }));
 
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
-      .toEqual(['matter.labels.section-pairing']);
-    expect(buttonState('matter.buttons.check-link')).toBe('absent');
+      .toEqual(['matter-bridge.labels.section-pairing']);
+    expect(buttonState('matter-bridge.buttons.check-link')).toBe('absent');
   });
 });
 
@@ -44,7 +45,7 @@ describe('FabricDetails, the pairing', () => {
   const NOON = NOW + 4 * 60 * MINUTE;
   const NEXT_NOON = NOON + 24 * 60 * MINUTE;
 
-  const pairingFact = (fact: string) => factIn(sectionOf('matter.labels.section-pairing'), fact);
+  const pairingFact = (fact: string) => factIn(sectionOf('matter-bridge.labels.section-pairing'), fact);
 
   it.each([
     ['with its number', 'Apple Home', 'Apple Home (0x1349)'],
@@ -52,36 +53,36 @@ describe('FabricDetails, the pairing', () => {
   ])('says the vendor %s', (_how, vendorName, said) => {
     showDetails(makeFabric(2, 'Aqara', { vendor_name: vendorName, vendor_id: 0x1349 }));
 
-    expect(pairingFact('matter.labels.fact-vendor')).toBe(said);
+    expect(pairingFact('matter-bridge.labels.fact-vendor')).toBe(said);
   });
 
   it.each([
-    ['through this page', { by: 'page' }, 'matter.labels.via-page'],
+    ['through this page', { by: 'page' }, 'matter-bridge.labels.via-page'],
     [
       'through another app',
       { by: 'app', vendor_id: 0x1349, vendor_name: 'Apple Home' },
-      'matter.labels.via-app(vendor=Apple Home)',
+      'matter-bridge.labels.via-app(vendor=Apple Home)',
     ],
-    ['before the bridge remembers', undefined, 'matter.labels.via-unknown'],
+    ['before the bridge remembers', undefined, 'matter-bridge.labels.via-unknown'],
   ] as const)('says the fabric was paired %s', (_how, pairedVia, said) => {
     showDetails(makeFabric(2, 'Aqara', { paired_via: pairedVia }));
 
-    expect(pairingFact('matter.labels.fact-paired-via')).toBe(said);
+    expect(pairingFact('matter-bridge.labels.fact-paired-via')).toBe(said);
   });
 
   it.each([
-    ['with an end', NEXT_NOON, 'matter.labels.certificate-until(from=15/01/2027|date=16/01/2027)'],
-    ['with no end', null, 'matter.labels.certificate-forever(from=15/01/2027)'],
+    ['with an end', NEXT_NOON, 'matter-bridge.labels.certificate-until(from=15/01/2027|date=16/01/2027)'],
+    ['with no end', null, 'matter-bridge.labels.certificate-forever(from=15/01/2027)'],
   ])('says the certificate %s', (_how, validUntil, said) => {
     showDetails(makeFabric(2, 'Aqara', { certificate: { valid_from: NOON, valid_until: validUntil } }));
 
-    expect(pairingFact('matter.labels.fact-certificate')).toBe(said);
+    expect(pairingFact('matter-bridge.labels.fact-certificate')).toBe(said);
   });
 
   it('has no line of the certificate when there is none', () => {
     showDetails(makeFabric(2, 'Aqara', { certificate: undefined }));
 
-    expect(pairingFact('matter.labels.fact-certificate')).toBeUndefined();
+    expect(pairingFact('matter-bridge.labels.fact-certificate')).toBeUndefined();
   });
 
   it('says the label of the app that a label typed here replaced', () => {
@@ -89,7 +90,7 @@ describe('FabricDetails, the pairing', () => {
       label: { source: 'local', text: 'Hall', replaced: { source: 'admin', text: 'Home Assistant' } },
     }));
 
-    expect(pairingFact('matter.labels.fact-app-label')).toBe('Home Assistant');
+    expect(pairingFact('matter-bridge.labels.fact-app-label')).toBe('Home Assistant');
   });
 });
 
@@ -97,7 +98,7 @@ describe('FabricDetails, the commands', () => {
   it('says under the commands that there were none since the start', () => {
     showDetails(makeFabric(2, 'Aqara', { commands: undefined }));
 
-    expect(sectionOf('matter.labels.section-commands')).toHaveTextContent('matter.labels.commands-none');
+    expect(sectionOf('matter-bridge.labels.section-commands')).toHaveTextContent('matter-bridge.labels.commands-none');
   });
 
   it('says under the commands that it shows all of them', () => {
@@ -107,8 +108,8 @@ describe('FabricDetails, the commands', () => {
       },
     }));
 
-    expect(sectionOf('matter.labels.section-commands'))
-      .toHaveTextContent('matter.labels.commands-total(count=1|shown=1)');
+    expect(sectionOf('matter-bridge.labels.section-commands'))
+      .toHaveTextContent('matter-bridge.labels.commands-total(count=1|shown=1)');
   });
 
   it('says how many there were in all when it shows fewer', () => {
@@ -118,8 +119,8 @@ describe('FabricDetails, the commands', () => {
       },
     }));
 
-    expect(sectionOf('matter.labels.section-commands'))
-      .toHaveTextContent('matter.labels.commands-total-more(count=9|shown=1)');
+    expect(sectionOf('matter-bridge.labels.section-commands'))
+      .toHaveTextContent('matter-bridge.labels.commands-total-more(count=9|shown=1)');
   });
 
   // Two of them in one second: the list still shows both.
@@ -154,13 +155,13 @@ describe('FabricDetails, the commands', () => {
       },
     }));
 
-    expect(commandsIn(sectionOf('matter.labels.section-commands'))).toEqual([
-      ['matter.labels.command(part=Hall socket|asked=matter.labels.asked-on)',
-        'matter.labels.command-from(controller=hub.local)'],
-      ['matter.labels.command(part=Hall socket|asked=brightness: 40)',
-        'matter.labels.command-from(controller=fd00::7)'],
-      ['matter.labels.command(part=Hall socket|asked=matter.labels.asked-off)',
-        'matter.labels.controller-nameless'],
+    expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
+      ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-on)',
+        'matter-bridge.labels.command-from(controller=hub.local)'],
+      ['matter-bridge.labels.command(part=Hall socket|asked=brightness: 40)',
+        'matter-bridge.labels.command-from(controller=fd00::7)'],
+      ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-off)',
+        'matter-bridge.labels.controller-nameless'],
     ]);
   });
 
@@ -183,11 +184,11 @@ describe('FabricDetails, the commands', () => {
       })],
     }), { parts: [part] });
 
-    const said = `matter.labels.device-unnamed(tail=${tailOf(15)}) 2`;
-    expect(commandsIn(sectionOf('matter.labels.section-commands'))).toEqual([
-      [`matter.labels.command(part=${said}|asked=matter.labels.asked-on)`, expect.anything()],
+    const said = `matter-bridge.labels.device-unnamed(tail=${tailOf(15)}) 2`;
+    expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
+      [`matter-bridge.labels.command(part=${said}|asked=matter-bridge.labels.asked-on)`, expect.anything()],
     ]);
-    expect(factIn(sectionOf('matter.labels.controller'), 'matter.labels.fact-not-watching')).toBe(said);
+    expect(factIn(sectionOf('matter-bridge.labels.controller'), 'matter-bridge.labels.fact-not-watching')).toBe(said);
   });
 
   it('names a part gone from the list by the bridge name', () => {
@@ -201,8 +202,8 @@ describe('FabricDetails, the commands', () => {
       },
     }), { parts: [makePart(15, 2)] });
 
-    expect(commandsIn(sectionOf('matter.labels.section-commands'))).toEqual([
-      [`matter.labels.command(part=${gone}|asked=matter.labels.asked-on)`, expect.anything()],
+    expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
+      [`matter-bridge.labels.command(part=${gone}|asked=matter-bridge.labels.asked-on)`, expect.anything()],
     ]);
   });
 });
@@ -215,36 +216,40 @@ describe('FabricDetails, the status', () => {
 
   it.each([
     ['the last activity', { heard_at: NOW - 5 * MINUTE }, 'heard', '5 minutes ago'],
-    ['no activity known with no connection', { heard_at: undefined }, 'heard', 'matter.labels.heard-unknown'],
+    ['no activity known with no connection', { heard_at: undefined }, 'heard', 'matter-bridge.labels.heard-unknown'],
     ['when the link was checked', { link: CHECKED }, 'checked', '1 minute ago'],
-    ['that the app is in the network', { link: CHECKED }, 'in-network', 'matter.labels.reply-yes'],
-    ['that the app does not answer the bridge', { link: CHECKED }, 'answers-bridge', 'matter.labels.reply-no'],
-    ['that the app dropped a subscription', { link: CHECKED }, 'holds-subscriptions', 'matter.labels.reply-dropped'],
+    ['that the app is in the network', { link: CHECKED }, 'in-network', 'matter-bridge.labels.reply-yes'],
+    ['that the app does not answer the bridge', { link: CHECKED }, 'answers-bridge', 'matter-bridge.labels.reply-no'],
+    [
+      'that the app dropped a subscription', { link: CHECKED }, 'holds-subscriptions',
+      'matter-bridge.labels.reply-dropped',
+    ],
     [
       'a question the bridge could not put',
       { link: { checked_at: NOW - MINUTE, summary: {} } },
       'in-network',
-      'matter.labels.reply-unknown',
+      'matter-bridge.labels.reply-unknown',
     ],
   ] as const)('says %s', (_what, over, fact, said) => {
     showDetails(makeFabric(2, 'Aqara', over));
 
-    expect(factIn(sectionOf('matter.labels.section-status'), `matter.labels.fact-${fact}`)).toBe(said);
+    expect(factIn(sectionOf('matter-bridge.labels.section-status'), `matter-bridge.labels.fact-${fact}`)).toBe(said);
   });
 
   it('offers a check before any was made, and says what it does', () => {
     showDetails(makeFabric(2, 'Aqara'));
 
-    expect(buttonState('matter.buttons.check-link')).toBe('enabled');
-    expect(sectionOf('matter.labels.section-status')).toHaveTextContent('matter.labels.check-hint');
-    expect(factIn(sectionOf('matter.labels.section-status'), 'matter.labels.fact-checked')).toBeUndefined();
+    expect(buttonState('matter-bridge.buttons.check-link')).toBe('enabled');
+    expect(sectionOf('matter-bridge.labels.section-status')).toHaveTextContent('matter-bridge.labels.check-hint');
+    expect(factIn(sectionOf('matter-bridge.labels.section-status'), 'matter-bridge.labels.fact-checked'))
+      .toBeUndefined();
   });
 
   it('locks the check while it runs and says how long it takes', () => {
     showDetails(makeFabric(2, 'Aqara'), { isChecking: true });
 
-    expect(buttonState('matter.buttons.check-link')).toBe('disabled');
-    expect(sectionOf('matter.labels.section-status')).toHaveTextContent('matter.labels.check-running');
+    expect(buttonState('matter-bridge.buttons.check-link')).toBe('disabled');
+    expect(sectionOf('matter-bridge.labels.section-status')).toHaveTextContent('matter-bridge.labels.check-running');
   });
 
   it('marks only an advice about a row line with the triangle', () => {

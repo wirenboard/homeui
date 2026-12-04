@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { MINUTE, NOW } from '@/stores/matter/fixtures';
+import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { fireEvent, render, screen } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
 import { keyOf, makeCommand, makeFabric } from '../fixtures';
@@ -32,28 +32,28 @@ describe('Details, the copy of what a row says', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
 
     expect(copyToClipboard).toHaveBeenCalledWith([
       // The name of the row first: nothing else in the details says whose they are.
       'Aqara',
       '',
-      'matter.labels.section-pairing',
-      'matter.labels.fact-vendor: Aqara Home (0x115F)',
-      'matter.labels.fact-paired-via: matter.labels.via-page',
+      'matter-bridge.labels.section-pairing',
+      'matter-bridge.labels.fact-vendor: Aqara Home (0x115F)',
+      'matter-bridge.labels.fact-paired-via: matter-bridge.labels.via-page',
       '',
-      'matter.labels.section-commands',
+      'matter-bridge.labels.section-commands',
       // A remark under a value is the same fact, in brackets.
-      '15/01/2027, 14:05:30: matter.labels.command (matter.labels.command-from)',
-      'matter.labels.commands-total',
+      '15/01/2027, 14:05:30: matter-bridge.labels.command (matter-bridge.labels.command-from)',
+      'matter-bridge.labels.commands-total',
       '',
-      'matter.labels.section-status',
-      'matter.labels.fact-heard: 1 minute ago',
+      'matter-bridge.labels.section-status',
+      'matter-bridge.labels.fact-heard: 1 minute ago',
       'Pair the bridge anew.',
       // The button of the check and its hint are controls of the page, not what the row says.
       '',
-      'matter.labels.controller',
-      'matter.labels.controllers-none',
+      'matter-bridge.labels.controller',
+      'matter-bridge.labels.controllers-none',
     ].join('\n'));
   });
 
@@ -64,11 +64,11 @@ describe('Details, the copy of what a row says', () => {
       </Details>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
 
-    expect(screen.getByRole('button', { name: 'matter.buttons.copy' }))
-      .toHaveAttribute('title', 'matter.buttons.copied');
-    expect(screen.getByRole('status')).toHaveTextContent('matter.labels.copied');
+    expect(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }))
+      .toHaveAttribute('title', 'matter-bridge.buttons.copied');
+    expect(screen.getByRole('status')).toHaveTextContent('matter-bridge.labels.copied');
   });
 
   it('keeps the footer the card gave the details', () => {

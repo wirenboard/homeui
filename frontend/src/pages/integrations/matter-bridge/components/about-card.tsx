@@ -20,27 +20,27 @@ export const AboutCard = ({
   ];
 
   return (
-    <Card className="matter-card" heading={t('matter.labels.about')}>
+    <Card className="matterBridge-card" heading={t('matter-bridge.labels.about')}>
       <dl>
         {lines.map(([key, value]) => (
-          <div key={key} className="matter-aboutLine">
-            <dt>{t(`matter.labels.${key}`)}</dt>
-            <dd>{value || t('matter.labels.unknown')}</dd>
+          <div key={key} className="matterBridge-aboutLine">
+            <dt>{t(`matter-bridge.labels.${key}`)}</dt>
+            <dd>{value || t('matter-bridge.labels.unknown')}</dd>
           </div>
         ))}
-        <div className="matter-aboutLine matter-aboutNode">
-          <dt>{t('matter.labels.node-created')}</dt>
-          <dd className="matter-setting">
-            <div className="matter-settingText">
+        <div className="matterBridge-aboutLine matterBridge-aboutNode">
+          <dt>{t('matter-bridge.labels.node-created')}</dt>
+          <dd className="matterBridge-setting">
+            <div className="matterBridge-settingText">
               <span>
-                {about?.identity_since ? times.minute(about.identity_since) : t('matter.labels.unknown')}
+                {about?.identity_since ? times.minute(about.identity_since) : t('matter-bridge.labels.unknown')}
               </span>
-              <p className="matter-settingHint">{t('matter.labels.reset-hint')}</p>
+              <p className="matterBridge-settingHint">{t('matter-bridge.labels.reset-hint')}</p>
             </div>
             <Button
               size="small"
               variant="danger"
-              label={t('matter.buttons.reset')}
+              label={t('matter-bridge.buttons.reset')}
               disabled={isBusy}
               onClick={onReset}
             />

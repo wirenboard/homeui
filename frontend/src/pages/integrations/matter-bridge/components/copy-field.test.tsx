@@ -7,10 +7,12 @@ import { CopyField } from './copy-field';
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
 const showField = () => render(
-  <CopyField label="matter.labels.manual-code" text="2333-171-2339" value="23331712339" />,
+  <CopyField label="matter-bridge.labels.manual-code" text="2333-171-2339" value="23331712339" />,
 );
 
-const copyButton = () => screen.getByRole('button', { name: 'matter.buttons.copy: matter.labels.manual-code' });
+const copyButton = () => screen.getByRole('button', {
+  name: 'matter-bridge.buttons.copy: matter-bridge.labels.manual-code',
+});
 
 describe('CopyField', () => {
   beforeEach(() => {
@@ -30,17 +32,17 @@ describe('CopyField', () => {
   it('tells the button and a screen reader "copied" for two seconds', () => {
     vi.useFakeTimers();
     showField();
-    expect(copyButton()).toHaveTextContent('matter.buttons.copy');
+    expect(copyButton()).toHaveTextContent('matter-bridge.buttons.copy');
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
     fireEvent.click(copyButton());
-    expect(copyButton()).toHaveTextContent('matter.buttons.copied');
-    expect(screen.getByRole('status')).toHaveTextContent('matter.labels.copied');
+    expect(copyButton()).toHaveTextContent('matter-bridge.buttons.copied');
+    expect(screen.getByRole('status')).toHaveTextContent('matter-bridge.labels.copied');
 
     act(() => {
       vi.advanceTimersByTime(2000);
     });
-    expect(copyButton()).toHaveTextContent(/^matter\.buttons\.copy$/);
+    expect(copyButton()).toHaveTextContent(/^matter-bridge\.buttons\.copy$/);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });

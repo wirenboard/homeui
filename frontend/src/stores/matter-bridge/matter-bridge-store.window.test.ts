@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { makeFabric } from '@/pages/integrations/matter-bridge/fixtures';
-import { getMatterStatus } from '@/stores/matter/api';
-import { resetMatterApi } from '@/test/mocks/matter-api';
+import { getMatterBridgeStatus } from '@/stores/matter-bridge/api';
+import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
   MINUTE, NOW, makePairing, makeStatus,
 } from './fixtures';
@@ -9,15 +9,15 @@ import { makeStore, poll } from './test-helpers';
 
 // "Time is up": a window that ran out leaves a person with a code that vanished, one that
 // ended for a reason - with a new fabric or their own click. Each poll answers with the state of the bridge.
-vi.mock('@/stores/matter/api', () => import('@/test/mocks/matter-api'));
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
 
-beforeEach(resetMatterApi);
+beforeEach(resetMatterBridgeApi);
 
 // Used by several groups below: a window open until NOW + 15 minutes, and the bridge with it gone 3 s after.
 const OPEN = makeStatus({ pairing: makePairing({ closes_at: NOW + 15 * MINUTE }) });
 const GONE_IN_TIME = makeStatus({ now: NOW + 15 * MINUTE + 3000 });
 
-describe('MatterStore, whether the window ran out', () => {
+describe('MatterBridgeStore, whether the window ran out', () => {
   it('says nothing ran out before any window was seen', async () => {
     const store = makeStore();
     await poll(store, makeStatus());
@@ -59,7 +59,7 @@ describe('MatterStore, whether the window ran out', () => {
     vi.setSystemTime(NOW);
     const store = makeStore();
     await poll(store, OPEN);
-    vi.mocked(getMatterStatus).mockRejectedValueOnce(new Error('502'));
+    vi.mocked(getMatterBridgeStatus).mockRejectedValueOnce(new Error('502'));
     vi.setSystemTime(NOW + 15 * MINUTE + 1000);
     await store.fetch();
 
@@ -73,7 +73,7 @@ describe('MatterStore, whether the window ran out', () => {
     await poll(store, OPEN);
     store.stopWatching();
 
-    vi.mocked(getMatterStatus).mockResolvedValue(makeStatus({ now: NOW + 60 * MINUTE }));
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus({ now: NOW + 60 * MINUTE }));
     store.startWatching();
     await vi.waitFor(() => expect(store.status.now).toBe(NOW + 60 * MINUTE));
 
@@ -81,7 +81,7 @@ describe('MatterStore, whether the window ran out', () => {
   });
 });
 
-describe('MatterStore, how long "time is up" stays', () => {
+describe('MatterBridgeStore, how long "time is up" stays', () => {
   it('keeps saying so over the polls that follow', async () => {
     const store = makeStore();
     await poll(store, OPEN);

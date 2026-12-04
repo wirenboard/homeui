@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterSettings } from '@/stores/matter';
+import type { MatterBridgeSettings } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import { buttonState } from '../test-helpers';
 import type { SettingsCardProps } from '../types';
@@ -7,7 +7,7 @@ import { SettingsCard } from './settings-card';
 
 // The card «Настройки»: the switches of the bridge and the line of the pairing code.
 
-const ALL_OFF: MatterSettings = { name_in_model: false, parts_apart: false, detailed_journal: false };
+const ALL_OFF: MatterBridgeSettings = { name_in_model: false, parts_apart: false, detailed_journal: false };
 
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
   <SettingsCard
@@ -28,9 +28,9 @@ describe('SettingsCard, the switches', () => {
   // Each switch: the setting it holds, its name and its explanation. parts_apart is free while the bridge
   // does not name it as fixed.
   const SWITCHES = [
-    ['name_in_model', 'matter.labels.name-in-model', 'matter.labels.name-in-model-hint'],
-    ['detailed_journal', 'matter.labels.detailed-journal', 'matter.labels.detailed-journal-hint'],
-    ['parts_apart', 'matter.labels.parts-apart', 'matter.labels.parts-apart-hint'],
+    ['name_in_model', 'matter-bridge.labels.name-in-model', 'matter-bridge.labels.name-in-model-hint'],
+    ['detailed_journal', 'matter-bridge.labels.detailed-journal', 'matter-bridge.labels.detailed-journal-hint'],
+    ['parts_apart', 'matter-bridge.labels.parts-apart', 'matter-bridge.labels.parts-apart-hint'],
   ] as const;
 
   it.each(SWITCHES)('shows %s as the bridge holds it, named and explained', (setting, name, hint) => {
@@ -67,12 +67,12 @@ describe('SettingsCard, the switches', () => {
   it('shows a fixed setting on and locked, says why, others free', () => {
     showCard({ settings: { ...ALL_OFF, parts_apart: true }, fixed: ['parts_apart'] });
 
-    expect(theSwitch('matter.labels.parts-apart')).toBeChecked();
-    expect(theSwitch('matter.labels.parts-apart')).toBeDisabled();
-    expect(theSwitch('matter.labels.parts-apart'))
-      .toHaveAccessibleDescription('matter.labels.parts-apart-hint matter.labels.setting-fixed');
-    expect(theSwitch('matter.labels.name-in-model')).toBeEnabled();
-    expect(theSwitch('matter.labels.detailed-journal')).toBeEnabled();
+    expect(theSwitch('matter-bridge.labels.parts-apart')).toBeChecked();
+    expect(theSwitch('matter-bridge.labels.parts-apart')).toBeDisabled();
+    expect(theSwitch('matter-bridge.labels.parts-apart'))
+      .toHaveAccessibleDescription('matter-bridge.labels.parts-apart-hint matter-bridge.labels.setting-fixed');
+    expect(theSwitch('matter-bridge.labels.name-in-model')).toBeEnabled();
+    expect(theSwitch('matter-bridge.labels.detailed-journal')).toBeEnabled();
   });
 
   it.each([
@@ -81,7 +81,7 @@ describe('SettingsCard, the switches', () => {
   ])('says that the change failed only when it %s', (_when, hasFailed, said) => {
     showCard({ hasFailed });
 
-    expect(screen.queryAllByText('matter.labels.settings-failed')).toHaveLength(said);
+    expect(screen.queryAllByText('matter-bridge.labels.settings-failed')).toHaveLength(said);
   });
 });
 
@@ -95,16 +95,16 @@ describe('SettingsCard, the pairing code', () => {
   ] as const)('keeps the line of the code and says what helps when %s', (_when, over, hint, button) => {
     showCard(over);
 
-    expect(screen.getByText('matter.labels.pairing-code')).toBeInTheDocument();
-    expect(screen.getByText(`matter.labels.${hint}`)).toBeInTheDocument();
-    expect(buttonState('matter.buttons.new-code')).toBe(button);
+    expect(screen.getByText('matter-bridge.labels.pairing-code')).toBeInTheDocument();
+    expect(screen.getByText(`matter-bridge.labels.${hint}`)).toBeInTheDocument();
+    expect(buttonState('matter-bridge.buttons.new-code')).toBe(button);
   });
 
   it('asks to change the code when its button is pressed', () => {
     const onNewCode = vi.fn();
     showCard({ onNewCode });
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.new-code' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.new-code' }));
     expect(onNewCode).toHaveBeenCalledTimes(1);
   });
 });

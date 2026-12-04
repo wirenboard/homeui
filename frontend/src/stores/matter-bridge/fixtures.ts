@@ -1,7 +1,7 @@
-import type { MatterPairing, MatterStatus } from './types';
+import type { MatterPairing, MatterBridgeStatus } from './types';
 
 /**
- * The data of the tests of the Matter page and its store. Time in them is counted from NOW only:
+ * The data of the tests of the Matter Bridge page and its store. Time in them is counted from NOW only:
  * the bridge of makeStatus has its clock at NOW, and a time taken from the browser would not match it.
  * Nothing here imports the store: the mock of its transport takes makeStatus from here.
  */
@@ -9,7 +9,7 @@ export const NOW = 1_800_000_000_000;
 export const MINUTE = 60_000;
 
 /** A bridge that is well, with no fabric and the window closed: every field /status has. */
-export const makeStatus = (over: Partial<MatterStatus> = {}): MatterStatus => ({
+export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridgeStatus => ({
   version: '0.0.5',
   bridge: { name: 'WB-8.5-A1B2C3D4', matter_version: '1.6.0', identity_since: NOW - 60 * MINUTE },
   now: NOW,

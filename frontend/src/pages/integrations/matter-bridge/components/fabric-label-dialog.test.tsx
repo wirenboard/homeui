@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { setLocalFabricLabel } from '@/stores/matter/api';
-import { resetMatterStore } from '@/stores/matter/test-helpers';
-import { resetMatterApi } from '@/test/mocks/matter-api';
+import { setLocalFabricLabel } from '@/stores/matter-bridge/api';
+import { resetMatterBridgeStore } from '@/stores/matter-bridge/test-helpers';
+import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
   fireEvent, render, screen, waitFor, within,
 } from '@/test/render';
@@ -9,15 +9,15 @@ import { makeFabric } from '../fixtures';
 import { FabricLabelDialog } from './fabric-label-dialog';
 
 // The dialog of a label typed on this controller for a fabric: what it starts with, what it sends, what it says.
-vi.mock('@/stores/matter/api', () => import('@/test/mocks/matter-api'));
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
 
 beforeEach(() => {
-  resetMatterApi();
-  resetMatterStore();
+  resetMatterBridgeApi();
+  resetMatterBridgeStore();
 });
 
 // Used by several groups below.
-const field = () => screen.getByRole('textbox', { name: 'matter.labels.fabric-label-field' });
+const field = () => screen.getByRole('textbox', { name: 'matter-bridge.labels.fabric-label-field' });
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
 
 describe('FabricLabelDialog, what it starts with', () => {
@@ -35,9 +35,9 @@ describe('FabricLabelDialog, what it starts with', () => {
     render(<FabricLabelDialog fabric={makeFabric(2, 'Home')} onClose={vi.fn()} />);
     const dialog = within(screen.getByRole('dialog'));
 
-    expect(dialog.getByRole('heading', { name: 'matter.labels.fabric-label-heading' })).toBeInTheDocument();
-    expect(dialog.getByText('matter.labels.fabric-label-local')).toBeInTheDocument();
-    expect(dialog.getByText('matter.labels.fabric-label-empty')).toBeInTheDocument();
+    expect(dialog.getByRole('heading', { name: 'matter-bridge.labels.fabric-label-heading' })).toBeInTheDocument();
+    expect(dialog.getByText('matter-bridge.labels.fabric-label-local')).toBeInTheDocument();
+    expect(dialog.getByText('matter-bridge.labels.fabric-label-empty')).toBeInTheDocument();
   });
 });
 
@@ -79,7 +79,7 @@ describe('FabricLabelDialog, what it sends', () => {
 
     save();
 
-    expect(await within(screen.getByRole('dialog')).findByText('matter.labels.fabric-label-failed'))
+    expect(await within(screen.getByRole('dialog')).findByText('matter-bridge.labels.fabric-label-failed'))
       .toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });

@@ -30,8 +30,10 @@ export const DeviceName = ({
   const button = (
     <button
       type="button"
-      className={isLine ? 'matter-rowDevice matter-deviceLink' : 'matter-deviceName matter-deviceLink'}
-      title={t('matter.labels.open-device', { name })}
+      className={isLine
+        ? 'matterBridge-rowDevice matterBridge-deviceLink'
+        : 'matterBridge-deviceName matterBridge-deviceLink'}
+      title={t('matter-bridge.labels.open-device', { name })}
       onClick={onOpenInConfigurator}
     >
       {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
@@ -39,21 +41,21 @@ export const DeviceName = ({
   );
   const exportSwitch = (
     <Switch
-      className="matter-exportSwitch"
+      className="matterBridge-exportSwitch"
       value={device.exported}
       isDisabled={isExporting}
-      ariaLabel={t('matter.labels.export-switch', { name })}
+      ariaLabel={t('matter-bridge.labels.export-switch', { name })}
       onChange={onExport}
     />
   );
   const failure = hasExportFailed && (
-    <span className="matter-detailsNote matter-dialogError">{t('matter.labels.export-failed')}</span>
+    <span className="matterBridge-detailsNote matterBridge-dialogError">{t('matter-bridge.labels.export-failed')}</span>
   );
 
   if (isLine) {
     return (
       <>
-        <div className="matter-rowDeviceLine">
+        <div className="matterBridge-rowDeviceLine">
           {button}
           {exportSwitch}
         </div>
@@ -64,8 +66,8 @@ export const DeviceName = ({
   return (
     <>
       {button}
-      {device.zone && <span className="matter-rowLine">{device.zone.name}</span>}
-      <div className="matter-exportLine">{exportSwitch}</div>
+      {device.zone && <span className="matterBridge-rowLine">{device.zone.name}</span>}
+      <div className="matterBridge-exportLine">{exportSwitch}</div>
       {failure}
     </>
   );
@@ -81,11 +83,11 @@ export const PartName = ({ part }: PartProps) => {
   return (
     <>
       {!part.as_device && (
-        <span className={classNames('matter-rowName', { 'matter-rowNameDerived': part.derived })}>
+        <span className={classNames('matterBridge-rowName', { 'matterBridge-rowNameDerived': part.derived })}>
           {partName(part, t)}
         </span>
       )}
-      <span className="matter-rowLine">{type}</span>
+      <span className="matterBridge-rowLine">{type}</span>
     </>
   );
 };
@@ -93,11 +95,13 @@ export const PartName = ({ part }: PartProps) => {
 export const ChannelReading = ({ channel }: ChannelProps) => {
   const { t } = useTranslation();
   if (TRANSLATED_READINGS.has(channel.text)) {
-    return <Tag variant={channel.text === 'on' ? 'success' : 'gray'}>{t(`matter.labels.state-${channel.text}`)}</Tag>;
+    return (
+      <Tag variant={channel.text === 'on' ? 'success' : 'gray'}>{t(`matter-bridge.labels.state-${channel.text}`)}</Tag>
+    );
   }
   return (
-    <span className="matter-reading">
-      {channel.colour && <i className="matter-swatch" style={{ background: channel.colour }} />}
+    <span className="matterBridge-reading">
+      {channel.colour && <i className="matterBridge-swatch" style={{ background: channel.colour }} />}
       {channel.text}
     </span>
   );
@@ -110,13 +114,13 @@ export const PartChannels = ({ part }: PartProps) => {
     return (
       <NamedLine
         status={part.reason_status ?? 'off'}
-        name={t('matter.labels.not-passed')}
+        name={t('matter-bridge.labels.not-passed')}
         reason={partReason(part, t)}
       />
     );
   }
   return (
-    <ul className="matter-lines">
+    <ul className="matterBridge-lines">
       {part.channels.map((channel, place) => (
         <li key={channel.role}>
           <NamedLine
@@ -146,12 +150,12 @@ export const PartApps = ({ part, fabrics }: PartAppsProps) => {
     .map((app) => appLabel(fabrics, app.index, t))
     .join(', ');
   // A single app is named: its name says more than "all 1".
-  const everyApp = followed.of === 1 ? names : t('matter.labels.apps-all', { count: followed.of });
+  const everyApp = followed.of === 1 ? names : t('matter-bridge.labels.apps-all', { count: followed.of });
 
   return (
     <StatusLine status={STATUS_OF_ANSWER[followed.answer]}>
-      <span className={followed.answer === 'no' ? 'matter-lineWhat' : undefined}>
-        {followed.answer === 'yes' ? everyApp : t(`matter.labels.apps-${followed.answer}`, { names })}
+      <span className={followed.answer === 'no' ? 'matterBridge-lineWhat' : undefined}>
+        {followed.answer === 'yes' ? everyApp : t(`matter-bridge.labels.apps-${followed.answer}`, { names })}
       </span>
     </StatusLine>
   );

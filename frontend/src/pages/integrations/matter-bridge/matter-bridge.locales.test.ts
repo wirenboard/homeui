@@ -6,8 +6,8 @@ import ru from '@/i18n/locales/ru.json';
 // Used by several groups below.
 const LANGUAGES = [['ru', ru], ['en', en]] as const;
 // Not `typeof ru`: some other section of ru.json is short of keys en.json has, so the two are not one type.
-const labelsOf = (bundle: Record<string, any>) => bundle.matter.labels as Record<string, string>;
-const buttonsOf = (bundle: Record<string, any>) => bundle.matter.buttons as Record<string, string>;
+const labelsOf = (bundle: Record<string, any>) => bundle['matter-bridge'].labels as Record<string, string>;
+const buttonsOf = (bundle: Record<string, any>) => bundle['matter-bridge'].buttons as Record<string, string>;
 // Every text of the page as [section.key, text]: a key both sections have, such as `copied`, is two texts.
 const wordsOf = (bundle: Record<string, any>) => [
   ...Object.entries(labelsOf(bundle)).map(([key, text]) => [`labels.${key}`, text]),
@@ -103,14 +103,15 @@ describe('what the page puts into its words', () => {
 
 it('has the same keys of the page in ru and en', () => {
   const keysOf = (bundle: Record<string, any>) => [
-    Object.keys(bundle.matter).sort(), Object.keys(labelsOf(bundle)).sort(), Object.keys(buttonsOf(bundle)).sort(),
+    Object.keys(bundle['matter-bridge']).sort(), Object.keys(labelsOf(bundle)).sort(),
+    Object.keys(buttonsOf(bundle)).sort(),
   ];
 
   expect(keysOf(en)).toEqual(keysOf(ru));
 });
 
 describe('the words over the page and of pairing', () => {
-  // Every text the page can put over itself: see `errors` in matter.tsx.
+  // Every text the page can put over itself: see `errors` in matter-bridge.tsx.
   const PAGE_PROBLEMS = [
     'unavailable', 'starting', 'unreachable', 'network-no_ipv6', 'network-config_unread', 'network-config_missing',
     'network-config_unread-do', 'network-config_missing-do', 'network-device_metadata_unread',

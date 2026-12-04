@@ -1,3 +1,3 @@
-import MatterPage from './matter';
+import MatterBridgePage from './matter-bridge';
 
-export default MatterPage;
+export default MatterBridgePage;

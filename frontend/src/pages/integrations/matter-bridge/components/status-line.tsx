@@ -5,13 +5,13 @@ import type { NamedLineProps, StatusLineProps } from '../types';
 /**
  * The triangle of 'error' is the only sign this page draws; 'ok' keeps its empty place, so every
  * line starts at one level; 'off' is grey. In a table the place of the sign is the margin of the
- * column (`matter-linesCell`), so the words stand under its heading.
+ * column (`matterBridge-linesCell`), so the words stand under its heading.
  */
 export const StatusLine = ({ status, children }: StatusLineProps) => (
-  <span className={classNames('matter-line', { 'matter-lineQuiet': status === 'off' })}>
+  <span className={classNames('matterBridge-line', { 'matterBridge-lineQuiet': status === 'off' })}>
     {status === 'error'
-      ? <WarnIcon className="matter-sign" aria-hidden="true" />
-      : <span className="matter-sign" aria-hidden="true" />}
+      ? <WarnIcon className="matterBridge-sign" aria-hidden="true" />
+      : <span className="matterBridge-sign" aria-hidden="true" />}
     <span>{children}</span>
   </span>
 );
@@ -23,12 +23,12 @@ export const NamedLine = ({
   <StatusLine status={status}>
     {reason ? (
       <>
-        <span className={status === 'error' ? 'matter-lineWhat' : undefined}>{name}</span>
-        <span className="matter-lineReason">{` — ${reason}`}</span>
+        <span className={status === 'error' ? 'matterBridge-lineWhat' : undefined}>{name}</span>
+        <span className="matterBridge-lineReason">{` — ${reason}`}</span>
       </>
     ) : (
       <>
-        {!isFirst && <span className="matter-lineName">{name}</span>}
+        {!isFirst && <span className="matterBridge-lineName">{name}</span>}
         {children}
       </>
     )}

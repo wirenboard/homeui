@@ -14,7 +14,7 @@ import { StatusLine } from './status-line';
 export const DetailsToggle = ({ isOpened, label, onToggle }: DetailsToggleProps) => (
   <button
     type="button"
-    className="matter-detailsToggle"
+    className="matterBridge-detailsToggle"
     aria-expanded={isOpened}
     aria-label={label}
     onClick={onToggle}
@@ -24,8 +24,8 @@ export const DetailsToggle = ({ isOpened, label, onToggle }: DetailsToggleProps)
 );
 
 export const Section = ({ title, children }: DetailsSectionProps) => (
-  <section className="matter-detailsSection">
-    <h4 className="matter-detailsHeading">{title}</h4>
+  <section className="matterBridge-detailsSection">
+    <h4 className="matterBridge-detailsHeading">{title}</h4>
     {children}
   </section>
 );
@@ -34,10 +34,10 @@ export const Section = ({ title, children }: DetailsSectionProps) => (
 export const Facts = ({ rows }: DetailsFactsProps) => {
   const hasSigns = rows.some(([, , status]) => status);
   return (
-    <dl className="matter-facts">
+    <dl className="matterBridge-facts">
       {rows.map(([name, value, status], order) => (
         // With its place: two commands of one second carry the same label.
-        <div className="matter-fact" key={`${String(name)}-${order}`}>
+        <div className="matterBridge-fact" key={`${String(name)}-${order}`}>
           <dt>{hasSigns ? <StatusLine status={status ?? 'ok'}>{name}</StatusLine> : name}</dt>
           <dd>{value}</dd>
         </div>
@@ -53,20 +53,20 @@ export const Details = ({ title, children, footer }: DetailsProps) => {
   const [isCopied, copy] = useCopy(() => detailsText(title, body.current));
 
   return (
-    <div className="matter-details">
+    <div className="matterBridge-details">
       <button
         type="button"
-        className="matter-detailsCopy"
-        title={t(isCopied ? 'matter.buttons.copied' : 'matter.buttons.copy')}
-        aria-label={t('matter.buttons.copy')}
+        className="matterBridge-detailsCopy"
+        title={t(isCopied ? 'matter-bridge.buttons.copied' : 'matter-bridge.buttons.copy')}
+        aria-label={t('matter-bridge.buttons.copy')}
         onClick={copy}
       >
         {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       </button>
       {/* The icon changes for the eye; this says the same to a screen reader. */}
-      <span className="sr-only" role="status">{isCopied ? t('matter.labels.copied') : ''}</span>
-      <div ref={body} className="matter-detailsBody">{children}</div>
-      {footer && <div className="matter-detailsFooter">{footer}</div>}
+      <span className="sr-only" role="status">{isCopied ? t('matter-bridge.labels.copied') : ''}</span>
+      <div ref={body} className="matterBridge-detailsBody">{children}</div>
+      {footer && <div className="matterBridge-detailsFooter">{footer}</div>}
     </div>
   );
 };

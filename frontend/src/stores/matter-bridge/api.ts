@@ -1,10 +1,10 @@
 import { request } from '@/utils/request';
 import type {
-  MatterExportsChange, MatterSettings, MatterStatus, MatterWindow,
+  MatterBridgeExportsChange, MatterBridgeSettings, MatterBridgeStatus, MatterWindow,
 } from './types';
 
-export const getMatterStatus = async () => {
-  const { data } = await request.get<MatterStatus>('/matter-bridge/status');
+export const getMatterBridgeStatus = async () => {
+  const { data } = await request.get<MatterBridgeStatus>('/matter-bridge/status');
   return data;
 };
 
@@ -58,11 +58,11 @@ export const setLocalFabricLabel = async (index: number, localFabricLabel: strin
   await request.post('/matter-bridge/local-fabric-label', { index, localFabricLabel });
 };
 
-export const setMatterSettings = async (settings: Partial<MatterSettings>) => {
+export const setMatterBridgeSettings = async (settings: Partial<MatterBridgeSettings>) => {
   await request.post('/matter-bridge/settings', settings);
 };
 
 /** By the did of the device; the bridge keeps it in a file of its own, not in the device config. */
-export const setMatterExport = async (did: string, enabled: boolean) => {
-  await request.post('/matter-bridge/exports', { devices: { [did]: { enabled } } } satisfies MatterExportsChange);
+export const setMatterBridgeExport = async (did: string, enabled: boolean) => {
+  await request.post('/matter-bridge/exports', { devices: { [did]: { enabled } } } satisfies MatterBridgeExportsChange);
 };

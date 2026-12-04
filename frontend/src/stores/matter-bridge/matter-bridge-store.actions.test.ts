@@ -1,25 +1,25 @@
 // @vitest-environment happy-dom
 import { didOf } from '@/pages/integrations/matter-bridge/fixtures';
 import {
-  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterStatus, openMatterWindow, resetMatterBridge,
-  setLocalFabricLabel, setMatterExport, setMatterSettings, unpairFabric,
-} from '@/stores/matter/api';
-import { callsBesides, refuseEveryRequest, resetMatterApi } from '@/test/mocks/matter-api';
+  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow, resetMatterBridge,
+  setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
+} from '@/stores/matter-bridge/api';
+import { callsBesides, refuseEveryRequest, resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
   MINUTE, NOW, held, makePairing, makeStatus,
 } from './fixtures';
 import { makeStore } from './test-helpers';
-import type { MatterStatus, MatterWindow } from './types';
+import type { MatterBridgeStatus, MatterWindow } from './types';
 
 // The store with only its transport mocked: what a request that changes the bridge sends, how long it is
 // busy, and where and for how long a refusal is said.
-vi.mock('@/stores/matter/api', () => import('@/test/mocks/matter-api'));
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
 
-beforeEach(resetMatterApi);
+beforeEach(resetMatterBridgeApi);
 
 const DID = didOf(10);
 
-describe('MatterStore, every request that changes the bridge', () => {
+describe('MatterBridgeStore, every request that changes the bridge', () => {
   // How the page asks the store, what goes to the bridge, and how "busy" reads on the store.
   it.each([
     ['unpair', (s) => s.unpair(3), unpairFabric, [3], (s) => s.unpairingIndex === 3],
@@ -28,19 +28,19 @@ describe('MatterStore, every request that changes the bridge', () => {
     ['open window', (s) => s.openWindow(), openMatterWindow, [], (s) => s.isChangingWindow],
     ['close window', (s) => s.closeWindow(), closeMatterWindow, [], (s) => s.isChangingWindow],
     ['new code', (s) => s.changeCode(), changeMatterCode, [], (s) => s.isRenewingCode],
-    ['settings', (s) => s.setSettings({ name_in_model: false }), setMatterSettings, [{ name_in_model: false }],
+    ['settings', (s) => s.setSettings({ name_in_model: false }), setMatterBridgeSettings, [{ name_in_model: false }],
       (s) => s.isSavingSettings],
     ['reset', (s) => s.resetBridge(), resetMatterBridge, [], (s) => s.isResetting],
-    ['export', (s) => s.setExport(DID, false), setMatterExport, [DID, false], (s) => s.exportingDids.has(DID)],
+    ['export', (s) => s.setExport(DID, false), setMatterBridgeExport, [DID, false], (s) => s.exportingDids.has(DID)],
   ])('%s sends its request alone, busy until the state is reread', async (
     _name, run, request, args, isBusy,
   ) => {
     const store = makeStore();
-    const reread = held<MatterStatus>();
-    vi.mocked(getMatterStatus).mockReturnValueOnce(reread.promise);
+    const reread = held<MatterBridgeStatus>();
+    vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(reread.promise);
 
     const done = run(store);
-    await vi.waitFor(() => expect(getMatterStatus).toHaveBeenCalled());
+    await vi.waitFor(() => expect(getMatterBridgeStatus).toHaveBeenCalled());
     expect(isBusy(store)).toBe(true);
     expect(request).toHaveBeenCalledWith(...args);
     expect(callsBesides(request)).toEqual([]);
@@ -62,12 +62,12 @@ describe('MatterStore, every request that changes the bridge', () => {
     ['close window', (s) => s.closeWindow(), closeMatterWindow, (s) => s.hasWindowFailed, (s) => s.isChangingWindow],
     ['new code', (s) => s.changeCode(), changeMatterCode, (s) => s.hasCodeFailed, (s) => s.isRenewingCode],
     [
-      'settings', (s) => s.setSettings({ name_in_model: false }), setMatterSettings, (s) => s.hasSettingsFailed,
+      'settings', (s) => s.setSettings({ name_in_model: false }), setMatterBridgeSettings, (s) => s.hasSettingsFailed,
       (s) => s.isSavingSettings,
     ],
     ['reset', (s) => s.resetBridge(), resetMatterBridge, (s) => s.hasResetFailed, (s) => s.isResetting],
     [
-      'export', (s) => s.setExport(DID, false), setMatterExport, (s) => s.failedExportDid === DID,
+      'export', (s) => s.setExport(DID, false), setMatterBridgeExport, (s) => s.failedExportDid === DID,
       (s) => s.exportingDids.has(DID),
     ],
   ] as const;
@@ -82,7 +82,7 @@ describe('MatterStore, every request that changes the bridge', () => {
     expect(hasFailed(store)).toBe(true);
     expect(isBusy(store)).toBe(false);
     // A refused request reads the state again too: /status is the truth, not the answer.
-    expect(getMatterStatus).toHaveBeenCalledTimes(1);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
 
     expect(await run(store)).toBe(true);
     expect(hasFailed(store)).toBe(false);
@@ -101,7 +101,7 @@ describe('MatterStore, every request that changes the bridge', () => {
   });
 });
 
-describe('MatterStore, the window and the code', () => {
+describe('MatterBridgeStore, the window and the code', () => {
   it.each([
     ['a code that did not change', (s) => s.changeCode(), changeMatterCode, { code: true, window: false }],
     ['a window that did not open', (s) => s.openWindow(), openMatterWindow, { code: false, window: true }],
@@ -157,7 +157,7 @@ describe('MatterStore, the window and the code', () => {
   it('starts a new visit with no window run out', async () => {
     const store = makeStore();
     // Open until NOW at one poll, gone at the next: the time ran out.
-    vi.mocked(getMatterStatus)
+    vi.mocked(getMatterBridgeStatus)
       .mockResolvedValueOnce(makeStatus({ pairing: makePairing({ closes_at: NOW }) }))
       .mockResolvedValueOnce(makeStatus());
     await store.fetch();
@@ -185,7 +185,7 @@ describe('MatterStore, the window and the code', () => {
   });
 });
 
-describe('MatterStore, reconnecting a fabric as an advice of the bridge offers', () => {
+describe('MatterBridgeStore, reconnecting a fabric as an advice of the bridge offers', () => {
   it('unpairs the fabric first and opens the window only after it', async () => {
     const store = makeStore();
 
@@ -216,14 +216,14 @@ describe('MatterStore, reconnecting a fabric as an advice of the bridge offers',
   });
 });
 
-describe('MatterStore, the switches "give to Matter"', () => {
+describe('MatterBridgeStore, the switches "give to Matter"', () => {
   const OTHER_DID = didOf(11);
 
   it('keeps two switches busy, each until its answer, naming the refused', async () => {
     const store = makeStore();
     const first = held<void>();
     const second = held<void>();
-    vi.mocked(setMatterExport).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    vi.mocked(setMatterBridgeExport).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
     const firstDone = store.setExport(DID, false);
     const secondDone = store.setExport(OTHER_DID, false);
@@ -240,7 +240,7 @@ describe('MatterStore, the switches "give to Matter"', () => {
 
   it('forgets a refused switch at the next try of any device', async () => {
     const store = makeStore();
-    vi.mocked(setMatterExport).mockRejectedValueOnce(new Error('503'));
+    vi.mocked(setMatterBridgeExport).mockRejectedValueOnce(new Error('503'));
     await store.setExport(DID, false);
     expect(store.failedExportDid).toBe(DID);
 
@@ -250,7 +250,7 @@ describe('MatterStore, the switches "give to Matter"', () => {
   });
 });
 
-describe('MatterStore, the dialogs', () => {
+describe('MatterBridgeStore, the dialogs', () => {
   it('forgets the failures of the four dialogs, not of the window', async () => {
     const store = makeStore();
     refuseEveryRequest();

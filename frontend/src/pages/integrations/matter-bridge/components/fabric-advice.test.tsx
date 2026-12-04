@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterAdvice } from '@/stores/matter';
+import type { MatterBridgeAdvice } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import { buttonState, useFloatingRoot } from '../test-helpers';
 import { FabricAdvice } from './fabric-advice';
@@ -8,7 +8,7 @@ import { FabricAdvice } from './fabric-advice';
 useFloatingRoot();
 
 describe('FabricAdvice, what the bridge advises about a line of a fabric', () => {
-  const RECONNECT: MatterAdvice = {
+  const RECONNECT: MatterBridgeAdvice = {
     code: 'reconnect_for_new_devices',
     line: 'parts',
     text: { ru: 'Алиса берёт новые устройства только при подключении', en: 'Alice takes new devices only at pairing' },
@@ -18,7 +18,7 @@ describe('FabricAdvice, what the bridge advises about a line of a fabric', () =>
       confirm: { ru: 'Мост удалит эту фабрику', en: 'The bridge will remove this fabric' },
     },
   };
-  const openAdvice = () => fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.advice' }));
+  const openAdvice = () => fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' }));
 
   it('keeps its words behind the button, in the page language', () => {
     render(<FabricAdvice advice={[RECONNECT]} onAct={vi.fn()} />);

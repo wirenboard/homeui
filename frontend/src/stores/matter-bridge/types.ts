@@ -5,22 +5,22 @@ export interface MatterPairedVia {
   vendor_name?: string | null;
 }
 
-export type MatterWatchingKind = 'all' | 'some' | 'none';
+export type MatterBridgeWatchingKind = 'all' | 'some' | 'none';
 // "<did>/<pid>", as the configurator keys a part.
-export type MatterPartKey = string;
+export type MatterBridgePartKey = string;
 
 /** Which parts of the bridge the subscriptions of a controller name, by the key of a part. */
-export interface MatterWatching {
-  kind: MatterWatchingKind;
+export interface MatterBridgeWatching {
+  kind: MatterBridgeWatchingKind;
   of?: number;
-  followed: MatterPartKey[];
-  missing: MatterPartKey[];
+  followed: MatterBridgePartKey[];
+  missing: MatterBridgePartKey[];
   missing_names?: string[]; // "#<short_id>" for one the bridge does not know
 }
 
 export interface MatterCommand {
   at: number;
-  part: MatterPartKey;
+  part: MatterBridgePartKey;
   name?: string;
   asked: { role: string; value: string }[];
   // A plain switching in one word; null for anything else.
@@ -32,7 +32,7 @@ export interface MatterCommand {
 export interface MatterCommands {
   count: number;
   last_at: number;
-  last_part: MatterPartKey;
+  last_part: MatterBridgePartKey;
   last_part_name?: string;
   // Newest first.
   recent: MatterCommand[];
@@ -66,7 +66,7 @@ export interface MatterFabricController {
   address: string | null;
   subscriptions: number;
   // Absent for one with no session.
-  watching?: MatterWatching;
+  watching?: MatterBridgeWatching;
   heard_at?: number;
   matter?: MatterDeclared;
   role: MatterControllerRole;
@@ -89,48 +89,48 @@ export type MatterPairedKind = 'dated' | 'before' | 'unknown';
  * Passed, something to do, nothing to say. The bridge says the same three of a channel of
  * a part, of the reason a part is not given, of a line of a fabric, and in its counts.
  */
-export type MatterOutcome = 'ok' | 'error' | 'off';
+export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 
 // 'quiet' and 'away' are silent with and without the moment known; the rest is what a check found.
-export type MatterLinkWord = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
+export type MatterBridgeLinkWord = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
 
 // 'nothing' - the bridge gives none; 'unknown' - the fabric holds no subscription now and cannot be asked.
-export type MatterFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
+export type MatterBridgeFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
 
 /** The row of a fabric in three lines, each with how it came out. */
-export interface MatterFabricOverview {
+export interface MatterBridgeFabricOverview {
   // `since` goes with 'quiet': the moment it went silent.
-  link: { status: MatterOutcome; word: MatterLinkWord; since?: number };
+  link: { status: MatterBridgeOutcome; word: MatterBridgeLinkWord; since?: number };
   // Both counts are absent for 'nothing' and 'unknown'.
-  parts: { status: MatterOutcome; kind: MatterFollowsKind; followed?: number; of?: number };
-  commands: { status: MatterOutcome; last_at: number | null };
+  parts: { status: MatterBridgeOutcome; kind: MatterBridgeFollowsKind; followed?: number; of?: number };
+  commands: { status: MatterBridgeOutcome; last_at: number | null };
 }
 
 /** One role of a part in the config, and what became of it in Matter. */
-export interface MatterChannel {
+export interface MatterBridgeChannel {
   // A role of the configurator, translated through its keys.
   role: string;
   // As a person names it: "wb-mdm3_11/K1".
   control: string | null;
-  status: MatterOutcome;
+  status: MatterBridgeOutcome;
   // As the bridge formatted it: "on", "50 %". Absent until the control says one.
   text?: string;
   colour?: string;
   code?: string;
 }
 
-export type MatterAnswer = 'yes' | 'no' | 'unknown';
+export type MatterBridgeAnswer = 'yes' | 'no' | 'unknown';
 
 /**
  * Which apps follow a part. The bridge sees only that: an app that follows a part shows
  * it, and one that follows others and not this one did not take it.
  */
-export interface MatterFollowedBy {
+export interface MatterBridgeFollowedBy {
   // The worst of the answers: one app that did not take a part is the news about it.
-  answer: MatterAnswer;
+  answer: MatterBridgeAnswer;
   of: number;
   // By the index of the fabric. Unknown is an app with no subscription now: it cannot be asked.
-  answers: { index: number; answer: MatterAnswer }[];
+  answers: { index: number; answer: MatterBridgeAnswer }[];
 }
 
 /** What an app is given for a part. */
@@ -142,24 +142,24 @@ export interface MatterEndpoint {
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
-export interface MatterLinkSummary {
+export interface MatterBridgeLinkSummary {
   in_network?: 'yes' | 'no';
   answers_bridge?: 'yes' | 'no';
   // 'dropped': the fabric refused a subscription the bridge still held.
   holds_subscriptions?: 'yes' | 'no' | 'dropped';
 }
 
-export interface MatterLink {
+export interface MatterBridgeLink {
   checked_at?: number;
   // Sent together with checked_at: absent only while the link was never checked.
-  summary?: MatterLinkSummary;
+  summary?: MatterBridgeLinkSummary;
 }
 
 /** Words the bridge says itself, in both languages of the page. */
-export type MatterWords = Record<'ru' | 'en', string>;
+export type MatterBridgeWords = Record<'ru' | 'en', string>;
 
 /** What the page knows how to do when an advice of the bridge offers it. */
-export enum MatterAdviceActionKind {
+export enum MatterBridgeAdviceActionKind {
   Reconnect = 'reconnect',
 }
 
@@ -168,11 +168,11 @@ export enum MatterAdviceActionKind {
  * `line` is the line of the row it is about, absent for one that stands only in the
  * details; an action of a `kind` this page does not know is printed without its button.
  */
-export interface MatterAdvice {
+export interface MatterBridgeAdvice {
   code: string;
   line?: 'link' | 'parts';
-  text: MatterWords;
-  action?: { kind: string; label: MatterWords; confirm: MatterWords };
+  text: MatterBridgeWords;
+  action?: { kind: string; label: MatterBridgeWords; confirm: MatterBridgeWords };
 }
 
 export interface MatterFabric {
@@ -183,18 +183,18 @@ export interface MatterFabric {
   // Typed on this controller; it wins over adminFabricLabel, which a bridge has no way to write
   // (UpdateFabricLabel is fabric-scoped).
   localFabricLabel?: string;
-  // Missing for an app paired before the bridge kept dates: then MatterStatus.fabrics_since is said.
+  // Missing for an app paired before the bridge kept dates: then MatterBridgeStatus.fabrics_since is said.
   paired_at?: number;
   label?: MatterLabel;
   paired_kind?: MatterPairedKind;
-  overview: MatterFabricOverview;
-  advice: MatterAdvice[];
+  overview: MatterBridgeFabricOverview;
+  advice: MatterBridgeAdvice[];
   vendor_name?: string | null;
   paired_via?: MatterPairedVia;
   heard_at?: number;
   commands?: MatterCommands;
   controllers?: MatterFabricController[];
-  link?: MatterLink;
+  link?: MatterBridgeLink;
   certificate?: MatterCertificate;
 }
 
@@ -213,26 +213,26 @@ export interface MatterWindow {
 }
 
 // A zone of the configurator: a room, a switchboard, a desk. The id stays when it is renamed.
-export interface MatterZone {
+export interface MatterBridgeZone {
   id: string;
   name: string;
 }
 
 // The device of the configurator a part belongs to; worked out by the bridge, which orders the parts.
-export interface MatterConfigDevice {
+export interface MatterBridgeConfigDevice {
   did: string; // "c57426fe-261203144000-<UUID v4>"
   tail: string; // the last group of the UUID of its did, 12 characters
   name: string; // "Device <tail>" made by the bridge for a device with no name: `derived`, said in page words
   derived: boolean;
-  zone: MatterZone | null;
+  zone: MatterBridgeZone | null;
   first: boolean;
   last: boolean;
   exported: boolean; // "give to Matter" as the bridge holds it: its record or its default, not the config
 }
 
 // A row of the list: a part of a device of the configurator, one Matter device.
-export interface MatterPart {
-  key: MatterPartKey;
+export interface MatterBridgePart {
+  key: MatterBridgePartKey;
   short_id: string; // "<tail of its device>/<pid>", as the journal tells it
   name: string;
   // The first part of a device, named as that device - a name of its own equal to it or none
@@ -242,31 +242,31 @@ export interface MatterPart {
   derived?: boolean;
   // Type of the configurator, e.g. switch or sensor.temperature, translated through its keys.
   type: string;
-  device: MatterConfigDevice;
+  device: MatterBridgeConfigDevice;
   // The code is what this page puts into words; the sentence is the bridge's, in English like its
   // journal, kept for support.
   exposed: boolean;
   reason_code: string | null;
   reason: string | null;
-  reason_status?: MatterOutcome | null;
+  reason_status?: MatterBridgeOutcome | null;
   // The first channel is the one the part is read by.
-  channels: MatterChannel[];
+  channels: MatterBridgeChannel[];
   // Null for a part that is not exposed.
   matter?: MatterEndpoint | null;
-  followed_by?: MatterFollowedBy | null;
+  followed_by?: MatterBridgeFollowedBy | null;
 }
 
-export interface MatterParts {
+export interface MatterBridgeParts {
   configured: number;
   exposed: number;
   skipped: number;
   // A missing file is not said here: it is the code of network_error.
   config_error: string | null;
-  list: MatterPart[];
+  list: MatterBridgePart[];
 }
 
 /** Applied without a restart of the service. */
-export interface MatterSettings {
+export interface MatterBridgeSettings {
   // Aqara and Alice show the model and not the name of a bridged device.
   name_in_model: boolean;
   // The one way so far, so named in settings_fixed.
@@ -275,7 +275,7 @@ export interface MatterSettings {
 }
 
 /** device-metadata.json of the bridge, with the switches "give to Matter", cannot be read. */
-export interface MatterDeviceMetadataError {
+export interface MatterBridgeDeviceMetadataError {
   code: string;
   path: string;
   reason: string;
@@ -285,13 +285,13 @@ export interface MatterDeviceMetadataError {
 }
 
 /** Why the bridge is not doing its job: a code for the page, a sentence for support. */
-export interface MatterProblem {
+export interface MatterBridgeProblem {
   code: string;
   reason: string;
 }
 
 /** What POST /exports takes: only the devices given change, by did. */
-export interface MatterExportsChange {
+export interface MatterBridgeExportsChange {
   devices: Record<string, { enabled: boolean }>;
 }
 
@@ -303,7 +303,7 @@ export interface MatterBridgeAbout {
   identity_since: number | null;
 }
 
-export interface MatterStatus {
+export interface MatterBridgeStatus {
   version: string;
   // Null while there is no node to read.
   bridge?: MatterBridgeAbout | null;
@@ -311,17 +311,17 @@ export interface MatterStatus {
   // away from the browser, and the times of the bridge are on its clock.
   now: number;
   // With a network error Matter has not started, and no button of this page will work.
-  network_error: MatterProblem | null;
-  device_metadata_error: MatterDeviceMetadataError | null;
+  network_error: MatterBridgeProblem | null;
+  device_metadata_error: MatterBridgeDeviceMetadataError | null;
   // While the broker is lost the states shown are from before the outage, and a command cannot reach a device.
-  broker_error: MatterProblem | null;
+  broker_error: MatterBridgeProblem | null;
   fabrics: MatterFabric[];
   // When this controller started keeping pairing dates: "paired before <date>" for an app with none.
   fabrics_since?: number | null;
   // Null whenever the pairing window is closed, which is how the bridge comes up.
   pairing: MatterPairing | null;
-  parts: MatterParts;
-  settings: MatterSettings;
+  parts: MatterBridgeParts;
+  settings: MatterBridgeSettings;
   // The settings that are shown and cannot be changed yet, by name.
   settings_fixed: string[];
 }

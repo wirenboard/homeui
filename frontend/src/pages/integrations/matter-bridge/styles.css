@@ -1,81 +1,81 @@
-.matter-subtitle {
+.matterBridge-subtitle {
     margin: 0 0 var(--content-gap);
 }
 
-.matter-problemHead {
+.matterBridge-problemHead {
     display: block;
     font-weight: 600;
 }
 
-.matter-problemTodo {
+.matterBridge-problemTodo {
     display: block;
 }
 
-.matter-card + .matter-card {
+.matterBridge-card + .matterBridge-card {
     margin-top: var(--content-gap);
 }
 
-.matter-card .wb-tableWrapper {
+.matterBridge-card .wb-tableWrapper {
     border: 0;
     border-radius: 0;
     box-shadow: none;
 }
 
-.matter-card .wb-tableRowHeading .wb-tableCell {
+.matterBridge-card .wb-tableRowHeading .wb-tableCell {
     background: none;
 }
 
-.matter-card .wb-tableRowHeading .wb-tableCell,
-.matter-newFabricTitle {
+.matterBridge-card .wb-tableRowHeading .wb-tableCell,
+.matterBridge-newFabricTitle {
     font-size: var(--font-size-small);
     font-weight: 600;
     color: var(--gray-color);
 }
 
-.matter-pairing {
+.matterBridge-pairing {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--content-gap);
     align-items: start;
 }
 
-.matter-qr {
+.matterBridge-qr {
     width: fit-content;
 }
 
-.matter-qrImage {
+.matterBridge-qrImage {
     display: block;
     width: 148px;
     height: 148px;
 }
 
-.matter-pairingBody {
+.matterBridge-pairingBody {
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
 }
 
-.matter-steps {
+.matterBridge-steps {
     padding-left: 20px;
     line-height: 1.6;
 }
 
-.matter-newFabric {
+.matterBridge-newFabric {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.matter-newFabricText {
+.matterBridge-newFabricText {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
 }
 
-.matter-waitingTrio {
+.matterBridge-waitingTrio {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -83,12 +83,12 @@
     gap: 8px 16px;
 }
 
-.matter-waitingLeft {
+.matterBridge-waitingLeft {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
-.matter-waiting::before {
+.matterBridge-waiting::before {
     content: '';
     display: inline-block;
     width: 8px;
@@ -98,29 +98,29 @@
     background: var(--warn-color);
 }
 
-.matter-newFabric .button {
+.matterBridge-newFabric .button {
     flex: none;
 }
 
-.matter-field {
+.matterBridge-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.matter-fieldLabel {
+.matterBridge-fieldLabel {
     font-size: var(--font-size-small);
     color: var(--gray-color);
 }
 
-.matter-fieldValue {
+.matterBridge-fieldValue {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
 }
 
-.matter-fieldText {
+.matterBridge-fieldText {
     padding: 0 0 1px;
     border: 0;
     border-bottom: 1px dashed var(--gray-color);
@@ -133,22 +133,22 @@
     cursor: pointer;
 }
 
-.matter-fieldText:focus-visible {
+.matterBridge-fieldText:focus-visible {
     outline: none;
     box-shadow: var(--input-active-shadow);
 }
 
-.matter-hint {
+.matterBridge-hint {
     margin: var(--content-gap) 0 0;
     font-size: var(--font-size-small);
     color: var(--gray-color);
 }
 
-.matter-rows {
+.matterBridge-rows {
     list-style: none;
 }
 
-.matter-row {
+.matterBridge-row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -157,32 +157,32 @@
     border-bottom: 1px solid var(--border-color);
 }
 
-.matter-row:first-child {
+.matterBridge-row:first-child {
     padding-top: 0;
 }
 
-.matter-row:last-child {
+.matterBridge-row:last-child {
     padding-bottom: 0;
     border-bottom: 0;
 }
 
-.matter-rowMain {
+.matterBridge-rowMain {
     flex: 1 1 0;
     min-width: 0;
 }
 
-.matter-rowName,
-.matter-deviceName {
+.matterBridge-rowName,
+.matterBridge-deviceName {
     display: block;
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.matter-rowName {
+.matterBridge-rowName {
     font-weight: 600;
 }
 
-.matter-deviceLink.matter-rowDevice {
+.matterBridge-deviceLink.matterBridge-rowDevice {
     display: block;
     margin-bottom: 4px;
     font-size: var(--font-size-small);
@@ -190,36 +190,36 @@
     overflow-wrap: anywhere;
 }
 
-.matter-rowDeviceLine {
+.matterBridge-rowDeviceLine {
     display: flex;
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 4px;
 }
 
-.matter-rowDeviceLine .matter-deviceLink.matter-rowDevice {
+.matterBridge-rowDeviceLine .matterBridge-deviceLink.matterBridge-rowDevice {
     min-width: 0;
     margin-bottom: 0;
 }
 
-.matter-rowDeviceLine .toggle-switchy.matter-exportSwitch {
+.matterBridge-rowDeviceLine .toggle-switchy.matterBridge-exportSwitch {
     flex: none;
 }
 
-.matter-exportLine {
+.matterBridge-exportLine {
     margin-top: 6px;
 }
 
-.toggle-switchy.matter-exportSwitch {
+.toggle-switchy.matterBridge-exportSwitch {
     display: inline-flex;
 }
 
-.matter-devices .matter-rowInDevice .wb-tableCell.matter-deviceCell,
-.matter-devices .matter-row.matter-rowInDevice {
+.matterBridge-devices .matterBridge-rowInDevice .wb-tableCell.matterBridge-deviceCell,
+.matterBridge-devices .matterBridge-row.matterBridge-rowInDevice {
     border-bottom-color: transparent;
 }
 
-.matter-deviceLink {
+.matterBridge-deviceLink {
     border: 0;
     background: none;
     color: inherit;
@@ -227,17 +227,17 @@
     cursor: pointer;
 }
 
-.matter-deviceLink:hover {
+.matterBridge-deviceLink:hover {
     text-decoration: underline;
 }
 
-.matter-deviceLink:focus-visible {
+.matterBridge-deviceLink:focus-visible {
     outline: none;
     box-shadow: var(--input-active-shadow);
     border-radius: var(--input-border-radius);
 }
 
-.matter-rowLine {
+.matterBridge-rowLine {
     display: block;
     margin-top: 3px;
     font-size: var(--font-size-small);
@@ -245,44 +245,44 @@
     overflow-wrap: anywhere;
 }
 
-.matter-rowBlock {
+.matterBridge-rowBlock {
     margin-top: 6px;
 }
 
-.matter-rowBlock:empty {
+.matterBridge-rowBlock:empty {
     display: none;
 }
 
-.matter-rowOff,
-.matter-rowOff .wb-tableCell {
+.matterBridge-rowOff,
+.matterBridge-rowOff .wb-tableCell {
     color: var(--gray-color);
 }
 
-.matter-rowOff .matter-rowName,
-.matter-rowNameDerived {
+.matterBridge-rowOff .matterBridge-rowName,
+.matterBridge-rowNameDerived {
     font-weight: 400;
 }
 
-.matter-rowOff .matter-details {
+.matterBridge-rowOff .matterBridge-details {
     color: var(--text-color);
 }
 
-.matter-rowAction {
+.matterBridge-rowAction {
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-.matter-rowAction button {
+.matterBridge-rowAction button {
     width: 44px;
     height: 44px;
 }
 
-.matter-row .matter-details {
+.matterBridge-row .matterBridge-details {
     flex: 1 0 100%;
 }
 
-.matter-sign {
+.matterBridge-sign {
     flex: none;
     width: 16px;
     height: 16px;
@@ -290,29 +290,29 @@
     color: var(--warn-color);
 }
 
-.matter-lineQuiet {
+.matterBridge-lineQuiet {
     color: var(--gray-color);
 }
 
-.matter-lines {
+.matterBridge-lines {
     display: flex;
     flex-direction: column;
     gap: 4px;
     list-style: none;
 }
 
-.matter-line,
-.matter-lineRow {
+.matterBridge-line,
+.matterBridge-lineRow {
     display: flex;
     align-items: flex-start;
     gap: 6px;
 }
 
-.matter-line {
+.matterBridge-line {
     overflow-wrap: anywhere;
 }
 
-.matter-advice {
+.matterBridge-advice {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -321,51 +321,51 @@
     line-height: 1.5;
 }
 
-.matter-lineName {
+.matterBridge-lineName {
     margin-right: 6px;
     color: var(--gray-color);
 }
 
-.matter-lineWhat {
+.matterBridge-lineWhat {
     font-weight: 600;
 }
 
-.matter-lineReason {
+.matterBridge-lineReason {
     color: var(--gray-color);
 }
 
-.matter-reading {
+.matterBridge-reading {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.matter-card .wb-tableCell.matter-linesCell {
+.matterBridge-card .wb-tableCell.matterBridge-linesCell {
     padding-left: 28px;
 }
 
-.matter-linesCell .matter-line {
+.matterBridge-linesCell .matterBridge-line {
     margin-left: -22px;
 }
 
-.matter-fabricWhen {
+.matterBridge-fabricWhen {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.matter-fabrics .wb-tableCell:last-of-type,
-.matter-devices .wb-tableCell:last-of-type {
+.matterBridge-fabrics .wb-tableCell:last-of-type,
+.matterBridge-devices .wb-tableCell:last-of-type {
     width: 1%;
     text-align: right;
 }
 
-.matter-fabricMenuContent {
+.matterBridge-fabricMenuContent {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 200px;
 }
 
-.matter-fabricMenuItem {
+.matterBridge-fabricMenuItem {
     all: unset;
     display: flex;
     align-items: center;
@@ -377,55 +377,55 @@
     white-space: nowrap;
 }
 
-.matter-fabricMenuItem:hover {
+.matterBridge-fabricMenuItem:hover {
     background-color: var(--light-gray-color);
 }
 
-.matter-fabricMenuItem:focus-visible {
+.matterBridge-fabricMenuItem:focus-visible {
     box-shadow: var(--input-active-shadow);
 }
 
-.matter-fabricMenuItemDanger {
+.matterBridge-fabricMenuItemDanger {
     color: var(--danger-color);
 }
 
-.matter-dialogText {
+.matterBridge-dialogText {
     margin: 0 0 var(--content-gap);
     line-height: 1.6;
 }
 
-.matter-dialogText:last-child {
+.matterBridge-dialogText:last-child {
     margin-bottom: 0;
 }
 
-.matter-dialogWarn {
+.matterBridge-dialogWarn {
     color: var(--gray-color);
     font-size: var(--font-size-small);
 }
 
-.matter-window {
+.matterBridge-window {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.wb-tableWrapper + .matter-window {
+.wb-tableWrapper + .matterBridge-window {
     margin-top: 10px;
     padding: 18px 12px 4px;
     border-top: 1px solid var(--border-color);
 }
 
-.matter-rows + .matter-window {
+.matterBridge-rows + .matterBridge-window {
     margin-top: 10px;
     padding-top: 16px;
     border-top: 1px solid var(--border-color);
 }
 
-.wb-tableWrapper + .matter-hint {
+.wb-tableWrapper + .matterBridge-hint {
     padding: 0 12px;
 }
 
-.matter-swatch {
+.matterBridge-swatch {
   display: inline-block;
   width: 11px;
   height: 11px;
@@ -435,50 +435,50 @@
   vertical-align: baseline;
 }
 
-.matter-setting {
+.matterBridge-setting {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--content-gap);
 }
 
-.matter-settingText {
+.matterBridge-settingText {
     display: flex;
     flex-direction: column;
     gap: 4px;
     min-width: 0;
 }
 
-.matter-settingLabel {
+.matterBridge-settingLabel {
     font-size: var(--font-size-medium);
     color: var(--text-color);
 }
 
-.matter-settingHint {
+.matterBridge-settingHint {
     font-size: var(--font-size-small);
     color: var(--gray-color);
 }
 
-.matter-setting .toggle-switchy,
-.matter-setting .button {
+.matterBridge-setting .toggle-switchy,
+.matterBridge-setting .button {
     flex: none;
 }
 
-.matter-setting + .matter-setting,
-.matter-dialogError + .matter-setting {
+.matterBridge-setting + .matterBridge-setting,
+.matterBridge-dialogError + .matterBridge-setting {
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border-color);
 }
 
-.matter-rowButtons {
+.matterBridge-rowButtons {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 
-.matter-detailsToggle,
-.matter-detailsCopy {
+.matterBridge-detailsToggle,
+.matterBridge-detailsCopy {
     all: unset;
     display: inline-flex;
     align-items: center;
@@ -490,34 +490,34 @@
     cursor: pointer;
 }
 
-.matter-detailsToggle:hover,
-.matter-detailsCopy:hover {
+.matterBridge-detailsToggle:hover,
+.matterBridge-detailsCopy:hover {
     background-color: var(--light-gray-color);
 }
 
-.matter-detailsToggle:focus-visible,
-.matter-detailsCopy:focus-visible {
+.matterBridge-detailsToggle:focus-visible,
+.matterBridge-detailsCopy:focus-visible {
     box-shadow: var(--input-active-shadow);
 }
 
-.matter-detailsToggle svg,
-.matter-detailsCopy svg {
+.matterBridge-detailsToggle svg,
+.matterBridge-detailsCopy svg {
     width: 16px;
     height: 16px;
 }
 
-.matter-detailsRow .wb-tableCell {
+.matterBridge-detailsRow .wb-tableCell {
     padding-top: 0;
     text-align: left;
 }
 
-.matter-fabrics .matter-detailsRow .wb-tableCell:last-of-type,
-.matter-devices .matter-detailsRow .wb-tableCell:last-of-type {
+.matterBridge-fabrics .matterBridge-detailsRow .wb-tableCell:last-of-type,
+.matterBridge-devices .matterBridge-detailsRow .wb-tableCell:last-of-type {
     width: auto;
     text-align: left;
 }
 
-.matter-details {
+.matterBridge-details {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -526,42 +526,42 @@
     background-color: var(--background-accent-color);
 }
 
-.matter-detailsCopy {
+.matterBridge-detailsCopy {
     position: absolute;
     top: 6px;
     right: 6px;
 }
 
-.matter-detailsBody > .matter-detailsSection:first-child {
+.matterBridge-detailsBody > .matterBridge-detailsSection:first-child {
     padding-right: 36px;
 }
 
-.matter-detailsSection {
+.matterBridge-detailsSection {
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 12px 0;
 }
 
-.matter-detailsSection + .matter-detailsSection {
+.matterBridge-detailsSection + .matterBridge-detailsSection {
     border-top: 1px solid var(--light-gray-color);
 }
 
-.matter-detailsHeading {
+.matterBridge-detailsHeading {
     font-size: inherit;
     font-weight: 600;
 }
 
-.matter-detailsAdvice {
+.matterBridge-detailsAdvice {
     line-height: 1.5;
 }
 
-.matter-detailsAdvice ul {
+.matterBridge-detailsAdvice ul {
     margin: 2px 0 0;
     padding-left: 18px;
 }
 
-.matter-detailsFooter {
+.matterBridge-detailsFooter {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -571,7 +571,7 @@
     border-top: 1px solid var(--light-gray-color);
 }
 
-.matter-detailsController {
+.matterBridge-detailsController {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -579,73 +579,73 @@
     border-left: 2px solid var(--light-gray-color);
 }
 
-.matter-detailsController + .matter-detailsController {
+.matterBridge-detailsController + .matterBridge-detailsController {
     margin-top: 6px;
 }
 
-.matter-detailsController .matter-facts {
+.matterBridge-detailsController .matterBridge-facts {
     grid-template-columns: 208px minmax(0, 1fr);
 }
 
-.matter-detailsControllerTitle {
+.matterBridge-detailsControllerTitle {
     font-size: var(--font-size-small);
     font-weight: 400;
 }
 
-.matter-detailsRole {
+.matterBridge-detailsRole {
     font-weight: 600;
 }
 
-.matter-detailsCommand {
+.matterBridge-detailsCommand {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
 }
 
-.matter-detailsNote {
+.matterBridge-detailsNote {
     font-size: var(--font-size-small);
     color: var(--gray-color);
     overflow-wrap: anywhere;
 }
 
-.matter-dialogError {
+.matterBridge-dialogError {
     color: var(--danger-color);
 }
 
-.matter-detailsMissing {
+.matterBridge-detailsMissing {
     font-weight: 600;
 }
 
-.matter-detailsCheck {
+.matterBridge-detailsCheck {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.matter-detailsCheck .button {
+.matterBridge-detailsCheck .button {
     flex: none;
 }
 
-.matter-facts {
+.matterBridge-facts {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 4px 12px;
 }
 
-.matter-fact {
+.matterBridge-fact {
     display: contents;
 }
 
-.matter-fact dt {
+.matterBridge-fact dt {
     color: var(--gray-color);
 }
 
-.matter-fact dd {
+.matterBridge-fact dd {
     overflow-wrap: anywhere;
 }
 
-.matter-aboutLine {
+.matterBridge-aboutLine {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
     gap: var(--content-gap);
@@ -654,102 +654,102 @@
     font-size: var(--font-size-medium);
 }
 
-.matter-aboutLine:first-child {
+.matterBridge-aboutLine:first-child {
     padding-top: 0;
     border-top: 0;
 }
 
-.matter-aboutLine dt {
+.matterBridge-aboutLine dt {
     color: var(--gray-color);
 }
 
-.matter-aboutLine dd {
+.matterBridge-aboutLine dd {
     overflow-wrap: break-word;
 }
 
 @media (--max-mobile-width) {
-    .matter-newFabric .button,
-    .matter-fieldValue .button {
+    .matterBridge-newFabric .button,
+    .matterBridge-fieldValue .button {
         min-height: 44px;
     }
 
-    .matter-newFabric {
+    .matterBridge-newFabric {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .matter-fieldValue {
+    .matterBridge-fieldValue {
         justify-content: space-between;
     }
 
-    .matter-waitingTrio {
+    .matterBridge-waitingTrio {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 2px 12px;
         justify-content: stretch;
     }
 
-    .matter-waitingTrio .button {
+    .matterBridge-waitingTrio .button {
         grid-column: 2;
         grid-row: 1 / span 2;
     }
 
-    .matter-window .matter-pairing {
+    .matterBridge-window .matterBridge-pairing {
         display: flex;
         flex-direction: column;
         gap: 12px;
     }
 
-    .matter-window .matter-pairingBody {
+    .matterBridge-window .matterBridge-pairingBody {
         display: contents;
     }
 
-    .matter-window .matter-qr {
+    .matterBridge-window .matterBridge-qr {
         order: 1;
         align-self: center;
     }
 
-    .matter-detailsToggle,
-    .matter-detailsCopy {
+    .matterBridge-detailsToggle,
+    .matterBridge-detailsCopy {
         width: 44px;
         height: 44px;
     }
 
-    .matter-detailsCopy {
+    .matterBridge-detailsCopy {
         top: 0;
         right: 0;
     }
 
-    .matter-detailsBody > .matter-detailsSection:first-child {
+    .matterBridge-detailsBody > .matterBridge-detailsSection:first-child {
         padding-right: 44px;
     }
 
-    .matter-detailsCheck {
+    .matterBridge-detailsCheck {
         flex-direction: column;
         align-items: stretch;
         gap: 6px;
     }
 
-    .matter-detailsCheck .button,
-    .matter-detailsFooter .button {
+    .matterBridge-detailsCheck .button,
+    .matterBridge-detailsFooter .button {
         min-height: 44px;
     }
 
-    .matter-facts,
-    .matter-detailsController .matter-facts {
+    .matterBridge-facts,
+    .matterBridge-detailsController .matterBridge-facts {
         grid-template-columns: minmax(0, 1fr);
         gap: 2px;
     }
 
-    .matter-fact dd {
+    .matterBridge-fact dd {
         margin-bottom: 8px;
     }
 
-    .matter-aboutLine {
+    .matterBridge-aboutLine {
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     }
 
-    .matter-aboutNode {
+    .matterBridge-aboutNode {
         grid-template-columns: minmax(0, 1fr);
         gap: 4px;
     }

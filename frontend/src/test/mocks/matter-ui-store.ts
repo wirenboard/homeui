@@ -1,3 +1,0 @@
-// The menu has come and holds the bridge, so the Matter page asks it. A test that needs another
-// menu changes the fields; resetMatterPage puts them back.
-export const uiStore = { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] };

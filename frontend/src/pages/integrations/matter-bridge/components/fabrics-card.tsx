@@ -3,7 +3,7 @@ import { useMediaQuery } from 'react-responsive';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
-import type { MatterFabric } from '@/stores/matter';
+import type { MatterFabric } from '@/stores/matter-bridge';
 import { useOpened, useTimes } from '../hooks';
 import type { FabricsCardProps } from '../types';
 import { fabricDisplayLabel } from '../utils';
@@ -31,9 +31,9 @@ export const FabricsCard = ({
       case 'dated':
         return minute(fabric.paired_at);
       case 'before':
-        return t('matter.labels.paired-before', { date: longDay(fabricsSince) });
+        return t('matter-bridge.labels.paired-before', { date: longDay(fabricsSince) });
       default:
-        return t('matter.labels.unknown');
+        return t('matter-bridge.labels.unknown');
     }
   };
 
@@ -45,7 +45,7 @@ export const FabricsCard = ({
     <>
       <DetailsToggle
         isOpened={isOpened(fabric.index)}
-        label={t('matter.buttons.fabric-details', { label: fabricDisplayLabel(fabric, t) })}
+        label={t('matter-bridge.buttons.fabric-details', { label: fabricDisplayLabel(fabric, t) })}
         onToggle={() => toggle(fabric.index)}
       />
       <FabricMenu label={fabricDisplayLabel(fabric, t)} onChoose={(action) => onAction(fabric, action)} />
@@ -65,17 +65,17 @@ export const FabricsCard = ({
   );
 
   const fabricRows = (
-    <ul className="matter-rows">
+    <ul className="matterBridge-rows">
       {fabrics.map((fabric) => (
-        <li className="matter-row" key={fabric.index}>
-          <div className="matter-rowMain">
+        <li className="matterBridge-row" key={fabric.index}>
+          <div className="matterBridge-rowMain">
             <FabricName fabric={fabric} />
-            <span className="matter-rowLine">
-              {`${t('matter.labels.column-paired')}: ${pairedText(fabric)}`}
+            <span className="matterBridge-rowLine">
+              {`${t('matter-bridge.labels.column-paired')}: ${pairedText(fabric)}`}
             </span>
-            <div className="matter-rowBlock">{linesOf(fabric)}</div>
+            <div className="matterBridge-rowBlock">{linesOf(fabric)}</div>
           </div>
-          <div className="matter-rowAction">{buttonsOf(fabric)}</div>
+          <div className="matterBridge-rowAction">{buttonsOf(fabric)}</div>
           {isOpened(fabric.index) && detailsOf(fabric)}
         </li>
       ))}
@@ -83,16 +83,16 @@ export const FabricsCard = ({
   );
 
   return (
-    <Card className="matter-card matter-fabrics" heading={t('matter.labels.fabrics')}>
+    <Card className="matterBridge-card matterBridge-fabrics" heading={t('matter-bridge.labels.fabrics')}>
       {fabrics.length > 0 && isMobile && fabricRows}
       {fabrics.length > 0 && !isMobile && (
         <Table isFullWidth>
           <TableRow isHeading>
-            <TableCell width="26%">{t('matter.labels.column-fabric')}</TableCell>
-            <TableCell>{t('matter.labels.column-paired')}</TableCell>
-            <TableCell className="matter-linesCell">{t('matter.labels.column-status')}</TableCell>
+            <TableCell width="26%">{t('matter-bridge.labels.column-fabric')}</TableCell>
+            <TableCell>{t('matter-bridge.labels.column-paired')}</TableCell>
+            <TableCell className="matterBridge-linesCell">{t('matter-bridge.labels.column-status')}</TableCell>
             <TableCell>
-              <span className="sr-only">{t('matter.labels.column-actions')}</span>
+              <span className="sr-only">{t('matter-bridge.labels.column-actions')}</span>
             </TableCell>
           </TableRow>
 
@@ -100,15 +100,15 @@ export const FabricsCard = ({
             <TableRow key={fabric.index}>
               <TableCell verticalAlign="top"><FabricName fabric={fabric} /></TableCell>
               <TableCell verticalAlign="top">
-                <span className="matter-fabricWhen">{pairedText(fabric)}</span>
+                <span className="matterBridge-fabricWhen">{pairedText(fabric)}</span>
               </TableCell>
-              <TableCell className="matter-linesCell" verticalAlign="top">{linesOf(fabric)}</TableCell>
+              <TableCell className="matterBridge-linesCell" verticalAlign="top">{linesOf(fabric)}</TableCell>
               <TableCell verticalAlign="top">
-                <span className="matter-rowButtons">{buttonsOf(fabric)}</span>
+                <span className="matterBridge-rowButtons">{buttonsOf(fabric)}</span>
               </TableCell>
             </TableRow>,
             isOpened(fabric.index) && (
-              <TableRow key={`${fabric.index}-details`} className="matter-detailsRow">
+              <TableRow key={`${fabric.index}-details`} className="matterBridge-detailsRow">
                 <TableCell colSpan={4}>{detailsOf(fabric)}</TableCell>
               </TableRow>
             ),

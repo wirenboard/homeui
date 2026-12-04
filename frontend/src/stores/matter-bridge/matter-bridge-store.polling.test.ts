@@ -1,19 +1,19 @@
 // @vitest-environment happy-dom
-import { getMatterStatus } from '@/stores/matter/api';
-import { resetMatterApi } from '@/test/mocks/matter-api';
+import { getMatterBridgeStatus } from '@/stores/matter-bridge/api';
+import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
   MINUTE, NOW, held, makeStatus,
 } from './fixtures';
-import { POLL_INTERVAL_MS, STARTING_MS } from './matter-store';
+import { POLL_INTERVAL_MS, STARTING_MS } from './matter-bridge-store';
 import { makeStore, setVisibility } from './test-helpers';
-import type { MatterStatus } from './types';
+import type { MatterBridgeStatus } from './types';
 
 // The store reading /status: the first answer, a bridge that went quiet, the polling and the order of answers.
-vi.mock('@/stores/matter/api', () => import('@/test/mocks/matter-api'));
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
 
-beforeEach(resetMatterApi);
+beforeEach(resetMatterBridgeApi);
 
-describe('MatterStore, the first answer and a bridge that does not answer', () => {
+describe('MatterBridgeStore, the first answer and a bridge that does not answer', () => {
   // Told apart by its version from makeStatus(), the answer of every other poll.
   const ANSWER = makeStatus({ version: '0.0.9' });
 
@@ -22,7 +22,7 @@ describe('MatterStore, the first answer and a bridge that does not answer', () =
     ['refusal, knowing no state', () => Promise.reject(new Error('502')), null],
   ])('is loading, not "unreachable", until the first %s', async (_first, reply, status) => {
     const store = makeStore();
-    vi.mocked(getMatterStatus).mockImplementationOnce(reply);
+    vi.mocked(getMatterBridgeStatus).mockImplementationOnce(reply);
     expect({ loading: store.isLoading, unreachable: store.isUnreachable, status: store.status })
       .toEqual({ loading: true, unreachable: false, status: null });
 
@@ -33,7 +33,7 @@ describe('MatterStore, the first answer and a bridge that does not answer', () =
 
   it('keeps the last state when the bridge stops answering', async () => {
     const store = makeStore();
-    vi.mocked(getMatterStatus).mockResolvedValueOnce(ANSWER).mockRejectedValueOnce(new Error('502'));
+    vi.mocked(getMatterBridgeStatus).mockResolvedValueOnce(ANSWER).mockRejectedValueOnce(new Error('502'));
 
     await store.fetch();
     await store.fetch();
@@ -44,7 +44,7 @@ describe('MatterStore, the first answer and a bridge that does not answer', () =
   it('calls a bridge quiet under two minutes starting, not after', async () => {
     vi.useFakeTimers();
     const store = makeStore();
-    vi.mocked(getMatterStatus).mockRejectedValue(new Error('502'));
+    vi.mocked(getMatterBridgeStatus).mockRejectedValue(new Error('502'));
 
     await store.fetch();
     expect({ unreachable: store.isUnreachable, starting: store.isStarting })
@@ -59,7 +59,7 @@ describe('MatterStore, the first answer and a bridge that does not answer', () =
   it('forgets the silence at the next answer and counts anew', async () => {
     vi.useFakeTimers();
     const store = makeStore();
-    vi.mocked(getMatterStatus).mockRejectedValueOnce(new Error('502')).mockResolvedValueOnce(makeStatus());
+    vi.mocked(getMatterBridgeStatus).mockRejectedValueOnce(new Error('502')).mockResolvedValueOnce(makeStatus());
     await store.fetch();
     vi.advanceTimersByTime(STARTING_MS);
 
@@ -67,23 +67,23 @@ describe('MatterStore, the first answer and a bridge that does not answer', () =
     expect({ unreachable: store.isUnreachable, silentFor: store.silentFor })
       .toEqual({ unreachable: false, silentFor: 0 });
 
-    vi.mocked(getMatterStatus).mockRejectedValueOnce(new Error('502'));
+    vi.mocked(getMatterBridgeStatus).mockRejectedValueOnce(new Error('502'));
     await store.fetch();
     expect(store.isStarting).toBe(true);
   });
 });
 
-describe('MatterStore, polling while the page is open', () => {
+describe('MatterBridgeStore, polling while the page is open', () => {
   it('asks at once and then every five seconds', async () => {
     vi.useFakeTimers();
     setVisibility('visible');
     const store = makeStore();
 
     store.startWatching();
-    expect(getMatterStatus).toHaveBeenCalledTimes(1);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2);
-    expect(getMatterStatus).toHaveBeenCalledTimes(3);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(3);
   });
 
   it('does not ask while the tab is hidden', async () => {
@@ -91,11 +91,11 @@ describe('MatterStore, polling while the page is open', () => {
     const store = makeStore();
     store.startWatching();
     setVisibility('hidden');
-    vi.mocked(getMatterStatus).mockClear();
+    vi.mocked(getMatterBridgeStatus).mockClear();
 
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 3);
 
-    expect(getMatterStatus).not.toHaveBeenCalled();
+    expect(getMatterBridgeStatus).not.toHaveBeenCalled();
   });
 
   it('leaves one timer, not two, when started twice under StrictMode', async () => {
@@ -104,11 +104,11 @@ describe('MatterStore, polling while the page is open', () => {
     const store = makeStore();
     store.startWatching();
     store.startWatching();
-    vi.mocked(getMatterStatus).mockClear();
+    vi.mocked(getMatterBridgeStatus).mockClear();
 
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
 
-    expect(getMatterStatus).toHaveBeenCalledTimes(1);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
   });
 
   it('asks nothing once stopped, by timer or when the tab returns', async () => {
@@ -117,21 +117,21 @@ describe('MatterStore, polling while the page is open', () => {
     const store = makeStore();
     store.startWatching();
     store.stopWatching();
-    vi.mocked(getMatterStatus).mockClear();
+    vi.mocked(getMatterBridgeStatus).mockClear();
 
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 3);
     setVisibility('visible');
 
-    expect(getMatterStatus).not.toHaveBeenCalled();
+    expect(getMatterBridgeStatus).not.toHaveBeenCalled();
   });
 });
 
-describe('MatterStore, answers that come back out of order', () => {
+describe('MatterBridgeStore, answers that come back out of order', () => {
   it('keeps the newer state when an older poll is answered after it', async () => {
     const store = makeStore();
-    const older = held<MatterStatus>();
+    const older = held<MatterBridgeStatus>();
     const newer = makeStatus({ version: '0.0.9' });
-    vi.mocked(getMatterStatus).mockReturnValueOnce(older.promise).mockResolvedValueOnce(newer);
+    vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(older.promise).mockResolvedValueOnce(newer);
     const polling = store.fetch();
     await store.fetch();
 
@@ -143,9 +143,9 @@ describe('MatterStore, answers that come back out of order', () => {
 
   it('stays reachable when an older poll is refused after a newer answer', async () => {
     const store = makeStore();
-    const older = held<MatterStatus>();
+    const older = held<MatterBridgeStatus>();
     const newer = makeStatus({ version: '0.0.9' });
-    vi.mocked(getMatterStatus).mockReturnValueOnce(older.promise).mockResolvedValueOnce(newer);
+    vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(older.promise).mockResolvedValueOnce(newer);
     const polling = store.fetch();
     await store.fetch();
 
@@ -159,7 +159,7 @@ describe('MatterStore, answers that come back out of order', () => {
 it('measures how far the controller clock is ahead of the browser', async () => {
   vi.setSystemTime(NOW);
   const store = makeStore();
-  vi.mocked(getMatterStatus).mockResolvedValueOnce(makeStatus({ now: NOW + 300 * MINUTE }));
+  vi.mocked(getMatterBridgeStatus).mockResolvedValueOnce(makeStatus({ now: NOW + 300 * MINUTE }));
 
   await store.fetch();
 

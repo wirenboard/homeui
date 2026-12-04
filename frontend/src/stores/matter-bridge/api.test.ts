@@ -1,8 +1,8 @@
 import { didOf } from '@/pages/integrations/matter-bridge/fixtures';
 import { request } from '@/utils/request';
 import {
-  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterStatus, openMatterWindow, pairingQrUrl,
-  resetMatterBridge, setLocalFabricLabel, setMatterExport, setMatterSettings, unpairFabric,
+  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow, pairingQrUrl,
+  resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
 } from './api';
 
 vi.mock('@/utils/request', () => import('@/test/mocks/request'));
@@ -17,7 +17,7 @@ describe('the requests the page sends to the bridge', () => {
   });
 
   it('reads the state of the bridge with GET /matter-bridge/status', async () => {
-    await getMatterStatus();
+    await getMatterBridgeStatus();
 
     expect(vi.mocked(request.get).mock.calls).toStrictEqual([['/matter-bridge/status']]);
   });
@@ -36,13 +36,13 @@ describe('the requests the page sends to the bridge', () => {
     ],
     [
       'saving a setting',
-      () => setMatterSettings({ detailed_journal: false }),
+      () => setMatterBridgeSettings({ detailed_journal: false }),
       ['/matter-bridge/settings', { detailed_journal: false }],
     ],
     // Only the device given changes, by its did.
     [
       'throwing the switch of a device',
-      () => setMatterExport(DID, false),
+      () => setMatterBridgeExport(DID, false),
       ['/matter-bridge/exports', { devices: { [DID]: { enabled: false } } }],
     ],
   ] as const)('posts %s to its path with its body', async (_what, send, call) => {

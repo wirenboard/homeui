@@ -4,12 +4,12 @@ import ru from '@/i18n/locales/ru.json';
 import { render, screen } from '@/test/render';
 import { ProblemLines } from './problem-lines';
 
-// A problem over the Matter page in two lines, in the real words: the link is a part of the sentence.
-const words = (bundle: { matter: { labels: object } }, key: string) => (
-  (bundle.matter.labels as Record<string, string>)[key]
+// A problem over the Matter Bridge page in two lines, in the real words: the link is a part of the sentence.
+const words = (bundle: { 'matter-bridge': { labels: object } }, key: string) => (
+  (bundle['matter-bridge'].labels as Record<string, string>)[key]
 );
 
-describe('ProblemLines, a problem over the Matter page in two lines', () => {
+describe('ProblemLines, a problem over the Matter Bridge page in two lines', () => {
   it.each([['ru', ru, 'конфигураторе'], ['en', en, 'configurator']] as const)(
     'links the marked part of the missing-config advice, in %s',
     (_lang, bundle, linked) => {

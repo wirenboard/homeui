@@ -1,5 +1,5 @@
 import i18next from 'i18next';
-import { NOW } from '@/stores/matter/fixtures';
+import { NOW } from '@/stores/matter-bridge/fixtures';
 import {
   YANDEX, didOf, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
@@ -18,7 +18,7 @@ void i18n.init({
   resources: {
     ru: {
       translation: {
-        matter: {
+        'matter-bridge': {
           labels: {
             'device-unnamed': 'Устройство {{- tail}}',
             'vendor-4911': 'Яндекс',

@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import type {
-  MatterAdvice, MatterBridgeAbout, MatterChannel, MatterFabric, MatterFabricController, MatterOutcome, MatterPairing,
-  MatterPart, MatterParts, MatterSettings,
-} from '@/stores/matter';
+  MatterBridgeAdvice, MatterBridgeAbout, MatterBridgeChannel, MatterFabric, MatterFabricController, MatterBridgeOutcome,
+  MatterPairing, MatterBridgePart, MatterBridgeParts, MatterBridgeSettings,
+} from '@/stores/matter-bridge';
 
 export interface StatusLineProps {
-  status: MatterOutcome;
+  status: MatterBridgeOutcome;
   children: ReactNode;
 }
 
 export interface NamedLineProps {
-  status: MatterOutcome;
+  status: MatterBridgeOutcome;
   name: string;
   // The first line of a block goes without its name.
   isFirst?: boolean;
@@ -47,13 +47,13 @@ export interface DetailsSectionProps {
 
 export interface DetailsFactsProps {
   // A name, what stands beside it, and - where the row is a check - how it came out.
-  rows: ReadonlyArray<readonly [ReactNode, ReactNode, MatterOutcome?]>;
+  rows: ReadonlyArray<readonly [ReactNode, ReactNode, MatterBridgeOutcome?]>;
 }
 
 export interface FabricDetailsProps {
   fabric: MatterFabric;
   // The rows of the list of devices: a part a fabric speaks of is called as its row calls it.
-  parts?: MatterPart[];
+  parts?: MatterBridgePart[];
   // On the clock of the controller.
   now: number;
   isChecking: boolean;
@@ -80,22 +80,22 @@ export interface FabricProps {
 export interface FabricLinesProps extends FabricProps {
   now: number;
   // Without it an advice is words only.
-  onAdvice?: (_advice: MatterAdvice) => void;
+  onAdvice?: (_advice: MatterBridgeAdvice) => void;
 }
 
 export interface FabricAdviceProps {
-  advice: MatterAdvice[];
-  onAct?: (_advice: MatterAdvice) => void;
+  advice: MatterBridgeAdvice[];
+  onAct?: (_advice: MatterBridgeAdvice) => void;
 }
 
 export interface AskedAdvice {
   fabric: MatterFabric;
-  advice: MatterAdvice;
+  advice: MatterBridgeAdvice;
 }
 
 export interface FabricControllerProps {
   controller: MatterFabricController;
-  parts?: MatterPart[];
+  parts?: MatterBridgePart[];
   // When the fabric was paired, for the controller it was paired from.
   pairedAt?: number;
   now: number;
@@ -105,11 +105,11 @@ export interface FabricsCardProps {
   fabrics: MatterFabric[];
   // The way to add a fabric: it goes under the list.
   children: ReactNode;
-  parts?: MatterPart[];
+  parts?: MatterBridgePart[];
   // When this controller started keeping pairing dates, for the fabrics that have no date of their own.
   fabricsSince?: number | null;
   onAction: (_fabric: MatterFabric, _action: FabricMenuAction) => void;
-  onAdvice?: (_fabric: MatterFabric, _advice: MatterAdvice) => void;
+  onAdvice?: (_fabric: MatterFabric, _advice: MatterBridgeAdvice) => void;
   now?: number;
   checkingIndex?: number | null;
   failedCheckIndex?: number | null;
@@ -139,8 +139,8 @@ export interface PairingWindowProps {
 }
 
 export interface DevicesCardProps {
-  parts: MatterParts;
-  onOpenInConfigurator: (_part: MatterPart) => void;
+  parts: MatterBridgeParts;
+  onOpenInConfigurator: (_part: MatterBridgePart) => void;
   fabrics?: MatterFabric[];
   // The config could not be read: an empty list is then not "nothing is configured".
   isUnread?: boolean;
@@ -151,7 +151,7 @@ export interface DevicesCardProps {
 }
 
 export interface PartProps {
-  part: MatterPart;
+  part: MatterBridgePart;
 }
 
 export interface DeviceNameProps extends PartProps {
@@ -164,7 +164,7 @@ export interface DeviceNameProps extends PartProps {
 }
 
 export interface ChannelProps {
-  channel: MatterChannel;
+  channel: MatterBridgeChannel;
 }
 
 export interface PartAppsProps extends PartProps {
@@ -199,10 +199,10 @@ export interface AboutCardProps {
 
 export interface SettingsCardProps {
   // As the bridge holds them: the switch shows this and not what was clicked.
-  settings: MatterSettings;
+  settings: MatterBridgeSettings;
   isSaving: boolean;
   hasFailed: boolean;
-  onChange: (_settings: Partial<MatterSettings>) => void;
+  onChange: (_settings: Partial<MatterBridgeSettings>) => void;
   // The settings the bridge shows and does not let anybody change yet, by name.
   fixed: string[];
   onNewCode: () => void;

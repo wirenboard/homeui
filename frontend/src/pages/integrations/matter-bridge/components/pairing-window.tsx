@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import PlusIcon from '@/assets/icons/plus.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
-import { pairingQrUrl } from '@/stores/matter';
+import { pairingQrUrl } from '@/stores/matter-bridge';
 import type { PairingWindowProps } from '../types';
 import { groupManualCode } from '../utils';
 import { CopyField } from './copy-field';
@@ -18,20 +18,20 @@ export const PairingWindow = ({
   const { t } = useTranslation();
 
   const failure = hasFailed && (
-    <Alert variant="danger" size="small">{t('matter.labels.window-failed')}</Alert>
+    <Alert variant="danger" size="small">{t('matter-bridge.labels.window-failed')}</Alert>
   );
 
   if (pairing) {
     return (
-      <div className="matter-window">
-        <div className="matter-newFabric">
-          <span className="matter-newFabricTitle">{t('matter.labels.new-fabric')}</span>
-          <div className="matter-waitingTrio">
-            <span className="matter-waiting">{t('matter.labels.window-waiting')}</span>
-            <span className="matter-waitingLeft">{t('matter.labels.window-left', { left })}</span>
+      <div className="matterBridge-window">
+        <div className="matterBridge-newFabric">
+          <span className="matterBridge-newFabricTitle">{t('matter-bridge.labels.new-fabric')}</span>
+          <div className="matterBridge-waitingTrio">
+            <span className="matterBridge-waiting">{t('matter-bridge.labels.window-waiting')}</span>
+            <span className="matterBridge-waitingLeft">{t('matter-bridge.labels.window-left', { left })}</span>
             <Button
               variant="secondary"
-              label={t('matter.buttons.close-window')}
+              label={t('matter-bridge.buttons.close-window')}
               isLoading={isChanging}
               disabled={isChanging}
               onClick={onClose}
@@ -39,23 +39,23 @@ export const PairingWindow = ({
           </div>
         </div>
 
-        <div className="matter-pairing">
-          <div className="matter-qr">
+        <div className="matterBridge-pairing">
+          <div className="matterBridge-qr">
             <img
-              className="matter-qrImage"
+              className="matterBridge-qrImage"
               src={pairingQrUrl(pairing.qr_version)}
-              alt={t('matter.labels.qr-alt')}
+              alt={t('matter-bridge.labels.qr-alt')}
             />
           </div>
 
-          <div className="matter-pairingBody">
-            <ol className="matter-steps">
-              <li>{t('matter.labels.step-add')}</li>
-              <li>{t('matter.labels.step-scan')}</li>
+          <div className="matterBridge-pairingBody">
+            <ol className="matterBridge-steps">
+              <li>{t('matter-bridge.labels.step-add')}</li>
+              <li>{t('matter-bridge.labels.step-scan')}</li>
             </ol>
 
             <CopyField
-              label={t('matter.labels.manual-code')}
+              label={t('matter-bridge.labels.manual-code')}
               text={groupManualCode(pairing.manual_code)}
               value={pairing.manual_code}
             />
@@ -68,40 +68,42 @@ export const PairingWindow = ({
 
   // The reasons the button will not help win: a person told only what a fabric is would press it and learn nothing.
   let note = isEmpty
-    ? t('matter.labels.window-closed', { count: exposedCount })
-    : t('matter.labels.window-closed-paired');
+    ? t('matter-bridge.labels.window-closed', { count: exposedCount })
+    : t('matter-bridge.labels.window-closed-paired');
   if (hasExpired) {
-    note = t('matter.labels.window-expired');
+    note = t('matter-bridge.labels.window-expired');
   }
   if (isOffline) {
-    note = t('matter.labels.window-offline');
+    note = t('matter-bridge.labels.window-offline');
   }
   if (isOpening) {
-    note = t('matter.labels.window-opening');
+    note = t('matter-bridge.labels.window-opening');
   }
   let nothingToGive = null;
   if (isEmpty && exposedCount === 0 && !hasExpired && !isOffline) {
-    nothingToGive = t('matter.labels.window-none-passed');
+    nothingToGive = t('matter-bridge.labels.window-none-passed');
     if (configuredCount === 0) {
-      nothingToGive = t(skippedCount > 0 ? 'matter.labels.window-none-read' : 'matter.labels.window-no-devices');
+      nothingToGive = t(
+        skippedCount > 0 ? 'matter-bridge.labels.window-none-read' : 'matter-bridge.labels.window-no-devices',
+      );
     }
   }
 
   return (
-    <div className="matter-window">
+    <div className="matterBridge-window">
       {/* Set like the headings of the columns: in the type of a fabric's name it read as one more fabric. */}
-      <div className="matter-newFabric">
-        <span className="matter-newFabricText">
-          <span className="matter-newFabricTitle">
-            {t(isEmpty ? 'matter.labels.fabrics-empty' : 'matter.labels.new-fabric')}
+      <div className="matterBridge-newFabric">
+        <span className="matterBridge-newFabricText">
+          <span className="matterBridge-newFabricTitle">
+            {t(isEmpty ? 'matter-bridge.labels.fabrics-empty' : 'matter-bridge.labels.new-fabric')}
           </span>
-          <span className="matter-newFabricNote">{note}</span>
-          {nothingToGive && <span className="matter-newFabricNote">{nothingToGive}</span>}
+          <span className="matterBridge-newFabricNote">{note}</span>
+          {nothingToGive && <span className="matterBridge-newFabricNote">{nothingToGive}</span>}
         </span>
         <Button
           variant="primary"
           icon={<PlusIcon />}
-          label={t('matter.buttons.open-window')}
+          label={t('matter-bridge.buttons.open-window')}
           isLoading={isChanging}
           disabled={isChanging || isOffline}
           onClick={onAdd}

@@ -16,9 +16,9 @@ export const FabricController = ({
 }: FabricControllerProps) => {
   const { t } = useTranslation();
   const { ago, minute } = useTimes(now);
-  const label = (name: string) => t(`matter.labels.fact-${name}`);
-  const unknown = t('matter.labels.unknown');
-  const none = t('matter.labels.none');
+  const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
+  const unknown = t('matter-bridge.labels.unknown');
+  const none = t('matter-bridge.labels.none');
   const { matter, watching } = controller;
   const followsOnlySome = watching?.kind === 'some';
 
@@ -27,16 +27,18 @@ export const FabricController = ({
     const isDated = Number.isFinite(pairedAt);
     return (
       <>
-        <span className="matter-detailsRole">{t(`matter.labels.role-${roleName.replace(/_/g, '-')}`)}</span>
-        {` - ${t(`matter.labels.${roleSaysKey(role, isDated)}`, isDated ? { date: minute(pairedAt) } : {})}`}
+        <span className="matterBridge-detailsRole">
+          {t(`matter-bridge.labels.role-${roleName.replace(/_/g, '-')}`)}
+        </span>
+        {` - ${t(`matter-bridge.labels.${roleSaysKey(role, isDated)}`, isDated ? { date: minute(pairedAt) } : {})}`}
       </>
     );
   };
 
   // A controller with no session follows nothing.
   const follows = {
-    all: t('matter.labels.watching-all', { count: watching?.of }),
-    some: t('matter.labels.watching-some', { count: watching?.followed.length, of: watching?.of }),
+    all: t('matter-bridge.labels.watching-all', { count: watching?.of }),
+    some: t('matter-bridge.labels.watching-some', { count: watching?.followed.length, of: watching?.of }),
     none,
   }[watching ? watching.kind : 'none'];
 
@@ -44,24 +46,24 @@ export const FabricController = ({
     const names = watching.missing.map((key, place) => partNameByKey(parts, key, watching.missing_names?.[place], t));
     const shown = names.slice(0, MISSING_SHOWN).join(', ');
     return (
-      <span className="matter-detailsMissing">
+      <span className="matterBridge-detailsMissing">
         {names.length > MISSING_SHOWN
-          ? t('matter.labels.missing-more', { names: shown, count: names.length - MISSING_SHOWN })
+          ? t('matter-bridge.labels.missing-more', { names: shown, count: names.length - MISSING_SHOWN })
           : shown}
       </span>
     );
   };
 
   const revision = (number?: number | null) => (Number.isFinite(number)
-    ? t('matter.labels.revision', { revision: number })
+    ? t('matter-bridge.labels.revision', { revision: number })
     : unknown);
 
   return (
-    <div className="matter-detailsController">
-      <h5 className="matter-detailsControllerTitle">{title()}</h5>
+    <div className="matterBridge-detailsController">
+      <h5 className="matterBridge-detailsControllerTitle">{title()}</h5>
       <Facts
         rows={[
-          [label('controller-name'), controller.name ?? t('matter.labels.controller-nameless')],
+          [label('controller-name'), controller.name ?? t('matter-bridge.labels.controller-nameless')],
           [label('controller-mac'), controller.mac ?? unknown],
           [label('controller-address'), controller.address ?? unknown],
           [label('subscriptions'), controller.subscriptions > 0 ? controller.subscriptions : none],
@@ -70,7 +72,7 @@ export const FabricController = ({
             ? [[label('not-watching'), missing(), 'error'] as const]
             : []),
           [label('heard'), Number.isFinite(controller.heard_at) ? ago(controller.heard_at) : unknown],
-          [label('matter'), matter ? matter.version ?? t('matter.labels.specification-old') : unknown],
+          [label('matter'), matter ? matter.version ?? t('matter-bridge.labels.specification-old') : unknown],
           [label('data-model'), revision(matter?.data_model_revision)],
           [label('interaction-model'), revision(matter?.interaction_model_revision)],
         ]}

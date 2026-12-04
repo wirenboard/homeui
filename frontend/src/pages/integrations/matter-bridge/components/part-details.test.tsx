@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterFabric, MatterFollowedBy, MatterPart } from '@/stores/matter';
+import type { MatterFabric, MatterBridgeFollowedBy, MatterBridgePart } from '@/stores/matter-bridge';
 import {
   fireEvent, render, screen, within,
 } from '@/test/render';
@@ -13,48 +13,48 @@ import {
 import { PartDetails } from './part-details';
 
 // The details of a part under its row. The words of the page show what they were given.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
 // Used by several groups below.
 const FABRICS = [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')];
-const showDetails = (part: MatterPart, fabrics: MatterFabric[] = FABRICS) => render(
+const showDetails = (part: MatterBridgePart, fabrics: MatterFabric[] = FABRICS) => render(
   <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={vi.fn()} />,
 );
 
 describe('PartDetails, the apps', () => {
-  const AQARA_DOES_NOT: MatterFollowedBy = {
+  const AQARA_DOES_NOT: MatterBridgeFollowedBy = {
     answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }],
   };
-  const AQARA_UNKNOWN: MatterFollowedBy = {
+  const AQARA_UNKNOWN: MatterBridgeFollowedBy = {
     answer: 'unknown', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'unknown' }],
   };
 
   it.each([
-    ['does not show it, with the two reasons why', AQARA_DOES_NOT, 'matter.labels.app-says-no', [
-      'matter.labels.app-no-added-later', 'matter.labels.app-no-type',
+    ['does not show it, with the two reasons why', AQARA_DOES_NOT, 'matter-bridge.labels.app-says-no', [
+      'matter-bridge.labels.app-no-added-later', 'matter-bridge.labels.app-no-type',
     ]],
-    ['cannot be asked yet, with no advice', AQARA_UNKNOWN, 'matter.labels.app-says-unknown', []],
+    ['cannot be asked yet, with no advice', AQARA_UNKNOWN, 'matter-bridge.labels.app-says-unknown', []],
   ] as const)('says for every app whether it shows the part when one %s', (
     _what, followed, aqara, advice,
   ) => {
     showDetails(makePart(1, 1, { followed_by: followed }));
-    const apps = sectionOf('matter.labels.section-apps');
+    const apps = sectionOf('matter-bridge.labels.section-apps');
 
-    expect(factsIn(apps)).toEqual([['Yandex', 'matter.labels.app-says-yes'], ['Aqara', aqara]]);
+    expect(factsIn(apps)).toEqual([['Yandex', 'matter-bridge.labels.app-says-yes'], ['Aqara', aqara]]);
     expect(within(apps).queryAllByRole('listitem').map((reason) => reason.textContent)).toEqual(advice);
   });
 
   it('names an unknown app by the number of its fabric', () => {
     showDetails(makePart(1, 1, { followed_by: AQARA_DOES_NOT }), [makeFabric(1, 'Yandex')]);
 
-    expect(factIn(sectionOf('matter.labels.section-apps'), '#2')).toBe('matter.labels.app-says-no');
+    expect(factIn(sectionOf('matter-bridge.labels.section-apps'), '#2')).toBe('matter-bridge.labels.app-says-no');
   });
 
   it('has no section of the apps while no app is paired', () => {
     showDetails(makePart(1, 1, { followed_by: { answer: 'yes', of: 0, answers: [] } }), []);
 
-    expect(screen.queryByRole('heading', { name: 'matter.labels.section-apps' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'matter-bridge.labels.section-apps' })).not.toBeInTheDocument();
   });
 });
 
@@ -67,15 +67,15 @@ describe('PartDetails, what is passed and given', () => {
         { role: 'color_temperature', control: 'wb-led_150/CCT', status: 'error', code: 'unit_unknown' },
       ],
     }));
-    const channels = sectionOf('matter.labels.section-channels');
+    const channels = sectionOf('matter-bridge.labels.section-channels');
 
     expect(factsIn(channels).map(([role]) => role)).toEqual([
       'configurator.roles.on_off', 'configurator.roles.brightness', 'configurator.roles.color_temperature',
     ]);
     expect(linesIn(channels)).toEqual([
-      ['matter.labels.state-off', 'wb-led_150/K1'],
+      ['matter-bridge.labels.state-off', 'wb-led_150/K1'],
       ['50 %', 'wb-led_150/Level'],
-      ['matter.labels.reason-unit_unknown', 'wb-led_150/CCT'],
+      ['matter-bridge.labels.reason-unit_unknown', 'wb-led_150/CCT'],
     ]);
   });
 
@@ -86,12 +86,12 @@ describe('PartDetails, what is passed and given', () => {
       device: { zone: { id: 'z1', name: 'Kitchen' } },
     }));
 
-    expect(factsIn(sectionOf('matter.labels.section-given'))).toEqual([
-      ['matter.labels.fact-matter-type', 'Dimmable light'],
-      ['matter.labels.fact-matter-name', 'Kitchen lamp'],
-      ['matter.labels.fact-matter-zone', 'matter.labels.zone-as-room(zone=Kitchen)'],
-      ['matter.labels.fact-power', 'matter.labels.power-wired'],
-      ['matter.labels.fact-endpoint', '7'],
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual([
+      ['matter-bridge.labels.fact-matter-type', 'Dimmable light'],
+      ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+      ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.zone-as-room(zone=Kitchen)'],
+      ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-wired'],
+      ['matter-bridge.labels.fact-endpoint', '7'],
     ]);
   });
 
@@ -101,12 +101,12 @@ describe('PartDetails, what is passed and given', () => {
     }));
 
     // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
-    expect(factsIn(sectionOf('matter.labels.section-given'))).toEqual([
-      ['matter.labels.fact-matter-type', 'Light'],
-      ['matter.labels.fact-matter-name', 'Kitchen lamp'],
-      ['matter.labels.fact-matter-zone', 'matter.labels.none'],
-      ['matter.labels.fact-power', 'matter.labels.power-none'],
-      ['matter.labels.fact-endpoint', 'matter.labels.unknown'],
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual([
+      ['matter-bridge.labels.fact-matter-type', 'Light'],
+      ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+      ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.none'],
+      ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
+      ['matter-bridge.labels.fact-endpoint', 'matter-bridge.labels.unknown'],
     ]);
   });
 });
@@ -118,31 +118,31 @@ describe('PartDetails, its number and a part not given', () => {
   ])('says the number of a part %s first, as the journal does', (_what, part) => {
     showDetails(part);
 
-    expect(factsIn(document.body)[0]).toEqual(['matter.labels.fact-short-id', part.short_id]);
+    expect(factsIn(document.body)[0]).toEqual(['matter-bridge.labels.fact-short-id', part.short_id]);
   });
 
   it('copies its details as text: name, number and why not given', () => {
     showDetails(makeNotGivenPart(1, 'type_held', 'off', { name: 'Smoke' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
 
     expect(copyToClipboard).toHaveBeenCalledWith([
       'Smoke',
-      `matter.labels.fact-short-id: ${shortIdOf(1, 1)}`,
+      `matter-bridge.labels.fact-short-id: ${shortIdOf(1, 1)}`,
       '',
-      'matter.labels.section-not-passed',
-      'matter.labels.fact-reason: matter.labels.reason-type_held',
+      'matter-bridge.labels.section-not-passed',
+      'matter-bridge.labels.fact-reason: matter-bridge.labels.reason-type_held',
     ].join('\n'));
   });
 
   it.each([
-    ['in the words of the page', 'type_unsupported', 'matter.labels.reason-type_unsupported'],
-    ['as unknown when the bridge said neither a code nor a sentence', null, 'matter.labels.unknown'],
+    ['in the words of the page', 'type_unsupported', 'matter-bridge.labels.reason-type_unsupported'],
+    ['as unknown when the bridge said neither a code nor a sentence', null, 'matter-bridge.labels.unknown'],
   ])('says only why a part is not given, %s', (_how, code, said) => {
     showDetails(makeNotGivenPart(1, code, 'off', { reason: null }));
 
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
-      .toEqual(['matter.labels.section-not-passed']);
-    expect(factIn(sectionOf('matter.labels.section-not-passed'), 'matter.labels.fact-reason')).toBe(said);
+      .toEqual(['matter-bridge.labels.section-not-passed']);
+    expect(factIn(sectionOf('matter-bridge.labels.section-not-passed'), 'matter-bridge.labels.fact-reason')).toBe(said);
   });
 });

@@ -1,8 +1,8 @@
 import type {
-  MatterCommand, MatterConfigDevice, MatterFabric, MatterFabricController, MatterFabricOverview, MatterFollowedBy,
-  MatterOutcome, MatterPart, MatterParts,
-} from '@/stores/matter';
-import { MINUTE, NOW } from '@/stores/matter/fixtures';
+  MatterCommand, MatterBridgeConfigDevice, MatterFabric, MatterFabricController, MatterBridgeFabricOverview,
+  MatterBridgeFollowedBy, MatterBridgeOutcome, MatterBridgePart, MatterBridgeParts,
+} from '@/stores/matter-bridge';
+import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
 // A did of the configurator, the same for all but its tail - the number `n`, so a failing test
 // says which device it was - and the short id of a part, "<tail>/<pid>", as the bridge cuts them.
@@ -15,7 +15,7 @@ export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
 export const YANDEX = 0x132F;
 
 /** The row of a fabric that is well: on the line, following every part, no command yet. */
-export const makeOverview = (over: Partial<MatterFabricOverview> = {}): MatterFabricOverview => ({
+export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): MatterBridgeFabricOverview => ({
   link: { status: 'ok', word: 'online' },
   parts: { status: 'ok', kind: 'all', followed: 2, of: 2 },
   commands: { status: 'off', last_at: null },
@@ -80,8 +80,8 @@ export const makeCommand = (over: Partial<MatterCommand> = {}): MatterCommand =>
 export const makePart = (
   n: number,
   pid = 1,
-  over: Omit<Partial<MatterPart>, 'device'> & { device?: Partial<MatterConfigDevice> } = {},
-): MatterPart => ({
+  over: Omit<Partial<MatterBridgePart>, 'device'> & { device?: Partial<MatterBridgeConfigDevice> } = {},
+): MatterBridgePart => ({
   key: keyOf(n, pid),
   short_id: shortIdOf(n, pid),
   name: `Part ${n}/${pid}`,
@@ -110,12 +110,12 @@ export const makePart = (
 
 /** A part the bridge does not give to Matter, for the reason `code`. */
 export const makeNotGivenPart = (
-  n: number, code: string, status: MatterOutcome | null, over: Parameters<typeof makePart>[2] = {},
+  n: number, code: string, status: MatterBridgeOutcome | null, over: Parameters<typeof makePart>[2] = {},
 ) => makePart(n, 1, {
   exposed: false, reason_code: code, reason_status: status, matter: null, ...over,
 });
 
-export const makeParts = (list: MatterPart[], over: Partial<MatterParts> = {}): MatterParts => ({
+export const makeParts = (list: MatterBridgePart[], over: Partial<MatterBridgeParts> = {}): MatterBridgeParts => ({
   configured: list.length,
   exposed: list.filter((part) => part.exposed).length,
   skipped: 0,
@@ -127,8 +127,8 @@ export const makeParts = (list: MatterPart[], over: Partial<MatterParts> = {}): 
 // The climate device of the configurator sample: two parts, the first called as the device.
 const LIVING_ROOM = { id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Гостиная' };
 const CLIMATE = { name: 'Климат в гостиной', zone: LIVING_ROOM };
-const FOLLOWED: MatterFollowedBy = { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] };
-const NOT_FOLLOWED: MatterFollowedBy = { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] };
+const FOLLOWED: MatterBridgeFollowedBy = { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] };
+const NOT_FOLLOWED: MatterBridgeFollowedBy = { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] };
 
 export const CLIMATE_TEMPERATURE = makePart(12, 1, {
   name: 'Климат в гостиной',

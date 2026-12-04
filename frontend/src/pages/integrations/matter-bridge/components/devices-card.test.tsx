@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterParts } from '@/stores/matter';
+import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import {
   CLIMATE_COPY, CLIMATE_COPY_HUMIDITY, CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, makeFabric, makePart, makeParts,
@@ -13,7 +13,7 @@ import { DevicesCard } from './devices-card';
 
 // The card of devices: a row is a part, its device named at the first; the lines of a row and the
 // switch - devices-card.lines and devices-card.export. The words of the page show what they were given.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 const { mobile } = vi.hoisted(() => ({ mobile: { is: false } }));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => mobile.is }));
 
@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 // Used by several groups below.
-const showCard = (parts: MatterParts, props: Partial<DevicesCardProps> = {}) => render(
+const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
   <DevicesCard parts={parts} exportingDids={new Set()} onOpenInConfigurator={vi.fn()} onExport={vi.fn()} {...props} />,
 );
 
@@ -53,24 +53,24 @@ describe.each(WHERE)('DevicesCard %s', (_where, isMobile) => {
 
   it('toggles the details of the part whose button was pressed', () => {
     showCard(makeParts([FIRST, SECOND]));
-    const toggle = () => screen.getByRole('button', { name: 'matter.buttons.part-details(name=Socket 2)' });
+    const toggle = () => screen.getByRole('button', { name: 'matter-bridge.buttons.part-details(name=Socket 2)' });
 
     fireEvent.click(toggle());
-    expect(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Board)' }))
+    expect(screen.getByRole('button', { name: 'matter-bridge.buttons.part-details(name=Board)' }))
       .toHaveAttribute('aria-expanded', 'false');
     expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-    expect(factIn(document.body, 'matter.labels.fact-short-id')).toBe(shortIdOf(1, 2));
+    expect(factIn(document.body, 'matter-bridge.labels.fact-short-id')).toBe(shortIdOf(1, 2));
 
     fireEvent.click(toggle());
-    expect(screen.queryByText('matter.labels.fact-short-id')).not.toBeInTheDocument();
+    expect(screen.queryByText('matter-bridge.labels.fact-short-id')).not.toBeInTheDocument();
   });
 
   it('hands the part to the page from the foot of its details', () => {
     const onOpenInConfigurator = vi.fn();
     showCard(makeParts([FIRST, SECOND]), { onOpenInConfigurator });
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Socket 2)' }));
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.open-configurator' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.part-details(name=Socket 2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.open-configurator' }));
 
     expect(onOpenInConfigurator).toHaveBeenCalledWith(SECOND);
   });
@@ -83,9 +83,9 @@ describe.each(WHERE)('DevicesCard %s', (_where, isMobile) => {
     fireEvent.click(device);
 
     expect(onOpenInConfigurator).toHaveBeenCalledWith(PROBE);
-    expect(device).toHaveAttribute('title', 'matter.labels.open-device(name=Sensor)');
+    expect(device).toHaveAttribute('title', 'matter-bridge.labels.open-device(name=Sensor)');
     // The details are opened by the button of the row and by nothing else.
-    expect(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Probe)' }))
+    expect(screen.getByRole('button', { name: 'matter-bridge.buttons.part-details(name=Probe)' }))
       .toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -104,12 +104,12 @@ describe.each(WHERE)('DevicesCard %s', (_where, isMobile) => {
 
 describe('DevicesCard, the table and the list', () => {
   const COLUMNS = [
-    'matter.labels.column-name', 'matter.labels.column-part', 'matter.labels.column-passed',
-    'matter.labels.column-actions',
+    'matter-bridge.labels.column-name', 'matter-bridge.labels.column-part', 'matter-bridge.labels.column-passed',
+    'matter-bridge.labels.column-actions',
   ];
   const COLUMNS_WITH_APPS = [
-    'matter.labels.column-name', 'matter.labels.column-part', 'matter.labels.column-passed',
-    'matter.labels.column-apps', 'matter.labels.column-actions',
+    'matter-bridge.labels.column-name', 'matter-bridge.labels.column-part', 'matter-bridge.labels.column-passed',
+    'matter-bridge.labels.column-apps', 'matter-bridge.labels.column-actions',
   ];
 
   it.each([
@@ -143,7 +143,7 @@ describe('DevicesCard, the name of a part', () => {
     ['no name when it is called as its device', AS_DEVICE, null],
     ['the name the bridge made after its device, quieter', DERIVED, { name: 'Hall 2', isQuiet: true }],
     ['that name in the words of the page for a device with none', OF_NAMELESS, {
-      name: `matter.labels.device-unnamed(tail=${tailOf(1)}) 2`, isQuiet: true,
+      name: `matter-bridge.labels.device-unnamed(tail=${tailOf(1)}) 2`, isQuiet: true,
     }],
   ])('says %s', (_what, part, said) => {
     showCard(makeParts([part]));
@@ -156,16 +156,17 @@ describe('DevicesCard, the name of a part', () => {
       name: `Device ${tailOf(1)}`, as_device: true, device: { name: `Device ${tailOf(1)}`, derived: true },
     })]));
 
-    expect(screen.getByRole('button', { name: `matter.labels.device-unnamed(tail=${tailOf(1)})` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `matter-bridge.labels.device-unnamed(tail=${tailOf(1)})` }))
+      .toBeInTheDocument();
     expect(screen.queryByText(`Device ${tailOf(1)}`)).not.toBeInTheDocument();
   });
 });
 
 describe('DevicesCard, an empty list and what stands under the card', () => {
   it.each([
-    ['nothing is picked in the configurator', 0, false, 'matter.labels.devices-empty'],
-    ['the bridge skipped every picked device', 2, false, 'matter.labels.devices-none-read'],
-    ['the config is not read', 0, true, 'matter.labels.devices-unread'],
+    ['nothing is picked in the configurator', 0, false, 'matter-bridge.labels.devices-empty'],
+    ['the bridge skipped every picked device', 2, false, 'matter-bridge.labels.devices-none-read'],
+    ['the config is not read', 0, true, 'matter-bridge.labels.devices-unread'],
   ] as const)('says, with no part to list, that %s', (_what, skipped, isUnread, said) => {
     showCard(makeParts([], { skipped }), { isUnread });
 
@@ -178,21 +179,22 @@ describe('DevicesCard, an empty list and what stands under the card', () => {
     showCard(makeParts([makePart(1, 1, { name: 'Kitchen socket' })]), { isUnread: true });
 
     expect(screen.getByText('Kitchen socket')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.devices-unread')).not.toBeInTheDocument();
+    expect(screen.queryByText('matter-bridge.labels.devices-unread')).not.toBeInTheDocument();
   });
 
   it.each([
-    ['none was skipped', 0, 'matter.labels.devices-hint matter.labels.devices-link.'],
+    ['none was skipped', 0, 'matter-bridge.labels.devices-hint matter-bridge.labels.devices-link.'],
     [
       'some were skipped', 3,
-      'matter.labels.devices-skipped(count=3) matter.labels.devices-hint matter.labels.devices-link.',
+      'matter-bridge.labels.devices-skipped(count=3) matter-bridge.labels.devices-hint '
+        + 'matter-bridge.labels.devices-link.',
     ],
   ])('counts skipped devices under the card when %s, linking the configurator', (
     _when, skipped, said,
   ) => {
     showCard(makeParts([makePart(1)], { skipped }));
 
-    const link = screen.getByRole('link', { name: 'matter.labels.devices-link' });
+    const link = screen.getByRole('link', { name: 'matter-bridge.labels.devices-link' });
     expect(link).toHaveAttribute('href', '/configurator');
     expect(textAround(link)).toBe(said);
   });

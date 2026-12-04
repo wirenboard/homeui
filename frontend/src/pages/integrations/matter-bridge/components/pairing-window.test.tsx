@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { makePairing } from '@/stores/matter/fixtures';
+import { makePairing } from '@/stores/matter-bridge/fixtures';
 import { fireEvent, render, screen } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
 import { boxOf, buttonState } from '../test-helpers';
@@ -8,7 +8,7 @@ import { PairingWindow } from './pairing-window';
 
 // The block under the list of fabrics: the button, the code that comes after it and the way to call it off.
 // The words of the page show what they were given, so a test sees the number and the time left.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
 const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
@@ -37,42 +37,48 @@ const WAITING = {
 describe('PairingWindow, closed', () => {
   // A window on its way: the store says both that it asks the bridge and what for.
   const OPENING = { isChanging: true, isOpening: true };
-  const PAIRED = 'matter.labels.new-fabric';
-  const EMPTY = 'matter.labels.fabrics-empty';
+  const PAIRED = 'matter-bridge.labels.new-fabric';
+  const EMPTY = 'matter-bridge.labels.fabrics-empty';
 
   it.each([
-    ['fabrics are paired', {}, PAIRED, 'matter.labels.window-closed-paired', 'enabled'],
-    ['no fabric is paired yet', { isEmpty: true }, EMPTY, 'matter.labels.window-closed(count=5)', 'enabled'],
-    ['a window is on its way', { ...OPENING, isEmpty: true }, EMPTY, 'matter.labels.window-opening', 'disabled'],
-    ['the code is changed', { isChanging: true }, PAIRED, 'matter.labels.window-closed-paired', 'disabled'],
-    ['the time ran out', { hasExpired: true }, PAIRED, 'matter.labels.window-expired', 'enabled'],
-    ['offline, expired', { isOffline: true, hasExpired: true }, PAIRED, 'matter.labels.window-offline', 'disabled'],
-    ['offline, opening', { ...OPENING, isOffline: true }, PAIRED, 'matter.labels.window-opening', 'disabled'],
+    ['fabrics are paired', {}, PAIRED, 'matter-bridge.labels.window-closed-paired', 'enabled'],
+    ['no fabric is paired yet', { isEmpty: true }, EMPTY, 'matter-bridge.labels.window-closed(count=5)', 'enabled'],
+    ['a window is on its way', { ...OPENING, isEmpty: true }, EMPTY, 'matter-bridge.labels.window-opening', 'disabled'],
+    ['the code is changed', { isChanging: true }, PAIRED, 'matter-bridge.labels.window-closed-paired', 'disabled'],
+    ['the time ran out', { hasExpired: true }, PAIRED, 'matter-bridge.labels.window-expired', 'enabled'],
+    [
+      'offline, expired', { isOffline: true, hasExpired: true }, PAIRED, 'matter-bridge.labels.window-offline',
+      'disabled',
+    ],
+    ['offline, opening', { ...OPENING, isOffline: true }, PAIRED, 'matter-bridge.labels.window-opening', 'disabled'],
   ] as const)('shows the title, the hint and the button state when %s', (_when, over, title, note, button) => {
     showWindow(over);
 
     expect(screen.getByText(title)).toBeInTheDocument();
     expect(screen.getByText(note)).toBeInTheDocument();
-    expect(buttonState('matter.buttons.open-window')).toBe(button);
+    expect(buttonState('matter-bridge.buttons.open-window')).toBe(button);
   });
 
   it.each([
-    ['nothing is picked in the configurator', { configuredCount: 0 }, ['matter.labels.window-no-devices']],
-    ['the picked parts are held back', { configuredCount: 2 }, ['matter.labels.window-none-passed']],
-    ['nothing picked could be read', { configuredCount: 0, skippedCount: 2 }, ['matter.labels.window-none-read']],
+    ['nothing is picked in the configurator', { configuredCount: 0 }, ['matter-bridge.labels.window-no-devices']],
+    ['the picked parts are held back', { configuredCount: 2 }, ['matter-bridge.labels.window-none-passed']],
+    [
+      'nothing picked could be read', { configuredCount: 0, skippedCount: 2 },
+      ['matter-bridge.labels.window-none-read'],
+    ],
     ['the time ran out', { configuredCount: 0, hasExpired: true }, []],
     ['the bridge is off the network', { configuredCount: 0, isOffline: true }, []],
   ] as const)('says why the first app would get nothing when %s', (_when, over, lines) => {
     showWindow({ isEmpty: true, exposedCount: 0, ...over });
 
-    expect(screen.queryAllByText(/^matter\.labels\.window-(no-devices|none-passed|none-read)$/)
+    expect(screen.queryAllByText(/^matter-bridge\.labels\.window-(no-devices|none-passed|none-read)$/)
       .map((line) => line.textContent)).toEqual(lines);
   });
 
   it('says nothing of that while the bridge gives at least one part', () => {
     showWindow({ isEmpty: true, exposedCount: 1, configuredCount: 2 });
 
-    expect(screen.queryAllByText(/^matter\.labels\.window-(no-devices|none-passed|none-read)$/)).toEqual([]);
+    expect(screen.queryAllByText(/^matter-bridge\.labels\.window-(no-devices|none-passed|none-read)$/)).toEqual([]);
   });
 });
 
@@ -82,10 +88,11 @@ describe('PairingWindow, while the bridge waits', () => {
 
     expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((step) => step.textContent))
-      .toEqual(['matter.labels.step-add', 'matter.labels.step-scan']);
+      .toEqual(['matter-bridge.labels.step-add', 'matter-bridge.labels.step-scan']);
     // The payload is a credential and must not travel in a query string.
-    expect(screen.getByAltText('matter.labels.qr-alt')).toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
-    expect(buttonState('matter.buttons.open-window')).toBe('absent');
+    expect(screen.getByAltText('matter-bridge.labels.qr-alt'))
+      .toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
+    expect(buttonState('matter-bridge.buttons.open-window')).toBe('absent');
   });
 
   it('copies the code without its dashes when the code itself is clicked', () => {
@@ -105,31 +112,31 @@ describe('PairingWindow, while the bridge waits', () => {
   it('has one thing to copy while the bridge waits', () => {
     showWindow(WAITING);
 
-    expect(screen.getAllByRole('button', { name: /^matter\.buttons\.copy/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^matter-bridge\.buttons\.copy/ })).toHaveLength(1);
   });
 
   it('puts the wait, time left and cancel in the title row', () => {
     showWindow(WAITING);
 
     // Where the button that adds a fabric stood.
-    const row = boxOf('matter.labels.new-fabric');
-    expect(row).toContainElement(screen.getByText('matter.labels.window-waiting'));
-    expect(row).toContainElement(screen.getByText('matter.labels.window-left(left=14:32)'));
-    expect(row).toContainElement(screen.getByRole('button', { name: 'matter.buttons.close-window' }));
+    const row = boxOf('matter-bridge.labels.new-fabric');
+    expect(row).toContainElement(screen.getByText('matter-bridge.labels.window-waiting'));
+    expect(row).toContainElement(screen.getByText('matter-bridge.labels.window-left(left=14:32)'));
+    expect(row).toContainElement(screen.getByRole('button', { name: 'matter-bridge.buttons.close-window' }));
   });
 
   it('calls the wait off with the cancel', () => {
     const onClose = vi.fn();
     showWindow({ ...WAITING, onClose });
 
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.close-window' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.close-window' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('locks the cancel while a request to the bridge is pending', () => {
     showWindow({ ...WAITING, isChanging: true });
 
-    expect(buttonState('matter.buttons.close-window')).toBe('disabled');
+    expect(buttonState('matter-bridge.buttons.close-window')).toBe('disabled');
   });
 });
 
@@ -143,7 +150,7 @@ describe('PairingWindow, in every face', () => {
   it.each(FACES)('puts the title and its action in one row when %s', (_face, over) => {
     showWindow(over);
 
-    expect(boxOf(/^matter\.labels\.(new-fabric|fabrics-empty)$/))
+    expect(boxOf(/^matter-bridge\.labels\.(new-fabric|fabrics-empty)$/))
       .toContainElement(screen.getByRole('button', { name: /window$/ }));
   });
 
@@ -162,6 +169,6 @@ describe('PairingWindow, in every face', () => {
   ] as const)('says the bridge refused when %s, and only after a refusal', (_face, over, said) => {
     showWindow(over);
 
-    expect(screen.queryAllByText('matter.labels.window-failed')).toHaveLength(said);
+    expect(screen.queryAllByText('matter-bridge.labels.window-failed')).toHaveLength(said);
   });
 });

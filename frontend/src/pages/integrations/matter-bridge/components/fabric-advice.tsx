@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import { InfoIconButton } from '@/components/info-icon-button';
 import { Popup } from '@/components/popup';
-import { MatterAdviceActionKind } from '@/stores/matter';
+import { MatterBridgeAdviceActionKind } from '@/stores/matter-bridge';
 import type { FabricAdviceProps } from '../types';
 import { said } from '../utils';
 
-const KNOWN_ACTIONS: string[] = Object.values(MatterAdviceActionKind);
+const KNOWN_ACTIONS: string[] = Object.values(MatterBridgeAdviceActionKind);
 
 /**
  * The words are the bridge's, in both languages, so that an advice about the habits of one app is
@@ -21,9 +21,9 @@ export const FabricAdvice = ({ advice, onAct }: FabricAdviceProps) => {
     <Popup
       isOpen={isOpen}
       content={(
-        <div className="matter-advice">
+        <div className="matterBridge-advice">
           {advice.map((one) => (
-            <div className="matter-advice" key={one.code}>
+            <div className="matterBridge-advice" key={one.code}>
               <p>{said(one.text, i18n.language)}</p>
               {onAct && one.action && KNOWN_ACTIONS.includes(one.action.kind) && (
                 <Button
@@ -42,7 +42,7 @@ export const FabricAdvice = ({ advice, onAct }: FabricAdviceProps) => {
       )}
       onOpenChange={setOpen}
     >
-      <InfoIconButton aria-label={t('matter.buttons.advice')} />
+      <InfoIconButton aria-label={t('matter-bridge.buttons.advice')} />
     </Popup>
   );
 };

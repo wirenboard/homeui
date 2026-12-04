@@ -24,21 +24,21 @@ export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
       isOpen={isOpen}
       placement="bottom-end"
       content={(
-        <div className="matter-fabricMenuContent">
+        <div className="matterBridge-fabricMenuContent">
           <button
             type="button"
-            className="matter-fabricMenuItem"
+            className="matterBridge-fabricMenuItem"
             onClick={() => choose(FabricMenuAction.SetLocalFabricLabel)}
           >
-            {t('matter.buttons.set-label')}
+            {t('matter-bridge.buttons.set-label')}
           </button>
 
           <button
             type="button"
-            className="matter-fabricMenuItem matter-fabricMenuItemDanger"
+            className="matterBridge-fabricMenuItem matterBridge-fabricMenuItemDanger"
             onClick={() => choose(FabricMenuAction.Unpair)}
           >
-            {t('matter.buttons.unpair')}
+            {t('matter-bridge.buttons.unpair')}
           </button>
         </div>
       )}
@@ -49,7 +49,7 @@ export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
         type="button"
         variant="secondary"
         icon={<MoreIcon />}
-        aria-label={t('matter.buttons.fabric-actions', { label })}
+        aria-label={t('matter-bridge.buttons.fabric-actions', { label })}
         isOutlined
       />
     </Popup>

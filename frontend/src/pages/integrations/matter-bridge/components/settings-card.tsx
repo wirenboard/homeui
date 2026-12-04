@@ -22,11 +22,11 @@ export const SettingsCard = ({
   const isPartsFixed = fixed.includes('parts_apart');
 
   return (
-    <Card className="matter-card" heading={t('matter.labels.settings')}>
-      <div className="matter-setting">
-        <div className="matter-settingText">
-          <span id={labelId} className="matter-settingLabel">{t('matter.labels.name-in-model')}</span>
-          <p id={hintId} className="matter-settingHint">{t('matter.labels.name-in-model-hint')}</p>
+    <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
+      <div className="matterBridge-setting">
+        <div className="matterBridge-settingText">
+          <span id={labelId} className="matterBridge-settingLabel">{t('matter-bridge.labels.name-in-model')}</span>
+          <p id={hintId} className="matterBridge-settingHint">{t('matter-bridge.labels.name-in-model-hint')}</p>
         </div>
         <Switch
           value={settings.name_in_model}
@@ -36,12 +36,12 @@ export const SettingsCard = ({
           onChange={(value) => onChange({ name_in_model: value })}
         />
       </div>
-      <div className="matter-setting">
-        <div className="matter-settingText">
-          <span id={partsLabelId} className="matter-settingLabel">{t('matter.labels.parts-apart')}</span>
-          <p id={partsHintId} className="matter-settingHint">
-            {t('matter.labels.parts-apart-hint')}
-            {isPartsFixed && ` ${t('matter.labels.setting-fixed')}`}
+      <div className="matterBridge-setting">
+        <div className="matterBridge-settingText">
+          <span id={partsLabelId} className="matterBridge-settingLabel">{t('matter-bridge.labels.parts-apart')}</span>
+          <p id={partsHintId} className="matterBridge-settingHint">
+            {t('matter-bridge.labels.parts-apart-hint')}
+            {isPartsFixed && ` ${t('matter-bridge.labels.setting-fixed')}`}
           </p>
         </div>
         <Switch
@@ -52,10 +52,14 @@ export const SettingsCard = ({
           onChange={(value) => onChange({ parts_apart: value })}
         />
       </div>
-      <div className="matter-setting">
-        <div className="matter-settingText">
-          <span id={journalLabelId} className="matter-settingLabel">{t('matter.labels.detailed-journal')}</span>
-          <p id={journalHintId} className="matter-settingHint">{t('matter.labels.detailed-journal-hint')}</p>
+      <div className="matterBridge-setting">
+        <div className="matterBridge-settingText">
+          <span id={journalLabelId} className="matterBridge-settingLabel">
+            {t('matter-bridge.labels.detailed-journal')}
+          </span>
+          <p id={journalHintId} className="matterBridge-settingHint">
+            {t('matter-bridge.labels.detailed-journal-hint')}
+          </p>
         </div>
         <Switch
           value={settings.detailed_journal}
@@ -65,21 +69,21 @@ export const SettingsCard = ({
           onChange={(value) => onChange({ detailed_journal: value })}
         />
       </div>
-      {hasFailed && <p className="matter-dialogError">{t('matter.labels.settings-failed')}</p>}
-      <div className="matter-setting">
-        <div className="matter-settingText">
-          <span className="matter-settingLabel">{t('matter.labels.pairing-code')}</span>
-          <p className="matter-settingHint">
+      {hasFailed && <p className="matterBridge-dialogError">{t('matter-bridge.labels.settings-failed')}</p>}
+      <div className="matterBridge-setting">
+        <div className="matterBridge-settingText">
+          <span className="matterBridge-settingLabel">{t('matter-bridge.labels.pairing-code')}</span>
+          <p className="matterBridge-settingHint">
             {t(isOffline
-              ? 'matter.labels.pairing-code-offline'
-              : canChangeCode ? 'matter.labels.pairing-code-hint' : 'matter.labels.pairing-code-busy')}
+              ? 'matter-bridge.labels.pairing-code-offline'
+              : canChangeCode ? 'matter-bridge.labels.pairing-code-hint' : 'matter-bridge.labels.pairing-code-busy')}
           </p>
         </div>
         {canChangeCode && !isOffline && (
           <Button
             size="small"
             variant="secondary"
-            label={t('matter.buttons.new-code')}
+            label={t('matter-bridge.buttons.new-code')}
             disabled={isCodeBusy}
             onClick={onNewCode}
           />

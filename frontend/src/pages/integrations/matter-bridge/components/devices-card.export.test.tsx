@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterParts } from '@/stores/matter';
+import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { fireEvent, render, screen, within } from '@/test/render';
 import { didOf, makePart, makeParts } from '../fixtures';
 import { partRowOf } from '../test-helpers';
@@ -7,7 +7,7 @@ import type { DevicesCardProps } from '../types';
 import { DevicesCard } from './devices-card';
 
 // The switch "give to Matter" of a device: one for a device, by its name, as the bridge holds it.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 const { mobile } = vi.hoisted(() => ({ mobile: { is: false } }));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => mobile.is }));
 
@@ -17,10 +17,10 @@ const PARTS = makeParts([
   makePart(1, 2, { name: 'Socket 2', device: { name: 'Board' } }),
   makePart(2, 1, { name: 'Smoke', device: { name: 'Smoke', exported: false } }),
 ]);
-const BOARD = { name: 'matter.labels.export-switch(name=Board)' };
-const SMOKE = { name: 'matter.labels.export-switch(name=Smoke)' };
+const BOARD = { name: 'matter-bridge.labels.export-switch(name=Board)' };
+const SMOKE = { name: 'matter-bridge.labels.export-switch(name=Smoke)' };
 
-const showCard = (parts: MatterParts, props: Partial<DevicesCardProps> = {}) => render(
+const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
   <DevicesCard parts={parts} exportingDids={new Set()} onOpenInConfigurator={vi.fn()} onExport={vi.fn()} {...props} />,
 );
 
@@ -57,8 +57,8 @@ describe.each([['in the table', false], ['on a phone', true]] as const)('Devices
 
     expect(screen.getByRole('checkbox', BOARD)).toBeDisabled();
     expect(smoke).toBeEnabled();
-    expect(screen.getAllByText('matter.labels.export-failed')).toHaveLength(1);
-    expect(within(partRowOf(smoke)).getByText('matter.labels.export-failed')).toBeInTheDocument();
+    expect(screen.getAllByText('matter-bridge.labels.export-failed')).toHaveLength(1);
+    expect(within(partRowOf(smoke)).getByText('matter-bridge.labels.export-failed')).toBeInTheDocument();
   });
 });
 

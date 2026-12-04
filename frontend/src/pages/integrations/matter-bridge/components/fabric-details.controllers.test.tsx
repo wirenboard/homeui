@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import type { MatterFabric, MatterFabricController } from '@/stores/matter';
-import { MINUTE, NOW } from '@/stores/matter/fixtures';
+import type { MatterFabric, MatterFabricController } from '@/stores/matter-bridge';
+import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
 import { keyOf, makeController, makeFabric } from '../fixtures';
 import {
@@ -10,7 +10,7 @@ import { FabricDetails } from './fabric-details';
 
 // The controllers of a fabric in its details: the same rows for each, what is not known said in a word.
 // The words of the page show what they were given, so a test sees what a sentence says.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const showDetails = (fabric: MatterFabric) => render(
   <FabricDetails fabric={fabric} now={NOW} isChecking={false} hasCheckFailed={false} onCheck={vi.fn()} />,
@@ -30,30 +30,30 @@ describe('FabricDetails, how a controller reads', () => {
     role_name: 'controller',
   };
   const HUB_READS = [
-    ['matter.labels.fact-controller-name', 'hub.local'],
-    ['matter.labels.fact-controller-mac', '58:3b:d9:04:71:c2'],
-    ['matter.labels.fact-controller-address', 'fd00::7'],
-    ['matter.labels.fact-subscriptions', '1'],
-    ['matter.labels.fact-watching', 'matter.labels.watching-all(count=2)'],
-    ['matter.labels.fact-heard', '5 minutes ago'],
-    ['matter.labels.fact-matter', '1.4.1'],
-    ['matter.labels.fact-data-model', 'matter.labels.revision(revision=18)'],
-    ['matter.labels.fact-interaction-model', 'matter.labels.revision(revision=12)'],
+    ['matter-bridge.labels.fact-controller-name', 'hub.local'],
+    ['matter-bridge.labels.fact-controller-mac', '58:3b:d9:04:71:c2'],
+    ['matter-bridge.labels.fact-controller-address', 'fd00::7'],
+    ['matter-bridge.labels.fact-subscriptions', '1'],
+    ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.watching-all(count=2)'],
+    ['matter-bridge.labels.fact-heard', '5 minutes ago'],
+    ['matter-bridge.labels.fact-matter', '1.4.1'],
+    ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.revision(revision=18)'],
+    ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.revision(revision=12)'],
   ];
   // A phone the fabric was paired from, which told nothing and holds no session, and what its block says.
   const PHONE: MatterFabricController = {
     name: null, mac: null, address: null, subscriptions: 0, role: 'paired', role_name: 'commissioner',
   };
   const PHONE_READS = [
-    ['matter.labels.fact-controller-name', 'matter.labels.controller-nameless'],
-    ['matter.labels.fact-controller-mac', 'matter.labels.unknown'],
-    ['matter.labels.fact-controller-address', 'matter.labels.unknown'],
-    ['matter.labels.fact-subscriptions', 'matter.labels.none'],
-    ['matter.labels.fact-watching', 'matter.labels.none'],
-    ['matter.labels.fact-heard', 'matter.labels.unknown'],
-    ['matter.labels.fact-matter', 'matter.labels.unknown'],
-    ['matter.labels.fact-data-model', 'matter.labels.unknown'],
-    ['matter.labels.fact-interaction-model', 'matter.labels.unknown'],
+    ['matter-bridge.labels.fact-controller-name', 'matter-bridge.labels.controller-nameless'],
+    ['matter-bridge.labels.fact-controller-mac', 'matter-bridge.labels.unknown'],
+    ['matter-bridge.labels.fact-controller-address', 'matter-bridge.labels.unknown'],
+    ['matter-bridge.labels.fact-subscriptions', 'matter-bridge.labels.none'],
+    ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.none'],
+    ['matter-bridge.labels.fact-heard', 'matter-bridge.labels.unknown'],
+    ['matter-bridge.labels.fact-matter', 'matter-bridge.labels.unknown'],
+    ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.unknown'],
+    ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.unknown'],
   ];
 
   it.each([
@@ -62,7 +62,7 @@ describe('FabricDetails, how a controller reads', () => {
   ])('reads %s in the same rows and order, unknowns in a word', (_what, controller, reads) => {
     showDetails(makeFabric(2, 'Aqara', { controllers: [controller] }));
 
-    expect(factsIn(sectionOf('matter.labels.controller'))).toEqual(reads);
+    expect(factsIn(sectionOf('matter-bridge.labels.controller'))).toEqual(reads);
   });
 
   it('calls a controller that declared no Matter version older than 1.3', () => {
@@ -72,8 +72,8 @@ describe('FabricDetails, how a controller reads', () => {
       })],
     }));
 
-    expect(factIn(sectionOf('matter.labels.controller'), 'matter.labels.fact-matter'))
-      .toBe('matter.labels.specification-old');
+    expect(factIn(sectionOf('matter-bridge.labels.controller'), 'matter-bridge.labels.fact-matter'))
+      .toBe('matter-bridge.labels.specification-old');
   });
 });
 
@@ -94,7 +94,7 @@ describe('FabricDetails, the title of a controller', () => {
     }));
 
     expect(screen.getByRole('heading', { level: 5 }).textContent)
-      .toBe(`matter.labels.role-${name} - matter.labels.role-says-${says}`);
+      .toBe(`matter-bridge.labels.role-${name} - matter-bridge.labels.role-says-${says}`);
   });
 
   it('says a pairing without its date when the bridge kept none', () => {
@@ -107,20 +107,20 @@ describe('FabricDetails, the title of a controller', () => {
     }));
 
     expect(screen.getAllByRole('heading', { level: 5 }).map((title) => title.textContent)).toEqual([
-      'matter.labels.role-commissioner - matter.labels.role-says-paired-undated',
-      'matter.labels.role-controller-commissioner - matter.labels.role-says-works-paired-undated',
+      'matter-bridge.labels.role-commissioner - matter-bridge.labels.role-says-paired-undated',
+      'matter-bridge.labels.role-controller-commissioner - matter-bridge.labels.role-says-works-paired-undated',
     ]);
   });
 });
 
 describe('FabricDetails, the controllers of a fabric', () => {
   it.each([
-    ['one controller under a heading in the singular', [makeController()], 'matter.labels.controllers-about', 1],
-    ['no controller with a sentence', [], 'matter.labels.controllers-none', 0],
+    ['one controller under a heading in the singular', [makeController()], 'matter-bridge.labels.controllers-about', 1],
+    ['no controller with a sentence', [], 'matter-bridge.labels.controllers-none', 0],
   ])('says %s', (_what, controllers, note, blocks) => {
     showDetails(makeFabric(2, 'Aqara', { controllers }));
 
-    expect(sectionOf('matter.labels.controller')).toHaveTextContent(note);
+    expect(sectionOf('matter-bridge.labels.controller')).toHaveTextContent(note);
     expect(screen.queryAllByRole('heading', { level: 5 })).toHaveLength(blocks);
   });
 
@@ -133,14 +133,15 @@ describe('FabricDetails, the controllers of a fabric', () => {
         },
       })],
     }));
-    const controller = sectionOf('matter.labels.controller');
+    const controller = sectionOf('matter-bridge.labels.controller');
 
-    expect(factIn(controller, 'matter.labels.fact-watching')).toBe('matter.labels.watching-some(count=1|of=2)');
-    expect(factIn(controller, 'matter.labels.fact-not-watching')).toBe('Hall socket');
+    expect(factIn(controller, 'matter-bridge.labels.fact-watching'))
+      .toBe('matter-bridge.labels.watching-some(count=1|of=2)');
+    expect(factIn(controller, 'matter-bridge.labels.fact-not-watching')).toBe('Hall socket');
     expect([
-      isMarked('matter.labels.fact-watching'),
-      isMarked('matter.labels.fact-not-watching'),
-      isMarked('matter.labels.fact-subscriptions'),
+      isMarked('matter-bridge.labels.fact-watching'),
+      isMarked('matter-bridge.labels.fact-not-watching'),
+      isMarked('matter-bridge.labels.fact-subscriptions'),
     ]).toEqual([true, true, false]);
   });
 
@@ -158,7 +159,7 @@ describe('FabricDetails, the controllers of a fabric', () => {
       })],
     }));
 
-    expect(factIn(sectionOf('matter.labels.controller'), 'matter.labels.fact-not-watching'))
-      .toBe('matter.labels.missing-more(names=Relay 20, Relay 21, Relay 22|count=2)');
+    expect(factIn(sectionOf('matter-bridge.labels.controller'), 'matter-bridge.labels.fact-not-watching'))
+      .toBe('matter-bridge.labels.missing-more(names=Relay 20, Relay 21, Relay 22|count=2)');
   });
 });

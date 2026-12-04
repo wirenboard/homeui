@@ -1552,13 +1552,13 @@
          "service": "Service channel of the device"
       }
    },
-   "matter": {
+   "matter-bridge": {
       "title": "Matter Bridge",
       "labels": {
          "subtitle": "The Wiren Board controller as a Matter bridge: smart home ecosystems see the devices of the configurator picked for Matter",
          "unavailable": "The wb-mqtt-matter-bridge service is not installed on the controller",
          "unreachable": "The wb-mqtt-matter-bridge service does not answer. Check whether it is running.",
-         "starting": "The Matter bridge is starting. After a restart or an update this takes about a minute - the page will update by itself.",
+         "starting": "Matter Bridge is starting. After a restart or an update this takes about a minute - the page will update by itself.",
          "config-error": "The device config cannot be read: {{- error}}",
          "device-metadata-error": "{{- path}}, the file of which devices to publish over Matter, cannot be read: {{- reason}}. The bridge works with the choice it read last; switching any device below writes the file anew.",
          "device-metadata-error-short": "{{- path}} cannot be read: {{- reason}}",
@@ -1731,7 +1731,7 @@
          "reason-control_readonly": "the bound channel is read-only",
          "reason-scale_broken": "the scale of the brightness cannot be read; check the binding in the configurator",
          "reason-unit_unknown": "the unit is not stated; check the binding in the configurator",
-         "reason-adapter_off": "switched off for Matter",
+         "reason-adapter_off": "switched off for Matter Bridge",
          "reason-build_failed": "could not be built; the journal of the service says why",
          "reason-silent": "no data from the device",
          "reason-control_gone": "the channel is gone from the controller",

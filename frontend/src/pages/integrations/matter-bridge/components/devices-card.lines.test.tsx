@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterFollowedBy, MatterParts } from '@/stores/matter';
+import type { MatterBridgeFollowedBy, MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen } from '@/test/render';
 import { makeFabric, makeNotGivenPart, makePart, makeParts } from '../fixtures';
 import { lineOf, rowsOf, swatchOf } from '../test-helpers';
@@ -8,12 +8,12 @@ import { DevicesCard } from './devices-card';
 
 // The lines of the row of a part: what is passed to Matter and which apps show it, in both layouts.
 // The words of the page show what they were given.
-vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 const { mobile } = vi.hoisted(() => ({ mobile: { is: false } }));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => mobile.is }));
 
 // Used by several groups below.
-const showCard = (parts: MatterParts, props: Partial<DevicesCardProps> = {}) => render(
+const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
   <DevicesCard parts={parts} exportingDids={new Set()} onOpenInConfigurator={vi.fn()} onExport={vi.fn()} {...props} />,
 );
 
@@ -32,7 +32,7 @@ describe.each(WHERE)('DevicesCard %s, what a row says is passed', (_where, isMob
       ],
     })]));
 
-    expect(lineOf('matter.labels.state-on')).toBe('plain');
+    expect(lineOf('matter-bridge.labels.state-on')).toBe('plain');
     expect(screen.queryByText('configurator.roles.on_off')).not.toBeInTheDocument();
     expect(screen.getByText('configurator.roles.brightness')).toBeInTheDocument();
     expect(lineOf('50 %')).toBe('plain');
@@ -59,7 +59,7 @@ describe.each(WHERE)('DevicesCard %s, what a row says is passed', (_where, isMob
     })]));
 
     expect(screen.getByText('configurator.roles.color_temperature')).toBeInTheDocument();
-    expect(lineOf(`— matter.labels.reason-${code}`)).toBe(how);
+    expect(lineOf(`— matter-bridge.labels.reason-${code}`)).toBe(how);
   });
 
   it.each([
@@ -73,8 +73,8 @@ describe.each(WHERE)('DevicesCard %s, what a row says is passed', (_where, isMob
     showCard(makeParts([makePart(1), makeNotGivenPart(2, code, status)]));
 
     expect(rowsOf()).toEqual(['plain', 'grey']);
-    expect(lineOf('matter.labels.not-passed')).toBe(how);
-    expect(screen.getByText(`— matter.labels.reason-${code}`)).toBeInTheDocument();
+    expect(lineOf('matter-bridge.labels.not-passed')).toBe(how);
+    expect(screen.getByText(`— matter-bridge.labels.reason-${code}`)).toBeInTheDocument();
   });
 });
 
@@ -85,22 +85,22 @@ describe.each(WHERE)('DevicesCard %s, which apps show a part', (_where, isMobile
 
   const FABRICS = [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')];
   // What the bridge says: the worst answer, and the answer of the app of each fabric.
-  const BOTH_SHOW: MatterFollowedBy = {
+  const BOTH_SHOW: MatterBridgeFollowedBy = {
     answer: 'yes', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'yes' }],
   };
-  const YANDEX_SHOWS: MatterFollowedBy = { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] };
-  const AQARA_DOES_NOT: MatterFollowedBy = {
+  const YANDEX_SHOWS: MatterBridgeFollowedBy = { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] };
+  const AQARA_DOES_NOT: MatterBridgeFollowedBy = {
     answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }],
   };
-  const AQARA_UNKNOWN: MatterFollowedBy = {
+  const AQARA_UNKNOWN: MatterBridgeFollowedBy = {
     answer: 'unknown', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'unknown' }],
   };
 
   it.each([
-    ['every app in two words', BOTH_SHOW, 'matter.labels.apps-all(count=2)', 'plain'],
+    ['every app in two words', BOTH_SHOW, 'matter-bridge.labels.apps-all(count=2)', 'plain'],
     ['the single app by its name', YANDEX_SHOWS, 'Yandex', 'plain'],
-    ['the apps that did not take it', AQARA_DOES_NOT, 'matter.labels.apps-no(names=Aqara)', 'problem'],
-    ['the apps that cannot be asked', AQARA_UNKNOWN, 'matter.labels.apps-unknown(names=Aqara)', 'quiet'],
+    ['the apps that did not take it', AQARA_DOES_NOT, 'matter-bridge.labels.apps-no(names=Aqara)', 'problem'],
+    ['the apps that cannot be asked', AQARA_UNKNOWN, 'matter-bridge.labels.apps-unknown(names=Aqara)', 'quiet'],
   ] as const)('names %s', (_what, followed, said, how) => {
     showCard(makeParts([makePart(1, 1, { followed_by: followed })]), { fabrics: FABRICS });
 
@@ -110,6 +110,6 @@ describe.each(WHERE)('DevicesCard %s, which apps show a part', (_where, isMobile
   it('says nothing of apps for a part given to none', () => {
     showCard(makeParts([makeNotGivenPart(1, 'type_held', 'off')]), { fabrics: FABRICS });
 
-    expect(screen.queryByText(/^matter\.labels\.apps-/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^matter-bridge\.labels\.apps-/)).not.toBeInTheDocument();
   });
 });

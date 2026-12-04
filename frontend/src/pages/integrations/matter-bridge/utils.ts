@@ -1,19 +1,21 @@
 import { type TFunction } from 'i18next';
 import type { Selection } from '@/stores/configurator';
 import type {
-  MatterAnswer, MatterConfigDevice, MatterControllerRole, MatterFabric, MatterLabel, MatterOutcome, MatterPart,
-  MatterPartKey, MatterWords,
-} from '@/stores/matter';
+  MatterBridgeAnswer, MatterBridgeConfigDevice, MatterControllerRole, MatterFabric, MatterLabel, MatterBridgeOutcome,
+  MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
+} from '@/stores/matter-bridge';
 
 /** Words the bridge said itself, in the language of the page. */
-export const said = (words: MatterWords, language: string) => (language === 'ru' ? words.ru : words.en);
+export const said = (words: MatterBridgeWords, language: string) => (language === 'ru' ? words.ru : words.en);
 
 /** An app that did not take a part is a problem, one that cannot be asked now has nothing to say. */
-export const STATUS_OF_ANSWER: Record<MatterAnswer, MatterOutcome> = { yes: 'ok', no: 'error', unknown: 'off' };
+export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> = {
+  yes: 'ok', no: 'error', unknown: 'off',
+};
 
 /** A device with no name is "Device c81f12f95580" in the words of the page; the bridge says it in English. */
-export const deviceName = (device: MatterConfigDevice, t: TFunction) => (
-  device.derived ? t('matter.labels.device-unnamed', { tail: device.tail }) : device.name
+export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (
+  device.derived ? t('matter-bridge.labels.device-unnamed', { tail: device.tail }) : device.name
 );
 
 /**
@@ -23,7 +25,7 @@ export const deviceName = (device: MatterConfigDevice, t: TFunction) => (
  */
 export const partName = ({
   name, as_device: asDevice, derived, device,
-}: MatterPart, t: TFunction) => (
+}: MatterBridgePart, t: TFunction) => (
   (asDevice || derived) && device.derived && name.startsWith(device.name)
     ? `${deviceName(device, t)}${name.slice(device.name.length)}`
     : name
@@ -35,7 +37,7 @@ export const partName = ({
  * does not cut it the way the bridge would.
  */
 export const partNameByKey = (
-  parts: MatterPart[], key: MatterPartKey, bridgeName: string | undefined, t: TFunction,
+  parts: MatterBridgePart[], key: MatterBridgePartKey, bridgeName: string | undefined, t: TFunction,
 ) => {
   const part = parts.find((one) => one.key === key);
   return part ? partName(part, t) : bridgeName ?? `#${key}`;
@@ -53,7 +55,7 @@ export const groupManualCode = (code: string) => (
  * The rule is the configurator's own, so it is applied here and not in the bridge, whose wire
  * format would then hold a detail of somebody else's page.
  */
-export const configuratorSelection = ({ device }: MatterPart): Selection => ({ id: `did:${device.did}` });
+export const configuratorSelection = ({ device }: MatterBridgePart): Selection => ({ id: `did:${device.did}` });
 
 const NO_LABEL: MatterLabel = { source: 'none', text: null };
 
@@ -64,9 +66,9 @@ const NO_LABEL: MatterLabel = { source: 'none', text: null };
 const labelText = ({ source, text }: MatterLabel, fabric: MatterFabric, t: TFunction) => {
   switch (source) {
     case 'vendor':
-      return t(`matter.labels.vendor-${fabric.vendor_id}`, { defaultValue: text });
+      return t(`matter-bridge.labels.vendor-${fabric.vendor_id}`, { defaultValue: text });
     case 'none':
-      return t('matter.labels.fabric-unlabelled', { index: fabric.index });
+      return t('matter-bridge.labels.fabric-unlabelled', { index: fabric.index });
     default:
       return text;
   }
@@ -88,7 +90,7 @@ export const replacedLabelText = (fabric: MatterFabric, t: TFunction) => {
   if (source !== 'local') {
     return null;
   }
-  return replaced && replaced.source !== 'none' ? labelText(replaced, fabric, t) : t('matter.labels.none');
+  return replaced && replaced.source !== 'none' ? labelText(replaced, fabric, t) : t('matter-bridge.labels.none');
 };
 
 export const appLabel = (fabrics: MatterFabric[], index: number, t: TFunction) => {
@@ -98,14 +100,14 @@ export const appLabel = (fabrics: MatterFabric[], index: number, t: TFunction) =
 
 /** A code this page has no words for is a newer bridge: then what the bridge said is better than nothing. */
 export const reasonText = (code: string, t: TFunction, fallback = code) => (
-  t(`matter.labels.reason-${code}`, { defaultValue: fallback })
+  t(`matter-bridge.labels.reason-${code}`, { defaultValue: fallback })
 );
 
-export const partReason = ({ reason_code: code, reason }: MatterPart, t: TFunction) => (
+export const partReason = ({ reason_code: code, reason }: MatterBridgePart, t: TFunction) => (
   code ? reasonText(code, t, reason ?? code) : reason ?? ''
 );
 
-const DETAILS_LINES = 'h4, h5, .matter-fact, .matter-detailsNote, .matter-detailsAdvice';
+const DETAILS_LINES = 'h4, h5, .matterBridge-fact, .matterBridge-detailsNote, .matterBridge-detailsAdvice';
 
 /** A remark inside stands under its value on the screen: in a line of text it goes into brackets. */
 const wordsOf = (node: Node, isInside = false): string => {
@@ -113,7 +115,7 @@ const wordsOf = (node: Node, isInside = false): string => {
     return node.textContent.trim();
   }
   const words = [...node.childNodes].map((child) => wordsOf(child, true)).filter(Boolean).join(' ');
-  return isInside && words && (node as Element).matches('.matter-detailsNote') ? `(${words})` : words;
+  return isInside && words && (node as Element).matches('.matterBridge-detailsNote') ? `(${words})` : words;
 };
 
 /**
@@ -124,7 +126,7 @@ export const detailsText = (title: string, details: HTMLElement) => {
   const lines = [...details.querySelectorAll<HTMLElement>(DETAILS_LINES)]
     .filter((line) => !line.parentElement.closest(DETAILS_LINES) && !line.closest('[data-nocopy]'))
     .map((line) => {
-      if (line.matches('.matter-fact')) {
+      if (line.matches('.matterBridge-fact')) {
         return `${wordsOf(line.querySelector('dt'))}: ${wordsOf(line.querySelector('dd'))}`;
       }
       // A section starts after an empty line.

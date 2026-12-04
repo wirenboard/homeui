@@ -1,10 +1,13 @@
 import type { Mock } from 'vitest';
-import { makeStatus } from '@/stores/matter/fixtures';
+import { makeStatus } from '@/stores/matter-bridge/fixtures';
 
-// The transport of the Matter page, all of it. pairingQrUrl stays real: a test of the picture checks the function the page uses.
-const { pairingQrUrl } = await vi.importActual<{ pairingQrUrl: (_version: string) => string }>('@/stores/matter/api');
+// The transport of the Matter Bridge page, all of it. pairingQrUrl stays real: a test of the picture checks the
+// function the page uses.
+const { pairingQrUrl } = await vi.importActual<{ pairingQrUrl: (_version: string) => string }>(
+  '@/stores/matter-bridge/api',
+);
 
-export const getMatterStatus: Mock = vi.fn();
+export const getMatterBridgeStatus: Mock = vi.fn();
 export const openMatterWindow: Mock = vi.fn();
 export const closeMatterWindow: Mock = vi.fn();
 export const changeMatterCode: Mock = vi.fn();
@@ -12,17 +15,17 @@ export const unpairFabric: Mock = vi.fn();
 export const resetMatterBridge: Mock = vi.fn();
 export const checkFabricLink: Mock = vi.fn();
 export const setLocalFabricLabel: Mock = vi.fn();
-export const setMatterSettings: Mock = vi.fn();
-export const setMatterExport: Mock = vi.fn();
+export const setMatterBridgeSettings: Mock = vi.fn();
+export const setMatterBridgeExport: Mock = vi.fn();
 
 const REQUESTS = {
   openMatterWindow, closeMatterWindow, changeMatterCode, unpairFabric, resetMatterBridge,
-  checkFabricLink, setLocalFabricLabel, setMatterSettings, setMatterExport,
+  checkFabricLink, setLocalFabricLabel, setMatterBridgeSettings, setMatterBridgeExport,
 };
 
 /** A bridge that is well and takes every request. */
-export const resetMatterApi = () => {
-  getMatterStatus.mockReset().mockResolvedValue(makeStatus());
+export const resetMatterBridgeApi = () => {
+  getMatterBridgeStatus.mockReset().mockResolvedValue(makeStatus());
   Object.values(REQUESTS).forEach((request) => request.mockReset().mockResolvedValue({ ok: true }));
 };
 

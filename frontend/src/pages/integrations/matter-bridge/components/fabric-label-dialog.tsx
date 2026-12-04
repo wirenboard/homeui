@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
-import { matterStore } from '@/stores/matter';
+import { matterBridgeStore } from '@/stores/matter-bridge';
 import type { FabricLabelDialogProps } from '../types';
 
 // Matter's own limit on a fabric label: one that could never be written as a fabric label would be a
@@ -26,30 +26,32 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
   return (
     <Confirm
       isOpened={fabric !== null}
-      heading={t('matter.labels.fabric-label-heading')}
+      heading={t('matter-bridge.labels.fabric-label-heading')}
       acceptLabel={t('common.buttons.save')}
-      cancelLabel={t('matter.buttons.cancel')}
-      isLoading={matterStore.labellingIndex !== null}
+      cancelLabel={t('matter-bridge.buttons.cancel')}
+      isLoading={matterBridgeStore.labellingIndex !== null}
       closeCallback={onClose}
       confirmCallback={async () => {
-        if (fabric && await matterStore.setLocalFabricLabel(fabric.index, draft)) {
+        if (fabric && await matterBridgeStore.setLocalFabricLabel(fabric.index, draft)) {
           onClose();
         }
       }}
     >
       <Input
         value={draft}
-        ariaLabel={t('matter.labels.fabric-label-field')}
-        placeholder={t('matter.labels.fabric-label-placeholder')}
+        ariaLabel={t('matter-bridge.labels.fabric-label-field')}
+        placeholder={t('matter-bridge.labels.fabric-label-placeholder')}
         autoFocus
         isFullWidth
         // Cut here as well as refused by the bridge: a failed save would have nothing on screen to point at.
         onChange={(value) => setDraft(String(value).slice(0, FABRIC_LABEL_MAX_LENGTH))}
       />
-      <p className="matter-dialogText">{t('matter.labels.fabric-label-local')}</p>
-      <p className="matter-dialogText">{t('matter.labels.fabric-label-empty')}</p>
-      {matterStore.hasLabelFailed && (
-        <p className="matter-dialogText matter-dialogError">{t('matter.labels.fabric-label-failed')}</p>
+      <p className="matterBridge-dialogText">{t('matter-bridge.labels.fabric-label-local')}</p>
+      <p className="matterBridge-dialogText">{t('matter-bridge.labels.fabric-label-empty')}</p>
+      {matterBridgeStore.hasLabelFailed && (
+        <p className="matterBridge-dialogText matterBridge-dialogError">
+          {t('matter-bridge.labels.fabric-label-failed')}
+        </p>
       )}
     </Confirm>
   );

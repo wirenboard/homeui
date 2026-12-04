@@ -24,27 +24,27 @@ describe('AboutCard, its lines', () => {
   it('says what the bridge told of itself, one line each, no counts', () => {
     showAbout();
 
-    expect(screen.getByRole('heading', { level: 4, name: 'matter.labels.about' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'matter-bridge.labels.about' })).toBeInTheDocument();
     // How many fabrics and devices there are the cards above say; the vendor line went on 26.11.2026.
     expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual([
-      'matter.labels.about-name', 'matter.labels.about-version', 'matter.labels.about-matter',
-      'matter.labels.node-created',
+      'matter-bridge.labels.about-name', 'matter-bridge.labels.about-version', 'matter-bridge.labels.about-matter',
+      'matter-bridge.labels.node-created',
     ]);
-    expect(factIn(document.body, 'matter.labels.about-name')).toBe('WB-8.5-A1B2C3D4');
-    expect(factIn(document.body, 'matter.labels.about-version')).toBe('0.0.5');
-    expect(factIn(document.body, 'matter.labels.about-matter')).toBe('1.6.0');
+    expect(factIn(document.body, 'matter-bridge.labels.about-name')).toBe('WB-8.5-A1B2C3D4');
+    expect(factIn(document.body, 'matter-bridge.labels.about-version')).toBe('0.0.5');
+    expect(factIn(document.body, 'matter-bridge.labels.about-matter')).toBe('1.6.0');
   });
 
   it('keeps every line as "unknown" for a bridge that told nothing', () => {
     showAbout({ about: undefined });
 
-    expect(factIn(document.body, 'matter.labels.about-name')).toBe('matter.labels.unknown');
-    expect(factIn(document.body, 'matter.labels.about-matter')).toBe('matter.labels.unknown');
+    expect(factIn(document.body, 'matter-bridge.labels.about-name')).toBe('matter-bridge.labels.unknown');
+    expect(factIn(document.body, 'matter-bridge.labels.about-matter')).toBe('matter-bridge.labels.unknown');
     // What the page knows without the bridge stays.
-    expect(factIn(document.body, 'matter.labels.about-version')).toBe('0.0.5');
+    expect(factIn(document.body, 'matter-bridge.labels.about-version')).toBe('0.0.5');
     // The third "unknown" is when the node was made, and the reset is still offered.
-    expect(screen.getAllByText('matter.labels.unknown')).toHaveLength(3);
-    expect(buttonState('matter.buttons.reset')).toBe('enabled');
+    expect(screen.getAllByText('matter-bridge.labels.unknown')).toHaveLength(3);
+    expect(buttonState('matter-bridge.buttons.reset')).toBe('enabled');
   });
 });
 
@@ -53,16 +53,16 @@ describe('AboutCard, the reset', () => {
     const onReset = vi.fn();
     showAbout({ onReset });
 
-    const line = within(valueOf(document.body, 'matter.labels.node-created'));
+    const line = within(valueOf(document.body, 'matter-bridge.labels.node-created'));
     expect(line.getByText(MADE)).toBeInTheDocument();
-    expect(line.getByText('matter.labels.reset-hint')).toBeInTheDocument();
-    fireEvent.click(line.getByRole('button', { name: 'matter.buttons.reset' }));
+    expect(line.getByText('matter-bridge.labels.reset-hint')).toBeInTheDocument();
+    fireEvent.click(line.getByRole('button', { name: 'matter-bridge.buttons.reset' }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
   it('locks the reset while another request to the bridge is pending', () => {
     showAbout({ isBusy: true });
 
-    expect(buttonState('matter.buttons.reset')).toBe('disabled');
+    expect(buttonState('matter-bridge.buttons.reset')).toBe('disabled');
   });
 });

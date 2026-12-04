@@ -1,17 +1,17 @@
 import { expect, type Mock, vi } from 'vitest';
 import { authStore } from '@/stores/auth';
 import { configuratorStore } from '@/stores/configurator';
-import { getMatterStatus, type MatterStatus, matterStore } from '@/stores/matter';
-import { resetMatterStore } from '@/stores/matter/test-helpers';
+import { getMatterBridgeStatus, type MatterBridgeStatus, matterBridgeStore } from '@/stores/matter-bridge';
+import { resetMatterBridgeStore } from '@/stores/matter-bridge/test-helpers';
 import { uiStore } from '@/stores/ui';
-import { resetMatterApi } from '@/test/mocks/matter-api';
+import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
   cleanup, fireEvent, render, screen, waitFor, within,
 } from '@/test/render';
-import MatterPage from './matter';
+import MatterBridgePage from './matter-bridge';
 
 /**
- * The page in the tests of the page, which mock '@/stores/matter/api', '@/stores/ui', '@/stores/auth'
+ * The page in the tests of the page, which mock '@/stores/matter-bridge/api', '@/stores/ui', '@/stores/auth'
  * and '@/layouts/page' with the mocks of src/test/mocks.
  */
 
@@ -20,31 +20,31 @@ export const navigateTo: Mock = vi.fn();
 
 /**
  * Draws the page and waits for the first answer of the bridge. Given no status, the bridge answers as
- * the test set it up: by resetMatterApi, as a bridge that is well.
+ * the test set it up: by resetMatterBridgeApi, as a bridge that is well.
  */
-export const renderMatterPage = async (status?: MatterStatus) => {
+export const renderMatterBridgePage = async (status?: MatterBridgeStatus) => {
   if (status) {
-    vi.mocked(getMatterStatus).mockResolvedValue(status);
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(status);
   }
-  const view = render(<MatterPage />);
-  await waitFor(() => expect(matterStore.isLoading).toBe(false));
+  const view = render(<MatterBridgePage />);
+  await waitFor(() => expect(matterBridgeStore.isLoading).toBe(false));
   return view;
 };
 
 /** Before each test: an admin, a menu with the bridge, a new store, a bridge that is well. */
-export const resetMatterPage = () => {
+export const resetMatterBridgePage = () => {
   vi.mocked(authStore.hasRights).mockReturnValue(true);
   Object.assign(uiStore, { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] });
-  resetMatterStore();
-  resetMatterApi();
+  resetMatterBridgeStore();
+  resetMatterBridgeApi();
   configuratorStore.select(null);
   navigateTo.mockReset();
 };
 
 /** After each test. The page goes first, as in the browser: stopping the store drops the code. */
-export const closeMatterPage = () => {
+export const closeMatterBridgePage = () => {
   cleanup();
-  matterStore.stopWatching();
+  matterBridgeStore.stopWatching();
   vi.useRealTimers();
 };
 
@@ -54,8 +54,8 @@ export const closeMatterPage = () => {
  */
 export const problems = () => screen.queryAllByTestId('page-error').map((problem) => ({
   variant: problem.dataset.variant,
-  head: (problem.querySelector('.matter-problemHead') ?? problem).textContent,
-  todo: problem.querySelector('.matter-problemTodo')?.textContent,
+  head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
+  todo: problem.querySelector('.matterBridge-problemTodo')?.textContent,
 }));
 
 /** A card of the page by the key of its heading; a Card is a group with its heading in it. */
@@ -73,6 +73,6 @@ export const dialogSays = () => {
 
 /** Opens the unpairing dialog of the fabric at `place` in the list, through its menu. */
 export const askToUnpair = async (place = 0) => {
-  fireEvent.click(screen.getAllByRole('button', { name: /^matter\.buttons\.fabric-actions/ })[place]);
-  fireEvent.click(await screen.findByRole('button', { name: 'matter.buttons.unpair' }));
+  fireEvent.click(screen.getAllByRole('button', { name: /^matter-bridge\.buttons\.fabric-actions/ })[place]);
+  fireEvent.click(await screen.findByRole('button', { name: 'matter-bridge.buttons.unpair' }));
 };

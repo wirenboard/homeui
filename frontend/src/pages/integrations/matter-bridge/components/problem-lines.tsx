@@ -9,8 +9,8 @@ export const ProblemLines = ({ head, todo, to }: ProblemLinesProps) => {
   const [, before, inner, after] = LINKED.exec(todo) ?? [];
   return (
     <>
-      <span className="matter-problemHead">{head}</span>
-      <span className="matter-problemTodo">
+      <span className="matterBridge-problemHead">{head}</span>
+      <span className="matterBridge-problemTodo">
         {inner === undefined ? todo : <>{before}{to === undefined ? inner : <Link to={to}>{inner}</Link>}{after}</>}
       </span>
     </>

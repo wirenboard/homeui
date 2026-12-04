@@ -1,9 +1,9 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
-  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterStatus, openMatterWindow,
-  resetMatterBridge, setLocalFabricLabel, setMatterExport, setMatterSettings, unpairFabric,
+  changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
+  resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
 } from './api';
-import type { MatterSettings, MatterStatus, MatterWindow } from './types';
+import type { MatterBridgeSettings, MatterBridgeStatus, MatterWindow } from './types';
 
 /**
  * How long a bridge that does not answer is taken to be starting: after a restart of the
@@ -18,8 +18,8 @@ export const POLL_INTERVAL_MS = 5000;
 // How far before its time a window may end and still count as run out.
 const WINDOW_END_SLACK_MS = 2000;
 
-export default class MatterStore {
-  status: MatterStatus | null = null;
+export default class MatterBridgeStore {
+  status: MatterBridgeStatus | null = null;
   // The first answer has not arrived yet. Not the same as "no bridge".
   isLoading = true;
   isUnreachable = false;
@@ -88,7 +88,7 @@ export default class MatterStore {
     this.#asked += 1;
     const asked = this.#asked;
     try {
-      const status = await getMatterStatus();
+      const status = await getMatterBridgeStatus();
       if (asked < this.#shown) {
         return;
       }
@@ -170,10 +170,10 @@ export default class MatterStore {
     });
   }
 
-  async setSettings(settings: Partial<MatterSettings>) {
+  async setSettings(settings: Partial<MatterBridgeSettings>) {
     this.isSavingSettings = true;
     this.hasSettingsFailed = false;
-    return this.#ask(() => setMatterSettings(settings), (ok) => {
+    return this.#ask(() => setMatterBridgeSettings(settings), (ok) => {
       this.isSavingSettings = false;
       this.hasSettingsFailed = !ok;
     });
@@ -182,7 +182,7 @@ export default class MatterStore {
   async setExport(did: string, enabled: boolean) {
     this.exportingDids = new Set([...this.exportingDids, did]);
     this.failedExportDid = null;
-    return this.#ask(() => setMatterExport(did, enabled), (ok) => {
+    return this.#ask(() => setMatterBridgeExport(did, enabled), (ok) => {
       this.exportingDids = new Set([...this.exportingDids].filter((busy) => busy !== did));
       if (!ok) {
         this.failedExportDid = did;
@@ -274,7 +274,7 @@ export default class MatterStore {
    * is added or somebody closes it. The slack is for the poll that lands a moment before the
    * bridge closes the window.
    */
-  #noteWindowEnd(next: MatterStatus) {
+  #noteWindowEnd(next: MatterBridgeStatus) {
     if (!next || !this.status) {
       return;
     }
