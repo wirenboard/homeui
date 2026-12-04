@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import CheckIcon from '@/assets/icons/check.svg';
 import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/components/table';
 import { Tag } from '@/components/tag';
-import { configuratorStore, type Adapter, type Device } from '@/stores/configurator';
+import { configuratorStore, type Adapter, type Device } from '@/stores/integrations/device-configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
 import {
   adapterLabel, deviceLabel, exportReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED,

@@ -11,7 +11,7 @@ import { FormField } from '@/components/form/form-field';
 import { Input } from '@/components/input';
 import { Tooltip } from '@/components/tooltip';
 import { Tree, type TreeItem } from '@/components/tree';
-import { configuratorStore, zoneNameError, type Device, type Zone } from '@/stores/configurator';
+import { configuratorStore, zoneNameError, type Device, type Zone } from '@/stores/integrations/device-configurator';
 import type { DeviceListProps } from '../types';
 import { deviceLabel, hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 

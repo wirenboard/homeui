@@ -17,12 +17,12 @@ import TypeSmokeIcon from '@/assets/icons/type-smoke.svg';
 import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
 import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
+import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
 import {
   CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter,
   type AdapterExports, type ChannelClass,
   type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExports,
-} from '@/stores/configurator';
-import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
+} from '@/stores/integrations/device-configurator';
 import type { IncompleteChannel } from './types';
 
 const t = i18n.t.bind(i18n);

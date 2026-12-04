@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type * as ConfiguratorModule from '@/stores/configurator';
+import type * as ConfiguratorModule from '@/stores/integrations/device-configurator';
 import { fireEvent, render, screen, waitFor } from '@/test/render';
 import ConfiguratorPage from './configurator';
 
@@ -28,7 +28,7 @@ const { storeMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/stores/configurator', async (importOriginal) => ({
+vi.mock('@/stores/integrations/device-configurator', async (importOriginal) => ({
   ...(await importOriginal<typeof ConfiguratorModule>()),
   configuratorStore: storeMock,
 }));

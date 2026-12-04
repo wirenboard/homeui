@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore } from '@/stores/configurator';
+import { configuratorStore } from '@/stores/integrations/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { DeviceList } from './device-list';
 

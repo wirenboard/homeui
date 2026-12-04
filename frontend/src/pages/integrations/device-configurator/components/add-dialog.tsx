@@ -10,10 +10,10 @@ import { Button } from '@/components/button';
 import { Checkbox } from '@/components/checkbox';
 import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
+import type { Cell } from '@/stores/devices';
 import {
   CHANNEL_CLASSES, configuratorStore, splitKey, type NewDeviceRow,
-} from '@/stores/configurator';
-import type { Cell } from '@/stores/devices';
+} from '@/stores/integrations/device-configurator';
 import type { AddDialogProps, PickedChannel } from '../types';
 import { plainRow } from '../units';
 import {

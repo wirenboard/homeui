@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
-import { DEVICE_TYPES, TYPE_CATEGORIES, type TypeCategory } from '@/stores/configurator';
+import { DEVICE_TYPES, TYPE_CATEGORIES, type TypeCategory } from '@/stores/integrations/device-configurator';
 import type { TypeTilesProps } from '../types';
 import { TYPE_ICONS, typeShortName } from '../utils';
 

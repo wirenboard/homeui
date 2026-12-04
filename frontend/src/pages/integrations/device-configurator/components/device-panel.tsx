@@ -11,14 +11,14 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
+import { devicesStore, type Cell } from '@/stores/devices';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
   primaryRole, rowKey, rowName, splitKey, typeRoles,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
-} from '@/stores/configurator';
-import { devicesStore, type Cell } from '@/stores/devices';
+} from '@/stores/integrations/device-configurator';
 import type { DevicePanelProps } from '../types';
 import {
   classifyCell, defaultName, deviceControls, listDevices, liveControls,
