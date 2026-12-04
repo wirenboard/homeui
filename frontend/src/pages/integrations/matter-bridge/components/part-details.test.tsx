@@ -1,142 +1,148 @@
 // @vitest-environment happy-dom
-import { render, screen, within } from '@/test/render';
+import type { MatterFabric, MatterFollowedBy, MatterPart } from '@/stores/matter';
 import {
-  didOf, keyOf, shortIdOf, tailOf,
+  fireEvent, render, screen, within,
+} from '@/test/render';
+import { copyToClipboard } from '@/utils/clipboard';
+import {
+  makeFabric, makeNotGivenPart, makePart, shortIdOf,
 } from '../fixtures';
-import { detailsText } from '../utils';
+import {
+  factIn, factsIn, linesIn, sectionOf,
+} from '../test-helpers';
 import { PartDetails } from './part-details';
 
-const LAMP = {
-  key: keyOf(12, 1),
-  did: didOf(12),
-  short_id: shortIdOf(12, 1),
-  pid: 1,
-  name: 'Kitchen lamp',
-  type: 'light',
-  zone: { id: 'z1', name: 'Kitchen' },
-  exposed: true,
-  reason_code: null,
-  reason: null,
-  reason_status: null,
-  channels: [
-    {
-      role: 'on_off', control: 'wb-led_150/K1', status: 'ok', text: 'off',
-    },
-    {
-      role: 'brightness', control: 'wb-led_150/Level', status: 'ok', text: '50 %',
-    },
-    {
-      role: 'color_temperature', control: 'wb-led_150/CCT', status: 'error', code: 'unit_unknown',
-    },
-  ],
-  matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
-  followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
-  device: {
-    did: didOf(12), tail: tailOf(12),
-    name: 'wb-led_150', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
-  },
-};
+// The details of a part under its row. The words of the page show what they were given.
+vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
-const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
-const AQARA = { index: 2, vendor_id: 4447, label: { source: 'admin', text: 'Aqara' } };
-
-const show = (over: Record<string, unknown> = {}, fabrics: unknown[] = [YANDEX, AQARA]) => render(
-  <PartDetails part={{ ...LAMP, ...over } as any} fabrics={fabrics as any} onOpenInConfigurator={vi.fn()} />,
+// Used by several groups below.
+const FABRICS = [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')];
+const showDetails = (part: MatterPart, fabrics: MatterFabric[] = FABRICS) => render(
+  <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={vi.fn()} />,
 );
 
-/** What stands beside a label in one section of the details. */
-const factIn = (section: string, label: string) => {
-  const block = screen.getByRole('heading', { level: 4, name: `matter.labels.section-${section}` }).closest('section');
-  return within(block).getByText(label).closest('.matter-fact').querySelector('dd').textContent;
-};
-const sections = () => screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
+describe('PartDetails, the apps', () => {
+  const AQARA_DOES_NOT: MatterFollowedBy = {
+    answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }],
+  };
+  const AQARA_UNKNOWN: MatterFollowedBy = {
+    answer: 'unknown', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'unknown' }],
+  };
 
-describe('PartDetails', () => {
-  it('says of every app whether it shows the part, and advises when one does not', () => {
-    const { unmount } = show();
-    expect(factIn('apps', 'Yandex')).toBe('matter.labels.app-says-yes');
-    expect(factIn('apps', 'Aqara')).toBe('matter.labels.app-says-no');
-    // What happened, and under it the two reasons, the one a person can act on first.
-    const advice = screen.getByText('matter.labels.app-no-advice').parentElement;
-    expect(Array.from(advice.querySelectorAll('li')).map((line) => line.textContent))
-      .toEqual(['matter.labels.app-no-added-later', 'matter.labels.app-no-type']);
-    unmount();
+  it.each([
+    ['does not show it, with the two reasons why', AQARA_DOES_NOT, 'matter.labels.app-says-no', [
+      'matter.labels.app-no-added-later', 'matter.labels.app-no-type',
+    ]],
+    ['cannot be asked yet, with no advice', AQARA_UNKNOWN, 'matter.labels.app-says-unknown', []],
+  ] as const)('says for every app whether it shows the part when one %s', (
+    _what, followed, aqara, advice,
+  ) => {
+    showDetails(makePart(1, 1, { followed_by: followed }));
+    const apps = sectionOf('matter.labels.section-apps');
 
-    show({
-      followed_by: {
-        answer: 'unknown', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'unknown' }],
-      },
-    });
-    expect(factIn('apps', 'Aqara')).toBe('matter.labels.app-says-unknown');
-    expect(screen.queryByText('matter.labels.app-no-advice')).not.toBeInTheDocument();
+    expect(factsIn(apps)).toEqual([['Yandex', 'matter.labels.app-says-yes'], ['Aqara', aqara]]);
+    expect(within(apps).queryAllByRole('listitem').map((reason) => reason.textContent)).toEqual(advice);
   });
 
-  it('names an app the page was not told of by the number of its fabric', () => {
-    show({}, [YANDEX]);
+  it('names an unknown app by the number of its fabric', () => {
+    showDetails(makePart(1, 1, { followed_by: AQARA_DOES_NOT }), [makeFabric(1, 'Yandex')]);
 
-    expect(factIn('apps', '#2')).toBe('matter.labels.app-says-no');
-  });
-
-  it('lists every channel with its reading or its reason, and the control it is read from', () => {
-    show();
-
-    expect(factIn('channels', 'configurator.roles.on_off')).toBe('matter.labels.state-offwb-led_150/K1');
-    expect(factIn('channels', 'configurator.roles.brightness')).toBe('50 %wb-led_150/Level');
-    expect(factIn('channels', 'configurator.roles.color_temperature'))
-      .toBe('matter.labels.reason-unit_unknownwb-led_150/CCT');
-  });
-
-  it('says what an app is given: the type in the words of Matter, the name, the zone, the power, the endpoint', () => {
-    show();
-
-    expect(factIn('given', 'matter.labels.fact-matter-type')).toBe('Dimmable light');
-    expect(factIn('given', 'matter.labels.fact-matter-name')).toBe('Kitchen lamp');
-    expect(factIn('given', 'matter.labels.fact-matter-zone')).toBe('matter.labels.zone-as-room');
-    expect(factIn('given', 'matter.labels.fact-power')).toBe('matter.labels.power-wired');
-    expect(factIn('given', 'matter.labels.fact-endpoint')).toBe('7');
-  });
-
-  it('says a word for what is not there, rather than dropping the row', () => {
-    show({ zone: null, matter: { type: 'Light', power: null, endpoint: null } });
-
-    expect(factIn('given', 'matter.labels.fact-matter-zone')).toBe('matter.labels.none');
-    // Not "unknown": the bridge says nothing of the power of a device it knows nothing about.
-    expect(factIn('given', 'matter.labels.fact-power')).toBe('matter.labels.power-none');
-    expect(factIn('given', 'matter.labels.fact-endpoint')).toBe('matter.labels.unknown');
+    expect(factIn(sectionOf('matter.labels.section-apps'), '#2')).toBe('matter.labels.app-says-no');
   });
 
   it('has no section of the apps while no app is paired', () => {
-    show({ followed_by: { answer: 'yes', of: 0, answers: [] } }, []);
+    showDetails(makePart(1, 1, { followed_by: { answer: 'yes', of: 0, answers: [] } }), []);
 
-    expect(sections()).toEqual(['matter.labels.section-channels', 'matter.labels.section-given']);
+    expect(screen.queryByRole('heading', { name: 'matter.labels.section-apps' })).not.toBeInTheDocument();
+  });
+});
+
+describe('PartDetails, what is passed and given', () => {
+  it('lists every channel with its reading or reason and its control', () => {
+    showDetails(makePart(1, 1, {
+      channels: [
+        { role: 'on_off', control: 'wb-led_150/K1', status: 'ok', text: 'off' },
+        { role: 'brightness', control: 'wb-led_150/Level', status: 'ok', text: '50 %' },
+        { role: 'color_temperature', control: 'wb-led_150/CCT', status: 'error', code: 'unit_unknown' },
+      ],
+    }));
+    const channels = sectionOf('matter.labels.section-channels');
+
+    expect(factsIn(channels).map(([role]) => role)).toEqual([
+      'configurator.roles.on_off', 'configurator.roles.brightness', 'configurator.roles.color_temperature',
+    ]);
+    expect(linesIn(channels)).toEqual([
+      ['matter.labels.state-off', 'wb-led_150/K1'],
+      ['50 %', 'wb-led_150/Level'],
+      ['matter.labels.reason-unit_unknown', 'wb-led_150/CCT'],
+    ]);
   });
 
-  it('says the number of the part above the sections, given or not, and so in the text it copies', () => {
-    const numberOf = () => screen.getByText('matter.labels.fact-short-id').closest('.matter-fact').querySelector('dd')
-      .textContent;
-    const { container, unmount } = show();
-    expect(numberOf()).toBe(shortIdOf(12, 1));
-    expect(detailsText('Kitchen lamp', container.querySelector('.matter-detailsBody')).split('\n').slice(0, 3))
-      .toEqual(['Kitchen lamp', `matter.labels.fact-short-id: ${shortIdOf(12, 1)}`, '']);
-    unmount();
+  it('says what an app is given: type, name, zone, power, endpoint', () => {
+    showDetails(makePart(1, 1, {
+      name: 'Kitchen lamp',
+      matter: { type: 'Dimmable light', power: 'wired', endpoint: 7 },
+      device: { zone: { id: 'z1', name: 'Kitchen' } },
+    }));
 
-    show({
-      exposed: false, reason_code: 'tail_repeated', reason_status: 'error', matter: null, followed_by: null,
-    });
-    expect(numberOf()).toBe(shortIdOf(12, 1));
+    expect(factsIn(sectionOf('matter.labels.section-given'))).toEqual([
+      ['matter.labels.fact-matter-type', 'Dimmable light'],
+      ['matter.labels.fact-matter-name', 'Kitchen lamp'],
+      ['matter.labels.fact-matter-zone', 'matter.labels.zone-as-room(zone=Kitchen)'],
+      ['matter.labels.fact-power', 'matter.labels.power-wired'],
+      ['matter.labels.fact-endpoint', '7'],
+    ]);
   });
 
-  it('has one thing to say of a part that is not given to Matter: why', () => {
-    show({
-      exposed: false,
-      reason_code: 'type_unsupported',
-      reason_status: 'off',
-      channels: [],
-      matter: null,
-      followed_by: null,
-    });
+  it('says a word for what is missing instead of dropping the row', () => {
+    showDetails(makePart(1, 1, {
+      name: 'Kitchen lamp', matter: { type: 'Light', power: null, endpoint: null }, device: { zone: null },
+    }));
 
-    expect(sections()).toEqual(['matter.labels.section-not-passed']);
-    expect(factIn('not-passed', 'matter.labels.fact-reason')).toBe('matter.labels.reason-type_unsupported');
+    // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
+    expect(factsIn(sectionOf('matter.labels.section-given'))).toEqual([
+      ['matter.labels.fact-matter-type', 'Light'],
+      ['matter.labels.fact-matter-name', 'Kitchen lamp'],
+      ['matter.labels.fact-matter-zone', 'matter.labels.none'],
+      ['matter.labels.fact-power', 'matter.labels.power-none'],
+      ['matter.labels.fact-endpoint', 'matter.labels.unknown'],
+    ]);
+  });
+});
+
+describe('PartDetails, its number and a part not given', () => {
+  it.each([
+    ['given to Matter', makePart(1, 2)],
+    ['not given to Matter', makeNotGivenPart(1, 'tail_repeated', 'error')],
+  ])('says the number of a part %s first, as the journal does', (_what, part) => {
+    showDetails(part);
+
+    expect(factsIn(document.body)[0]).toEqual(['matter.labels.fact-short-id', part.short_id]);
+  });
+
+  it('copies its details as text: name, number and why not given', () => {
+    showDetails(makeNotGivenPart(1, 'type_held', 'off', { name: 'Smoke' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
+
+    expect(copyToClipboard).toHaveBeenCalledWith([
+      'Smoke',
+      `matter.labels.fact-short-id: ${shortIdOf(1, 1)}`,
+      '',
+      'matter.labels.section-not-passed',
+      'matter.labels.fact-reason: matter.labels.reason-type_held',
+    ].join('\n'));
+  });
+
+  it.each([
+    ['in the words of the page', 'type_unsupported', 'matter.labels.reason-type_unsupported'],
+    ['as unknown when the bridge said neither a code nor a sentence', null, 'matter.labels.unknown'],
+  ])('says only why a part is not given, %s', (_how, code, said) => {
+    showDetails(makeNotGivenPart(1, code, 'off', { reason: null }));
+
+    expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
+      .toEqual(['matter.labels.section-not-passed']);
+    expect(factIn(sectionOf('matter.labels.section-not-passed'), 'matter.labels.fact-reason')).toBe(said);
   });
 });

@@ -1622,7 +1622,6 @@
          "about-name": "Имя в сети",
          "about-version": "Версия ПО моста",
          "about-matter": "Версия стандарта Matter",
-         "about-unknown": "неизвестно",
          "node-created": "Узел Matter моста создан",
          "reset-hint": "Сброс создаст узел заново: удалит все подключённые фабрики и выдаст мосту и устройствам новые идентификаторы.",
          "reset-heading": "Сбросить мост?",
@@ -1650,7 +1649,6 @@
          "column-paired": "Подключено",
          "column-actions": "Действия",
          "paired-before": "раньше {{- date}}",
-         "paired-unknown": "неизвестно",
          "status-online": "на связи",
          "status-quiet": "молчит {{- ago}}",
          "status-away": "не на связи",
@@ -1820,22 +1818,18 @@
          "open-configurator": "Открыть в конфигураторе",
          "check-link": "Проверить связь",
          "advice": "Что сделать",
-         "advice-cancel": "Отмена",
-         "fabric-label-save": "Сохранить",
-         "fabric-label-cancel": "Отмена",
+         "cancel": "Отмена",
          "copy": "Копировать",
          "copied": "Скопировано",
          "unpair": "Отвязать",
          "unpair-here": "Всё равно отвязать здесь",
          "open-window": "Добавить фабрику",
          "close-window": "Отменить",
-         "unpair-close": "Закрыть",
          "new-code": "Сменить код",
          "new-code-confirm": "Сменить код",
          "new-code-cancel": "Оставить",
          "reset": "Сбросить мост",
-         "reset-confirm": "Сбросить мост",
-         "reset-cancel": "Отмена"
+         "reset-confirm": "Сбросить мост"
       }
    }
 }

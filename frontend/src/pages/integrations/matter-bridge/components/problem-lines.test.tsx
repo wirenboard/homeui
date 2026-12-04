@@ -4,14 +4,14 @@ import ru from '@/i18n/locales/ru.json';
 import { render, screen } from '@/test/render';
 import { ProblemLines } from './problem-lines';
 
+// A problem over the Matter page in two lines, in the real words: the link is a part of the sentence.
 const words = (bundle: { matter: { labels: object } }, key: string) => (
   (bundle.matter.labels as Record<string, string>)[key]
 );
 
-// The real words, not keys: the link is a part of the sentence in each language.
 describe('ProblemLines, a problem over the Matter page in two lines', () => {
   it.each([['ru', ru, 'конфигураторе'], ['en', en, 'configurator']] as const)(
-    'makes a link of the marked part of what to do about a missing config, in %s',
+    'links the marked part of the missing-config advice, in %s',
     (_lang, bundle, linked) => {
       render(
         <ProblemLines
@@ -21,32 +21,21 @@ describe('ProblemLines, a problem over the Matter page in two lines', () => {
         />,
       );
 
-      const link = screen.getByRole('link');
-      expect(link.textContent).toBe(linked);
-      expect(link.getAttribute('href')).toBe('/configurator');
-      expect(document.body.textContent).not.toContain('<link>');
+      expect(screen.getByRole('link', { name: linked })).toHaveAttribute('href', '/configurator');
       expect(screen.getByText(words(bundle, 'network-config_missing'))).toBeInTheDocument();
+      expect(document.body.textContent).not.toContain('<link>');
     },
   );
 
-  it('leaves a sentence with nothing marked as it is, without a link', () => {
-    render(
-      <ProblemLines
-        head={words(ru, 'network-config_unread')}
-        todo={words(ru, 'network-config_unread-do')}
-        to="/configurator"
-      />,
-    );
+  it.each([
+    // The config is mended in the file, not on a page.
+    ['nothing is marked', 'Mend the config by hand', '/configurator', 'Mend the config by hand'],
+    // The file of the switches is mended or removed by hand.
+    ['there is no page to go to', 'Fix the <link>file</link> by hand', undefined, 'Fix the file by hand'],
+  ])('says what to do without a link when %s', (_why, todo, to, said) => {
+    render(<ProblemLines head="Head" todo={todo} to={to} />);
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText(words(ru, 'network-config_unread-do'))).toBeInTheDocument();
-  });
-
-  // The file of the switches is mended or removed by hand: no page to send a person to.
-  it('says what to do without the marks when there is no page to go to', () => {
-    render(<ProblemLines head="Head" todo="Fix the <link>file</link> by hand" />);
-
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('Fix the file by hand')).toBeInTheDocument();
+    expect(screen.getByText(said)).toBeInTheDocument();
   });
 });

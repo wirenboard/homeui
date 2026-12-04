@@ -1,4 +1,3 @@
-import { type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
@@ -14,31 +13,19 @@ import { FabricMenu } from './fabric-menu';
 import { FabricLines, FabricName } from './fabric-row';
 
 /**
- * The fabrics paired with this bridge, in the same style as the devices under them: the
- * name with whose it is, when it was paired, and its status in three lines. Columns on a
- * wide screen, the same blocks stacked on a phone; the button of a row opens the details
- * of its fabric, the menu beside it holds what can be done to it.
- *
- * The date keeps a column of its own: it is the one fact here that is compared between
- * rows - which of these did I add when.
- *
- * What is put inside the card goes under the list: the page puts the pairing window there,
- * so that the way to add a fabric is the last line of the list of fabrics.
+ * The date keeps a column of its own: it is the one fact here that is compared between rows. What
+ * is put inside the card goes under the list: the way to add a fabric is its last line.
  */
 export const FabricsCard = ({
   fabrics, parts = [], fabricsSince, onAction, onAdvice, now = Date.now(), checkingIndex = null,
   failedCheckIndex = null, isOffline, onCheck, children,
-}: PropsWithChildren<FabricsCardProps>) => {
+}: FabricsCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<number>();
   const { minute, longDay } = useTimes(now);
 
-  /**
-   * When a fabric was paired. Absolute and to the minute, because it is compared between
-   * rows. The bound of an unknown pairing carries no minutes: the moment it names is when
-   * this controller started keeping dates, not when anything happened to the fabric.
-   */
+  // The bound of an unknown pairing carries no minutes: nothing happened to the fabric at that moment.
   const pairedText = (fabric: MatterFabric) => {
     switch (fabric.paired_kind) {
       case 'dated':
@@ -46,7 +33,7 @@ export const FabricsCard = ({
       case 'before':
         return t('matter.labels.paired-before', { date: longDay(fabricsSince) });
       default:
-        return t('matter.labels.paired-unknown');
+        return t('matter.labels.unknown');
     }
   };
 
@@ -73,14 +60,14 @@ export const FabricsCard = ({
       isChecking={checkingIndex === fabric.index}
       hasCheckFailed={failedCheckIndex === fabric.index}
       isOffline={isOffline}
-      onCheck={() => onCheck?.(fabric)}
+      onCheck={() => onCheck(fabric)}
     />
   );
 
   const fabricRows = (
     <ul className="matter-rows">
       {fabrics.map((fabric) => (
-        <li className="matter-row matter-rowWithDetails" key={fabric.index}>
+        <li className="matter-row" key={fabric.index}>
           <div className="matter-rowMain">
             <FabricName fabric={fabric} />
             <span className="matter-rowLine">
@@ -97,11 +84,6 @@ export const FabricsCard = ({
 
   return (
     <Card className="matter-card matter-fabrics" heading={t('matter.labels.fabrics')}>
-      {/* Said by the card only when it stands alone: with the way to add a fabric under
-          it, the invitation there is all an empty list has to say. */}
-      {fabrics.length === 0 && !children && (
-        <p className="matter-empty">{t('matter.labels.fabrics-empty')}</p>
-      )}
       {fabrics.length > 0 && isMobile && fabricRows}
       {fabrics.length > 0 && !isMobile && (
         <Table isFullWidth>
@@ -110,7 +92,7 @@ export const FabricsCard = ({
             <TableCell>{t('matter.labels.column-paired')}</TableCell>
             <TableCell className="matter-linesCell">{t('matter.labels.column-status')}</TableCell>
             <TableCell>
-              <span className="matter-srOnly">{t('matter.labels.column-actions')}</span>
+              <span className="sr-only">{t('matter.labels.column-actions')}</span>
             </TableCell>
           </TableRow>
 

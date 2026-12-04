@@ -11,7 +11,6 @@ import type {
 import { detailsText } from '../utils';
 import { StatusLine } from './status-line';
 
-/** The button of a row that opens its details and closes them. */
 export const DetailsToggle = ({ isOpened, label, onToggle }: DetailsToggleProps) => (
   <button
     type="button"
@@ -31,11 +30,7 @@ export const Section = ({ title, children }: DetailsSectionProps) => (
   </section>
 );
 
-/**
- * Facts as a list: a name and what stands beside it. A row may also say how it came out;
- * where any row of the list does, every name keeps the place of a sign - so the names
- * stay in one column, and the one that is a problem carries its triangle.
- */
+/** Where any row says how it came out, every name keeps the place of a sign, so the names stay in one column. */
 export const Facts = ({ rows }: DetailsFactsProps) => {
   const hasSigns = rows.some(([, , status]) => status);
   return (
@@ -51,10 +46,7 @@ export const Facts = ({ rows }: DetailsFactsProps) => {
   );
 };
 
-/**
- * The details of a row, of a fabric or of a device alike: sections of facts, and in the
- * corner a quiet button that copies them as text - to send to support what the page says.
- */
+/** The button in the corner copies the details as text, to send to support what the page says. */
 export const Details = ({ title, children, footer }: DetailsProps) => {
   const { t } = useTranslation();
   const body = useRef<HTMLDivElement>(null);
@@ -72,7 +64,7 @@ export const Details = ({ title, children, footer }: DetailsProps) => {
         {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       </button>
       {/* The icon changes for the eye; this says the same to a screen reader. */}
-      <span className="matter-srOnly" role="status">{isCopied ? t('matter.labels.copied') : ''}</span>
+      <span className="sr-only" role="status">{isCopied ? t('matter.labels.copied') : ''}</span>
       <div ref={body} className="matter-detailsBody">{children}</div>
       {footer && <div className="matter-detailsFooter">{footer}</div>}
     </div>

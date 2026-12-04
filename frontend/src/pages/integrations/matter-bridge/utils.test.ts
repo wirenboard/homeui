@@ -1,129 +1,170 @@
-import { type TFunction } from 'i18next';
-import type { MatterFabric } from '@/stores/matter';
+import i18next from 'i18next';
+import { NOW } from '@/stores/matter/fixtures';
 import {
-  CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND, PARTS, TRIPLE_SECOND,
-  didOf, keyOf, shortIdOf, tailOf,
+  YANDEX, didOf, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
 import {
-  configuratorSelection, deviceName, fabricDisplayLabel, groupManualCode, partName, partNameByKey, replacedLabelText,
-  timeLeft, vendorHex,
+  configuratorSelection, deviceName, fabricDisplayLabel, groupManualCode, partName, partNameByKey, partReason,
+  replacedLabelText, timeLeft, vendorHex,
 } from './utils';
 
+// The pure functions of the page, one table each, with a real i18next: a key without words falls back as it does there.
+
+// Used by several groups below: the only words these functions look up.
+const i18n = i18next.createInstance();
+void i18n.init({
+  lng: 'ru',
+  initAsync: false,
+  resources: {
+    ru: {
+      translation: {
+        matter: {
+          labels: {
+            'device-unnamed': 'Устройство {{- tail}}',
+            'vendor-4911': 'Яндекс',
+            'fabric-unlabelled': 'Фабрика №{{index}}',
+            none: 'нет',
+            'reason-silent': 'контрол молчит',
+          },
+        },
+      },
+    },
+  },
+});
+const t = i18n.getFixedT('ru');
+
+// Used by several groups below: a device with no name, which the bridge calls in English.
+const NAMELESS = { name: `Device ${tailOf(15)}`, derived: true };
+
 describe('groupManualCode', () => {
-  it('groups the short code the way the apps print it', () => {
-    expect(groupManualCode('23331712339')).toBe('2333-171-2339');
-  });
-
-  it('leaves a code of another length alone', () => {
-    // A code that carries a vendor and a product id is longer and grouped differently,
-    // so splitting it by this rule would print it wrong.
-    expect(groupManualCode('641286075300001000016')).toBe('641286075300001000016');
-    expect(groupManualCode('')).toBe('');
+  it.each([
+    ['the short code of eleven digits', '23331712339', '2333-171-2339'],
+    // Grouped otherwise by the apps: a code that carries a vendor and a product.
+    ['a longer code', '641286075300001000016', '641286075300001000016'],
+    ['no code', '', ''],
+  ])('groups %s as the apps print it', (_what, code, shown) => {
+    expect(groupManualCode(code)).toBe(shown);
   });
 });
 
-describe('configuratorSelection', () => {
-  it('is the card of the device of the part, by the did of the device', () => {
-    expect(configuratorSelection(CLIMATE_TEMPERATURE)).toEqual({ id: `did:${didOf(12)}` });
+it('selects the device card in the configurator from any of its parts', () => {
+  expect([configuratorSelection(makePart(12, 1)), configuratorSelection(makePart(12, 2))])
+    .toEqual([{ id: `did:${didOf(12)}` }, { id: `did:${didOf(12)}` }]);
+});
+
+describe('deviceName and partName', () => {
+  it.each([
+    ['a device with no name, by its tail', makePart(15, 1, { device: NAMELESS }), `Устройство ${tailOf(15)}`],
+    ['a named device by its name', makePart(12, 1, { device: { name: 'Климат' } }), 'Климат'],
+  ])('says %s', (_what, part, name) => {
+    expect(deviceName(part.device, t)).toBe(name);
   });
 
-  it('is the same card for every part of one device', () => {
-    expect(configuratorSelection(CLIMATE_HUMIDITY)).toEqual({ id: `did:${didOf(12)}` });
+  it.each([
+    [
+      'the first part of a device with no name',
+      makePart(15, 1, { name: `Device ${tailOf(15)}`, as_device: true, device: NAMELESS }),
+      `Устройство ${tailOf(15)}`,
+    ],
+    [
+      'the next part of it, its number kept',
+      makePart(15, 2, { name: `Device ${tailOf(15)} 2`, derived: true, device: NAMELESS }),
+      `Устройство ${tailOf(15)} 2`,
+    ],
+    [
+      'the first part of a named device',
+      makePart(12, 1, { name: 'Климат', as_device: true, device: { name: 'Климат' } }),
+      'Климат',
+    ],
+    [
+      'the next part of a named device',
+      makePart(16, 2, { name: 'Тройная розетка 2', derived: true, device: { name: 'Тройная розетка' } }),
+      'Тройная розетка 2',
+    ],
+    ['a part with a name of its own', makePart(15, 2, { name: 'У двери', device: NAMELESS }), 'У двери'],
+  ])('calls %s in the words of the page', (_what, part, name) => {
+    expect(partName(part, t)).toBe(name);
   });
 });
 
-describe('deviceName and partName, a device with no name', () => {
-  const t = ((key: string, params?: { tail: string }) => `${key}:${params?.tail}`) as unknown as TFunction;
+describe('partNameByKey', () => {
+  const PARTS = [
+    makePart(15, 2, { name: `Device ${tailOf(15)} 2`, derived: true, device: NAMELESS }),
+    makePart(16, 2, { name: 'Тройная розетка 2', derived: true, device: { name: 'Тройная розетка' } }),
+  ];
 
-  it('says a device with no name in the words of the page, by the tail of its did', () => {
-    expect(deviceName(NAMELESS_SOCKET.device, t)).toBe(`matter.labels.device-unnamed:${tailOf(15)}`);
-    expect(deviceName(CLIMATE_TEMPERATURE.device, t)).toBe('Климат в гостиной');
-  });
-
-  it('says a part with no name of its own after its device, the place of the part kept', () => {
-    expect(partName(NAMELESS_SOCKET, t)).toBe(`matter.labels.device-unnamed:${tailOf(15)}`);
-    expect(partName(NAMELESS_SOCKET_SECOND, t)).toBe(`matter.labels.device-unnamed:${tailOf(15)} 2`);
-  });
-
-  it('leaves the name the bridge said for a part of a named device and for a part with a name', () => {
-    expect(partName(CLIMATE_TEMPERATURE, t)).toBe('Климат в гостиной');
-    expect(partName(TRIPLE_SECOND, t)).toBe('Тройная розетка 2');
-    expect(partName({ ...NAMELESS_SOCKET, name: 'Socket', as_device: false }, t)).toBe('Socket');
-  });
-
-  it('calls a part named by its key as its row does, and one the list has not by the name of the bridge', () => {
-    expect(partNameByKey(PARTS.list, keyOf(15, 2), NAMELESS_SOCKET_SECOND.name, t))
-      .toBe(`matter.labels.device-unnamed:${tailOf(15)} 2`);
-    expect(partNameByKey(PARTS.list, keyOf(16, 2), 'Тройная розетка 2', t)).toBe('Тройная розетка 2');
-    expect(partNameByKey(PARTS.list, keyOf(99, 1), `#${shortIdOf(99, 1)}`, t)).toBe(`#${shortIdOf(99, 1)}`);
-  });
-
-  it('says the whole key of a part nobody named, rather than cutting it the way the bridge would', () => {
-    expect(partNameByKey([], keyOf(99, 12), undefined, t)).toBe(`#${keyOf(99, 12)}`);
+  it.each([
+    ['as its row, a part of a nameless device', keyOf(15, 2), `Device ${tailOf(15)} 2`, `Устройство ${tailOf(15)} 2`],
+    ['as its row, a named part', keyOf(16, 2), 'Тройная розетка 2', 'Тройная розетка 2'],
+    ['by the name of the bridge, a part not in the list', keyOf(99, 1), `#${shortIdOf(99, 1)}`, `#${shortIdOf(99, 1)}`],
+    ['by its whole key, a part nobody named', keyOf(99, 12), undefined, `#${keyOf(99, 12)}`],
+  ])('names a part in the details of a fabric %s', (_how, key, bridgeName, name) => {
+    expect(partNameByKey(PARTS, key, bridgeName, t)).toBe(name);
   });
 });
 
 describe('timeLeft', () => {
-  it('counts down in minutes and seconds', () => {
-    expect(timeLeft(1000 * 905, 1000 * 5)).toBe('15:00');
-    expect(timeLeft(1000 * 69, 1000 * 5)).toBe('1:04');
-    expect(timeLeft(1000 * 9, 1000 * 5)).toBe('0:04');
-  });
-
-  it('reads zero for a window whose time is up', () => {
-    // The page polls every few seconds, so the clock runs out before the bridge says
-    // the window is gone. A negative countdown in that gap would look like a bug.
-    expect(timeLeft(1000, 60000)).toBe('0:00');
+  it.each([
+    ['fifteen minutes', 900_000, '15:00'],
+    ['a minute and four seconds', 64_000, '1:04'],
+    ['four seconds', 4000, '0:04'],
+    // The clock runs out before the bridge says the window is gone: a countdown below zero would read as a fault.
+    ['a time already over, as zero', -59_000, '0:00'],
+  ])('counts down %s in minutes and seconds', (_what, ahead, left) => {
+    expect(timeLeft(NOW + ahead, NOW)).toBe(left);
   });
 });
 
-describe('the vendor id as it is written down', () => {
-  it('is hex, padded, upper case, the way every Matter document writes it', () => {
-    expect(vendorHex(4911)).toBe('0x132F');
-    expect(vendorHex(1)).toBe('0x0001');
-    expect(vendorHex(0xFFF1)).toBe('0xFFF1');
+describe('vendorHex', () => {
+  it.each([
+    [YANDEX, '0x132F'],
+    [1, '0x0001'],
+    [0xFFF1, '0xFFF1'],
+  ])('writes vendor %i in padded upper-case hex, as Matter documents do', (vendor, written) => {
+    expect(vendorHex(vendor)).toBe(written);
   });
 });
 
-describe('the label of a fabric in words', () => {
-  // Returns the key, like the i18n mock of the page tests; a default value wins over it,
-  // as in i18next when there is no translation.
-  const t = ((key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key) as TFunction;
-  const fabric = (over: Partial<MatterFabric>): MatterFabric => (
-    { index: 7, adminFabricLabel: '', vendor_id: 4911, ...over }
-  );
+describe('fabricDisplayLabel', () => {
+  // Typed on this controller in place of the label the app gave.
+  const TYPED_HERE = { source: 'local', text: 'Hall', replaced: { source: 'admin', text: 'Home' } } as const;
 
-  it('is the text the bridge chose, for a label typed here and for one the fabric gave itself', () => {
-    expect(fabricDisplayLabel(fabric({ label: { source: 'admin', text: 'Home' } }), t)).toBe('Home');
-    expect(fabricDisplayLabel(
-      fabric({ label: { source: 'local', text: 'Hall', replaced: { source: 'admin', text: 'Home' } } }),
-      t,
-    )).toBe('Hall');
+  it.each([
+    ['the label the app gave', 0xFFF1, { source: 'admin', text: 'Home' }, 'Home'],
+    ['the label typed here', 0xFFF1, TYPED_HERE, 'Hall'],
+    ['the vendor the page has a word for', YANDEX, { source: 'vendor', text: 'Yandex' }, 'Яндекс'],
+    ['the vendor the page has no word for, as the bridge', 0x115F, { source: 'vendor', text: 'Aqara' }, 'Aqara'],
+    ['a fabric that offers nothing, by its number', 0xFFF1, { source: 'none', text: null }, 'Фабрика №7'],
+    ['a fabric the bridge sent no label for, by its number', 0xFFF1, undefined, 'Фабрика №7'],
+  ] as const)('names a fabric by %s', (_by, vendor, label, name) => {
+    expect(fabricDisplayLabel(makeFabric(7, '', { vendor_id: vendor, label }), t)).toBe(name);
+  });
+});
+
+describe('replacedLabelText', () => {
+  it.each([
+    ['the label of the app', { source: 'admin', text: 'Home' }, 'Home'],
+    ['the vendor, in the word of the page', { source: 'vendor', text: 'Yandex' }, 'Яндекс'],
+    ['that the app gave none', { source: 'none', text: null }, 'нет'],
+  ] as const)('says that a label typed here replaced %s', (_what, replaced, said) => {
+    const fabric = makeFabric(7, '', { vendor_id: YANDEX, label: { source: 'local', text: 'Hall', replaced } });
+
+    expect(replacedLabelText(fabric, t)).toBe(said);
   });
 
-  it('asks the translations for a vendor by its number, and falls back to the name the bridge gave', () => {
-    const asked: string[] = [];
-    const spy = ((key: string, options?: { defaultValue?: string }) => {
-      asked.push(key);
-      return options?.defaultValue ?? key;
-    }) as TFunction;
-
-    expect(fabricDisplayLabel(fabric({ label: { source: 'vendor', text: 'Yandex' } }), spy)).toBe('Yandex');
-    expect(asked).toEqual(['matter.labels.vendor-4911']);
+  it('says nothing replaced where no label was typed here', () => {
+    expect(replacedLabelText(makeFabric(7, 'Home'), t)).toBeNull();
   });
+});
 
-  it('is the number for a fabric that offers nothing, and for a bridge that sends no label', () => {
-    expect(fabricDisplayLabel(fabric({ label: { source: 'none', text: null } }), t))
-      .toBe('matter.labels.fabric-unlabelled');
-    expect(fabricDisplayLabel(fabric({}), t)).toBe('matter.labels.fabric-unlabelled');
-  });
-
-  it('says what a label typed here replaced: the label of the app, or that there was none', () => {
-    const over = (replaced: unknown) => fabric({ label: { source: 'local', text: 'Hall', replaced } as any });
-
-    expect(replacedLabelText(over({ source: 'admin', text: 'Home' }), t)).toBe('Home');
-    expect(replacedLabelText(over({ source: 'none', text: null }), t)).toBe('matter.labels.none');
-    // Nothing was typed here, so nothing was replaced.
-    expect(replacedLabelText(fabric({ label: { source: 'admin', text: 'Home' } }), t)).toBeNull();
+describe('partReason', () => {
+  it.each([
+    ['the phrase of the page for a code it knows', 'silent', 'the control said nothing yet', 'контрол молчит'],
+    ['the sentence of the bridge for a code it does not', 'new_code', 'something new', 'something new'],
+    ['the code itself when the bridge said no sentence', 'new_code', null, 'new_code'],
+    ['the sentence of the bridge when there is no code', null, 'something new', 'something new'],
+    ['nothing when there is neither', null, null, ''],
+  ])('says why a part is not given: %s', (_what, code, reason, said) => {
+    expect(partReason(makeNotGivenPart(20, code, 'off', { reason }), t)).toBe(said);
   });
 });

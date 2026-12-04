@@ -1,124 +1,83 @@
 // @vitest-environment happy-dom
-import type { MatterFabric, MatterFabricOverview } from '@/stores/matter';
+import type {
+  MatterAdvice, MatterFollowsKind, MatterLinkWord, MatterOutcome,
+} from '@/stores/matter';
+import { MINUTE, NOW } from '@/stores/matter/fixtures';
 import { render, screen } from '@/test/render';
+import { makeFabric, makeOverview, YANDEX } from '../fixtures';
+import { adviceLines, lineOf, signPlaces } from '../test-helpers';
 import { FabricLines, FabricName } from './fabric-row';
 
-const NOW = 1_800_000_000_000;
-
-const WELL: MatterFabricOverview = {
-  link: { status: 'ok', word: 'online' },
-  parts: {
-    status: 'ok', kind: 'all', followed: 9, of: 9,
-  },
-  commands: { status: 'ok', last_at: NOW - 300_000 },
-};
-
-const fabric = (over: Partial<MatterFabric> = {}): MatterFabric => ({
-  index: 14,
-  adminFabricLabel: 'Home',
-  vendor_id: 0x132F,
-  vendor_name: 'Yandex',
-  label: { source: 'admin', text: 'Home' },
-  overview: WELL,
-  ...over,
-});
-
-const lines = (overview: Partial<MatterFabricOverview> = {}) => render(
-  <FabricLines fabric={fabric({ overview: { ...WELL, ...overview } })} now={NOW} />,
-);
-
-/** How the line of a text is drawn: 'problem' with the triangle, 'quiet' in grey, 'plain' otherwise. */
-const drawn = (text: string | RegExp) => {
-  const line = screen.getByText(text).closest('.matter-line');
-  if (line.querySelector('svg.matter-sign')) {
-    return 'problem';
-  }
-  return line.classList.contains('matter-lineQuiet') ? 'quiet' : 'plain';
-};
+// The row of a fabric: its name and vendor, its status in the three lines the bridge gave it.
 
 describe('FabricLines, the status of a fabric in three lines', () => {
-  it('says the link by its words alone and names the two lines after it', () => {
-    lines();
+  it('names the parts and commands lines, not the link line', () => {
+    render(<FabricLines fabric={makeFabric(2, 'Aqara')} now={NOW} />);
 
-    expect(drawn('matter.labels.status-online')).toBe('plain');
-    expect(screen.queryByText('matter.labels.line-link')).not.toBeInTheDocument();
-    expect(drawn('matter.labels.follows-all')).toBe('plain');
     expect(screen.getByText('matter.labels.line-parts')).toBeInTheDocument();
     expect(screen.getByText('matter.labels.line-commands')).toBeInTheDocument();
+    expect(screen.queryByText('matter.labels.line-link')).not.toBeInTheDocument();
   });
 
-  it('keeps the place of a sign at a line that is well, so every line starts at one level', () => {
-    const { container } = lines();
+  it('keeps the sign place on a well line and draws no tick', () => {
+    render(<FabricLines fabric={makeFabric(2, 'Aqara')} now={NOW} />);
 
-    expect(container.querySelectorAll('.matter-line')).toHaveLength(3);
-    expect(container.querySelectorAll('.matter-line > .matter-sign')).toHaveLength(3);
-    expect(container.querySelector('svg.matter-sign')).toBeNull();
+    expect(signPlaces()).toEqual([true, true, true]);
+    expect(document.querySelector('svg')).toBeNull();
   });
 
-  it.each(['left', 'removed', 'forgot', 'offline'] as const)(
-    'marks trouble with the link, "%s", and names the line it is about',
-    (word) => {
-      lines({ link: { status: 'error', word } });
-
-      expect(drawn(new RegExp(`matter\\.labels\\.status-${word}`))).toBe('problem');
-      expect(screen.getByText('matter.labels.line-link')).toHaveClass('matter-lineWhat');
-    },
-  );
-
-  it.each(['quiet', 'away'] as const)('says a link that is "%s" in grey: silent is not trouble yet', (word) => {
-    lines({ link: { status: 'off', word, since: NOW - 60_000 } });
-
-    expect(drawn(`matter.labels.status-${word}`)).toBe('quiet');
-  });
+  // A line as the bridge marks it; `since` and the counts are what it sends with them.
+  const link = (status: MatterOutcome, word: MatterLinkWord) => ({ link: { status, word, since: NOW - MINUTE } });
+  const parts = (status: MatterOutcome, kind: MatterFollowsKind) => ({ parts: { status, kind, followed: 1, of: 2 } });
 
   it.each([
-    ['some', 'error', 'problem'],
-    ['none', 'error', 'problem'],
-    ['nothing', 'off', 'quiet'],
-    ['unknown', 'off', 'quiet'],
-  ] as const)('says of the devices it follows "%s" as the bridge marked it: %s', (kind, status, how) => {
-    lines({ parts: { status, kind } });
+    ['an app on the line by its words alone', {}, 'matter.labels.status-online', 'plain'],
+    ['an app that left', link('error', 'left'), '— matter.labels.status-left', 'problem'],
+    ['an app that removed the bridge', link('error', 'removed'), '— matter.labels.status-removed', 'problem'],
+    ['an app that forgot the bridge', link('error', 'forgot'), '— matter.labels.status-forgot', 'problem'],
+    ['an app off the network', link('error', 'offline'), '— matter.labels.status-offline', 'problem'],
+    ['an app silent a minute', link('off', 'quiet'), 'matter.labels.status-quiet', 'quiet'],
+    ['an app away', link('off', 'away'), 'matter.labels.status-away', 'quiet'],
+    ['an app following some parts', parts('error', 'some'), '— matter.labels.follows-some', 'problem'],
+    ['an app following none', parts('error', 'none'), '— matter.labels.follows-none', 'problem'],
+    ['an app given nothing to follow', parts('off', 'nothing'), 'matter.labels.follows-nothing', 'quiet'],
+    ['an app following it is not known what', parts('off', 'unknown'), 'matter.labels.follows-unknown', 'quiet'],
+    // "Ago" by the clock of the controller, `now`, not of the browser.
+    ['a command 5 minutes ago', { commands: { status: 'ok', last_at: NOW - 5 * MINUTE } }, '5 minutes ago', 'plain'],
+    ['no command yet', {}, 'matter.labels.commands-never', 'quiet'],
+  ] as const)('draws %s as the bridge marked it', (_what, over, text, drawn) => {
+    render(<FabricLines fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
 
-    expect(drawn(new RegExp(`matter\\.labels\\.follows-${kind}`))).toBe(how);
+    expect(lineOf(text)).toBe(drawn);
   });
 
-  it('says when the last command came, and in grey that there was none', () => {
-    const { unmount } = lines();
-    // Counted from the clock of the controller, not of the browser.
-    expect(drawn('5 minutes ago')).toBe('plain');
-    unmount();
+  describe('the button of an advice', () => {
+    const ADVICE: MatterAdvice = { code: 'reconnect', text: { ru: 'Переподключите', en: 'Reconnect it' } };
 
-    lines({ commands: { status: 'off', last_at: null } });
-    expect(drawn('matter.labels.commands-never')).toBe('quiet');
-  });
+    it.each([
+      ['at the end of the line it is about', [{ ...ADVICE, line: 'parts' }], [false, true, false]],
+      ['nowhere for a fabric advised nothing', [], [false, false, false]],
+      ['nowhere for an advice of the details alone', [ADVICE], [false, false, false]],
+    ] as const)('stands %s', (_where, advice, lines) => {
+      render(<FabricLines fabric={makeFabric(2, 'Aqara', { advice: [...advice] })} now={NOW} />);
 
-  it('draws nothing for a fabric of a bridge older than this page', () => {
-    const { container } = render(<FabricLines fabric={fabric({ overview: undefined })} now={NOW} />);
-
-    expect(container.querySelector('.matter-line')).toBeNull();
+      expect(adviceLines()).toEqual(lines);
+    });
   });
 });
 
 describe('FabricName, the name of a fabric and whose it is', () => {
-  const under = (over: Partial<MatterFabric>) => {
-    const { container, unmount } = render(<FabricName fabric={fabric(over)} />);
-    const text = container.querySelector('.matter-rowLine').textContent;
-    unmount();
-    return text;
-  };
+  // The vendor stands under every name, by its number only when it has no name.
+  it.each([
+    ['a label from the app', {}, 'Yandex'],
+    ['a label typed here', { label: { source: 'local', text: 'Hall' } }, 'Yandex'],
+    ['a fabric named by its vendor', { label: { source: 'vendor', text: 'Yandex' } }, 'Yandex'],
+    ['a fabric named by its number', { label: { source: 'none', text: null } }, 'Yandex'],
+    ['a fabric with no label at all', { label: undefined }, 'Yandex'],
+    ['a vendor with no name', { vendor_name: null }, '0x132F'],
+  ] as const)('says the vendor under %s', (_what, over, vendor) => {
+    render(<FabricName fabric={makeFabric(14, 'Home', { vendor_id: YANDEX, vendor_name: 'Yandex', ...over })} />);
 
-  it('says the vendor under the name, by its name - and by its number only where there is no name', () => {
-    expect(under({})).toBe('Yandex');
-    const typedHere = { source: 'local', text: 'Hall', replaced: { source: 'admin', text: 'Home' } } as const;
-    expect(under({ label: typedHere })).toBe('Yandex');
-    expect(under({ vendor_name: null })).toBe('0x132F');
-  });
-
-  it('says the vendor also under a fabric that is named by its vendor, or by nothing at all', () => {
-    // The owner of the project, 25.11.2026: the vendor has to stand there always. The name
-    // above it may be a word of this page for that vendor.
-    expect(under({ label: { source: 'vendor', text: 'Yandex' } })).toBe('Yandex');
-    expect(under({ label: { source: 'none', text: null } })).toBe('Yandex');
-    expect(under({ label: undefined })).toBe('Yandex');
+    expect(screen.getByText(vendor)).toBeInTheDocument();
   });
 });

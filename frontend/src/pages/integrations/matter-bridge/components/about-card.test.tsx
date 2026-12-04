@@ -1,89 +1,68 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen } from '@/test/render';
+import { fireEvent, render, screen, within } from '@/test/render';
+import { buttonState, factIn, valueOf } from '../test-helpers';
+import type { AboutCardProps } from '../types';
 import { AboutCard } from './about-card';
 
-const ABOUT = {
-  name: 'WB-bridge-TEST',
-  matter_version: '1.6.0',
-  identity_since: new Date(2026, 10, 25, 23, 48).getTime(),
-};
+// The card «О мосте»: what the bridge says of itself, in lines of "name - value", and its reset.
 
-const cardOf = (props = {}) => (
+// Used by several groups below. Local time: the minute shown is the same in any time zone.
+const MADE_AT = new Date(2026, 10, 25, 23, 48).getTime();
+const MADE = '25/11/2026, 23:48';
+
+const showAbout = (over: Partial<AboutCardProps> = {}) => render(
   <AboutCard
-    about={ABOUT}
-    version="0.0.1"
+    about={{ name: 'WB-8.5-A1B2C3D4', matter_version: '1.6.0', identity_since: MADE_AT }}
+    version="0.0.5"
     isBusy={false}
     onReset={vi.fn()}
-    {...props}
-  />
+    {...over}
+  />,
 );
 
-/** What stands beside a name of a line of the card. */
-const valueOf = (label: string) => screen.getByText(`matter.labels.${label}`).nextElementSibling?.textContent;
+describe('AboutCard, its lines', () => {
+  it('says what the bridge told of itself, one line each, no counts', () => {
+    showAbout();
 
-describe('AboutCard', () => {
-  it('says of the bridge what the bridge said of itself, one line for each thing', () => {
-    render(cardOf());
-
-    expect(screen.getByText('matter.labels.about')).toBeInTheDocument();
-    expect(valueOf('about-name')).toBe('WB-bridge-TEST');
-    expect(valueOf('about-version')).toBe('0.0.1');
-    expect(valueOf('about-matter')).toBe('1.6.0');
-    // How many fabrics and devices there are is said by the cards above, not here.
-    expect(screen.queryByText('matter.labels.about-fabrics')).not.toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.about-devices')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'matter.labels.about' })).toBeInTheDocument();
+    // How many fabrics and devices there are the cards above say; the vendor line went on 26.11.2026.
+    expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual([
+      'matter.labels.about-name', 'matter.labels.about-version', 'matter.labels.about-matter',
+      'matter.labels.node-created',
+    ]);
+    expect(factIn(document.body, 'matter.labels.about-name')).toBe('WB-8.5-A1B2C3D4');
+    expect(factIn(document.body, 'matter.labels.about-version')).toBe('0.0.5');
+    expect(factIn(document.body, 'matter.labels.about-matter')).toBe('1.6.0');
   });
 
-  it('has no line of the vendor: under a test number it said only that the bridge is not certified', () => {
-    render(cardOf());
+  it('keeps every line as "unknown" for a bridge that told nothing', () => {
+    showAbout({ about: undefined });
 
-    expect(screen.queryByText('matter.labels.about-vendor')).not.toBeInTheDocument();
+    expect(factIn(document.body, 'matter.labels.about-name')).toBe('matter.labels.unknown');
+    expect(factIn(document.body, 'matter.labels.about-matter')).toBe('matter.labels.unknown');
+    // What the page knows without the bridge stays.
+    expect(factIn(document.body, 'matter.labels.about-version')).toBe('0.0.5');
+    // The third "unknown" is when the node was made, and the reset is still offered.
+    expect(screen.getAllByText('matter.labels.unknown')).toHaveLength(3);
+    expect(buttonState('matter.buttons.reset')).toBe('enabled');
   });
+});
 
-  it('keeps every line for a bridge that says nothing of itself: the word is "unknown"', () => {
-    render(cardOf({ about: undefined }));
-
-    for (const label of ['about-name', 'about-matter']) {
-      expect(valueOf(label)).toBe('matter.labels.about-unknown');
-    }
-    // What the page knows without it stays.
-    expect(valueOf('about-version')).toBe('0.0.1');
-  });
-
-  it('says when the Matter node was made as one more parameter, the last of the lines', () => {
-    render(cardOf());
-
-    const lines = [...document.querySelectorAll('.matter-aboutLine')];
-    expect(lines).toHaveLength(4);
-    expect(lines[3].querySelector('dt').textContent).toBe('matter.labels.node-created');
-    expect(valueOf('node-created')).toMatch(/^25.11.2026, 23:48/);
-  });
-
-  it('says "unknown" there when the bridge does not know when its node was made, and still offers the reset', () => {
-    render(cardOf({ about: { ...ABOUT, identity_since: null } }));
-
-    expect(valueOf('node-created')).toMatch(/^matter.labels.about-unknown/);
-    expect(screen.getByRole('button', { name: 'matter.buttons.reset' })).toBeEnabled();
-  });
-
-  it('offers the reset in that very line, with what it costs said under the date', () => {
+describe('AboutCard, the reset', () => {
+  it('offers the reset and its cost in the node date line', () => {
     const onReset = vi.fn();
-    render(cardOf({ onReset }));
+    showAbout({ onReset });
 
-    const line = screen.getByText('matter.labels.node-created').parentElement;
-    expect(line.contains(screen.getByText('matter.labels.reset-hint'))).toBe(true);
-    expect(line.contains(screen.getByRole('button', { name: 'matter.buttons.reset' }))).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.reset' }));
+    const line = within(valueOf(document.body, 'matter.labels.node-created'));
+    expect(line.getByText(MADE)).toBeInTheDocument();
+    expect(line.getByText('matter.labels.reset-hint')).toBeInTheDocument();
+    fireEvent.click(line.getByRole('button', { name: 'matter.buttons.reset' }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it('takes no press while another request to the bridge is on its way', () => {
-    const onReset = vi.fn();
-    render(cardOf({ isBusy: true, onReset }));
+  it('locks the reset while another request to the bridge is pending', () => {
+    showAbout({ isBusy: true });
 
-    const button = screen.getByRole('button', { name: 'matter.buttons.reset' });
-    expect(button).toBeDisabled();
-    fireEvent.click(button);
-    expect(onReset).not.toHaveBeenCalled();
+    expect(buttonState('matter.buttons.reset')).toBe('disabled');
   });
 });

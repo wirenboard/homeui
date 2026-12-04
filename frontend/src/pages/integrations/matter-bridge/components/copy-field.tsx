@@ -5,10 +5,7 @@ import { Button } from '@/components/button';
 import { useCopy } from '../hooks';
 import type { CopyFieldProps } from '../types';
 
-/**
- * A value to copy. Both the value and the button beside it copy: a person reaches for
- * the code itself as often as for the button, and a click on it used to do nothing.
- */
+/** Both the value and the button beside it copy: a person reaches for the code itself as often as for the button. */
 export const CopyField = ({ label, text, value }: CopyFieldProps) => {
   const { t } = useTranslation();
   const [isCopied, copy] = useCopy(() => value);
@@ -26,7 +23,7 @@ export const CopyField = ({ label, text, value }: CopyFieldProps) => {
           onClick={copy}
         />
         {/* The button changes for the eye; this says the same to a screen reader. */}
-        <span className="matter-srOnly" role="status">{isCopied ? t('matter.labels.copied') : ''}</span>
+        <span className="sr-only" role="status">{isCopied ? t('matter.labels.copied') : ''}</span>
       </div>
     </div>
   );

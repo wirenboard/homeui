@@ -23,6 +23,10 @@
 
 .matter-card .wb-tableRowHeading .wb-tableCell {
     background: none;
+}
+
+.matter-card .wb-tableRowHeading .wb-tableCell,
+.matter-newFabricTitle {
     font-size: var(--font-size-small);
     font-weight: 600;
     color: var(--gray-color);
@@ -33,10 +37,6 @@
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--content-gap);
     align-items: start;
-
-    @media (--max-mobile-width) {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 .matter-qr {
@@ -57,7 +57,6 @@
 }
 
 .matter-steps {
-    margin: 0;
     padding-left: 20px;
     line-height: 1.6;
 }
@@ -74,12 +73,6 @@
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-}
-
-.matter-newFabricTitle {
-    font-size: var(--font-size-small);
-    font-weight: 600;
-    color: var(--gray-color);
 }
 
 .matter-waitingTrio {
@@ -102,10 +95,6 @@
     height: 8px;
     margin-right: 8px;
     border-radius: 50%;
-    background: var(--light-gray-color);
-}
-
-.matter-waiting::before {
     background: var(--warn-color);
 }
 
@@ -136,7 +125,6 @@
     border: 0;
     border-bottom: 1px dashed var(--gray-color);
     background: none;
-    font-family: inherit;
     font-size: 22px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -150,10 +138,6 @@
     box-shadow: var(--input-active-shadow);
 }
 
-.matter-empty {
-    margin: 0;
-}
-
 .matter-hint {
     margin: var(--content-gap) 0 0;
     font-size: var(--font-size-small);
@@ -162,12 +146,11 @@
 
 .matter-rows {
     list-style: none;
-    margin: 0;
-    padding: 0;
 }
 
 .matter-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 8px;
     padding: 10px 0;
@@ -184,21 +167,19 @@
 }
 
 .matter-rowMain {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
 }
 
-.matter-rowName {
-    display: block;
-    font-weight: 600;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
+.matter-rowName,
 .matter-deviceName {
     display: block;
     line-height: 1.3;
     overflow-wrap: anywhere;
+}
+
+.matter-rowName {
+    font-weight: 600;
 }
 
 .matter-deviceLink.matter-rowDevice {
@@ -239,11 +220,8 @@
 }
 
 .matter-deviceLink {
-    padding: 0;
     border: 0;
     background: none;
-    font-family: inherit;
-    font-size: inherit;
     color: inherit;
     text-align: left;
     cursor: pointer;
@@ -289,9 +267,19 @@
     color: var(--text-color);
 }
 
+.matter-rowAction {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .matter-rowAction button {
     width: 44px;
     height: 44px;
+}
+
+.matter-row .matter-details {
+    flex: 1 0 100%;
 }
 
 .matter-sign {
@@ -310,22 +298,18 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin: 0;
-    padding: 0;
     list-style: none;
 }
 
-.matter-line {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    overflow-wrap: anywhere;
-}
-
+.matter-line,
 .matter-lineRow {
     display: flex;
     align-items: flex-start;
     gap: 6px;
+}
+
+.matter-line {
+    overflow-wrap: anywhere;
 }
 
 .matter-advice {
@@ -335,10 +319,6 @@
     gap: 8px;
     max-width: 320px;
     line-height: 1.5;
-}
-
-.matter-adviceText {
-    margin: 0;
 }
 
 .matter-lineName {
@@ -367,49 +347,6 @@
     margin-left: -22px;
 }
 
-@media (--max-mobile-width) {
-    .matter-newFabric .button,
-    .matter-fieldValue .button {
-        min-height: 44px;
-    }
-
-    .matter-newFabric {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .matter-fieldValue {
-        justify-content: space-between;
-    }
-
-    .matter-waitingTrio {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 12px;
-        justify-content: stretch;
-    }
-
-    .matter-waitingTrio .button {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-    }
-
-    .matter-window .matter-pairing {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .matter-window .matter-pairingBody {
-        display: contents;
-    }
-
-    .matter-window .matter-qr {
-        order: 1;
-        align-self: center;
-    }
-}
-
 .matter-fabricWhen {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -420,7 +357,6 @@
     width: 1%;
     text-align: right;
 }
-
 
 .matter-fabricMenuContent {
     display: flex;
@@ -453,15 +389,6 @@
     color: var(--danger-color);
 }
 
-.matter-srOnly {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
 .matter-dialogText {
     margin: 0 0 var(--content-gap);
     line-height: 1.6;
@@ -474,10 +401,6 @@
 .matter-dialogWarn {
     color: var(--gray-color);
     font-size: var(--font-size-small);
-}
-
-.matter-dialogError {
-    color: var(--danger-color);
 }
 
 .matter-window {
@@ -532,7 +455,6 @@
 }
 
 .matter-settingHint {
-    margin: 0;
     font-size: var(--font-size-small);
     color: var(--gray-color);
 }
@@ -626,7 +548,6 @@
 }
 
 .matter-detailsHeading {
-    margin: 0;
     font-size: inherit;
     font-weight: 600;
 }
@@ -667,7 +588,6 @@
 }
 
 .matter-detailsControllerTitle {
-    margin: 0;
     font-size: var(--font-size-small);
     font-weight: 400;
 }
@@ -689,7 +609,7 @@
     overflow-wrap: anywhere;
 }
 
-.matter-detailsNote.matter-dialogError {
+.matter-dialogError {
     color: var(--danger-color);
 }
 
@@ -711,7 +631,6 @@
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 4px 12px;
-    margin: 0;
 }
 
 .matter-fact {
@@ -723,30 +642,73 @@
 }
 
 .matter-fact dd {
-    margin: 0;
     overflow-wrap: anywhere;
 }
 
-.matter-rowWithDetails {
-    flex-wrap: wrap;
+.matter-aboutLine {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--content-gap);
+    padding: 8px 0;
+    border-top: 1px solid var(--border-color);
+    font-size: var(--font-size-medium);
 }
 
-.matter-rowWithDetails .matter-rowMain {
-    flex-basis: 0;
+.matter-aboutLine:first-child {
+    padding-top: 0;
+    border-top: 0;
 }
 
-.matter-rowWithDetails .matter-rowAction {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+.matter-aboutLine dt {
+    color: var(--gray-color);
 }
 
-.matter-rowWithDetails .matter-details {
-    flex: 1 0 100%;
-    box-sizing: border-box;
+.matter-aboutLine dd {
+    overflow-wrap: break-word;
 }
 
 @media (--max-mobile-width) {
+    .matter-newFabric .button,
+    .matter-fieldValue .button {
+        min-height: 44px;
+    }
+
+    .matter-newFabric {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .matter-fieldValue {
+        justify-content: space-between;
+    }
+
+    .matter-waitingTrio {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        justify-content: stretch;
+    }
+
+    .matter-waitingTrio .button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .matter-window .matter-pairing {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .matter-window .matter-pairingBody {
+        display: contents;
+    }
+
+    .matter-window .matter-qr {
+        order: 1;
+        align-self: center;
+    }
+
     .matter-detailsToggle,
     .matter-detailsCopy {
         width: 44px;
@@ -782,47 +744,7 @@
     .matter-fact dd {
         margin-bottom: 8px;
     }
-}
 
-.matter-about {
-    margin: 0;
-}
-
-.matter-aboutLine {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: var(--content-gap);
-    padding: 8px 0;
-    border-top: 1px solid var(--border-color);
-    font-size: var(--font-size-medium);
-}
-
-.matter-aboutLine:first-child {
-    padding-top: 0;
-    border-top: 0;
-}
-
-.matter-aboutLine dt {
-    color: var(--gray-color);
-}
-
-.matter-aboutLine dd {
-    margin: 0;
-    overflow-wrap: break-word;
-}
-
-.matter-aboutAction {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--content-gap);
-}
-
-.matter-aboutAction .button {
-    flex: none;
-}
-
-@media (--max-mobile-width) {
     .matter-aboutLine {
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     }

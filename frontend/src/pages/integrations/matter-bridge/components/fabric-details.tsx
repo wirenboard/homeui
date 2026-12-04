@@ -10,14 +10,7 @@ import { Details, Facts, Section } from './details';
 import { FabricController } from './fabric-controller';
 import { StatusLine } from './status-line';
 
-/**
- * What the bridge knows of one fabric, under its row: first the short facts of the fabric
- * as a whole - the pairing, the commands, the status - and then its controllers, which
- * are the long part (FabricController).
- *
- * A problem the row marked is marked here again, with the same sign, at the fact that
- * says it. Everything is worked out by the bridge and only put into words.
- */
+/** A problem the row marked is marked here again, with the same sign, at the fact that says it. */
 export const FabricDetails = ({
   fabric, parts = [], now, isChecking, hasCheckFailed, isOffline, onCheck,
 }: FabricDetailsProps) => {
@@ -51,33 +44,26 @@ export const FabricDetails = ({
       date: day(fabric.certificate.valid_until),
     }));
 
-  // What an app asked of a device: in a word where the bridge has one for it.
   const asked = ({ action, asked: writes }: MatterCommand) => (action
     ? t(`matter.labels.asked-${action}`)
     : writes.map(({ role, value }) => `${role}: ${value}`).join(', '));
 
-  const commandRows = (): DetailsFactsProps['rows'] => {
-    if (!commands.recent) {
-      // A bridge that keeps the count alone.
-      return [[second(commands.last_at), partNameByKey(parts, commands.last_part, commands.last_part_name, t)]];
-    }
-    return commands.recent.map((command) => [
-      second(command.at),
-      <span className="matter-detailsCommand" key={command.at}>
-        <span>
-          {t('matter.labels.command', {
-            part: partNameByKey(parts, command.part, command.name, t),
-            asked: asked(command),
-          })}
-        </span>
-        <span className="matter-detailsNote">
-          {command.from.name ?? command.from.address
-            ? t('matter.labels.command-from', { controller: command.from.name ?? command.from.address })
-            : t('matter.labels.controller-nameless')}
-        </span>
-      </span>,
-    ]);
-  };
+  const commandRows = (): DetailsFactsProps['rows'] => commands.recent.map((command) => [
+    second(command.at),
+    <span className="matter-detailsCommand" key={command.at}>
+      <span>
+        {t('matter.labels.command', {
+          part: partNameByKey(parts, command.part, command.name, t),
+          asked: asked(command),
+        })}
+      </span>
+      <span className="matter-detailsNote">
+        {command.from.name ?? command.from.address
+          ? t('matter.labels.command-from', { controller: command.from.name ?? command.from.address })
+          : t('matter.labels.controller-nameless')}
+      </span>
+    </span>,
+  ]);
 
   const reply = (answer?: string) => t(`matter.labels.reply-${answer ?? 'unknown'}`);
 
@@ -87,7 +73,6 @@ export const FabricDetails = ({
         <Facts
           rows={[
             [label('vendor'), vendor],
-            // The label of the app, where one typed on this controller stands instead of it.
             ...(replacedLabelText(fabric, t) ? [[label('app-label'), replacedLabelText(fabric, t)] as const] : []),
             [label('paired-via'), pairedVia()],
             ...(fabric.certificate ? [[label('certificate'), certificate()] as const] : []),
@@ -101,9 +86,9 @@ export const FabricDetails = ({
             <>
               <Facts rows={commandRows()} />
               <span className="matter-detailsNote">
-                {t(commands.recent && commands.count > commands.recent.length
+                {t(commands.count > commands.recent.length
                   ? 'matter.labels.commands-total-more'
-                  : 'matter.labels.commands-total', { count: commands.count, shown: commands.recent?.length })}
+                  : 'matter.labels.commands-total', { count: commands.count, shown: commands.recent.length })}
               </span>
             </>
           ) : (
@@ -120,9 +105,7 @@ export const FabricDetails = ({
               Number.isFinite(fabric.heard_at) ? ago(fabric.heard_at) : t('matter.labels.heard-unknown'),
             ]]}
           />
-          {/* What to do, in the words of the bridge; the advice about a line the row
-              marked carries the same sign here. */}
-          {fabric.advice?.map((one) => (
+          {fabric.advice.map((one) => (
             <span className="matter-detailsAdvice" key={one.code}>
               {one.line
                 ? <StatusLine status="error">{said(one.text, i18n.language)}</StatusLine>
@@ -153,11 +136,9 @@ export const FabricDetails = ({
             <Facts
               rows={[
                 [label('checked'), ago(link.checked_at)],
-                ...(link.summary ? [
-                  [label('in-network'), reply(link.summary.in_network)] as const,
-                  [label('answers-bridge'), reply(link.summary.answers_bridge)] as const,
-                  [label('holds-subscriptions'), reply(link.summary.holds_subscriptions)] as const,
-                ] : []),
+                [label('in-network'), reply(link.summary.in_network)],
+                [label('answers-bridge'), reply(link.summary.answers_bridge)],
+                [label('holds-subscriptions'), reply(link.summary.holds_subscriptions)],
               ]}
             />
           )}

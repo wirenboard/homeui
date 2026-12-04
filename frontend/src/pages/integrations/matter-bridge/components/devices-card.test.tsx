@@ -1,269 +1,199 @@
 // @vitest-environment happy-dom
+import type { MatterParts } from '@/stores/matter';
 import { fireEvent, render, screen } from '@/test/render';
 import {
-  didOf, keyOf, shortIdOf, tailOf,
+  CLIMATE_COPY, CLIMATE_COPY_HUMIDITY, CLIMATE_HUMIDITY, CLIMATE_TEMPERATURE, makeFabric, makePart, makeParts,
+  shortIdOf, tailOf,
 } from '../fixtures';
+import {
+  factIn, nameOf, seen, textAround,
+} from '../test-helpers';
+import type { DevicesCardProps } from '../types';
 import { DevicesCard } from './devices-card';
 
-const SOCKET = {
-  key: keyOf(10, 1),
-  did: didOf(10),
-  short_id: shortIdOf(10, 1),
-  pid: 1,
-  name: 'Kitchen socket',
-  type: 'outlet',
-  zone: { id: 'z1', name: 'Kitchen' },
-  exposed: true,
-  reason_code: null,
-  reason: null,
-  reason_status: null,
-  channels: [{
-    role: 'on_off', control: 'wb-mr6c_21/K1', status: 'ok', text: 'on',
-  }],
-  matter: { type: 'Outlet', power: 'wired', endpoint: 3 },
-  followed_by: { answer: 'yes', of: 0, answers: [] },
-  device: {
-    did: didOf(10), tail: tailOf(10),
-    name: 'wb-mr6c_21', derived: false, zone: { id: 'z1', name: 'Kitchen' }, first: true, last: true,
-  },
-};
+// The card of devices: a row is a part, its device named at the first; the lines of a row and the
+// switch - devices-card.lines and devices-card.export. The words of the page show what they were given.
+vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+const { mobile } = vi.hoisted(() => ({ mobile: { is: false } }));
+vi.mock('react-responsive', () => ({ useMediaQuery: () => mobile.is }));
 
-const NOT_GIVEN = {
-  key: keyOf(11, 1),
-  did: didOf(11),
-  short_id: shortIdOf(11, 1),
-  pid: 1,
-  name: 'Blinds',
-  type: 'cover',
-  zone: null,
-  exposed: false,
-  reason_code: 'type_unsupported',
-  reason: 'type cover cannot be exposed yet',
-  reason_status: 'off',
-  channels: [],
-  matter: null,
-  followed_by: null,
-  device: {
-    did: didOf(11), tail: tailOf(11), name: 'Blinds', derived: false, zone: null, first: true, last: true,
-  },
-};
+beforeEach(() => {
+  mobile.is = false;
+});
 
-const YANDEX = { index: 1, vendor_id: 4911, label: { source: 'admin', text: 'Yandex' } };
-const AQARA = { index: 2, vendor_id: 4447, label: { source: 'admin', text: 'Aqara' } };
-
-const TOGGLE = { name: 'matter.buttons.part-details' };
-
-const show = (list: unknown[], { fabrics = [] as unknown[], onOpenInConfigurator = vi.fn() } = {}) => render(
-  <DevicesCard
-    parts={{
-      configured: list.length, exposed: list.length, skipped: 0, config_error: null, list,
-    } as any}
-    fabrics={fabrics as any}
-    onOpenInConfigurator={onOpenInConfigurator}
-  />,
+// Used by several groups below.
+const showCard = (parts: MatterParts, props: Partial<DevicesCardProps> = {}) => render(
+  <DevicesCard parts={parts} exportingDids={new Set()} onOpenInConfigurator={vi.fn()} onExport={vi.fn()} {...props} />,
 );
 
-/** How the line of a text is drawn: 'problem' with the triangle, 'quiet' in grey, 'plain' otherwise. */
-const drawn = (text: string | RegExp) => {
-  const line = screen.getByText(text).closest('.matter-line');
-  if (line.querySelector('svg.matter-sign')) {
-    return 'problem';
-  }
-  return line.classList.contains('matter-lineQuiet') ? 'quiet' : 'plain';
-};
+const WHERE = [['in the table', false], ['on a phone', true]] as const;
 
-/** The words a status of the bridge is drawn by. */
-const HOW = { ok: 'plain', error: 'problem', off: 'quiet' } as const;
+describe.each(WHERE)('DevicesCard %s', (_where, isMobile) => {
+  beforeEach(() => {
+    mobile.is = isMobile;
+  });
 
-describe('DevicesCard on a wide screen', () => {
-  it('gives the device and its part a column each, the zone under the device, the type under the part', () => {
-    show([SOCKET, NOT_GIVEN]);
+  // A board of two parts, the first called as the board, and a sensor alone.
+  const BOARD = { name: 'Board', zone: { id: 'z1', name: 'Switchboard' } };
+  const FIRST = makePart(1, 1, {
+    name: 'Board', as_device: true, type: 'outlet', device: { ...BOARD, last: false },
+  });
+  const SECOND = makePart(1, 2, { name: 'Socket 2', type: 'outlet', device: BOARD });
+  const PROBE = makePart(2, 1, { name: 'Probe', type: 'sensor.temperature', device: { name: 'Sensor' } });
 
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
-      'matter.labels.column-name', 'matter.labels.column-part', 'matter.labels.column-passed',
-      'matter.labels.column-actions',
+  it('names a device once with its zone, its parts joined without lines', () => {
+    showCard(makeParts([FIRST, SECOND, PROBE]));
+
+    expect(seen()).toEqual([
+      { device: 'Board · Switchboard', name: null, type: 'configurator.types.outlet.name', inDevice: true },
+      { device: null, name: 'Socket 2', type: 'configurator.types.outlet.name', inDevice: false },
+      { device: 'Sensor', name: 'Probe', type: 'configurator.types.sensor.temperature.name', inDevice: false },
     ]);
-    const [device, part] = Array.from(screen.getByText('Kitchen socket').closest('tr').querySelectorAll('td'));
-    // The device is its card of the configurator, and leads there; the part is what an app shows.
-    expect(device.textContent).toBe('wb-mr6c_21Kitchen');
-    expect(device.querySelector('button').textContent).toBe('wb-mr6c_21');
-    expect(part.textContent).toBe('Kitchen socketconfigurator.types.outlet.name');
-    expect(part.querySelector('button')).toBeNull();
   });
 
-  it('names a device once, beside the first of its parts, and draws no line until the last', () => {
-    const part = (pid: number, name: string, first: boolean, last: boolean) => ({
-      ...SOCKET, key: keyOf(1, pid), did: didOf(1), short_id: shortIdOf(1, pid), pid, name, device: {
-        did: didOf(1), tail: tailOf(1),
-        name: 'Board', derived: false, zone: { id: 'z1', name: 'Switchboard' }, first, last,
-      },
-    });
-    const alone = {
-      ...SOCKET, key: keyOf(20, 1), did: didOf(20), short_id: shortIdOf(20, 1), name: 'Probe', device: {
-        did: didOf(20), tail: tailOf(20), name: 'Sensor', derived: false, zone: null, first: true, last: true,
-      },
-    };
-    show([
-      part(1, 'Socket A1', true, false), part(2, 'Socket A2', false, false), part(3, 'Socket A3', false, true), alone,
-    ]);
-
-    expect(screen.getAllByRole('button', { name: 'Board' })).toHaveLength(1);
-    expect(screen.getAllByText('Switchboard')).toHaveLength(1);
-    const rowOf = (name: string) => screen.getByText(name).closest('tr');
-    expect(rowOf('Socket A1').querySelector('td').textContent).toBe('BoardSwitchboard');
-    expect(rowOf('Socket A2').querySelector('td').textContent).toBe('');
-    const names = ['Socket A1', 'Socket A2', 'Socket A3', 'Probe'];
-    expect(names.map((name) => rowOf(name).classList.contains('matter-rowInDevice')))
-      .toEqual([true, true, false, false]);
-  });
-
-  it('has a column for the apps only when there is an app: without one it is a column of blanks', () => {
-    const { unmount } = show([SOCKET]);
-    expect(screen.queryByText('matter.labels.column-apps')).not.toBeInTheDocument();
-    unmount();
-
-    show([SOCKET], { fabrics: [YANDEX] });
-    expect(screen.getByText('matter.labels.column-apps')).toBeInTheDocument();
-  });
-
-  it('says the config has no devices instead of drawing an empty table', () => {
-    show([]);
-
-    expect(screen.getByText('matter.labels.devices-empty')).toBeInTheDocument();
-    expect(document.querySelector('table')).toBeNull();
-  });
-
-  it('opens a row into the details of its part and of no other, and closes it again', () => {
-    show([SOCKET, NOT_GIVEN]);
-    const toggle = () => screen.getAllByRole('button', TOGGLE)[1];
-    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+  it('toggles the details of the part whose button was pressed', () => {
+    showCard(makeParts([FIRST, SECOND]));
+    const toggle = () => screen.getByRole('button', { name: 'matter.buttons.part-details(name=Socket 2)' });
 
     fireEvent.click(toggle());
+    expect(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Board)' }))
+      .toHaveAttribute('aria-expanded', 'false');
     expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('matter.labels.section-not-passed')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.section-channels')).not.toBeInTheDocument();
+    expect(factIn(document.body, 'matter.labels.fact-short-id')).toBe(shortIdOf(1, 2));
 
     fireEvent.click(toggle());
-    expect(screen.queryByText('matter.labels.section-not-passed')).not.toBeInTheDocument();
+    expect(screen.queryByText('matter.labels.fact-short-id')).not.toBeInTheDocument();
   });
 
-  it('hands the part to the page when the name of its device is clicked, and opens nothing by that', () => {
+  it('hands the part to the page from the foot of its details', () => {
     const onOpenInConfigurator = vi.fn();
-    show([SOCKET, NOT_GIVEN], { onOpenInConfigurator });
+    showCard(makeParts([FIRST, SECOND]), { onOpenInConfigurator });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Blinds' }));
-
-    expect(onOpenInConfigurator).toHaveBeenCalledWith(NOT_GIVEN);
-    // The details are opened by the button of the row and by nothing else.
-    expect(screen.queryByText('matter.labels.section-not-passed')).not.toBeInTheDocument();
-  });
-
-  it('hands the part to the page from its details too, by the button at their foot', () => {
-    const onOpenInConfigurator = vi.fn();
-    show([SOCKET, NOT_GIVEN], { onOpenInConfigurator });
-
-    fireEvent.click(screen.getAllByRole('button', TOGGLE)[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Socket 2)' }));
     fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.open-configurator' }));
 
-    expect(onOpenInConfigurator).toHaveBeenCalledWith(SOCKET);
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(SECOND);
+  });
+
+  it('opens the first part in the configurator from its device name', () => {
+    const onOpenInConfigurator = vi.fn();
+    showCard(makeParts([PROBE]), { onOpenInConfigurator });
+    const device = screen.getByRole('button', { name: 'Sensor' });
+
+    fireEvent.click(device);
+
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(PROBE);
+    expect(device).toHaveAttribute('title', 'matter.labels.open-device(name=Sensor)');
+    // The details are opened by the button of the row and by nothing else.
+    expect(screen.getByRole('button', { name: 'matter.buttons.part-details(name=Probe)' }))
+      .toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('leads from the name of a hand-made copy to the copy', () => {
+    const onOpenInConfigurator = vi.fn();
+    showCard(makeParts([CLIMATE_TEMPERATURE, CLIMATE_HUMIDITY, CLIMATE_COPY, CLIMATE_COPY_HUMIDITY]), {
+      onOpenInConfigurator,
+    });
+
+    // The second device of that name is the copy.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Климат в гостиной/ })[1]);
+
+    expect(onOpenInConfigurator).toHaveBeenCalledWith(CLIMATE_COPY);
   });
 });
 
-describe('DevicesCard, what a row says is passed', () => {
-  const lamp = (...channels: unknown[]) => ({ ...SOCKET, type: 'light', channels });
-  const ON = {
-    role: 'on_off', control: 'lamp/K1', status: 'ok', text: 'on',
-  };
+describe('DevicesCard, the table and the list', () => {
+  const COLUMNS = [
+    'matter.labels.column-name', 'matter.labels.column-part', 'matter.labels.column-passed',
+    'matter.labels.column-actions',
+  ];
+  const COLUMNS_WITH_APPS = [
+    'matter.labels.column-name', 'matter.labels.column-part', 'matter.labels.column-passed',
+    'matter.labels.column-apps', 'matter.labels.column-actions',
+  ];
 
-  it('shows the first channel by its reading alone and names the ones after it', () => {
-    show([lamp(ON, {
-      role: 'brightness', control: 'lamp/level', status: 'ok', text: '50 %',
-    })]);
+  it.each([
+    ['no app is paired', [], COLUMNS],
+    ['an app is paired', [makeFabric(1, 'Yandex')], COLUMNS_WITH_APPS],
+  ])('gives the table its columns when %s', (_when, fabrics, columns) => {
+    showCard(makeParts([makePart(1)]), { fabrics });
 
-    // The tag of a switch is a word of the page; a reading is the text of the bridge.
-    expect(drawn('matter.labels.state-on')).toBe('plain');
-    expect(screen.queryByText('configurator.roles.on_off')).not.toBeInTheDocument();
-    expect(screen.getByText('configurator.roles.brightness')).toBeInTheDocument();
-    expect(drawn('50 %')).toBe('plain');
+    expect(screen.getAllByRole('columnheader').map((column) => column.textContent)).toEqual(columns);
   });
 
-  it('shows the reading of a sensor as it is, and draws the one the bridge marked as a colour', () => {
-    // Only on and off have a translation; asking for one of "10.0 C" printed the key it
-    // looked for right in the table - seen on the stand.
-    show([lamp({ ...ON, text: '10.0 °C' }, {
-      role: 'color', control: 'lamp/rgb', status: 'ok', text: '#FF0000', colour: '#FF0000',
-    })]);
+  it('lists the parts on a phone instead of drawing a table', () => {
+    mobile.is = true;
+    showCard(makeParts([makePart(1, 1, { name: 'Kitchen socket' })]));
 
-    expect(screen.getByText('10.0 °C').querySelector('.matter-swatch')).toBeNull();
-    expect(screen.getByText('#FF0000').querySelector('.matter-swatch')).not.toBeNull();
-    expect(screen.queryByText(/matter\.labels\.state-/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('Kitchen socket')).toBeInTheDocument();
+  });
+});
+
+describe('DevicesCard, the name of a part', () => {
+  const OWN = makePart(1, 2, { name: 'Ceiling' });
+  const AS_DEVICE = makePart(1, 1, { name: 'Hall', as_device: true, device: { name: 'Hall' } });
+  const DERIVED = makePart(1, 2, { name: 'Hall 2', derived: true, device: { name: 'Hall' } });
+  const OF_NAMELESS = makePart(1, 2, {
+    name: `Device ${tailOf(1)} 2`, derived: true, device: { name: `Device ${tailOf(1)}`, derived: true },
   });
 
   it.each([
-    ['error', 'silent'],
-    ['error', 'unit_unknown'],
-    ['off', 'role_unused'],
-  ] as const)('names a channel that is not passed and says why, drawn as "%s" for %s', (status, code) => {
-    // The first channel too: with no reading there is nothing else to tell it by.
-    show([lamp({ role: 'color_temperature', control: 'lamp/cct', status, code })]);
+    ['the name it was given', OWN, { name: 'Ceiling', isQuiet: false }],
+    ['no name when it is called as its device', AS_DEVICE, null],
+    ['the name the bridge made after its device, quieter', DERIVED, { name: 'Hall 2', isQuiet: true }],
+    ['that name in the words of the page for a device with none', OF_NAMELESS, {
+      name: `matter.labels.device-unnamed(tail=${tailOf(1)}) 2`, isQuiet: true,
+    }],
+  ])('says %s', (_what, part, said) => {
+    showCard(makeParts([part]));
 
-    expect(screen.getByText('configurator.roles.color_temperature')).toBeInTheDocument();
-    expect(drawn(new RegExp(`matter\\.labels\\.reason-${code}`))).toBe(HOW[status]);
+    expect(nameOf()).toEqual(said);
   });
 
+  it('calls a nameless device in page words, not bridge words', () => {
+    showCard(makeParts([makePart(1, 1, {
+      name: `Device ${tailOf(1)}`, as_device: true, device: { name: `Device ${tailOf(1)}`, derived: true },
+    })]));
+
+    expect(screen.getByRole('button', { name: `matter.labels.device-unnamed(tail=${tailOf(1)})` })).toBeInTheDocument();
+    expect(screen.queryByText(`Device ${tailOf(1)}`)).not.toBeInTheDocument();
+  });
+});
+
+describe('DevicesCard, an empty list and what stands under the card', () => {
   it.each([
-    ['off', 'quiet'],
-    ['error', 'problem'],
-    // No reason yet: the endpoint of the device is being built this second.
-    [null, 'quiet'],
-  ])('says a device that is not given in one line, drawn by its reason "%s"', (status, how) => {
-    show([{ ...NOT_GIVEN, reason_status: status }]);
+    ['nothing is picked in the configurator', 0, false, 'matter.labels.devices-empty'],
+    ['the bridge skipped every picked device', 2, false, 'matter.labels.devices-none-read'],
+    ['the config is not read', 0, true, 'matter.labels.devices-unread'],
+  ] as const)('says, with no part to list, that %s', (_what, skipped, isUnread, said) => {
+    showCard(makeParts([], { skipped }), { isUnread });
 
-    expect(drawn('matter.labels.not-passed')).toBe(how);
-    // The reason is the translated code, not the English sentence of the service.
-    expect(screen.getByText(/matter\.labels\.reason-type_unsupported/)).toBeInTheDocument();
+    expect(screen.getByText(said)).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('falls back to the sentence of the service when there is no code, and says nothing when there is neither', () => {
-    const { unmount } = show([{ ...NOT_GIVEN, reason_code: null, reason: 'something new happened' }]);
-    expect(screen.getByText(/something new happened/)).toBeInTheDocument();
-    unmount();
-
-    show([{ ...NOT_GIVEN, reason_code: null, reason: null }]);
-    expect(screen.getByText('matter.labels.not-passed').textContent).toBe('matter.labels.not-passed');
-  });
-
-  it('draws a device of a service older than this page by its name alone', () => {
-    // The page and the service are different packages and arrive apart.
-    show([{ ...SOCKET, channels: undefined, matter: undefined, followed_by: undefined }], { fabrics: [YANDEX] });
+  // A broken file leaves the last good parts.
+  it('draws the parts it still has while the config is unread', () => {
+    showCard(makeParts([makePart(1, 1, { name: 'Kitchen socket' })]), { isUnread: true });
 
     expect(screen.getByText('Kitchen socket')).toBeInTheDocument();
-    expect(document.querySelector('.matter-line')).toBeNull();
-  });
-});
-
-describe('DevicesCard, which apps a row says show the part', () => {
-  const followed = (answer: string, ...answers: string[]) => ({
-    ...SOCKET,
-    followed_by: {
-      answer, of: answers.length, answers: answers.map((one, place) => ({ index: place + 1, answer: one })),
-    },
+    expect(screen.queryByText('matter.labels.devices-unread')).not.toBeInTheDocument();
   });
 
   it.each([
-    ['all of them in two words', followed('yes', 'yes', 'yes'), 'matter.labels.apps-all', 'plain'],
-    ['the single app by its name', followed('yes', 'yes'), 'Yandex', 'plain'],
-    ['the ones that did not take it', followed('no', 'yes', 'no'), 'matter.labels.apps-no', 'problem'],
-    ['the ones that cannot be asked', followed('unknown', 'yes', 'unknown'), 'matter.labels.apps-unknown', 'quiet'],
-  ])('names %s', (_what, device, text, how) => {
-    show([device], { fabrics: [YANDEX, AQARA] });
+    ['none was skipped', 0, 'matter.labels.devices-hint matter.labels.devices-link.'],
+    [
+      'some were skipped', 3,
+      'matter.labels.devices-skipped(count=3) matter.labels.devices-hint matter.labels.devices-link.',
+    ],
+  ])('counts skipped devices under the card when %s, linking the configurator', (
+    _when, skipped, said,
+  ) => {
+    showCard(makeParts([makePart(1)], { skipped }));
 
-    expect(drawn(text)).toBe(how);
-  });
-
-  it('says nothing of the apps for a part that is not given to any', () => {
-    show([NOT_GIVEN], { fabrics: [YANDEX] });
-
-    expect(screen.queryByText(/matter\.labels\.apps-/)).not.toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'matter.labels.devices-link' });
+    expect(link).toHaveAttribute('href', '/configurator');
+    expect(textAround(link)).toBe(said);
   });
 });

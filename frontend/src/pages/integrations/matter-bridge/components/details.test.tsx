@@ -1,90 +1,83 @@
 // @vitest-environment happy-dom
+import { MINUTE, NOW } from '@/stores/matter/fixtures';
 import { fireEvent, render, screen } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
-import {
-  Details, DetailsToggle, Facts, Section,
-} from './details';
+import { keyOf, makeCommand, makeFabric } from '../fixtures';
+import { Details, Section } from './details';
+import { FabricDetails } from './fabric-details';
 
+// The details of a row and their copy as text, which goes to support as the page says it.
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
-const COPY = { name: 'matter.buttons.copy' };
-
 describe('Details, the copy of what a row says', () => {
-  beforeEach(() => vi.mocked(copyToClipboard).mockClear());
-
-  it('copies the details as text: the name of the row, a section after an empty line, a fact as "name: value"', () => {
+  it('copies the details as text: row name, sections after blank lines, facts', () => {
+    // Local time, so the second of the command is the same in any time zone.
+    const AT = new Date(2027, 0, 15, 14, 5, 30).getTime();
     render(
-      <Details title="Kitchen socket" footer={<button type="button">a way out</button>}>
-        <Section title="Pairing">
-          <Facts
-            rows={[
-              ['Vendor', 'Apple Home (0x1349)'],
-              // What stands in two lines on the screen is two pieces of one fact.
-              ['Command', (
-                <span key="command">
-                  <span>Socket - on</span>
-                  <span className="matter-detailsNote">sent by the hub</span>
-                </span>
-              )],
-            ]}
-          />
-          <span className="matter-detailsAdvice">Pair the bridge anew.</span>
-        </Section>
-        <Section title="Status">
-          {/* A control of the page: its button and the hint beside it are not what the row says. */}
-          <div data-nocopy>
-            <button type="button">Check</button>
-            <span className="matter-detailsNote">the bridge will ask the app</span>
-          </div>
-          <Facts rows={[['Heard', 'a minute ago']]} />
-        </Section>
-      </Details>,
+      <FabricDetails
+        fabric={makeFabric(2, 'Aqara', {
+          vendor_name: 'Aqara Home',
+          vendor_id: 0x115F,
+          heard_at: NOW - MINUTE,
+          paired_via: { by: 'page' },
+          link: {},
+          controllers: [],
+          advice: [{ code: 'quiet', text: { ru: 'Привяжите мост заново.', en: 'Pair the bridge anew.' } }],
+          commands: { count: 1, last_at: AT, last_part: keyOf(11, 1), recent: [makeCommand({ at: AT })] },
+        })}
+        now={NOW}
+        isChecking={false}
+        hasCheckFailed={false}
+        onCheck={vi.fn()}
+      />,
     );
 
-    fireEvent.click(screen.getByRole('button', COPY));
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
 
-    // The name of the row first: nothing else in the details says whose they are.
     expect(copyToClipboard).toHaveBeenCalledWith([
-      'Kitchen socket',
+      // The name of the row first: nothing else in the details says whose they are.
+      'Aqara',
       '',
-      'Pairing',
-      'Vendor: Apple Home (0x1349)',
+      'matter.labels.section-pairing',
+      'matter.labels.fact-vendor: Aqara Home (0x115F)',
+      'matter.labels.fact-paired-via: matter.labels.via-page',
+      '',
+      'matter.labels.section-commands',
       // A remark under a value is the same fact, in brackets.
-      'Command: Socket - on (sent by the hub)',
-      'Pair the bridge anew.',
+      '15/01/2027, 14:05:30: matter.labels.command (matter.labels.command-from)',
+      'matter.labels.commands-total',
       '',
-      'Status',
-      'Heard: a minute ago',
+      'matter.labels.section-status',
+      'matter.labels.fact-heard: 1 minute ago',
+      'Pair the bridge anew.',
+      // The button of the check and its hint are controls of the page, not what the row says.
+      '',
+      'matter.labels.controller',
+      'matter.labels.controllers-none',
     ].join('\n'));
   });
 
-  it('says the copy was made, and puts at its foot what the card gave it', () => {
+  it('says "copied" on the button and to a screen reader', () => {
+    render(
+      <Details title="Kitchen socket">
+        <Section title="Pairing">text</Section>
+      </Details>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.copy' }));
+
+    expect(screen.getByRole('button', { name: 'matter.buttons.copy' }))
+      .toHaveAttribute('title', 'matter.buttons.copied');
+    expect(screen.getByRole('status')).toHaveTextContent('matter.labels.copied');
+  });
+
+  it('keeps the footer the card gave the details', () => {
     render(
       <Details title="Kitchen socket" footer={<button type="button">a way out</button>}>
         <Section title="Pairing">text</Section>
       </Details>,
     );
 
-    fireEvent.click(screen.getByRole('button', COPY));
-
-    // The icon and the hint change for the eye, the status says it to a screen reader.
-    expect(screen.getByRole('button', COPY)).toHaveAttribute('title', 'matter.buttons.copied');
-    expect(screen.getByRole('status').textContent).toBe('matter.labels.copied');
     expect(screen.getByRole('button', { name: 'a way out' })).toBeInTheDocument();
-  });
-});
-
-describe('DetailsToggle', () => {
-  it('says whether the details are open, and asks to change that', () => {
-    const onToggle = vi.fn();
-    const { rerender } = render(<DetailsToggle isOpened={false} label="Details of Socket" onToggle={onToggle} />);
-    const toggle = () => screen.getByRole('button', { name: 'Details of Socket' });
-    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(toggle());
-    expect(onToggle).toHaveBeenCalledTimes(1);
-
-    rerender(<DetailsToggle label="Details of Socket" isOpened onToggle={onToggle} />);
-    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
   });
 });

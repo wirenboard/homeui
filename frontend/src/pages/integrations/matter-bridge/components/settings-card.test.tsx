@@ -1,96 +1,110 @@
 // @vitest-environment happy-dom
 import type { MatterSettings } from '@/stores/matter';
 import { fireEvent, render, screen } from '@/test/render';
+import { buttonState } from '../test-helpers';
+import type { SettingsCardProps } from '../types';
 import { SettingsCard } from './settings-card';
 
-const ALL_OFF: MatterSettings = { name_in_model: false, detailed_journal: false };
+// The card «Настройки»: the switches of the bridge and the line of the pairing code.
 
-// Each switch of the card: the setting it holds, its name and its explanation.
-const SWITCHES = [
-  ['name_in_model', 'matter.labels.name-in-model', 'matter.labels.name-in-model-hint'],
-  ['detailed_journal', 'matter.labels.detailed-journal', 'matter.labels.detailed-journal-hint'],
-] as const;
+const ALL_OFF: MatterSettings = { name_in_model: false, parts_apart: false, detailed_journal: false };
 
-const theSwitch = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
-
-const card = (settings: MatterSettings, props: Partial<Parameters<typeof SettingsCard>[0]> = {}) => (
-  <SettingsCard settings={settings} isSaving={false} hasFailed={false} onChange={vi.fn()} {...props} />
+const showCard = (over: Partial<SettingsCardProps> = {}) => render(
+  <SettingsCard
+    settings={ALL_OFF}
+    isSaving={false}
+    hasFailed={false}
+    fixed={[]}
+    canChangeCode
+    onChange={vi.fn()}
+    onNewCode={vi.fn()}
+    {...over}
+  />,
 );
 
-describe('SettingsCard', () => {
-  it.each(SWITCHES)('shows the switch of %s as the bridge holds it, named and explained', (setting, name, hint) => {
-    const { rerender } = render(card({ ...ALL_OFF, [setting]: true }));
-    expect(theSwitch(name).checked).toBe(true);
-    // A screen reader reads the name and the explanation with the switch itself.
-    expect(theSwitch(name).getAttribute('aria-describedby')).toBe(screen.getByText(hint).id);
+const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
 
-    rerender(card(ALL_OFF));
-    expect(theSwitch(name).checked).toBe(false);
+describe('SettingsCard, the switches', () => {
+  // Each switch: the setting it holds, its name and its explanation. parts_apart is free while the bridge
+  // does not name it as fixed.
+  const SWITCHES = [
+    ['name_in_model', 'matter.labels.name-in-model', 'matter.labels.name-in-model-hint'],
+    ['detailed_journal', 'matter.labels.detailed-journal', 'matter.labels.detailed-journal-hint'],
+    ['parts_apart', 'matter.labels.parts-apart', 'matter.labels.parts-apart-hint'],
+  ] as const;
+
+  it.each(SWITCHES)('shows %s as the bridge holds it, named and explained', (setting, name, hint) => {
+    showCard({ settings: { ...ALL_OFF, [setting]: true } });
+
+    expect(theSwitch(name)).toBeChecked();
+    expect(theSwitch(name)).toHaveAccessibleDescription(hint);
   });
 
-  it.each(SWITCHES)('asks for the other value of %s alone when its switch is clicked', (setting, name) => {
+  it.each(SWITCHES)('asks to turn %s alone on, leaving the switch to the bridge', (setting, name) => {
     const onChange = vi.fn();
-    const { rerender } = render(card(ALL_OFF, { onChange }));
+    showCard({ onChange });
 
     fireEvent.click(theSwitch(name));
-    expect(onChange).toHaveBeenLastCalledWith({ [setting]: true });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: true });
+    // Nothing confirmed the change here: the switch shows what the bridge holds.
+    expect(theSwitch(name)).not.toBeChecked();
+  });
 
-    rerender(card({ ...ALL_OFF, [setting]: true }, { onChange }));
+  it.each(SWITCHES)('asks to turn %s alone off', (setting, name) => {
+    const onChange = vi.fn();
+    showCard({ settings: { ...ALL_OFF, [setting]: true }, onChange });
+
     fireEvent.click(theSwitch(name));
-    expect(onChange).toHaveBeenLastCalledWith({ [setting]: false });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: false });
   });
 
-  it('does not move by itself, and cannot be thrown again while a change is on its way', () => {
-    const { rerender } = render(card({ ...ALL_OFF, name_in_model: true }));
+  it.each(SWITCHES)('locks %s while a change of any setting is on its way', (_setting, name) => {
+    showCard({ isSaving: true });
 
-    fireEvent.click(theSwitch('matter.labels.name-in-model'));
-    // The change is the bridge's to confirm. Nothing confirmed it here.
-    expect(theSwitch('matter.labels.name-in-model').checked).toBe(true);
-
-    rerender(card({ ...ALL_OFF, name_in_model: true }, { isSaving: true }));
-    expect(theSwitch('matter.labels.name-in-model').disabled).toBe(true);
+    expect(theSwitch(name)).toBeDisabled();
   });
 
-  it('shows the setting nobody can change yet as a switch that is on and cannot be thrown', () => {
-    const onChange = vi.fn();
-    render(card({ ...ALL_OFF, parts_apart: true }, { fixed: ['parts_apart'], onChange }));
+  it('shows a fixed setting on and locked, says why, others free', () => {
+    showCard({ settings: { ...ALL_OFF, parts_apart: true }, fixed: ['parts_apart'] });
 
-    const fixed = theSwitch('matter.labels.parts-apart');
-    expect([fixed.checked, fixed.disabled]).toEqual([true, true]);
-    // The explanation ends with why the switch does not move.
-    expect(document.getElementById(fixed.getAttribute('aria-describedby')).textContent)
-      .toBe('matter.labels.parts-apart-hint matter.labels.setting-fixed');
-    // And the one beside it is as free as it was.
-    expect(theSwitch('matter.labels.name-in-model').disabled).toBe(false);
+    expect(theSwitch('matter.labels.parts-apart')).toBeChecked();
+    expect(theSwitch('matter.labels.parts-apart')).toBeDisabled();
+    expect(theSwitch('matter.labels.parts-apart'))
+      .toHaveAccessibleDescription('matter.labels.parts-apart-hint matter.labels.setting-fixed');
+    expect(theSwitch('matter.labels.name-in-model')).toBeEnabled();
+    expect(theSwitch('matter.labels.detailed-journal')).toBeEnabled();
   });
 
-  it('lets that setting be thrown once the bridge stops naming it as fixed', () => {
-    const onChange = vi.fn();
-    render(card({ ...ALL_OFF, parts_apart: true }, { fixed: [], onChange }));
+  it.each([
+    ['did not go through', true, 1],
+    ['went through', false, 0],
+  ])('says that the change failed only when it %s', (_when, hasFailed, said) => {
+    showCard({ hasFailed });
 
-    fireEvent.click(theSwitch('matter.labels.parts-apart'));
+    expect(screen.queryAllByText('matter.labels.settings-failed')).toHaveLength(said);
+  });
+});
 
-    expect(onChange).toHaveBeenCalledWith({ parts_apart: false });
-    expect(screen.queryByText(/matter\.labels\.setting-fixed/)).not.toBeInTheDocument();
+describe('SettingsCard, the pairing code', () => {
+  it.each([
+    ['the bridge may change it', {}, 'pairing-code-hint', 'enabled'],
+    ['a fabric is being added', { canChangeCode: false }, 'pairing-code-busy', 'absent'],
+    ['the bridge is off the network', { isOffline: true }, 'pairing-code-offline', 'absent'],
+    ['offline while a fabric is added', { isOffline: true, canChangeCode: false }, 'pairing-code-offline', 'absent'],
+    ['a request is on its way', { isCodeBusy: true }, 'pairing-code-hint', 'disabled'],
+  ] as const)('keeps the line of the code and says what helps when %s', (_when, over, hint, button) => {
+    showCard(over);
+
+    expect(screen.getByText('matter.labels.pairing-code')).toBeInTheDocument();
+    expect(screen.getByText(`matter.labels.${hint}`)).toBeInTheDocument();
+    expect(buttonState('matter.buttons.new-code')).toBe(button);
   });
 
-  it('has no such switch for a bridge that does not know the setting', () => {
-    render(card(ALL_OFF));
+  it('asks to change the code when its button is pressed', () => {
+    const onNewCode = vi.fn();
+    showCard({ onNewCode });
 
-    expect(screen.queryByText('matter.labels.parts-apart')).not.toBeInTheDocument();
-  });
-
-  it('has no switch of the journal for a bridge that does not send one', () => {
-    render(card({ name_in_model: true }));
-
-    expect(screen.queryByText('matter.labels.detailed-journal')).not.toBeInTheDocument();
-  });
-
-  it('says so when the change did not go through, and only then', () => {
-    const { rerender } = render(card(ALL_OFF));
-    expect(screen.queryByText('matter.labels.settings-failed')).not.toBeInTheDocument();
-
-    rerender(card(ALL_OFF, { hasFailed: true }));
-    expect(screen.getByText('matter.labels.settings-failed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.new-code' }));
+    expect(onNewCode).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,21 +1,21 @@
 // @vitest-environment happy-dom
+import { makePairing } from '@/stores/matter/fixtures';
 import { fireEvent, render, screen } from '@/test/render';
+import { copyToClipboard } from '@/utils/clipboard';
+import { boxOf, buttonState } from '../test-helpers';
+import type { PairingWindowProps } from '../types';
 import { PairingWindow } from './pairing-window';
 
+// The block under the list of fabrics: the button, the code that comes after it and the way to call it off.
+// The words of the page show what they were given, so a test sees the number and the time left.
+vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
-const OPEN = {
-  closes_at: Date.now() + 15 * 60 * 1000,
-  manual_code: '23331712339',
-  payload: 'MT:Y.K9042C00KA0648G00',
-  qr_version: 'abcdef12',
-};
-
-const windowOf = (props = {}) => (
+const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
   <PairingWindow
     pairing={null}
     isEmpty={false}
-    exposedCount={7}
+    exposedCount={5}
     configuredCount={7}
     left=""
     isChanging={false}
@@ -24,156 +24,144 @@ const windowOf = (props = {}) => (
     isOffline={false}
     onAdd={vi.fn()}
     onClose={vi.fn()}
-    {...props}
-  />
+    {...over}
+  />,
 );
 
-const addButton = () => screen.getByRole('button', { name: 'matter.buttons.open-window' });
+// Used by several groups below: the block while the bridge waits to be added.
+const WAITING = {
+  pairing: makePairing({ manual_code: '23331712339', payload: 'MT:Y.K9042C00KA0648G00', qr_version: 'abcdef12' }),
+  left: '14:32',
+};
 
-/** A coloured block of the kit. There must be none: the card it stands in is the only box. */
-const colouredBlock = () => document.querySelector('.alertMessage');
+describe('PairingWindow, closed', () => {
+  // A window on its way: the store says both that it asks the bridge and what for.
+  const OPENING = { isChanging: true, isOpening: true };
+  const PAIRED = 'matter.labels.new-fabric';
+  const EMPTY = 'matter.labels.fabrics-empty';
 
-describe('PairingWindow', () => {
-  it('names what a fabric is right beside the button that adds one', () => {
-    render(windowOf());
+  it.each([
+    ['fabrics are paired', {}, PAIRED, 'matter.labels.window-closed-paired', 'enabled'],
+    ['no fabric is paired yet', { isEmpty: true }, EMPTY, 'matter.labels.window-closed(count=5)', 'enabled'],
+    ['a window is on its way', { ...OPENING, isEmpty: true }, EMPTY, 'matter.labels.window-opening', 'disabled'],
+    ['the code is changed', { isChanging: true }, PAIRED, 'matter.labels.window-closed-paired', 'disabled'],
+    ['the time ran out', { hasExpired: true }, PAIRED, 'matter.labels.window-expired', 'enabled'],
+    ['offline, expired', { isOffline: true, hasExpired: true }, PAIRED, 'matter.labels.window-offline', 'disabled'],
+    ['offline, opening', { ...OPENING, isOffline: true }, PAIRED, 'matter.labels.window-opening', 'disabled'],
+  ] as const)('shows the title, the hint and the button state when %s', (_when, over, title, note, button) => {
+    showWindow(over);
 
-    expect(screen.getByText('matter.labels.new-fabric')).toBeInTheDocument();
-    expect(screen.getByText('matter.labels.window-closed-paired')).toBeInTheDocument();
-    expect(addButton()).toBeEnabled();
-    // A quiet line under the list and not a coloured block: this is how the page looks
-    // nearly all the time.
-    expect(colouredBlock()).toBeNull();
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.getByText(note)).toBeInTheDocument();
+    expect(buttonState('matter.buttons.open-window')).toBe(button);
   });
 
-  it('says in words that the bridge is getting ready while a window is on its way', () => {
-    // Right after the last fabric is removed that takes four seconds, and a button that
-    // only spins read as a page that hung.
-    render(windowOf({ isEmpty: true, isChanging: true, isOpening: true }));
+  it.each([
+    ['nothing is picked in the configurator', { configuredCount: 0 }, ['matter.labels.window-no-devices']],
+    ['the picked parts are held back', { configuredCount: 2 }, ['matter.labels.window-none-passed']],
+    ['nothing picked could be read', { configuredCount: 0, skippedCount: 2 }, ['matter.labels.window-none-read']],
+    ['the time ran out', { configuredCount: 0, hasExpired: true }, []],
+    ['the bridge is off the network', { configuredCount: 0, isOffline: true }, []],
+  ] as const)('says why the first app would get nothing when %s', (_when, over, lines) => {
+    showWindow({ isEmpty: true, exposedCount: 0, ...over });
 
-    expect(screen.getByText('matter.labels.window-opening')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.window-closed')).not.toBeInTheDocument();
-    expect(addButton()).toBeDisabled();
+    expect(screen.queryAllByText(/^matter\.labels\.window-(no-devices|none-passed|none-read)$/)
+      .map((line) => line.textContent)).toEqual(lines);
   });
 
-  it('keeps its own words while another request is on its way: the code being changed is not a window', () => {
-    render(windowOf({ isChanging: true }));
+  it('says nothing of that while the bridge gives at least one part', () => {
+    showWindow({ isEmpty: true, exposedCount: 1, configuredCount: 2 });
 
-    expect(screen.queryByText('matter.labels.window-opening')).not.toBeInTheDocument();
-    expect(screen.getByText('matter.labels.window-closed-paired')).toBeInTheDocument();
+    expect(screen.queryAllByText(/^matter\.labels\.window-(no-devices|none-passed|none-read)$/)).toEqual([]);
   });
+});
 
-  it('invites an empty bridge to its first app, and says how many devices it will get', () => {
-    render(windowOf({ isEmpty: true }));
+describe('PairingWindow, while the bridge waits', () => {
+  it('shows the grouped code, two steps and the picture, no add button', () => {
+    showWindow(WAITING);
 
-    expect(screen.getByText('matter.labels.fabrics-empty')).toBeInTheDocument();
-    expect(screen.getByText('matter.labels.window-closed')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.window-no-devices')).not.toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.new-fabric')).not.toBeInTheDocument();
-    expect(colouredBlock()).toBeNull();
-    expect(addButton()).toBeEnabled();
-  });
-
-  it('warns an empty bridge that has no device to give, and still lets it be added', () => {
-    render(windowOf({ isEmpty: true, exposedCount: 0, configuredCount: 0 }));
-
-    expect(screen.getByText('matter.labels.window-no-devices')).toBeInTheDocument();
-    expect(addButton()).toBeEnabled();
-  });
-
-  it('asks for a fabric when the button is pressed', () => {
-    const onAdd = vi.fn();
-    render(windowOf({ onAdd }));
-
-    fireEvent.click(addButton());
-    expect(onAdd).toHaveBeenCalledTimes(1);
-  });
-
-  it('says the time ran out where the code was, instead of what a fabric is', () => {
-    render(windowOf({ hasExpired: true }));
-
-    expect(screen.getByText('matter.labels.window-expired')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.window-closed-paired')).not.toBeInTheDocument();
-    expect(addButton()).toBeEnabled();
-  });
-
-  it('locks the button of a bridge that is off the network and says where the reason is', () => {
-    const onAdd = vi.fn();
-    render(windowOf({ isOffline: true, hasExpired: true, onAdd }));
-
-    expect(screen.getByText('matter.labels.window-offline')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.window-expired')).not.toBeInTheDocument();
-    expect(addButton()).toBeDisabled();
-    fireEvent.click(addButton());
-    expect(onAdd).not.toHaveBeenCalled();
-  });
-
-  it('takes no second press while the bridge is still answering the first', () => {
-    const onAdd = vi.fn();
-    render(windowOf({ isChanging: true, onAdd }));
-
-    expect(addButton()).toBeDisabled();
-    fireEvent.click(addButton());
-    expect(onAdd).not.toHaveBeenCalled();
-  });
-
-  it('never offers to change the code: that lives in the settings', () => {
-    const { rerender } = render(windowOf());
-    expect(screen.queryByText('matter.buttons.new-code')).not.toBeInTheDocument();
-
-    rerender(windowOf({ isEmpty: true }));
-    expect(screen.queryByText('matter.buttons.new-code')).not.toBeInTheDocument();
-  });
-
-  it('shows the code, the picture, two steps and what is left while the bridge waits', () => {
-    render(windowOf({ pairing: OPEN, left: '14:32' }));
-
-    expect(screen.getByText('matter.labels.window-left')).toBeInTheDocument();
     expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
-    expect(screen.getByText('matter.labels.new-fabric')).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    // The picture is asked for by the tag of the payload: the payload is a credential and
-    // must not travel in a query string.
+    expect(screen.getAllByRole('listitem').map((step) => step.textContent))
+      .toEqual(['matter.labels.step-add', 'matter.labels.step-scan']);
+    // The payload is a credential and must not travel in a query string.
     expect(screen.getByAltText('matter.labels.qr-alt')).toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
-    expect(screen.queryByRole('button', { name: 'matter.buttons.open-window' })).not.toBeInTheDocument();
+    expect(buttonState('matter.buttons.open-window')).toBe('absent');
   });
 
-  it('shows one code to type and never the payload the picture encodes', () => {
-    render(windowOf({ pairing: OPEN, left: '14:32' }));
+  it('copies the code without its dashes when the code itself is clicked', () => {
+    showWindow(WAITING);
 
-    expect(screen.getByText('matter.labels.manual-code')).toBeInTheDocument();
-    expect(screen.queryByText('MT:Y.K9042C00KA0648G00')).not.toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/MT:/);
-    // One thing to copy, so there is nothing to choose between.
-    expect(screen.getAllByLabelText(/^matter\.buttons\.copy/)).toHaveLength(1);
+    fireEvent.click(screen.getByText('2333-171-2339'));
+    expect(copyToClipboard).toHaveBeenCalledWith('23331712339');
   });
 
-  it('calls the wait off with the button that stands where the adding one stood', () => {
+  it('never puts the payload the picture encodes anywhere in the page', () => {
+    showWindow(WAITING);
+
+    // Not the text alone: a title, an alt or an address would carry it too.
+    expect(document.body.innerHTML).not.toContain('MT:');
+  });
+
+  it('has one thing to copy while the bridge waits', () => {
+    showWindow(WAITING);
+
+    expect(screen.getAllByRole('button', { name: /^matter\.buttons\.copy/ })).toHaveLength(1);
+  });
+
+  it('puts the wait, time left and cancel in the title row', () => {
+    showWindow(WAITING);
+
+    // Where the button that adds a fabric stood.
+    const row = boxOf('matter.labels.new-fabric');
+    expect(row).toContainElement(screen.getByText('matter.labels.window-waiting'));
+    expect(row).toContainElement(screen.getByText('matter.labels.window-left(left=14:32)'));
+    expect(row).toContainElement(screen.getByRole('button', { name: 'matter.buttons.close-window' }));
+  });
+
+  it('calls the wait off with the cancel', () => {
     const onClose = vi.fn();
-    render(windowOf({ pairing: OPEN, left: '14:32', onClose }));
+    showWindow({ ...WAITING, onClose });
 
-    fireEvent.click(screen.getByText('matter.buttons.close-window'));
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.close-window' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('counts down on the card itself: no coloured block and no live region to read every second', () => {
-    render(windowOf({ pairing: OPEN, left: '14:32' }));
+  it('locks the cancel while a request to the bridge is pending', () => {
+    showWindow({ ...WAITING, isChanging: true });
 
-    expect(colouredBlock()).toBeNull();
-    expect(document.querySelector('[aria-live]')).toBeNull();
-    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(buttonState('matter.buttons.close-window')).toBe('disabled');
+  });
+});
+
+describe('PairingWindow, in every face', () => {
+  const FACES = [
+    ['fabrics are paired', {}],
+    ['no fabric is paired yet', { isEmpty: true }],
+    ['the bridge waits', WAITING],
+  ] as const;
+
+  it.each(FACES)('puts the title and its action in one row when %s', (_face, over) => {
+    showWindow(over);
+
+    expect(boxOf(/^matter\.labels\.(new-fabric|fabrics-empty)$/))
+      .toContainElement(screen.getByRole('button', { name: /window$/ }));
   });
 
-  it('says that the bridge refused, whichever face it has', () => {
-    const { rerender } = render(windowOf({ hasFailed: true }));
-    expect(screen.getByText('matter.labels.window-failed')).toBeInTheDocument();
+  it.each(FACES)('stays flat when %s: no alert and no live region', (_face, over) => {
+    showWindow(over);
 
-    rerender(windowOf({ hasFailed: true, isEmpty: true }));
-    expect(screen.getByText('matter.labels.window-failed')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-live]')).not.toBeInTheDocument();
+  });
 
-    rerender(windowOf({ hasFailed: true, pairing: OPEN, left: '14:32' }));
-    expect(screen.getByText('matter.labels.window-failed')).toBeInTheDocument();
+  it.each([
+    ['fabrics are paired', { hasFailed: true }, 1],
+    ['no fabric is paired yet', { hasFailed: true, isEmpty: true }, 1],
+    ['the bridge waits', { hasFailed: true, ...WAITING }, 1],
+    ['the bridge waits and did not refuse', WAITING, 0],
+  ] as const)('says the bridge refused when %s, and only after a refusal', (_face, over, said) => {
+    showWindow(over);
 
-    rerender(windowOf({ pairing: OPEN, left: '14:32' }));
-    expect(screen.queryByText('matter.labels.window-failed')).not.toBeInTheDocument();
+    expect(screen.queryAllByText('matter.labels.window-failed')).toHaveLength(said);
   });
 });

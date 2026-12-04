@@ -1591,7 +1591,6 @@
          "about-name": "Name on the network",
          "about-version": "Bridge software version",
          "about-matter": "Matter standard version",
-         "about-unknown": "unknown",
          "node-created": "Matter node of the bridge created",
          "reset-hint": "A reset creates the node anew: removes every paired fabric and gives the bridge and its devices new identifiers.",
          "reset-heading": "Reset the bridge?",
@@ -1619,7 +1618,6 @@
          "column-paired": "Paired",
          "column-actions": "Actions",
          "paired-before": "before {{- date}}",
-         "paired-unknown": "unknown",
          "status-online": "on the line",
          "status-quiet": "quiet for {{- ago}}",
          "status-away": "not on the line",
@@ -1789,22 +1787,18 @@
          "open-configurator": "Open in the configurator",
          "check-link": "Check the link",
          "advice": "What to do",
-         "advice-cancel": "Cancel",
-         "fabric-label-save": "Save",
-         "fabric-label-cancel": "Cancel",
+         "cancel": "Cancel",
          "copy": "Copy",
          "copied": "Copied",
          "unpair": "Unpair",
          "unpair-here": "Unpair here anyway",
          "open-window": "Add a fabric",
          "close-window": "Cancel",
-         "unpair-close": "Close",
          "new-code": "Change the code",
          "new-code-confirm": "Change the code",
          "new-code-cancel": "Leave it",
          "reset": "Reset the bridge",
-         "reset-confirm": "Reset the bridge",
-         "reset-cancel": "Cancel"
+         "reset-confirm": "Reset the bridge"
       }
    }
 }

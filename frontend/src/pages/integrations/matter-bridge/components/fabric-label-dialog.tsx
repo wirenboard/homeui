@@ -6,33 +6,19 @@ import { Input } from '@/components/input';
 import { matterStore } from '@/stores/matter';
 import type { FabricLabelDialogProps } from '../types';
 
-/**
- * Matter's own limit on a fabric label, which the one typed here stands in for.
- * Nothing forces the page to keep to it, but a label that could never be written as a
- * fabric label would be a trap the day a way to write one appears. The bridge refuses
- * longer ones; this stops them being typed at all.
- */
+// Matter's own limit on a fabric label: one that could never be written as a fabric label would be a
+// trap the day a way to write one appears.
 const FABRIC_LABEL_MAX_LENGTH = 32;
 
-/**
- * Gives one fabric a label that is kept on this controller.
- *
- * The label never reaches the app, and the dialog says so, because an operator may well
- * expect it to turn up there: UpdateFabricLabel is fabric-scoped, so only the
- * administrator of a fabric may write its label and a bridge cannot.
- */
+/** The label never reaches the app, and the dialog says so: UpdateFabricLabel is fabric-scoped. */
 export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialogProps) => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
 
-  // Seeded when the dialog opens on a fabric, and left alone afterwards. A poll of the
-  // store arriving mid-edit does not reach this: `fabric` is the snapshot the page held
-  // when the menu was used, so its reference does not change while the dialog is open.
+  // `fabric` is a snapshot, so a poll arriving mid-edit does not seed the draft again.
   useEffect(() => {
     if (fabric) {
-      // Not from the local label alone: labelling a fabric that came with a label of its
-      // own starts from that label. A fabric called by its vendor or by its number starts
-      // empty - that name is not a label to edit.
+      // A fabric called by its vendor or by its number starts empty: that name is not a label to edit.
       setDraft(fabric.localFabricLabel ?? fabric.adminFabricLabel ?? '');
     }
   }, [fabric]);
@@ -41,8 +27,8 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
     <Confirm
       isOpened={fabric !== null}
       heading={t('matter.labels.fabric-label-heading')}
-      acceptLabel={t('matter.buttons.fabric-label-save')}
-      cancelLabel={t('matter.buttons.fabric-label-cancel')}
+      acceptLabel={t('common.buttons.save')}
+      cancelLabel={t('matter.buttons.cancel')}
       isLoading={matterStore.labellingIndex !== null}
       closeCallback={onClose}
       confirmCallback={async () => {
@@ -57,8 +43,7 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
         placeholder={t('matter.labels.fabric-label-placeholder')}
         autoFocus
         isFullWidth
-        // Cut here as well as refused by the bridge: a label that was silently too long
-        // would come back as a failed save with nothing on screen to point at.
+        // Cut here as well as refused by the bridge: a failed save would have nothing on screen to point at.
         onChange={(value) => setDraft(String(value).slice(0, FABRIC_LABEL_MAX_LENGTH))}
       />
       <p className="matter-dialogText">{t('matter.labels.fabric-label-local')}</p>

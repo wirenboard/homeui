@@ -16,17 +16,8 @@ import {
 import { PartDetails } from './part-details';
 
 /**
- * The devices of the configurator and what became of each in Matter. A device there is a
- * card, and what Matter is given as a device is a part of it: so a row is a part, and its
- * device is named once, in a column of its own, beside the first of its parts. The bridge
- * puts the parts of a device together and says where each stands (`device`).
- *
- * Two names, two columns: the device leads to its card in the configurator and carries its
- * switch "give to Matter", which the configurator throws as well (Р92); the part is what an
- * app shows. Then the two questions people bring here - what of it is passed and
- * which apps show it; the column of the apps is there only when there is an app. On a
- * phone the device is a line over the name of its first part. The button of a row opens
- * the details of its part.
+ * A row is a part, what Matter is given as a device; its device is named once, beside the first of
+ * its parts. The bridge puts the parts of a device together and says where each stands (`device`).
  */
 export const DevicesCard = ({
   parts, onOpenInConfigurator, fabrics = [], isUnread = false, exportingDids, failedExportDid = null, onExport,
@@ -49,14 +40,13 @@ export const DevicesCard = ({
     classNames({ 'matter-rowOff': !part.exposed, 'matter-rowInDevice': !part.device.last })
   );
 
-  // The name of a device, with its switch "give to Matter" when the page can throw it.
   const deviceOf = (part: MatterPart, isLine = false) => (
     <DeviceName
       part={part}
       isLine={isLine}
-      isExporting={exportingDids?.has(part.device.did)}
+      isExporting={exportingDids.has(part.device.did)}
       hasExportFailed={failedExportDid === part.device.did}
-      onExport={onExport && ((enabled) => onExport(part.device.did, enabled))}
+      onExport={(enabled) => onExport(part.device.did, enabled)}
       onOpenInConfigurator={() => onOpenInConfigurator(part)}
     />
   );
@@ -65,7 +55,6 @@ export const DevicesCard = ({
     <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={() => onOpenInConfigurator(part)} />
   );
 
-  // Why the list is empty: the config is not read, what it picks could not be read, or it picks nothing.
   let emptyText = t('matter.labels.devices-empty');
   if (parts.skipped > 0) {
     emptyText = t('matter.labels.devices-none-read');
@@ -77,7 +66,7 @@ export const DevicesCard = ({
   const partRows = (
     <ul className="matter-rows">
       {parts.list.map((part) => (
-        <li className={classNames('matter-row', 'matter-rowWithDetails', rowClass(part))} key={part.key}>
+        <li className={classNames('matter-row', rowClass(part))} key={part.key}>
           <div className="matter-rowMain">
             {deviceOf(part, true)}
             <PartName part={part} />
@@ -94,7 +83,7 @@ export const DevicesCard = ({
   return (
     <Card className="matter-card matter-devices" heading={t('matter.labels.devices')}>
       {parts.list.length === 0 && (
-        <p className="matter-empty">{emptyText}</p>
+        <p>{emptyText}</p>
       )}
       {parts.list.length > 0 && isMobile && partRows}
       {parts.list.length > 0 && !isMobile && (
@@ -107,7 +96,7 @@ export const DevicesCard = ({
               <TableCell className="matter-linesCell" width="22%">{t('matter.labels.column-apps')}</TableCell>
             )}
             <TableCell>
-              <span className="matter-srOnly">{t('matter.labels.column-actions')}</span>
+              <span className="sr-only">{t('matter.labels.column-actions')}</span>
             </TableCell>
           </TableRow>
 

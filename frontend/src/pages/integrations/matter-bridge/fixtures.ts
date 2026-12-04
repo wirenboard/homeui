@@ -1,279 +1,182 @@
-import type { MatterPart, MatterParts, MatterFabric } from '@/stores/matter';
+import type {
+  MatterCommand, MatterConfigDevice, MatterFabric, MatterFabricController, MatterFabricOverview, MatterFollowedBy,
+  MatterOutcome, MatterPart, MatterParts,
+} from '@/stores/matter';
+import { MINUTE, NOW } from '@/stores/matter/fixtures';
 
-/**
- * A did as the configurator of the format 0.6 writes it, the hash of the serial number and
- * the time the same for all, and what the bridge cuts from it: the tail, the last group of
- * the UUID, here the number `n`, so a failing test still says which device it was; and the
- * short id of a part, "<tail>/<pid>". The bridge has the same two, `tailOf` and `shortIdOf`.
- */
+// A did of the configurator, the same for all but its tail - the number `n`, so a failing test
+// says which device it was - and the short id of a part, "<tail>/<pid>", as the bridge cuts them.
 export const tailOf = (n: number) => String(n).padStart(12, '0');
 export const shortIdOf = (n: number, pid: number) => `${tailOf(n)}/${pid}`;
 export const didOf = (n: number) => `c57426fe-261203144000-4d914145-f5d9-4ad9-b366-${tailOf(n)}`;
 export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
 
-/**
- * The parts of /status in the shape the bridge prints for the config format 0.6 (Р89, Р90, Р91 in
- * docs/design-config-and-pairing.md of wb-mqtt-matter-bridge): a row is a part, `device` is
- * its device. A device of two parts - the first with no name of its own, the second with
- * one - a part of a type the bridge holds back (Р88), a device of three parts none of which
- * has a name, as the first device of the sample of the configurator, and a device with no
- * name of two parts. Then a fabric that speaks of the parts with no name.
- */
-const LIVING_ROOM = { id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Гостиная' };
+/** The vendor id of Yandex: the one the page has a word of its own for (vendor-4911). */
+export const YANDEX = 0x132F;
 
-export const CLIMATE_TEMPERATURE: MatterPart = {
-  key: keyOf(12, 1),
-  did: didOf(12),
-  pid: 1,
-  short_id: shortIdOf(12, 1),
-  name: 'Климат в гостиной',
-  as_device: true,
-  type: 'sensor.temperature',
-  zone: LIVING_ROOM,
+/** The row of a fabric that is well: on the line, following every part, no command yet. */
+export const makeOverview = (over: Partial<MatterFabricOverview> = {}): MatterFabricOverview => ({
+  link: { status: 'ok', word: 'online' },
+  parts: { status: 'ok', kind: 'all', followed: 2, of: 2 },
+  commands: { status: 'off', last_at: null },
+  ...over,
+});
+
+/** A fabric of a test vendor that is well, paired from this page an hour ago, with no controller seen. */
+export const makeFabric = (index: number, text: string, over: Partial<MatterFabric> = {}): MatterFabric => ({
+  index,
+  adminFabricLabel: text,
+  vendor_id: 0xFFF1,
+  vendor_name: 'Test Vendor #1',
+  label: { source: 'admin', text },
+  paired_at: NOW - 60 * MINUTE,
+  paired_kind: 'dated',
+  paired_via: { by: 'page' },
+  heard_at: NOW - 5000,
+  overview: makeOverview(),
+  advice: [],
+  link: {},
+  controllers: [],
+  ...over,
+});
+
+/** A hub that works with the bridge, follows both parts it is given and declared Matter 1.4.1. */
+export const makeController = (over: Partial<MatterFabricController> = {}): MatterFabricController => ({
+  name: 'hub.local',
+  mac: '58:3b:d9:04:71:c2',
+  address: 'fd00::7',
+  subscriptions: 1,
+  watching: { kind: 'all', of: 2, followed: [keyOf(10, 1), keyOf(11, 1)], missing: [] },
+  heard_at: NOW - 5000,
+  matter: { version: '1.4.1', data_model_revision: 18, interaction_model_revision: 12 },
+  role: 'works',
+  role_name: 'controller',
+  ...over,
+});
+
+/** A phone the fabric was paired from, which told nothing of itself and holds no session. */
+export const makeBareController = (over: Partial<MatterFabricController> = {}): MatterFabricController => ({
+  name: null,
+  mac: null,
+  address: '192.168.1.21',
+  subscriptions: 0,
+  role: 'paired',
+  role_name: 'commissioner',
+  ...over,
+});
+
+/** The hub switched a socket on a minute ago. */
+export const makeCommand = (over: Partial<MatterCommand> = {}): MatterCommand => ({
+  at: NOW - MINUTE,
+  part: keyOf(11, 1),
+  name: 'Hall socket',
+  asked: [{ role: 'on_off', value: '1' }],
+  action: 'on',
+  from: { name: 'hub.local', address: 'fd00::7' },
+  ...over,
+});
+
+/** Part `pid` of device `n`, given to Matter; the fields of `device` a test does not set stay as they are. */
+export const makePart = (
+  n: number,
+  pid = 1,
+  over: Omit<Partial<MatterPart>, 'device'> & { device?: Partial<MatterConfigDevice> } = {},
+): MatterPart => ({
+  key: keyOf(n, pid),
+  short_id: shortIdOf(n, pid),
+  name: `Part ${n}/${pid}`,
+  as_device: false,
+  type: 'outlet',
   exposed: true,
   reason_code: null,
   reason: null,
   reason_status: null,
+  channels: [],
+  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: n },
+  followed_by: null,
+  ...over,
+  device: {
+    did: didOf(n),
+    tail: tailOf(n),
+    name: `Device ${n}`,
+    derived: false,
+    zone: null,
+    first: pid === 1,
+    last: true,
+    exported: true,
+    ...over.device,
+  },
+});
+
+/** A part the bridge does not give to Matter, for the reason `code`. */
+export const makeNotGivenPart = (
+  n: number, code: string, status: MatterOutcome | null, over: Parameters<typeof makePart>[2] = {},
+) => makePart(n, 1, {
+  exposed: false, reason_code: code, reason_status: status, matter: null, ...over,
+});
+
+export const makeParts = (list: MatterPart[], over: Partial<MatterParts> = {}): MatterParts => ({
+  configured: list.length,
+  exposed: list.filter((part) => part.exposed).length,
+  skipped: 0,
+  config_error: null,
+  list,
+  ...over,
+});
+
+// The climate device of the configurator sample: two parts, the first called as the device.
+const LIVING_ROOM = { id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Гостиная' };
+const CLIMATE = { name: 'Климат в гостиной', zone: LIVING_ROOM };
+const FOLLOWED: MatterFollowedBy = { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] };
+const NOT_FOLLOWED: MatterFollowedBy = { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] };
+
+export const CLIMATE_TEMPERATURE = makePart(12, 1, {
+  name: 'Климат в гостиной',
+  as_device: true,
+  type: 'sensor.temperature',
   channels: [{
     role: 'temperature', control: 'wb-msw-v4_90/Temperature', status: 'ok', text: '22.5 °C',
   }],
   matter: { type: 'Temperature sensor', power: null, endpoint: 3 },
-  followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
-  device: {
-    did: didOf(12), tail: tailOf(12),
-    name: 'Климат в гостиной', derived: false, zone: LIVING_ROOM, first: true, last: false, exported: true,
-  },
-};
+  followed_by: FOLLOWED,
+  device: { ...CLIMATE, last: false },
+});
 
-export const CLIMATE_HUMIDITY: MatterPart = {
-  ...CLIMATE_TEMPERATURE,
-  key: keyOf(12, 2),
-  pid: 2,
-  short_id: shortIdOf(12, 2),
+export const CLIMATE_HUMIDITY = makePart(12, 2, {
   name: 'Влажность у окна',
-  as_device: false,
   type: 'sensor.humidity',
   channels: [{
     role: 'humidity', control: 'wb-msw-v4_90/Humidity', status: 'ok', text: '41 %',
   }],
   matter: { type: 'Humidity sensor', power: null, endpoint: 4 },
-  followed_by: { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] },
-  device: { ...CLIMATE_TEMPERATURE.device, first: false, last: true },
-};
+  followed_by: NOT_FOLLOWED,
+  device: CLIMATE,
+});
 
-/**
- * The climate device copied by hand in the file, after it: the time in the did is another,
- * the tail and so the short ids the same, and the bridge gives no part of the copy (Р90). Not in
- * PARTS - the tests of the copy draw it beside the device it copies.
- */
+// The same device copied by hand in the file: another time in the did, the same tail, so the
+// bridge gives no part of the copy.
 const COPY_DID = didOf(12).replace('261203144000', '261203150000');
-
-export const CLIMATE_COPY: MatterPart = {
-  ...CLIMATE_TEMPERATURE,
-  key: `${COPY_DID}/1`,
-  did: COPY_DID,
+const COPY = {
   exposed: false,
   reason_code: 'tail_repeated',
   reason: `the end of its did, ${tailOf(12)}, is that of did ${didOf(12)}: a copy made by hand?`,
   reason_status: 'error',
-  channels: [],
   matter: null,
-  followed_by: null,
-  device: { ...CLIMATE_TEMPERATURE.device, did: COPY_DID },
-};
+} as const;
 
-export const CLIMATE_COPY_HUMIDITY: MatterPart = {
-  ...CLIMATE_COPY,
-  key: `${COPY_DID}/2`,
-  pid: 2,
-  short_id: shortIdOf(12, 2),
-  name: CLIMATE_HUMIDITY.name,
-  as_device: false,
-  type: CLIMATE_HUMIDITY.type,
-  device: { ...CLIMATE_COPY.device, first: false, last: true },
-};
-
-export const HELD_SMOKE: MatterPart = {
-  key: keyOf(14, 1),
-  did: didOf(14),
-  pid: 1,
-  short_id: shortIdOf(14, 1),
-  name: 'Датчик дыма на кухне',
+export const CLIMATE_COPY = makePart(12, 1, {
+  ...COPY,
+  key: `${COPY_DID}/1`,
+  name: 'Климат в гостиной',
   as_device: true,
-  type: 'sensor.smoke',
-  zone: null,
-  exposed: false,
-  reason_code: 'type_held',
-  reason: 'this bridge version holds devices of type "sensor.smoke" back from Matter',
-  reason_status: 'off',
-  channels: [],
-  matter: null,
-  followed_by: null,
-  device: {
-    did: didOf(14), tail: tailOf(14),
-    name: 'Датчик дыма на кухне', derived: false, zone: null, first: true, last: true, exported: true,
-  },
-};
+  type: 'sensor.temperature',
+  device: { ...CLIMATE, did: COPY_DID, last: false },
+});
 
-const TRIPLE_DEVICE = {
-  did: didOf(16), tail: tailOf(16),
-  name: 'Тройная розетка', derived: false, zone: null, first: true, last: false, exported: true,
-};
-
-/** The first part with no name of its own: called as its device, which stands beside it. */
-export const TRIPLE_FIRST: MatterPart = {
-  ...HELD_SMOKE,
-  key: keyOf(16, 1),
-  did: didOf(16),
-  short_id: shortIdOf(16, 1),
-  name: 'Тройная розетка',
-  type: 'outlet',
-  exposed: true,
-  reason_code: null,
-  reason: null,
-  reason_status: null,
-  channels: [{
-    role: 'on_off', control: 'wb-mr3_30/K1', status: 'ok', text: 'on',
-  }],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 6 },
-  followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
-  device: TRIPLE_DEVICE,
-};
-
-/** The parts after it with no name either: the bridge calls them after the device, with their number. */
-export const TRIPLE_SECOND: MatterPart = {
-  ...TRIPLE_FIRST,
-  key: keyOf(16, 2),
-  pid: 2,
-  short_id: shortIdOf(16, 2),
-  name: 'Тройная розетка 2',
-  as_device: false,
-  derived: true,
-  channels: [{
-    role: 'on_off', control: 'wb-mr3_30/K2', status: 'ok', text: 'off',
-  }],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 7 },
-  followed_by: { answer: 'no', of: 1, answers: [{ index: 1, answer: 'no' }] },
-  device: { ...TRIPLE_DEVICE, first: false },
-};
-
-export const TRIPLE_THIRD: MatterPart = {
-  ...TRIPLE_SECOND,
-  key: keyOf(16, 3),
-  pid: 3,
-  short_id: shortIdOf(16, 3),
-  name: 'Тройная розетка 3',
-  channels: [{
-    role: 'on_off', control: 'wb-mr3_30/K3', status: 'ok', text: 'off',
-  }],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 8 },
-  followed_by: TRIPLE_FIRST.followed_by,
-  device: { ...TRIPLE_DEVICE, first: false, last: true },
-};
-
-/** A device the configurator has no name for: the bridge calls it and its parts in English. */
-export const NAMELESS_SOCKET: MatterPart = {
-  ...HELD_SMOKE,
-  key: keyOf(15, 1),
-  did: didOf(15),
-  short_id: shortIdOf(15, 1),
-  name: `Device ${tailOf(15)}`,
-  type: 'outlet',
-  exposed: true,
-  reason_code: null,
-  reason: null,
-  reason_status: null,
-  channels: [{
-    role: 'on_off', control: 'wb-mr6c_21/K1', status: 'ok', text: 'on',
-  }],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 5 },
-  followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
-  device: {
-    did: didOf(15), tail: tailOf(15),
-    name: `Device ${tailOf(15)}`, derived: true, zone: null, first: true, last: false, exported: true,
-  },
-};
-
-export const NAMELESS_SOCKET_SECOND: MatterPart = {
-  ...NAMELESS_SOCKET,
-  key: keyOf(15, 2),
-  pid: 2,
-  short_id: shortIdOf(15, 2),
-  name: `Device ${tailOf(15)} 2`,
-  as_device: false,
-  derived: true,
-  channels: [{
-    role: 'on_off', control: 'wb-mr6c_21/K2', status: 'ok', text: 'off',
-  }],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: 9 },
-  followed_by: TRIPLE_SECOND.followed_by,
-  device: { ...NAMELESS_SOCKET.device, first: false, last: true },
-};
-
-export const PARTS: MatterParts = {
-  configured: 8,
-  exposed: 7,
-  skipped: 0,
-  config_error: null,
-  list: [
-    CLIMATE_TEMPERATURE, CLIMATE_HUMIDITY, HELD_SMOKE, TRIPLE_FIRST, TRIPLE_SECOND, TRIPLE_THIRD,
-    NAMELESS_SOCKET, NAMELESS_SOCKET_SECOND,
-  ],
-};
-
-/**
- * Yandex, whose station follows four of the seven parts given to Matter, and of the three it
- * does not, two have no name of their own. Its last command went to one of them, and the one
- * before to a part that is no longer in the config: the bridge sends that by its key.
- */
-export const YANDEX_FOLLOWING_SOME: MatterFabric = {
-  index: 1,
-  adminFabricLabel: '',
-  vendor_id: 0x1217,
-  vendor_name: 'Yandex',
-  online: true,
-  paired_at: 1_799_990_000_000,
-  paired_via: { by: 'page' },
-  link: { code: 'partly', says: 'follows some of the devices' },
-  commands: {
-    count: 2,
-    last_at: 1_799_999_000_000,
-    last_part: keyOf(15, 2),
-    last_part_name: `Device ${tailOf(15)} 2`,
-    recent: [
-      {
-        at: 1_799_999_000_000,
-        part: keyOf(15, 2),
-        name: `Device ${tailOf(15)} 2`,
-        asked: [{ role: 'on_off', value: '1' }],
-        action: 'on',
-        from: { name: 'station.local', address: 'fd00::9' },
-      },
-      {
-        at: 1_799_998_000_000,
-        part: keyOf(99, 1),
-        name: `#${shortIdOf(99, 1)}`,
-        asked: [{ role: 'on_off', value: '0' }],
-        action: 'off',
-        from: { name: 'station.local', address: 'fd00::9' },
-      },
-    ],
-  },
-  controllers: [{
-    name: 'station.local',
-    mac: null,
-    address: 'fd00::9',
-    online: true,
-    subscriptions: 1,
-    watching: {
-      all: false,
-      kind: 'some',
-      of: 7,
-      followed: [keyOf(12, 1), keyOf(16, 1), keyOf(16, 3), keyOf(15, 1)],
-      missing: [keyOf(12, 2), keyOf(16, 2), keyOf(15, 2)],
-      missing_names: ['Влажность у окна', 'Тройная розетка 2', `Device ${tailOf(15)} 2`],
-    },
-    role: 'works',
-    role_name: 'controller',
-  }],
-};
+export const CLIMATE_COPY_HUMIDITY = makePart(12, 2, {
+  ...COPY,
+  key: `${COPY_DID}/2`,
+  name: 'Влажность у окна',
+  type: 'sensor.humidity',
+  device: { ...CLIMATE, did: COPY_DID },
+});

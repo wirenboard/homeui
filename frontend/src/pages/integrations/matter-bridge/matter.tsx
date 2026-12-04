@@ -25,31 +25,22 @@ import {
 } from './utils';
 import './styles.css';
 
-// What the action of an advice does, by its kind: the bridge names the kind and says the
-// words, this page knows only the doing.
+// The bridge names the kind and says the words, this page knows only the doing.
 const ADVISED: Record<string, (_fabric: MatterFabric) => Promise<boolean>> = {
   [MatterAdviceActionKind.Reconnect]: (fabric) => matterStore.reconnect(fabric.index),
 };
 
-// No device config at all: the bridge is off the network until the configurator saves one.
 const CONFIG_MISSING = 'config_missing';
 
-// The file of the switches "give to Matter" cannot be read, and there is no last good one:
-// the bridge stays off the network (Р92).
+// The file of the switches "give to Matter" cannot be read, and there is no last good one.
 const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
 
-// The network problems this page has its own words for. Any other code means a service
-// newer than the page, and then its English sentence is better than nothing.
+// Any other code means a service newer than the page, and then its English sentence is better than nothing.
 const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING, DEVICE_METADATA_UNREAD]);
 
-// Said in two lines, what happened and what to do: the device config is the person's to fix.
 const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
 
-/**
- * Re-renders once a second while a window is open, so the countdown moves between the
- * polls of the store. Nothing else needs a clock, so it stops as soon as the window is
- * closed.
- */
+/** Re-renders once a second while a window is open, so the countdown moves between the polls. */
 const useNow = (isTicking: boolean) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -69,33 +60,22 @@ const MatterPage = observer(() => {
   // buildMenu fills menuItems and modules in one go, so an empty menu means /ui/menu has
   // not answered yet: the module is not missing, it is still unknown.
   const isMenuLoaded = uiStore.menuItems.length > 0;
-  // The route exists in any case; without this check the page would ask a service that is not there.
   const isInstalled = uiStore.modules.includes(MATTER_MODULE_ID);
   const isAdmin = authStore.hasRights(UserRole.Admin);
   const { status, isLoading, isUnreachable } = matterStore;
-  // The fabric whose "unpair" button was pressed, and so the one the dialog talks about.
   const [unpairFrom, setUnpairFrom] = useState<MatterFabric | null>(null);
-  // The advice whose button was pressed: what it does is asked about before it is done.
   const [asked, setAsked] = useState<AskedAdvice | null>(null);
-  // The "change the code" dialog. A dialog and not a plain button because the act has a
-  // cost the operator cannot see from here: an app that remembered the old code will
-  // offer the wrong one afterwards.
+  // A dialog and not a plain button: an app that remembered the old code will offer the wrong one afterwards.
   const [isChangingCode, setChangingCode] = useState(false);
-  // The dialog of the reset: what it costs is said before it is done, not after.
   const [isAskingReset, setAskingReset] = useState(false);
-  // The fabric being labelled. Kept apart from the store so that a poll arriving
-  // mid-edit cannot overwrite what is being typed.
+  // Kept apart from the store so that a poll arriving mid-edit cannot overwrite what is being typed.
   const [labelFor, setLabelFor] = useState<MatterFabric | null>(null);
-  // The code is drawn only while the bridge says the block is open: of a bridge that does
-  // not answer the page knows the last state, and a credential is not shown on that.
+  // Of a bridge that does not answer the page knows the last state, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
   const now = useNow(Boolean(pairing));
-  // A request about the way in or about the code is on its way: no button asks the bridge
-  // for the other one meanwhile.
   const isAskingBridge = matterStore.isChangingWindow || matterStore.isRenewingCode;
   const { minute } = useTimes(Date.now() + matterStore.clockOffset);
 
-  // The copy the bridge made of a broken file of the switches, with its date: said only when there is one.
   const badCopy = (error: MatterDeviceMetadataError | null) => (error?.bad_path && Number.isFinite(error.bad_at)
     ? ` ${t('matter.labels.device-metadata-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
     : '');
@@ -108,12 +88,7 @@ const MatterPage = observer(() => {
     return () => matterStore.stopWatching();
   }, [isInstalled, isAdmin]);
 
-  /**
-   * Opens the card of the device of a part in the configurator. The selection is set on the store
-   * of that page, which keeps it through its own load: no file of the configurator is
-   * touched for this. On a narrow screen its page opens on the list, with the device
-   * already selected there.
-   */
+  // The store of the configurator keeps the selection through its own load.
   const openInConfigurator = (part: MatterPart) => {
     configuratorStore.select(configuratorSelection(part));
     navigate('/configurator');
@@ -131,21 +106,14 @@ const MatterPage = observer(() => {
   if (isMenuLoaded && !isInstalled) {
     errors.push({ variant: 'danger', text: t('matter.labels.unavailable') });
   } else if (isUnreachable) {
-    // A bridge that has just gone quiet is starting, and says so calmly; one that stays
-    // quiet is the failure.
     errors.push(matterStore.isStarting
       ? { variant: 'info', text: t('matter.labels.starting') }
       : { variant: 'danger', text: t('matter.labels.unreachable') });
   } else {
-    // Not one instead of another: each of the three is true by itself, and a person who
-    // fixed the first should not find the second only then. One exception: a config that
-    // is not there is said once, with the way to the page that writes it.
+    // Not one instead of another: a person who fixed the first should not find the second only
+    // then. A config or a file of the switches that is not there is said once.
     const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
-    // The same goes for the file of the switches.
     const isDeviceMetadataUnread = status?.network_error?.code === DEVICE_METADATA_UNREAD;
-    const detail = status?.network_error?.detail;
-    const deviceMetadataError = status?.device_metadata_error
-      ?? (isDeviceMetadataUnread && typeof detail === 'object' ? detail : null);
     if (status?.network_error) {
       const { code } = status.network_error;
       let text: ErrorInfo['text'] = t('matter.labels.network-error', { reason: status.network_error.reason });
@@ -161,8 +129,8 @@ const MatterPage = observer(() => {
         // No page writes the file right: it is fixed or removed by hand, so there is no link.
         text = (
           <ProblemLines
-            head={t('matter.labels.network-device_metadata_unread', { path: deviceMetadataError?.path ?? '' })}
-            todo={t('matter.labels.network-device_metadata_unread-do') + badCopy(deviceMetadataError)}
+            head={t('matter.labels.network-device_metadata_unread', { path: status.device_metadata_error?.path ?? '' })}
+            todo={t('matter.labels.network-device_metadata_unread-do') + badCopy(status.device_metadata_error)}
           />
         );
       } else if (NETWORK_CODES.has(code)) {
@@ -173,14 +141,12 @@ const MatterPage = observer(() => {
     if (status?.broker_error) {
       errors.push({ variant: 'danger', text: t('matter.labels.broker-lost') });
     }
-    // Said already by the line above, when that line is about the config being gone.
     if (status?.parts.config_error && !isConfigMissing) {
-      // A config that cannot be read leaves the bridge working on the last good one, so
-      // this is a warning over the data and not an error instead of it.
+      // The bridge works on the last good config: a warning over the data, not an error instead of it.
       errors.push({ variant: 'warn', text: t('matter.labels.config-error', { error: status.parts.config_error }) });
     }
-    // A warning over the data. Only a bridge on the network that holds a last good choice works
-    // with it, and only then does throwing a switch below write the file anew and help.
+    // Only a bridge on the network that holds a last good choice works with it, and only then does
+    // throwing a switch below write the file anew and help.
     if (status?.device_metadata_error && !isDeviceMetadataUnread) {
       const { path, reason, held } = status.device_metadata_error;
       errors.push({
@@ -267,7 +233,7 @@ const MatterPage = observer(() => {
             heading={t('matter.labels.reset-heading')}
             variant="danger"
             acceptLabel={t('matter.buttons.reset-confirm')}
-            cancelLabel={t('matter.buttons.reset-cancel')}
+            cancelLabel={t('matter.buttons.cancel')}
             isLoading={matterStore.isResetting}
             closeCallback={() => {
               setAskingReset(false);
@@ -284,7 +250,6 @@ const MatterPage = observer(() => {
                 ? t('matter.labels.reset-fabrics', { count: status.fabrics.length })
                 : t('matter.labels.reset-no-fabrics')}
             </p>
-            {/* With no fabric there is no app to lose the bridge. */}
             {status.fabrics.length > 0 && <p className="matter-dialogText">{t('matter.labels.reset-apps')}</p>}
             <p className="matter-dialogText">{t('matter.labels.reset-ids')}</p>
             <p className="matter-dialogText matter-dialogWarn">{t('matter.labels.reset-keeps')}</p>
@@ -317,16 +282,14 @@ const MatterPage = observer(() => {
             )}
           </Confirm>
 
-          {/* Unpairing in the app comes first: the app then clears its own half. Unpaired
-              from here, the bridge tells the app that it leaves, and not every app acts on
-              that - an Aqara hub removes the bridge, a Yandex station keeps it as offline.
-              See docs/ecosystems.md of wb-mqtt-matter-bridge, Я41, and docs/aqara.md, АК12. */}
+          {/* Unpairing in the app comes first: an Aqara hub acts on Leave, a Yandex station keeps
+              the bridge as offline. */}
           <Confirm
             isOpened={unpairFrom !== null}
             heading={t('matter.labels.unpair-heading')}
             variant="danger"
             acceptLabel={t('matter.buttons.unpair-here')}
-            cancelLabel={t('matter.buttons.unpair-close')}
+            cancelLabel={t('common.buttons.close')}
             isLoading={matterStore.unpairingIndex !== null}
             closeCallback={() => {
               setUnpairFrom(null);
@@ -353,14 +316,13 @@ const MatterPage = observer(() => {
             )}
           </Confirm>
 
-          {/* The action of an advice. The question is in the words of the bridge; once the
-              fabric is gone the dialog has nothing left to talk about and closes, and a
-              way in that did not open is said where the way in is. */}
+          {/* Once the fabric is gone the dialog closes, and a way in that did not open is said
+              where the way in is. */}
           <Confirm
             isOpened={asked !== null}
             heading={asked ? said(asked.advice.action.label, i18n.language) : ''}
             acceptLabel={asked ? said(asked.advice.action.label, i18n.language) : ''}
-            cancelLabel={t('matter.buttons.advice-cancel')}
+            cancelLabel={t('matter.buttons.cancel')}
             isLoading={matterStore.unpairingIndex !== null || matterStore.isOpeningWindow}
             closeCallback={() => {
               setAsked(null);

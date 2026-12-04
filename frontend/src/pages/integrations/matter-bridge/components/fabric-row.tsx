@@ -6,7 +6,6 @@ import { fabricDisplayLabel, fabricVendor } from '../utils';
 import { FabricAdvice } from './fabric-advice';
 import { NamedLine } from './status-line';
 
-/** The name of a fabric, and under it whose it is: its vendor. */
 export const FabricName = ({ fabric }: FabricProps) => {
   const { t } = useTranslation();
   return (
@@ -17,25 +16,14 @@ export const FabricName = ({ fabric }: FabricProps) => {
   );
 };
 
-/**
- * The status of a fabric in three lines - the link, the parts, the commands - read as
- * the channels of a part are: the link by its words alone, the other two named.
- *
- * What each line is and how it came out is the bridge's answer (`overview` in /status);
- * this only puts it into words. A line that is a problem says its words as the reason.
- * What to do about a line is the bridge's too (`advice`), and stands at the end of it.
- */
+/** Read as the channels of a part are: the link by its words alone, the other two named. */
 export const FabricLines = ({ fabric, now, onAdvice }: FabricLinesProps) => {
   const { t } = useTranslation();
   const { ago, span } = useTimes(now);
-  // A bridge older than this page tells no lines.
-  if (!fabric.overview) {
-    return null;
-  }
   const { link, parts, commands } = fabric.overview;
 
   const line = (name: string, status: MatterOutcome, words: string, isFirst = false) => {
-    const advice = (fabric.advice ?? []).filter((one) => one.line === name);
+    const advice = fabric.advice.filter((one) => one.line === name);
     return (
       <li className="matter-lineRow">
         <NamedLine

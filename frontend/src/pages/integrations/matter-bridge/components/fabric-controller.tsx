@@ -8,13 +8,8 @@ import { Facts } from './details';
 const MISSING_SHOWN = 3;
 
 /**
- * One controller of a fabric - a device of the app that talks to the bridge: what it is
- * for the app, and then the same rows as every other controller has, in the same order,
- * so two of them are compared by reading down. What is not known is said in a word, not
- * left out.
- *
- * A controller that does not follow every part has a problem, and the two rows that say
- * so and the advice under them carry its sign.
+ * The same rows as every other controller has, in the same order, so two of them are compared by
+ * reading down. What is not known is said in a word, not left out.
  */
 export const FabricController = ({
   controller, parts = [], pairedAt, now,
@@ -28,10 +23,7 @@ export const FabricController = ({
   const followsOnlySome = watching?.kind === 'some';
 
   const title = () => {
-    const { role, role_name: roleName, name } = controller;
-    if (!role || !roleName) {
-      return name ?? t('matter.labels.controller-nameless');
-    }
+    const { role, role_name: roleName } = controller;
     const isDated = Number.isFinite(pairedAt);
     return (
       <>
@@ -41,14 +33,13 @@ export const FabricController = ({
     );
   };
 
-  // A controller with no session follows nothing; a bridge that does not count says nothing.
+  // A controller with no session follows nothing.
   const follows = {
     all: t('matter.labels.watching-all', { count: watching?.of }),
     some: t('matter.labels.watching-some', { count: watching?.followed.length, of: watching?.of }),
     none,
-  }[watching ? watching.kind : 'none'] ?? unknown;
+  }[watching ? watching.kind : 'none'];
 
-  // The parts it does not follow, by the names of their rows; the bridge sends a name beside each key.
   const missing = () => {
     const names = watching.missing.map((key, place) => partNameByKey(parts, key, watching.missing_names?.[place], t));
     const shown = names.slice(0, MISSING_SHOWN).join(', ');

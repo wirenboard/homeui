@@ -6,19 +6,9 @@ import { Popup } from '@/components/popup';
 import { FabricMenuAction, type FabricMenuProps } from '../types';
 
 /**
- * The two things that can be done to one connected fabric, and nothing above them: whose
- * menu this is, the row it opens from says - its name, and its vendor under the name.
- *
- * Unpairing lives in here rather than beside every row because it cannot be undone from
- * this page: the app keeps the bridge in its own list until somebody deletes it there,
- * and a button one row off is a click somebody will make. Labelling sits above it so the
- * irreversible one is not where an errant click lands.
- *
- * Built on the shared Popup, like the overflow menu of the DALI bus monitor and the
- * options of the Alice page. That is not only for looks: Popup renders through
- * FloatingPortal, so the menu leaves the table entirely. Hand-rolled inside a cell it was
- * flattened by `.wb-tableCell * { z-index: 1 }` and drawn under the rows below it, and it
- * could not flip away from the bottom edge of the screen either.
+ * Unpairing is in a menu and not beside every row: it cannot be undone from this page, and a button
+ * one row off is a click somebody will make. Popup renders through FloatingPortal: hand-rolled inside
+ * a cell the menu was flattened by `.wb-tableCell * { z-index: 1 }` and drawn under the rows below it.
  */
 export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
   const { t } = useTranslation();

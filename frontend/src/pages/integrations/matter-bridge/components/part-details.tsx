@@ -7,29 +7,19 @@ import {
 import { Details, Facts, Section } from './details';
 import { ChannelReading } from './device-row';
 
-/**
- * What the bridge knows of one part, under its row: what every app says of it, every
- * channel with the control it is read from, and what an app is given for it. A part that
- * is not given to Matter has one thing to say: why. Above it all, the number of the part,
- * its short id.
- *
- * Everything here is worked out by the bridge and only put into words.
- */
 export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetailsProps) => {
   const { t } = useTranslation();
   const label = (name: string) => t(`matter.labels.fact-${name}`);
   const unknown = t('matter.labels.unknown');
-  const { matter, followed_by: followed } = part;
+  const { matter, followed_by: followed, device: { zone } } = part;
 
-  // Each row with how it came out: the app that did not take the part and the channel
-  // that has a problem carry the sign the row of the table marked them with.
   const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
     appLabel(fabrics, index, t),
     t(`matter.labels.app-says-${answer}`),
     STATUS_OF_ANSWER[answer],
   ]);
 
-  const channelRows: DetailsFactsProps['rows'] = (part.channels ?? []).map((channel) => [
+  const channelRows: DetailsFactsProps['rows'] = part.channels.map((channel) => [
     t(`configurator.roles.${channel.role}`, { defaultValue: channel.role }),
     <span className="matter-detailsCommand" key={channel.role}>
       {channel.status === 'ok' ? <ChannelReading channel={channel} /> : <span>{reasonText(channel.code, t)}</span>}
@@ -50,7 +40,7 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
         />
       )}
     >
-      {/* The short id first and for every part: by it the journal of the bridge speaks of the part. */}
+      {/* By the short id the journal of the bridge speaks of the part. */}
       <div className="matter-detailsSection">
         <Facts rows={[[label('short-id'), part.short_id]]} />
       </div>
@@ -90,7 +80,7 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
               [label('matter-name'), part.name],
               [
                 label('matter-zone'),
-                part.zone ? t('matter.labels.zone-as-room', { zone: part.zone.name }) : t('matter.labels.none'),
+                zone ? t('matter.labels.zone-as-room', { zone: zone.name }) : t('matter.labels.none'),
               ],
               [label('power'), t(`matter.labels.power-${matter.power ?? 'none'}`)],
               [label('endpoint'), matter.endpoint ?? unknown],

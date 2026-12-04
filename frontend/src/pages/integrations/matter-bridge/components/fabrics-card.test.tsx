@@ -1,209 +1,187 @@
 // @vitest-environment happy-dom
 import type { MatterFabric } from '@/stores/matter';
-import { fireEvent, render, screen } from '@/test/render';
-import { FabricMenuAction } from '../types';
+import { NOW } from '@/stores/matter/fixtures';
+import { fireEvent, render, screen, within } from '@/test/render';
+import { makeFabric, makeOverview, YANDEX } from '../fixtures';
+import { buttonState, dataRows, useFloatingRoot } from '../test-helpers';
+import { FabricMenuAction, type FabricsCardProps } from '../types';
 import { FabricsCard } from './fabrics-card';
 
-const fabric = (over: Partial<MatterFabric> = {}): MatterFabric => ({
-  index: 14,
-  adminFabricLabel: 'Home Assistant',
-  vendor_id: 0x132F,
-  label: { source: 'admin', text: 'Home Assistant' },
-  ...over,
+// The card of fabrics: its table, the menu of a row and its list on a phone; the details: fabrics-card.details.
+// The words of the page show what they were given, so the name of a fabric in a label is seen.
+vi.mock('react-i18next', () => import('@/test/mocks/matter-i18n'));
+
+const { mobile } = vi.hoisted(() => ({ mobile: { is: false } }));
+vi.mock('react-responsive', () => ({ useMediaQuery: () => mobile.is }));
+
+useFloatingRoot();
+
+// Used by several groups below: a fabric whose app is on the line, follows both parts and sent no command.
+const WELL = makeOverview({
+  link: { status: 'ok', word: 'online' },
+  parts: { status: 'ok', kind: 'all', followed: 2, of: 2 },
+  commands: { status: 'off', last_at: null },
+});
+const showCard = (fabrics: MatterFabric[], props: Partial<FabricsCardProps> = {}) => render(
+  <FabricsCard fabrics={fabrics} now={NOW} onAction={vi.fn()} onCheck={vi.fn()} {...props}>{null}</FabricsCard>,
+);
+const menuOf = (label: string) => screen.getByRole('button', {
+  name: `matter.buttons.fabric-actions(label=${label})`,
 });
 
-/** The menu button of a row, which carries the only label it has. */
-const menuButton = (index = 0) => screen.getAllByLabelText('matter.buttons.fabric-actions')[index];
-
 describe('FabricsCard', () => {
-  // The shared Popup renders its content into <div class="floating">, which the app
-  // shell provides (layouts/app/app.tsx). Without it floating-ui has no root and draws
-  // nothing - the menu opens, aria-expanded flips, and the content is simply not in the
-  // document. Nothing else in the suite opens a Popup, so there was no precedent to copy.
-  let floatingRoot: HTMLDivElement;
+  it('draws no empty table while nothing is paired', () => {
+    showCard([]);
 
-  beforeEach(() => {
-    floatingRoot = document.createElement('div');
-    floatingRoot.className = 'floating';
-    document.body.append(floatingRoot);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  afterEach(() => {
-    floatingRoot.remove();
-  });
-
-  it('says so instead of showing an empty table when nothing is paired', () => {
-    render(<FabricsCard fabrics={[]} onAction={vi.fn()} />);
-
-    expect(screen.getByText('matter.labels.fabrics-empty')).toBeInTheDocument();
-    expect(screen.queryByText('matter.labels.column-fabric')).not.toBeInTheDocument();
-  });
-
-  it('shows the pairing date as an absolute date, so rows can be compared', () => {
-    // The column beside it is relative and this one is not, on purpose: this is the
-    // reference fact, and "3 days ago" cannot be lined up between rows.
+  it('puts the given block to add a fabric under the list', () => {
     render(
-      <FabricsCard
-        fabrics={[fabric({ paired_at: Date.UTC(2026, 10, 14, 9, 5), paired_kind: 'dated' })]}
-        onAction={vi.fn()}
-      />,
+      <FabricsCard fabrics={[makeFabric(2, 'Aqara')]} now={NOW} onAction={vi.fn()} onCheck={vi.fn()}>
+        <button type="button">Add a fabric</button>
+      </FabricsCard>,
     );
 
-    expect(screen.getByText(/14\/11\/2026/)).toBeInTheDocument();
+    expect(screen.getByRole('table').compareDocumentPosition(screen.getByRole('button', { name: 'Add a fabric' })))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe('FabricsCard, the table of fabrics', () => {
+  // Local time, so the day and the minute are the same in any time zone.
+  const PAIRED_AT = new Date(2027, 0, 15, 14, 5).getTime();
+  const DATES_SINCE = new Date(2026, 10, 1).getTime();
+
+  it.each([
+    // A date as the language writes it: here the English, dd/MM/yyyy.
+    ['by its date and minute', { paired_kind: 'dated', paired_at: PAIRED_AT }, '15/01/2027, 14:05'],
+    ['as before dates were kept', { paired_kind: 'before' }, 'matter.labels.paired-before(date=1 November 2026)'],
+    ['as not known, with neither', { paired_kind: 'unknown' }, 'matter.labels.unknown'],
+  ] as const)('says when a fabric was paired: %s', (_what, over, said) => {
+    showCard([makeFabric(2, 'Aqara', over)], { fabricsSince: DATES_SINCE });
+
+    expect(within(dataRows()[0]).getByText(said)).toBeInTheDocument();
   });
 
-  it('says "before" for a fabric that was paired before the bridge kept dates', () => {
-    render(
-      <FabricsCard
-        fabrics={[fabric({ paired_kind: 'before' })]}
-        fabricsSince={Date.UTC(2026, 10, 1)}
-        onAction={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText('matter.labels.paired-before')).toBeInTheDocument();
-  });
-
-  it('admits it does not know when there is no date and nothing to measure from', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-
-    expect(screen.getByText('matter.labels.paired-unknown')).toBeInTheDocument();
-  });
-
-  it('has a column for the fabric, for when it was paired and for its status, and one for the buttons', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
+  it('draws a fabric row in four columns, three status lines among them', () => {
+    showCard([makeFabric(3, '', {
+      vendor_id: YANDEX,
+      vendor_name: null,
+      label: { source: 'none', text: null },
+      paired_kind: 'unknown',
+      overview: WELL,
+    })]);
 
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
       'matter.labels.column-fabric', 'matter.labels.column-paired', 'matter.labels.column-status',
       'matter.labels.column-actions',
     ]);
+    const row = within(dataRows()[0]);
+    expect(row.getByText('matter.labels.fabric-unlabelled(index=3)')).toBeInTheDocument();
+    expect(row.getByText('0x132F')).toBeInTheDocument();
+    expect(row.getByText('matter.labels.status-online(ago=)')).toBeInTheDocument();
+    expect(row.getByText('matter.labels.follows-all(count=2|of=2)')).toBeInTheDocument();
+    expect(row.getByText('matter.labels.commands-never')).toBeInTheDocument();
   });
+});
 
-  it('says the status of a fabric in the three lines the bridge gave it, and whose it is under its name', () => {
-    // What each line says and how it is drawn: fabric-row.test.tsx.
-    const overview = {
-      link: { status: 'ok', word: 'online' },
-      parts: {
-        status: 'error', kind: 'some', followed: 7, of: 9,
-      },
-      commands: { status: 'off', last_at: null },
-    } as const;
-    render(<FabricsCard fabrics={[fabric({ overview, vendor_name: 'Yandex' })]} onAction={vi.fn()} />);
+describe('FabricsCard, the menu of a row', () => {
+  it('keeps unpairing behind a menu of two actions, nothing above them', () => {
+    showCard([makeFabric(2, 'Aqara')]);
+    expect(buttonState('matter.buttons.unpair')).toBe('absent');
 
-    expect(screen.getByText('Yandex')).toBeInTheDocument();
-    expect(screen.getByText('matter.labels.status-online')).toBeInTheDocument();
-    expect(screen.getByText(/matter\.labels\.follows-some/)).toBeInTheDocument();
-    expect(screen.getByText('matter.labels.commands-never')).toBeInTheDocument();
-  });
+    fireEvent.click(menuOf('Aqara'));
 
-  it('names a fabric with no label by its number, with its vendor under it like under any other', () => {
-    render(<FabricsCard fabrics={[fabric({ label: { source: 'none', text: null } })]} onAction={vi.fn()} />);
-
-    expect(screen.getByText('matter.labels.fabric-unlabelled')).toBeInTheDocument();
-    expect(screen.getByText('0x132F')).toBeInTheDocument();
-  });
-
-  it('says what a label typed on this controller replaced in the details, not in the row', () => {
-    // A label typed here exists nowhere else, so an operator comparing this page with the
-    // app's own screen has to be able to see which of the two names is ours - and what
-    // clearing it would bring back.
-    const label = {
-      source: 'local', text: 'Hall phone', replaced: { source: 'admin', text: 'Home Assistant' },
-    } as const;
-    render(<FabricsCard fabrics={[fabric({ label })]} onAction={vi.fn()} />);
-
-    expect(screen.getByText('Hall phone')).toBeInTheDocument();
-    expect(screen.queryByText('Home Assistant')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.fabric-details' }));
-    expect(screen.getByText('matter.labels.fact-app-label').closest('.matter-fact').querySelector('dd').textContent)
-      .toBe('Home Assistant');
-  });
-
-  it('keeps unpairing behind the menu, so a stray click cannot reach it', () => {
-    // Unpairing from here cannot be undone in the app, which keeps the bridge in its own
-    // list until somebody deletes it there. A button one row off is a click somebody
-    // will make.
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-
-    expect(screen.queryByText('matter.buttons.unpair')).not.toBeInTheDocument();
-  });
-
-  it('has two actions in the menu and nothing above them: the row says whose menu it is', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-
-    fireEvent.click(menuButton());
-
-    const menu = screen.getByText('matter.buttons.set-label').closest('.matter-fabricMenuContent');
-    expect([...menu.children].map((item) => item.textContent)).toEqual([
+    expect(within(screen.getByRole('dialog')).getAllByRole('button').map((item) => item.textContent)).toEqual([
       'matter.buttons.set-label', 'matter.buttons.unpair',
     ]);
+    expect(screen.getByRole('dialog')).toHaveTextContent(/^matter\.buttons\.set-labelmatter\.buttons\.unpair$/);
   });
 
-  it('reports which fabric and which action were chosen', () => {
+  it('reports which fabric and which action were chosen, and closes the menu', () => {
     const onAction = vi.fn();
-    const paired = fabric({ index: 9 });
-    render(<FabricsCard fabrics={[paired]} onAction={onAction} />);
-    fireEvent.click(menuButton());
+    const hall = makeFabric(9, 'Hall');
+    showCard([hall], { onAction });
+    fireEvent.click(menuOf('Hall'));
 
-    fireEvent.click(screen.getByText('matter.buttons.unpair'));
+    fireEvent.click(screen.getByRole('button', { name: 'matter.buttons.unpair' }));
 
-    expect(onAction).toHaveBeenCalledWith(paired, FabricMenuAction.Unpair);
+    expect(onAction).toHaveBeenCalledWith(hall, FabricMenuAction.Unpair);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('closes the menu once something is chosen', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-    fireEvent.click(menuButton());
+  it('draws the menu in its popup outside the table', () => {
+    // Inside a cell `.wb-tableCell * { z-index: 1 }` drew the menu under the rows below it.
+    showCard([makeFabric(2, 'Aqara')]);
 
-    fireEvent.click(screen.getByText('matter.buttons.set-label'));
+    fireEvent.click(menuOf('Aqara'));
 
-    expect(screen.queryByText('matter.buttons.set-label')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'matter.buttons.set-label' }))
+      .toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByRole('button', { name: 'matter.buttons.set-label' }))
+      .not.toBeInTheDocument();
   });
 
-  it('renders the menu outside the table, not inside the cell', () => {
-    // The table sets `.wb-tableCell * { z-index: 1 }`, which flattens every descendant of
-    // a cell to one layer; paint order then falls back to the DOM, and a menu built
-    // inside the cell was drawn under the rows below it. The shared Popup renders through
-    // a portal, so the menu is not in the table at all and the rule cannot reach it.
-    const { container } = render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-
-    fireEvent.click(menuButton());
-
-    expect(screen.getByText('matter.buttons.set-label')).toBeInTheDocument();
-    expect(container.querySelector('.matter-fabricMenuContent')).toBeNull();
-  });
-
-  it('closes the menu on Escape, like every other popup on the page', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-    fireEvent.click(menuButton());
+  it('closes the menu on Escape', () => {
+    // Holds the wiring of onOpenChange to the state of the menu.
+    showCard([makeFabric(2, 'Aqara')]);
+    fireEvent.click(menuOf('Aqara'));
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByText('matter.buttons.set-label')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('closes the menu when something else on the page is clicked', () => {
-    render(<FabricsCard fabrics={[fabric()]} onAction={vi.fn()} />);
-    fireEvent.click(menuButton());
+  it('closes the menu on a press elsewhere on the card', () => {
+    showCard([makeFabric(2, 'Aqara')]);
+    fireEvent.click(menuOf('Aqara'));
 
-    // A column heading, and a pointer press: useDismiss watches pointerdown and decides
-    // by the event target, so pressing the bare document proves less than pressing
-    // something real.
+    // A pointer press on something real: the menu decides by the target of pointerdown.
     fireEvent.pointerDown(screen.getByText('matter.labels.column-paired'));
 
-    expect(screen.queryByText('matter.buttons.set-label')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('never leaves two menus open at once', () => {
-    // Pressing the second button is an outside press for the first menu, so it closes
-    // before the second opens.
-    const two = [fabric({ index: 8 }), fabric({ index: 9 })];
-    render(<FabricsCard fabrics={two} onAction={vi.fn()} />);
+    showCard([makeFabric(2, 'Aqara'), makeFabric(3, 'Hue')]);
+    fireEvent.click(menuOf('Aqara'));
 
-    fireEvent.click(menuButton(0));
-    fireEvent.pointerDown(menuButton(1));
-    fireEvent.click(menuButton(1));
+    // Pressing the second button is a press outside the first menu.
+    fireEvent.pointerDown(menuOf('Hue'));
+    fireEvent.click(menuOf('Hue'));
 
-    expect(screen.getAllByText('matter.buttons.set-label')).toHaveLength(1);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  });
+});
+
+describe('FabricsCard on a phone', () => {
+  beforeEach(() => {
+    mobile.is = true;
+  });
+  afterEach(() => {
+    mobile.is = false;
+  });
+
+  it('lists fabrics as stacked lines, with the date named inline', () => {
+    showCard([makeFabric(1, 'Yandex', { paired_kind: 'unknown', overview: WELL })]);
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('Yandex')).toBeInTheDocument();
+    expect(screen.getByText('matter.labels.status-online(ago=)')).toBeInTheDocument();
+    expect(screen.getByText('matter.labels.column-paired: matter.labels.unknown')).toBeInTheDocument();
+  });
+
+  it('keeps the menu and the details of a fabric reachable', () => {
+    showCard([makeFabric(1, 'Yandex')]);
+
+    expect(buttonState('matter.buttons.fabric-actions(label=Yandex)')).toBe('enabled');
+    expect(buttonState('matter.buttons.fabric-details(label=Yandex)')).toBe('enabled');
+  });
+
+  it('draws no empty list while nothing is paired', () => {
+    showCard([]);
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });
