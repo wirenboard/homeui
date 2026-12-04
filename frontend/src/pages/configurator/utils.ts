@@ -19,8 +19,8 @@ import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
   CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter,
-  type ChannelClass,
-  type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow,
+  type AdapterExports, type ChannelClass,
+  type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExports,
 } from '@/stores/configurator';
 import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
 import type { IncompleteChannel } from './types';
@@ -143,8 +143,44 @@ export const defaultName = (typeId: string, cell: Cell | undefined, cls: Channel
 export const adapterLabel = (adapter: Adapter, language: string) =>
   adapter.title?.[language as 'ru' | 'en'] || adapter.title?.en || adapter.id;
 
-export const isAdapterOn = (device: Device, adapter: Adapter) =>
-  device.adapterSettings[adapter.id] ?? adapter.default ?? false;
+export const isAdapterOn = (device: Device, adapter: Adapter) => configuratorStore.exports.switchOf(device, adapter.id);
+
+// Why the choice of the adapter is unknown, for a state other than ok.
+export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterExports, 'id'>) => {
+  if (isConverterSilent) {
+    return t('configurator.labels.exports-silent');
+  }
+  switch (state) {
+    case 'stopped':
+      return t('configurator.labels.exports-stopped');
+    case 'error':
+      // The bridge answers 503 exports_unread when its switches file cannot be read; the converter passes the code on.
+      return error?.includes('exports_unread')
+        ? t('configurator.labels.exports-unread')
+        : t('configurator.labels.exports-error', { error: error || state });
+    case 'unsupported':
+      return t('configurator.labels.exports-unsupported');
+    case 'no_api':
+      return t('configurator.labels.exports-no-api');
+    default:
+      return t('configurator.labels.exports-unreachable');
+  }
+};
+
+// What the adapters did not take on saving: adapters with reasons, and new devices they will pass on anyway.
+export const refusedText = (refused: RefusedExports[], language: string) => {
+  const titled = refused.map((item) => ({
+    ...item,
+    title: adapterLabel(configuratorStore.adapters.find(({ id }) => id === item.id) ?? { id: item.id }, language),
+  }));
+  return [
+    t('configurator.labels.exports-refused', {
+      list: titled.map(({ title, ...item }) => `${title} (${exportReason(item)})`).join(', '),
+    }),
+    ...titled.filter(({ newOff }) => newOff.length).map(({ title, newOff }) =>
+      t('configurator.labels.exports-refused-new', { title, names: newOff.join(', ') })),
+  ].join(' ');
+};
 
 // Имя канала по рецепту: «Канал N» у повторяющихся, иначе название основной роли.
 export const recipeRowName = ({ row, index }: RecipeRow) => (index

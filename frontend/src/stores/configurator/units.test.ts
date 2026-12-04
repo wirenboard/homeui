@@ -7,7 +7,7 @@ const liveOf = (controls: Record<string, ControlMeta>): LiveControls => ({
   meta: (deviceId, controlId) => controls[`${deviceId}/${controlId}`] ?? null,
 });
 
-const device = (rows: Device['rows']): Device => ({ id: 'd', name: 'd', zoneId: '', adapterSettings: {}, rows });
+const device = (rows: Device['rows']): Device => ({ id: 'd', name: 'd', zoneId: '', rows });
 
 describe('units of properties', () => {
   it('writes the MQTT units of every property that has them, and none where /meta has none', () => {
@@ -40,7 +40,7 @@ describe('units of properties', () => {
 
   it('keeps the saved unit of a property whose control is not published now', () => {
     const config = {
-      schema_version: '0.6',
+      schema_version: '0.7',
       zones: [],
       devices: [{
         did: 'd10', name: 'Т',

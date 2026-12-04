@@ -1,12 +1,11 @@
 import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
 
 const config = {
-  schema_version: '0.6',
+  schema_version: '0.7',
   devices: [
     {
       did: 'd10',
       name: 'wb-gpio',
-      adapter_settings: { matter: true },
       parts: [{
         pid: 1,
         type: 'switch',
@@ -52,20 +51,44 @@ describe('ConfiguratorStore.importConfig', () => {
 
 const live = { meta: () => null };
 
-const respond = (body: unknown, ok = true) => ({
+const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
   ok,
-  status: ok ? 200 : 500,
+  status,
   json: async () => body,
   text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
 });
 
-// Ответы бэкенда по URL; POST на конфиг пишется в posts.
-const stubBackend = (routes: { status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown }) => {
+// The converter gives out did and pid to new ones and answers with the adapters from exports.
+const converted = (body: string, exports: unknown[]) => {
+  const sent = JSON.parse(body).config;
+  return respond({
+    ok: true,
+    config: {
+      ...sent,
+      devices: sent.devices.map((device, index) => ({
+        did: `n${index}`,
+        ...device,
+        parts: device.parts.map((part, partIndex) => ({ pid: partIndex + 1, ...part })),
+      })),
+    },
+    exports,
+  });
+};
+
+// Ответы бэкенда по URL; POST на конфиг пишется в posts. Ответы /status и /exports идут по очереди,
+// последний повторяется.
+const stubBackend = (routes: {
+  status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exports?: unknown[]; saved?: unknown[];
+}) => {
   const statuses = [...(routes.status ?? [])];
+  const exports = [...(routes.exports ?? [respond(null, false, 404)])];
   const posts: string[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: unknown }) => {
     if (url.endsWith('/adapters')) {
       return routes.adapters ?? respond(null, false);
+    }
+    if (url.endsWith('/exports')) {
+      return exports.length > 1 ? exports.shift() : exports[0];
     }
     if (url.endsWith('/status')) {
       const next = statuses.length > 1 ? statuses.shift() : statuses[0];
@@ -73,7 +96,7 @@ const stubBackend = (routes: { status?: unknown[]; config?: unknown; post?: unkn
     }
     if (init?.method === 'POST') {
       posts.push(String(init.body));
-      return routes.post ?? respond({ ok: true, config: JSON.parse(String(init.body)) });
+      return routes.post ?? converted(String(init.body), routes.saved ?? []);
     }
     return routes.config;
   }));
@@ -148,8 +171,10 @@ describe('ConfiguratorStore.save', () => {
     const built = await store.save(live, confirm);
 
     expect(confirm).not.toHaveBeenCalled();
-    expect(JSON.parse(posts[0]).devices[0].parts[0].name).toBe('Насос');
+    expect(JSON.parse(posts[0]).config.devices[0].parts[0].name).toBe('Насос');
+    expect(JSON.parse(posts[0]).exports).toEqual({});
     expect(built.config.devices).toHaveLength(2);
+    expect(built.refused).toEqual([]);
     expect(store.isDirty).toBe(false);
   });
 
@@ -175,28 +200,6 @@ describe('ConfiguratorStore.save', () => {
     await expect(store.save(live, async () => true)).rejects.toThrow();
     expect(posts).toEqual([]);
     expect(store.isSaving).toBe(false);
-  });
-
-  it('rereads the adapter registry before saving and writes every adapter of it explicitly', async () => {
-    const registry = [{ id: 'matter', default: true }, { id: 'alice' }];
-    const { store, posts } = await loaded(1, { status: [status({ modified_at: 1 })], adapters: respond(registry) });
-
-    await store.save(live, async () => true);
-
-    expect(store.adapters.map(({ id }) => id)).toEqual(['matter', 'alice']);
-    expect(JSON.parse(posts[0]).devices[0].adapter_settings).toEqual({ matter: true, alice: false });
-  });
-
-  it('writes no adapter explicitly when the registry is not read, keeping the keys of the file', async () => {
-    const adapters = [{ id: 'matter', active: true }, { id: 'alice', active: false }];
-    const posts = stubBackend({ status: [status({ modified_at: 1, adapters })], config: respond(config) });
-    const store = new ConfiguratorStore();
-    await store.load();
-
-    await store.save(live, async () => true);
-
-    expect(store.adapters.map(({ id }) => id)).toEqual(['matter', 'alice']);
-    expect(JSON.parse(posts[0]).devices[0].adapter_settings).toEqual({ matter: true });
   });
 
   it('drops devices left without rows after saving', async () => {
@@ -346,40 +349,39 @@ describe('ConfiguratorStore editing', () => {
     expect(Array.from(store.usedKeys)).toEqual(['dimmer/Channel 1']);
   });
 
-  it('renames a device and toggles its adapters', () => {
+  it('renames a device and leaves its switches alone while the adapters are not read', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('A', [relay('r/K1')]);
 
     store.setName(device, 'Кухня');
-    store.setAdapters(device, { matter: false });
+    store.setAdapters(device, { 'matter-bridge': false });
 
-    expect(device).toMatchObject({ name: 'Кухня', adapterSettings: { matter: false } });
+    expect(device.name).toBe('Кухня');
+    expect(store.exports.of('matter-bridge')).toBeNull();
+    expect(store.exports.pending).toEqual({});
   });
 });
 
 describe('ConfiguratorStore adapters registry', () => {
-  it('takes the registry files from /adapters and whether each service runs from the status', async () => {
+  it('takes the registry files from /adapters as they are, nothing about adapters from the status', async () => {
     const store = new ConfiguratorStore();
-    const matter = { id: 'matter', package: 'wb-mqtt-matter-bridge', default: true, extra: 'kept' };
+    const matter = { id: 'matter-bridge', manifest_version: 1, package: 'wb-mqtt-matter-bridge', extra: 'kept' };
     stubBackend({
       adapters: respond([matter]),
-      status: [respond({ has_config: false, adapters: [{ id: 'matter', active: false }] })],
+      status: [respond({ has_config: false, adapters: [{ id: 'matter-bridge', active: false }] })],
     });
 
     await store.load();
 
-    expect(store.adapters).toEqual([{ ...matter, active: false }]);
+    expect(store.adapters).toEqual([matter]);
   });
 
-  it('falls back to the registry in the status of an old converter, without the adapters not installed', async () => {
+  it('has no adapters when /adapters does not answer', async () => {
     const store = new ConfiguratorStore();
-    const matter = { id: 'matter', installed: true, active: true };
-    stubBackend({ status: [respond({ has_config: false, adapters: [matter, { id: 'alice', installed: false }] })] });
-    await store.load();
-    expect(store.adapters).toEqual([matter]);
+    stubBackend({ status: [respond({ has_config: false, adapters: [{ id: 'matter-bridge', installed: true }] })] });
 
-    stubBackend({ status: [respond({ has_config: false })] });
     await store.load();
+
     expect(store.adapters).toEqual([]);
   });
 });

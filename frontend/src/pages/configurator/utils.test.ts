@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
+import { runInAction } from 'mobx';
 import i18n from '@/i18n/config';
-import type { Device } from '@/stores/configurator';
+import { configuratorStore, type Device } from '@/stores/configurator';
 import type { Cell } from '@/stores/devices';
-import { defaultName, formatValue, hasLostBinding, liveControls, matchesQuery } from './utils';
+import {
+  defaultName, exportReason, formatValue, hasLostBinding, liveControls, matchesQuery, refusedText,
+} from './utils';
 
 const cell = (fields: Partial<Cell>) => fields as Cell;
 
@@ -43,7 +46,7 @@ describe('formatValue', () => {
 
 describe('hasLostBinding', () => {
   const card = (key: string): Device => ({
-    id: 'd', name: 'd', zoneId: '', adapterSettings: { matter: true },
+    id: 'd', name: 'd', zoneId: '',
     rows: [{ pid: 1, name: 'K1', type: 'switch', bind: { on_off: key } }],
   });
 
@@ -60,10 +63,41 @@ describe('hasLostBinding', () => {
   });
 });
 
+describe('exportReason / refusedText', () => {
+  it('words why the choice of an adapter is not known, the converter not answering first', () => {
+    expect([
+      exportReason({ state: 'stopped' }),
+      exportReason({ state: 'timeout' }),
+      exportReason({ state: 'error', error: 'disk full' }),
+      exportReason({ state: 'unsupported' }),
+      exportReason({ state: 'unreachable', isConverterSilent: true }),
+    ]).toEqual([
+      'the service is not running',
+      'starting or not answering',
+      'the adapter refused: disk full',
+      'this adapter version is not supported',
+      'the configurator did not answer',
+    ]);
+  });
+
+  it('lists the refusing adapters by title and tells about new devices they will pass on', () => {
+    runInAction(() => {
+      configuratorStore.adapters = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
+    });
+
+    expect(refusedText([
+      { id: 'matter-bridge', state: 'stopped', newOff: ['Lamp', 'Fan'] },
+      { id: 'alice', state: 'error', error: '<b>', newOff: [] },
+    ], 'en')).toBe('The "Show in apps" choice was not accepted: Matter Bridge (the service is not running), '
+      + 'alice (the adapter refused: <b>). Matter Bridge did not accept the choice for new devices: Lamp, Fan. '
+      + 'If it is running or starts, they will be passed on — switch them off on the Matter Bridge page.');
+  });
+});
+
 describe('matchesQuery', () => {
   it('finds a device by a part name or a bound control, ignoring case and spaces, and misses an unrelated text', () => {
     const device = {
-      id: 'd', name: 'Щит', zoneId: '', adapterSettings: {},
+      id: 'd', name: 'Щит', zoneId: '',
       rows: [{ pid: 1, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
     } as Device;
 

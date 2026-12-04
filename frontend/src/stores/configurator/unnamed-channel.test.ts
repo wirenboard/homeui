@@ -9,7 +9,7 @@ const live: LiveControls = { meta: () => ({ type: 'switch' }) };
 const row = (pid: number, name = ''): DeviceRow => ({ pid, type: 'light', name, bind: { on_off: `wb-gpio/A${pid}` } });
 
 const lamp = (rows: DeviceRow[]): Device =>
-  ({ id: 'd', name: 'Лампа', zoneId: '', adapterSettings: {}, rows });
+  ({ id: 'd', name: 'Лампа', zoneId: '', rows });
 
 const names = (device: Device) =>
   toConfig({ devices: [device], raw: [] }, live, {}).config.devices[0].parts.map((item) => item.name);

@@ -1,7 +1,7 @@
 import type { Device, NewDeviceRow, RoleId } from '@/stores/configurator';
 
 export interface PageStatus {
-  variant: 'success' | 'danger' | 'info';
+  variant: 'success' | 'warn' | 'danger' | 'info';
   text: string;
 }
 

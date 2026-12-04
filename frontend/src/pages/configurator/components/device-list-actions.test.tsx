@@ -4,7 +4,7 @@ import { configuratorStore } from '@/stores/configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { DeviceList } from './device-list';
 
-const lamp = { id: 'd0', name: 'Лампа', zoneId: '', adapterSettings: {}, rows: [] };
+const lamp = { id: 'd0', name: 'Лампа', zoneId: '', rows: [] };
 
 describe('DeviceList actions', () => {
   beforeEach(() => {

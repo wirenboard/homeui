@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { findType, requiredRoles, ROLES } from './catalog';
 import type {
-  Adapter,
+  AdapterExports,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -11,6 +11,8 @@ import type {
   DeviceRow,
   Draft,
   EditorModel,
+  ExportEdits,
+  ExportsChange,
   LiveControls,
   OrigBinding,
   ParsedConfig,
@@ -19,7 +21,7 @@ import type {
 } from './types';
 import { sortZones } from './zones';
 
-export const SCHEMA_VERSION = '0.6';
+export const SCHEMA_VERSION = '0.7';
 // Те же лимиты проверяет конвертер при сохранении.
 export const MAX_PARTS_TOTAL = 254;
 export const MAX_PARTS = 25;
@@ -152,7 +154,6 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
       ...(typeof device.last_pid === 'number' ? { lastPid: device.last_pid } : {}),
       name: String(device.name || '').trim(),
       zoneId: String(device.zone || ''),
-      adapterSettings: { ...device.adapter_settings },
       rows: device.parts.map(toRow),
     };
     target.rows.forEach((row) => {
@@ -217,11 +218,11 @@ const buildProperty = (
   return service;
 };
 
-// Модель -> конфиг: части без канала для обязательной роли уходят в drafts, адаптеры пишутся явно.
+// Модель -> конфиг: части без канала для обязательной роли уходят в drafts.
 // Если частей больше одной, имя первой пишется всегда, иначе — только своё.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
-  orig: ParsedConfig['orig'], adapters: Adapter[] = [],
+  orig: ParsedConfig['orig'],
 ): BuiltConfig => {
   const devices: ConfigDevice[] = [];
   const drafts: Draft[] = [];
@@ -263,15 +264,10 @@ export const toConfig = (
       parts[0] = { ...(pid === undefined ? {} : { pid }), type, name: firstName, ...rest };
     }
     written.push({ device, rows });
-    const settings = { ...device.adapterSettings };
-    adapters.forEach(({ id, default: on }) => {
-      settings[id] ??= on ?? false;
-    });
     devices.push({
       ...(device.did === undefined ? {} : { did: device.did }),
       ...(deviceName(device) ? { name: deviceName(device) } : {}),
       ...(device.zoneId ? { zone: device.zoneId } : {}),
-      ...(Object.keys(settings).length ? { adapter_settings: settings } : {}),
       ...(device.lastPid === undefined ? {} : { last_pid: device.lastPid }),
       parts,
     });
@@ -286,4 +282,32 @@ export const toConfig = (
     drafts,
     written,
   };
+};
+
+// The effective state by the contract: the record of the adapter, else its default; a new device has no record.
+export const exportedOf = (read: AdapterExports, did?: string): boolean => {
+  const record = did === undefined ? undefined : read.devices?.[did];
+  return typeof record?.enabled === 'boolean' ? record.enabled : read.default === true;
+};
+
+// A saved device goes by did, a new one by its index in config.devices.
+export const exportsBody = (
+  written: BuiltConfig['written'], pending: ExportEdits,
+): Record<string, ExportsChange> => {
+  const body: Record<string, ExportsChange> = {};
+  written.forEach(({ device }, index) => {
+    Object.entries(pending).forEach(([adapterId, edits]) => {
+      if (!Object.prototype.hasOwnProperty.call(edits, device.id)) {
+        return;
+      }
+      body[adapterId] ??= { devices: {}, new: {} };
+      const record = { enabled: edits[device.id] };
+      if (device.did === undefined) {
+        body[adapterId].new[String(index)] = record;
+      } else {
+        body[adapterId].devices[device.did] = record;
+      }
+    });
+  });
+  return body;
 };

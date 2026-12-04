@@ -1,5 +1,5 @@
 import { classify, hasUnit, primaryRole, requiredRoles } from './catalog';
-import { fromConfig, inheritedName, rowName, stable, toConfig } from './model';
+import { exportedOf, exportsBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
 import type { Config, ConfigPart, ControlMeta, Device, DeviceRow, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
@@ -9,20 +9,19 @@ const liveOf = (controls: Record<string, ControlMeta>): LiveControls => ({
 });
 
 const device = (fields: Partial<Device>): Device =>
-  ({ id: 'd', name: 'd', zoneId: '', adapterSettings: { matter: true }, rows: [], ...fields });
+  ({ id: 'd', name: 'd', zoneId: '', rows: [], ...fields });
 
 const onOff = (pid: number, state: string, fields: Partial<ConfigPart> = {}): ConfigPart => ({
   pid, type: 'switch', properties: [{ role: 'on_off', binding: { state } }], ...fields,
 });
 
 const relayConfig: Config = {
-  schema_version: '0.6',
+  schema_version: '0.7',
   zones: [{ id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Прихожая' }],
   devices: [{
     did: 'd10',
     name: 'Реле',
     zone: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93',
-    adapter_settings: { matter: true },
     parts: [{
       pid: 1,
       type: 'switch',
@@ -123,7 +122,7 @@ describe('inheritedName / rowName', () => {
 
   it('reads a part named like its device as inherited and writes the first name and own part names', () => {
     const parsed = fromConfig({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{
         did: 'd10',
         name: 'Свет',
@@ -146,7 +145,7 @@ describe('fromConfig / toConfig', () => {
     const parsed = fromConfig(relayConfig);
     expect(parsed.devices).toHaveLength(1);
     expect(parsed.devices[0]).toMatchObject({
-      id: 'did:d10', did: 'd10', name: 'Реле', zoneId: relayConfig.zones[0].id, adapterSettings: { matter: true },
+      id: 'did:d10', did: 'd10', name: 'Реле', zoneId: relayConfig.zones[0].id,
     });
     expect(parsed.devices[0].rows[0]).toMatchObject({
       pid: 1, name: '', bind: { on_off: 'wb-gpio/A1_OUT' },
@@ -178,43 +177,25 @@ describe('fromConfig / toConfig', () => {
       ],
     };
     const badTopic = { did: 'd12', name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
-    const parsed = fromConfig({ schema_version: '0.6', devices: [badRole, badTopic] as Config['devices'] });
+    const parsed = fromConfig({ schema_version: '0.7', devices: [badRole, badTopic] as Config['devices'] });
     expect(parsed.devices).toEqual([]);
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
 
-  it('keeps the keys of adapters it does not know and writes no adapter settings for a device without keys', () => {
+  it('writes no adapter switches into the config, not even ones left in a file of an older format', () => {
     const live = liveOf({ 'wb-gpio/A1_OUT': { type: 'switch' } });
-    const withAlice = fromConfig({
+    const older = fromConfig({
       ...relayConfig,
-      devices: [{ ...relayConfig.devices[0], adapter_settings: { matter: false, alice: true } }],
+      devices: [{ ...relayConfig.devices[0], adapter_settings: { matter: false } } as Config['devices'][0]],
     });
-    expect(toConfig(withAlice, live, withAlice.orig).config.devices[0].adapter_settings)
-      .toEqual({ matter: false, alice: true });
 
-    const bare = toConfig({
-      raw: [], devices: [device({
-        adapterSettings: {}, rows: [{ pid: 1, name: 'Реле', type: 'switch', bind: { on_off: 'wb-gpio/A1_OUT' } }],
-      })],
-    }, live, {});
-    expect(bare.config.devices[0]).not.toHaveProperty('adapter_settings');
-  });
-
-  it('writes every adapter of the registry explicitly, by its default when the device has no key', () => {
-    const live = liveOf({ 'wb-gpio/A1_OUT': { type: 'switch' } });
-    const parsed = fromConfig({
-      ...relayConfig,
-      devices: [{ ...relayConfig.devices[0], adapter_settings: { matter: false, zigbee: true } }],
-    });
-    const adapters = [{ id: 'matter', default: true }, { id: 'alice', default: true }, { id: 'homekit' }];
-
-    expect(toConfig(parsed, live, parsed.orig, adapters).config.devices[0].adapter_settings)
-      .toEqual({ matter: false, zigbee: true, alice: true, homekit: false });
+    expect(older.devices[0]).not.toHaveProperty('adapterSettings');
+    expect(toConfig(older, live, older.orig).config.devices[0]).not.toHaveProperty('adapter_settings');
   });
 
   it('reads the parts of a device as its rows with their pids, even with channels from several devices', () => {
     const parsed = fromConfig({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{
         did: 'd11', name: 'Кухня',
         parts: [onOff(1, '/devices/relay/controls/K1'), onOff(3, '/devices/dimmer/controls/K1')],
@@ -384,5 +365,26 @@ describe('fromConfig / toConfig', () => {
     const [period, offset] = built.config.devices[0].parts;
     expect(period.properties[0].range).toEqual({ min: 0, max: 10, step: 1 });
     expect(offset.properties[0]).not.toHaveProperty('range');
+  });
+});
+
+describe('adapter switches', () => {
+  const matter = { id: 'matter-bridge', state: 'ok' as const, default: true, devices: { a: { enabled: false } } };
+
+  it('takes the record of the adapter, else its default, and only the default for a device without did', () => {
+    expect(exportedOf(matter, 'a')).toBe(false);
+    expect(exportedOf(matter, 'b')).toBe(true);
+    expect(exportedOf(matter, undefined)).toBe(true);
+    expect(exportedOf({ ...matter, default: false, devices: { a: { enabled: 'no' } as never } }, 'a')).toBe(false);
+  });
+
+  it('puts a saved device under its did and a new one under its index in the config, skipping untouched ones', () => {
+    const saved = device({ id: 'did:a', did: 'a' });
+    const fresh = device({ id: 'new:1' });
+    const other = device({ id: 'new:2' });
+    const written = [{ device: saved, rows: [] }, { device: other, rows: [] }, { device: fresh, rows: [] }];
+
+    expect(exportsBody(written, { 'matter-bridge': { 'did:a': true, 'new:1': false }, alice: { 'new:9': true } }))
+      .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new: { 2: { enabled: false } } } });
   });
 });

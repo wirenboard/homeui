@@ -1,4 +1,12 @@
 import { SCHEMA_VERSION } from './model';
+import type { AdapterExports } from './types';
+
+// The config was not saved; outcome - the adapters that took the switches before the converter failed to write the file.
+export class ConfigSaveError extends Error {
+  constructor(message: string, public outcome?: AdapterExports[]) {
+    super(message);
+  }
+}
 
 export class ConfigParseError extends Error {
   constructor(public path: string) {

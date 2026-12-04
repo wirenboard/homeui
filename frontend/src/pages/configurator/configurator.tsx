@@ -26,11 +26,11 @@ import { DiscardButton } from './components/discard-button';
 import { NewDevicesAlert } from './components/new-devices-alert';
 import { Overview } from './components/overview';
 import type { ImportFile, IncompleteChannel, PageStatus } from './types';
-import { incompleteChannels, liveControls, roleLabel, UNESCAPED } from './utils';
+import { incompleteChannels, liveControls, refusedText, roleLabel, UNESCAPED } from './utils';
 import './styles.css';
 
 const ConfiguratorPage = observer(() => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setIsDirty } = usePreventLeavePage();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<PageStatus | null>(null);
@@ -114,12 +114,12 @@ const ConfiguratorPage = observer(() => {
       const built = await configuratorStore.save(liveControls, async () => !!(await confirmOverwrite()));
       if (built) {
         const count = built.config.devices.length;
-        setStatus({
-          variant: 'success',
-          text: built.drafts.length
-            ? t('configurator.labels.saved-drafts', { ...UNESCAPED, count, drafts: built.drafts.length })
-            : t('configurator.labels.saved', { ...UNESCAPED, count }),
-        });
+        const text = built.drafts.length
+          ? t('configurator.labels.saved-drafts', { ...UNESCAPED, count, drafts: built.drafts.length })
+          : t('configurator.labels.saved', { ...UNESCAPED, count });
+        setStatus(built.refused.length
+          ? { variant: 'warn', text: `${text} ${refusedText(built.refused, i18n.language)}` }
+          : { variant: 'success', text });
       }
     } catch (error) {
       setStatus({ variant: 'danger', text: t('configurator.errors.save', { ...UNESCAPED, error: error.message }) });
@@ -173,6 +173,7 @@ const ConfiguratorPage = observer(() => {
     link.download = 'devices.json';
     link.click();
     URL.revokeObjectURL(link.href);
+    setStatus({ variant: 'info', text: t('configurator.labels.exported-no-switches') });
   };
 
   const saveButton = (

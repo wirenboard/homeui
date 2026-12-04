@@ -11,7 +11,7 @@ const KITCHEN = '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93';
 const EMPTY = '9a1c2b3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
 
 const fileWithZones = () => JSON.stringify({
-  schema_version: '0.6',
+  schema_version: '0.7',
   zones: [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }],
   devices: [{
     did: 'd10', name: 'Свет', zone: KITCHEN,
@@ -100,7 +100,7 @@ describe('configurator zones', () => {
   it('keeps a zone that only an entry the page could not parse refers to', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.6',
+      schema_version: '0.7',
       zones: [{ id: KITCHEN, name: 'Кухня' }],
       devices: [{ did: 'd30', name: 'm', zone: KITCHEN, parts: [{ pid: 1, type: 'thermostat', properties: [] }] }],
     }));
@@ -117,7 +117,7 @@ describe('configurator zones', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       if (init?.method === 'POST') {
         posts.push(init.body);
-        return { ok: true, status: 200, json: async () => ({ ok: true, config: JSON.parse(init.body) }) };
+        return { ok: true, status: 200, json: async () => ({ ok: true, config: JSON.parse(init.body).config }) };
       }
       return { ok: true, status: 200, json: async () => ({ has_config: true, path: '/p.json' }) };
     }));
@@ -127,7 +127,7 @@ describe('configurator zones', () => {
     await store.save(live, async () => true);
     vi.unstubAllGlobals();
 
-    expect(JSON.parse(posts[0]).zones).toEqual([
+    expect(JSON.parse(posts[0]).config.zones).toEqual([
       { id: EMPTY, name: 'Антресоль' }, { id: added, name: 'Балкон' }, { id: KITCHEN, name: 'Кухня-столовая' },
     ]);
     expect(store.zones.map((zone) => zone.id)).toContain(EMPTY);

@@ -1,10 +1,11 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { fetchRegistry, fetchStatus, statusAdapters } from './backend';
+import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './backend';
 import { findType, hasUnit } from './catalog';
 import {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,
 } from './errors';
-import { clone, deviceName, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
+import ExportsState from './exports-state';
+import { clone, deviceName, exportsBody, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -19,13 +20,13 @@ import type {
   NewDeviceRow,
   ParsedConfig,
   RoleId,
+  SaveBody,
+  SavedConfig,
   Selection,
   SerialDevice,
   Zone,
 } from './types';
 import { findZone, newZoneId, zoneNameError } from './zones';
-
-const CONFIG_URL = '/converter-ext/config';
 
 export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError };
 
@@ -38,8 +39,7 @@ export default class ConfiguratorStore {
   isOverview = true;
   backendState: BackendState = 'checking';
   adapters: Adapter[] = [];
-  // Реестр прочитан из /adapters: без него default неизвестны и adapter_settings явно не пишутся.
-  hasRegistry = false;
+  exports = new ExportsState(() => this.devices);
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
   isSaving = false;
@@ -60,7 +60,8 @@ export default class ConfiguratorStore {
   get isDirty() {
     return stable({ devices: this.devices }) !== this._savedModel
       || stable(this.zones) !== stable(this._savedExtras.zones)
-      || stable(this.raw) !== stable(this._savedExtras.raw);
+      || stable(this.raw) !== stable(this._savedExtras.raw)
+      || !!Object.keys(this.exports.pending).length;
   }
 
   get savedModel(): EditorModel {
@@ -104,8 +105,7 @@ export default class ConfiguratorStore {
   }
 
   build(live: LiveControls): BuiltConfig {
-    const adapters = this.hasRegistry ? this.adapters : [];
-    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig, adapters);
+    return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig);
   }
 
   toJson(config: Config) {
@@ -115,17 +115,18 @@ export default class ConfiguratorStore {
   async load() {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
+    // Not awaited: the device list does not wait for an adapter that may take three seconds.
+    this.exports.read(true);
     try {
       const status = await fetchStatus();
-      const registry = await fetchRegistry(status);
+      const registry = await fetchRegistry();
       const isIncompatible = !!status?.schema_version && status.schema_version !== SCHEMA_VERSION;
       runInAction(() => {
         this.backendState = status ? 'available' : 'unavailable';
         if (isIncompatible) {
           this.backendState = 'incompatible';
         }
-        this.adapters = registry ?? statusAdapters(status);
-        this.hasRegistry = !!registry;
+        this.adapters = registry ?? [];
       });
       if (isIncompatible) {
         throw new ConverterVersionError(status.schema_version);
@@ -163,7 +164,7 @@ export default class ConfiguratorStore {
   }
 
   // Сохраняет конфиг; confirmOverwrite спрашивают, если файл на контроллере менялся после загрузки.
-  async save(live: LiveControls, confirmOverwrite: () => Promise<boolean>): Promise<BuiltConfig | null> {
+  async save(live: LiveControls, confirmOverwrite: () => Promise<boolean>): Promise<SavedConfig | null> {
     if (this.nameConflicts.size) {
       throw new Error('Device names are not unique');
     }
@@ -174,26 +175,16 @@ export default class ConfiguratorStore {
       throw new Error('Too many devices or parts');
     }
     this.isSaving = true;
+    let isSent = false;
     try {
       const status = await fetchStatus();
-      const registry = status && await fetchRegistry(status);
-      runInAction(() => {
-        this.adapters = registry || this.adapters;
-        this.hasRegistry ||= !!registry;
-      });
       const built = this.build(live);
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
       }
-      const response = await fetch(CONFIG_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: this.toJson(built.config),
-      });
-      if (!response.ok) {
-        throw new Error(`${response.status} ${await response.text()}`);
-      }
-      const { config } = await response.json();
+      const body: SaveBody = { config: built.config, exports: exportsBody(built.written, this.exports.pending) };
+      isSent = true;
+      const { config, outcome } = await postConfig(body);
       const saved = await fetchStatus();
       runInAction(() => {
         built.written.forEach(({ device, rows }, index) => {
@@ -209,9 +200,15 @@ export default class ConfiguratorStore {
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ devices: this.devices });
         this._savedExtras = clone({ zones: this.zones, raw: this.raw, orig: this.orig });
+        this.exports.take(outcome);
         this._keepSelection();
       });
-      return built;
+      return { ...built, refused: await this.exports.refusedAfter(body, built.written, outcome) };
+    } catch (error) {
+      if (isSent) {
+        await this.exports.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
+      }
+      throw error;
     } finally {
       runInAction(() => {
         this.isSaving = false;
@@ -232,6 +229,8 @@ export default class ConfiguratorStore {
     this.orig = parsed.orig;
     this.selection = null;
     this.isConfigLoadFailed = false;
+    // The file has no switches: the ones of the adapters stay.
+    this.exports.clearEdits();
     this._keepSelection();
     return config.devices.length;
   }
@@ -248,11 +247,13 @@ export default class ConfiguratorStore {
   revert() {
     this.devices = this.savedModel.devices;
     Object.assign(this, clone(this._savedExtras));
+    this.exports.clearEdits();
     this._keepSelection();
   }
 
   clearAll() {
     this.devices = [];
+    this.exports.clearEdits();
     this.selection = null;
   }
 
@@ -268,7 +269,6 @@ export default class ConfiguratorStore {
       id: `new:${this._newCount}`,
       name: freeName,
       zoneId: '',
-      adapterSettings: {},
       rows: rows.map((row) => ({ ...row, ...(rows.length === 1 ? { name: '' } : {}) })),
     };
     this.devices.push(device);
@@ -287,6 +287,7 @@ export default class ConfiguratorStore {
 
   removeDevice(id: string) {
     this.devices = this.devices.filter((device) => device.id !== id);
+    this.exports.forget(id);
     if (this.selection?.id === id) {
       this.isOverview = true;
     }
@@ -346,7 +347,7 @@ export default class ConfiguratorStore {
   }
 
   setAdapters(target: Device, settings: Record<string, boolean>) {
-    Object.assign(target.adapterSettings, settings);
+    Object.entries(settings).forEach(([adapterId, value]) => this.exports.edit(target, adapterId, value));
   }
 
   updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name' | 'unit'>>) {
@@ -386,6 +387,7 @@ export default class ConfiguratorStore {
       this._modifiedAt = modifiedAt;
       this._savedModel = stable({ devices: parsed.devices });
       this._savedExtras = clone({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig });
+      this.exports.clearEdits();
       this._keepSelection();
     });
   }

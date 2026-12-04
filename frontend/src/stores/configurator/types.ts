@@ -124,7 +124,6 @@ export interface ConfigDevice {
   did?: string;
   name?: string;
   zone?: string;
-  adapter_settings?: Record<string, boolean>;
   // наибольший выданный pid; пишет конвертер
   last_pid?: number;
   parts: ConfigPart[];
@@ -165,8 +164,6 @@ export interface Device {
   name: string;
   // id зоны или ''
   zoneId: string;
-  // adapter_settings из файла со всеми ключами, и адаптеров, которых нет в реестре; нет ключа — default адаптера
-  adapterSettings: Record<string, boolean>;
   lastPid?: number;
   rows: DeviceRow[];
 }
@@ -259,18 +256,22 @@ export type Selection = { id: string } | null;
 
 export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
-// Файл реестра адаптеров из /converter-ext/adapters и работает ли служба адаптера.
+// How the converter talks to the adapter; without it the adapter has no switch.
+export interface AdapterApi {
+  version?: number;
+  transport?: string;
+  path?: string;
+}
+
+// An adapter file from /converter-ext/adapters.
 export interface Adapter {
   id: string;
+  manifest_version?: number;
   title?: { ru?: string; en?: string };
   package?: string;
   service?: string;
   url?: string;
-  // передавать ли устройство без ключа адаптера в adapter_settings
-  default?: boolean;
-  // только в /status старого конвертера, где реестр лежал вместе с признаком установки
-  installed?: boolean;
-  active?: boolean;
+  api?: AdapterApi;
 }
 
 export interface BackendStatus {
@@ -280,5 +281,53 @@ export interface BackendStatus {
   modified_at?: number;
   device_count?: number;
   schema_version?: string;
-  adapters?: Adapter[];
+}
+
+// ok - the adapter answered; any other state - its choice is unknown.
+export type AdapterState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
+
+// Other fields of the record are not read by the page.
+export interface ExportRecord {
+  enabled?: boolean;
+}
+
+// An item of /converter-ext/exports and of exports in the answer to saving.
+export interface AdapterExports {
+  id: string;
+  state: AdapterState;
+  // what the adapter does with a device without a record; only with ok
+  default?: boolean;
+  // records by did; only with ok
+  devices?: Record<string, ExportRecord>;
+  error?: string;
+  // not an answer field: the converter itself did not answer
+  isConverterSilent?: boolean;
+}
+
+export type ExportsReading = 'loading' | 'read' | 'failed';
+
+// Switch edits by adapter id, then by device id on the page.
+export type ExportEdits = Record<string, Record<string, boolean>>;
+
+// Switches of one adapter in the saving body: devices by did, new by index in config.devices.
+export interface ExportsChange {
+  devices: Record<string, ExportRecord>;
+  new: Record<string, ExportRecord>;
+}
+
+export interface SaveBody {
+  config: Config;
+  exports: Record<string, ExportsChange>;
+}
+
+// newOff - names of new devices the adapter did not switch off.
+export interface RefusedExports {
+  id: string;
+  state: AdapterState;
+  error?: string;
+  newOff: string[];
+}
+
+export interface SavedConfig extends BuiltConfig {
+  refused: RefusedExports[];
 }

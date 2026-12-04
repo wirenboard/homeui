@@ -10,7 +10,7 @@ const show = (groups: string[]) => {
   runInAction(() => {
     configuratorStore.zones = Array.from(new Set(groups.filter(Boolean))).map((name) => ({ id: name, name }));
     configuratorStore.devices = groups.map((group, index) => ({
-      id: `d${index}`, name: `Устройство ${index}`, zoneId: group, adapterSettings: { matter: true }, rows: [],
+      id: `d${index}`, name: `Устройство ${index}`, zoneId: group, rows: [],
     }));
   });
   render(<DeviceList onSelect={vi.fn()} />);
@@ -49,7 +49,7 @@ describe('DeviceList', () => {
     const onSelect = vi.fn();
     runInAction(() => {
       configuratorStore.zones = [{ id: 'Кухня', name: 'Кухня' }];
-      configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: 'Кухня', adapterSettings: {}, rows: [] }];
+      configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: 'Кухня', rows: [] }];
     });
     render(<DeviceList onSelect={onSelect} />);
 

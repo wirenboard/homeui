@@ -502,6 +502,16 @@
     gap: 8px;
 }
 
+.configurator-switchLoader {
+    width: 34px !important;
+    height: 18px !important;
+}
+
+.configurator-switchNone {
+    width: 34px;
+    text-align: center;
+}
+
 .configurator-adapterNote {
     margin: 8px 0 0;
     opacity: 0.7;
@@ -524,7 +534,6 @@
 .configurator-adapterCheck {
     width: 20px;
     height: 20px;
-    color: var(--gray-color);
 }
 
 .configurator-adapterCheckOn {

@@ -16,7 +16,7 @@ describe('did and pid given out by the converter', () => {
   it('builds a new device and new parts without numbers and lists them as written in config order', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{
         did: 'd12', name: 'Щит',
         parts: [{
@@ -39,7 +39,7 @@ describe('did and pid given out by the converter', () => {
 
   it('reads last_pid of a device and writes it back unchanged', () => {
     const parsed = fromConfig({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{
         did: 'd12', name: 'Щит', last_pid: 7,
         parts: [{
@@ -57,7 +57,7 @@ describe('did and pid given out by the converter', () => {
   it('takes the did and pids from the saved config the converter returns', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       if (init?.method === 'POST') {
-        const sent = JSON.parse(init.body);
+        const sent = JSON.parse(init.body).config;
         return answer({
           ok: true,
           config: {
@@ -99,7 +99,7 @@ describe('did and pid given out by the converter', () => {
 
 const converter = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
   if (init?.method === 'POST') {
-    const sent = JSON.parse(init.body);
+    const sent = JSON.parse(init.body).config;
     return answer({
       ok: true,
       config: {
@@ -124,7 +124,7 @@ describe('save response applied to the page', () => {
     converter();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [
         {
           did: 'd12', name: 'Щит',
@@ -150,7 +150,7 @@ describe('save response applied to the page', () => {
     converter();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{
         did: 'd12', name: 'Щит',
         parts: [savedPart(1)],
@@ -168,7 +168,7 @@ describe('save response applied to the page', () => {
 describe('devices without did in the file', () => {
   it('reads them under distinct ids and writes them back without did, keeping the pids', () => {
     const parsed = fromConfig({
-      schema_version: '0.6',
+      schema_version: '0.7',
       devices: [{ name: 'Первое', parts: [savedPart(1)] }, { name: 'Второе', parts: [savedPart(2)] }],
     });
 
