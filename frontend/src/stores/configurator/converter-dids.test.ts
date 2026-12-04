@@ -1,12 +1,13 @@
 import ConfiguratorStore from './configurator-store';
 import { fromConfig, toConfig } from './model';
-import type { ConfigDevice, LiveControls } from './types';
+import { respond, stubBackend } from './test-backend';
+import type { LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
 
 const live: LiveControls = { meta: () => ({ type: 'switch' }) };
 const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
-const answer = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+const noConfig = respond({ has_config: false });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -55,24 +56,7 @@ describe('did and pid given out by the converter', () => {
   });
 
   it('takes the did and pids from the saved config the converter returns', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
-      if (init?.method === 'POST') {
-        const sent = JSON.parse(init.body).config;
-        return answer({
-          ok: true,
-          config: {
-            ...sent,
-            devices: sent.devices.map((item: ConfigDevice, index: number) => ({
-              did: `d${40 + index}`,
-              ...item,
-              last_pid: item.parts.length,
-              parts: item.parts.map((part, partIndex) => ({ pid: partIndex + 1, ...part })),
-            })),
-          },
-        });
-      }
-      return answer(url.endsWith('/status') ? { has_config: false } : null);
-    }));
+    stubBackend({ status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, hasLastPid: true } });
     const store = new ConfiguratorStore();
     const device = store.addDevice('Свет', [relay('r/K1'), relay('r/K2')]);
 
@@ -97,23 +81,7 @@ describe('did and pid given out by the converter', () => {
   });
 });
 
-const converter = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
-  if (init?.method === 'POST') {
-    const sent = JSON.parse(init.body).config;
-    return answer({
-      ok: true,
-      config: {
-        ...sent,
-        devices: sent.devices.map((item: ConfigDevice, index: number) => ({
-          ...item,
-          did: item.did ?? `d${40 + index}`,
-          parts: item.parts.map((part, partIndex) => ({ ...part, pid: part.pid ?? 10 + partIndex })),
-        })),
-      },
-    });
-  }
-  return answer(url.endsWith('/status') ? { has_config: false } : null);
-}));
+const converter = () => stubBackend({ status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, firstPid: 10 } });
 
 const savedPart = (pid: number) => ({
   pid, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],

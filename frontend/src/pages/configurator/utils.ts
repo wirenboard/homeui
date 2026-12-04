@@ -94,6 +94,8 @@ export const listDevices = (withSystem: boolean): string[] =>
 
 export const deviceTitle = (deviceId: string) => devicesStore.devices.get(deviceId)?.name || deviceId;
 
+export const deviceLabel = (device: Device | null) => device?.name || t('configurator.labels.new-device');
+
 // At least one bound control of the device is not published now.
 export const hasLostBinding = (device: Device) =>
   device.rows.some((row) => Object.values(row.bind).some((key) => !liveControls.meta(...splitKey(key))));

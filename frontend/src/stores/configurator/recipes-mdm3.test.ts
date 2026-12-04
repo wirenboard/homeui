@@ -1,4 +1,4 @@
-import { recipeModels, recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
+import { recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
 
 const controls = ['K1', 'Channel 1', 'K2', 'Channel 2', 'K3', 'Channel 3', 'Channel 1 with Auto-On', 'Input 1'];
 
@@ -21,10 +21,4 @@ describe('WB-MDM3 recipe', () => {
       expect(recipeModelTitle('hall-dimmer', serial)).toBe('WB-MDM3');
     },
   );
-
-  it('is shown once in the list of supported models', () => {
-    expect(recipeModels().filter(({ title }) => title === 'WB-MDM3')).toEqual([
-      { title: 'WB-MDM3', types: ['light'], count: 3 },
-    ]);
-  });
 });

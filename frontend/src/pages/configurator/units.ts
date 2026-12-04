@@ -1,5 +1,5 @@
 import {
-  CHANNEL_CLASSES, findType, hasUnit, primaryRole, recipeRows, recipeSplit, type NewDeviceRow, type RecipeFit,
+  CHANNEL_CLASSES, hasUnit, primaryRole, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
   type RoleId, type SerialDevice,
 } from '@/stores/configurator';
 import { devicesStore, type Cell } from '@/stores/devices';
@@ -42,11 +42,9 @@ export const recipeUnits = (
       unit.rows.push(row);
       unit.choices = [];
     } else if (split || !units.length) {
-      const label = split === 'index' ? channelLabel(item.index) : row.name;
       units.push({
         key: split ? key : id,
-        name: split ? label : deviceTitle(id),
-        label: split ? label : deviceTitle(id),
+        name: split ? (split === 'index' ? channelLabel(item.index) : row.name) : deviceTitle(id),
         rows: [row],
         // Type is changeable only for a single-channel row with several fitting types.
         choices: split && choices.includes(row.type) ? choices : [],
@@ -59,11 +57,11 @@ export const recipeUnits = (
   return units;
 };
 
-// Row for a channel with its first fitting type.
-const plainRow = (cell: Cell, battery?: string): NewDeviceRow => {
+// Row for a channel with the given type, by default its first fitting one.
+export const plainRow = (cell: Cell, battery?: string, chosenType?: string): NewDeviceRow => {
   const { cls, units } = classifyCell(cell);
-  const [type] = CHANNEL_CLASSES[cls].types;
-  const takesBattery = battery && findType(type).roles.some(([role]) => role === 'battery');
+  const type = chosenType ?? CHANNEL_CLASSES[cls].types[0];
+  const takesBattery = battery && typeRoles(type).includes('battery');
   return {
     type,
     name: defaultName(type, cell, cls),
@@ -81,8 +79,8 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit
   const switches = ofClass('bin_rw');
   const levels = ofClass('level');
   const units: WbUnit[] = [];
-  const unit = (key: string, rows: NewDeviceRow[], label: string, choices: string[] = []) => units.push({
-    key, name: label, label, rows, choices,
+  const unit = (key: string, rows: NewDeviceRow[], name: string, choices: string[] = []) => units.push({
+    key, name, rows, choices,
   });
   const taken: string[] = [];
 
@@ -111,12 +109,12 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit
     unit(`${id}#sensors`, sensors, deviceTitle(id), only ? CHANNEL_CLASSES[classifyCell(only).cls].types : []);
   }
   // A single new device is named after the controller device.
-  return units.length === 1 ? [{ ...units[0], name: deviceTitle(id), label: deviceTitle(id) }] : units;
+  return units.length === 1 ? [{ ...units[0], name: deviceTitle(id) }] : units;
 };
 
 // Row for the chosen type: extra roles are dropped, the main channel moves to the type's primary role.
 export const retype = (row: NewDeviceRow, type: string): NewDeviceRow => {
-  const roles = findType(type).roles.map(([role]) => role);
+  const roles = typeRoles(type);
   const bind = Object.fromEntries(roles.filter((role) => row.bind[role]).map((role) => [role, row.bind[role]]));
   const main = devicesStore.cells.get(Object.values(row.bind)[0]);
   return {

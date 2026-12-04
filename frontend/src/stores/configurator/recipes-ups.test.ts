@@ -1,4 +1,4 @@
-import { recipeModels, recipeModelTitle, recipeRows } from './recipes';
+import { recipeModelTitle, recipeRows } from './recipes';
 
 describe('WB-UPS recipe', () => {
   it('makes numeric sensors of the readings the device has', () => {
@@ -12,10 +12,7 @@ describe('WB-UPS recipe', () => {
     ]);
   });
 
-  it('is shown with its channel types under a readable title', () => {
+  it('is named by a readable title', () => {
     expect(recipeModelTitle('wb_ups_v3_183')).toBe('WB-UPS v.3');
-    expect(recipeModels().find(({ title }) => title === 'WB-UPS v.3')).toEqual({
-      title: 'WB-UPS v.3', types: ['sensor.number', 'sensor.temperature'], count: 1,
-    });
   });
 });

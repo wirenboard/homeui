@@ -1,4 +1,4 @@
-import { recipeModels, recipeModelTitle, recipeRows } from './recipes';
+import { recipeModelTitle, recipeRows } from './recipes';
 
 const controls = [
   'P1 Volume', 'P2 Volume', 'Input F1', 'Input F1 Counter', 'Input F2', 'Input F3', 'Input F4', 'Input F5', 'Input S6',
@@ -29,10 +29,7 @@ describe('WB-MWAC v.2 recipe', () => {
     ]);
   });
 
-  it('serves the old template too and is shown once without a counter', () => {
+  it('serves the old template too', () => {
     expect(recipeModelTitle('valves', { deviceType: 'WB-MWAC-v2', params: {} })).toBe('WB-MWAC v.2');
-    expect(recipeModels().filter(({ title }) => title === 'WB-MWAC v.2')).toEqual([
-      { title: 'WB-MWAC v.2', types: ['sensor.leak', 'switch', 'sensor.number'], count: 1 },
-    ]);
   });
 });

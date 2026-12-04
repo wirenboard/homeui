@@ -60,30 +60,25 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
 ];
 
 export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {
-  bin_rw: { fits: ['on_off'], types: ['switch', 'outlet', 'light'], preset: true },
+  bin_rw: { fits: ['on_off'], types: ['switch', 'outlet', 'light'] },
   bin_r: {
     fits: ['contact', 'leak', 'motion', 'occupancy', 'smoke'],
     types: ['sensor.contact', 'sensor.leak', 'sensor.motion', 'sensor.occupancy', 'sensor.smoke'],
-    preset: false,
   },
-  level: { fits: ['brightness', 'position', 'color_temperature'], types: ['light', 'cover'], preset: false },
-  temp: { fits: ['temperature'], types: ['sensor.temperature'], preset: true },
-  hum: { fits: ['humidity'], types: ['sensor.humidity'], preset: true },
-  co2: { fits: ['co2'], types: ['sensor.co2'], preset: true },
-  lux: { fits: ['illuminance'], types: ['sensor.illuminance'], preset: true },
-  power: { fits: ['power'], types: ['sensor.power'], preset: false },
-  energy: { fits: ['energy'], types: ['sensor.energy'], preset: false },
-  press: { fits: ['press'], types: ['sensor.button'], preset: true },
-  battery: { fits: ['battery'], types: [], preset: false },
-  setting: { fits: ['setting'], types: ['setting.number'], preset: false },
-  number: { fits: ['number'], types: ['sensor.number'], preset: false },
-  color: { fits: ['color'], types: [], preset: false },
-  none: { fits: [], types: [], preset: false },
+  level: { fits: ['brightness', 'position', 'color_temperature'], types: ['light', 'cover'] },
+  temp: { fits: ['temperature'], types: ['sensor.temperature'] },
+  hum: { fits: ['humidity'], types: ['sensor.humidity'] },
+  co2: { fits: ['co2'], types: ['sensor.co2'] },
+  lux: { fits: ['illuminance'], types: ['sensor.illuminance'] },
+  power: { fits: ['power'], types: ['sensor.power'] },
+  energy: { fits: ['energy'], types: ['sensor.energy'] },
+  press: { fits: ['press'], types: ['sensor.button'] },
+  battery: { fits: ['battery'], types: [] },
+  setting: { fits: ['setting'], types: ['setting.number'] },
+  number: { fits: ['number'], types: ['sensor.number'] },
+  color: { fits: ['color'], types: [] },
+  none: { fits: [], types: [] },
 };
-
-// The type cannot be guessed from the class; the user picks it.
-export const isAmbiguousClass = (cls: ChannelClass) =>
-  !CHANNEL_CLASSES[cls].preset && CHANNEL_CLASSES[cls].types.length > 1;
 
 // Units in trailing parentheses of the channel name: "LED Period (s)" -> "s".
 const unitsFromName = (id?: string) => /\(([^()]+)\)\s*$/.exec(id ?? '')?.[1] ?? '';
@@ -155,6 +150,8 @@ export const classify = (meta: ControlMeta): Classification => {
 };
 
 export const findType = (id: string): DeviceTypeDef | undefined => DEVICE_TYPES.find((type) => type.id === id);
+
+export const typeRoles = (typeId: string) => findType(typeId).roles.map(([role]) => role);
 
 // A type has units if its primary role has them.
 export const hasUnit = (typeId: string) => !!ROLES[findType(typeId)?.roles[0][0]]?.unit;

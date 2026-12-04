@@ -9,12 +9,11 @@ import PlusIcon from '@/assets/icons/plus.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
-  primaryRole, rowKey, rowName, splitKey,
+  primaryRole, rowKey, rowName, splitKey, typeRoles,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -22,10 +21,11 @@ import {
 import { devicesStore, type Cell } from '@/stores/devices';
 import type { DevicePanelProps } from '../types';
 import {
-  classifyCell, defaultName, deviceControls, listDevices, liveControls, roleLabel,
+  classifyCell, defaultName, deviceControls, listDevices, liveControls,
   typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
+import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
 import { ZoneField } from './zone-field';
@@ -72,7 +72,7 @@ export const DevicePanel = observer(({
 
   // Live control of the first bound role, if it is primary for its class.
   const primaryChannel = (row: DeviceRow) => {
-    const role = findType(row.type).roles.map(([typeRole]) => typeRole).find((typeRole) => row.bind[typeRole]);
+    const role = typeRoles(row.type).find((typeRole) => row.bind[typeRole]);
     const cell = role && liveControls.meta(...splitKey(row.bind[role])) ? devicesStore.cells.get(row.bind[role]) : null;
     const cls = cell ? classifyCell(cell).cls : null;
     return cell && primaryRole(row.type, cls) === role ? { cell, cls } : null;
@@ -222,21 +222,14 @@ export const DevicePanel = observer(({
                       />
                     )}
                     {roles.map(([role, isRequired]) => (
-                      <div key={role} className="configurator-role">
-                        <span className="configurator-choiceLabel">{roleLabel(role)}</span>
-                        <Dropdown
-                          options={devicesStore.filteredTopics}
-                          value={row.bind[role] ?? null}
-                          placeholder={t(`configurator.labels.${isRequired ? 'choose-channel' : 'none'}`)}
-                          ariaLabel={t('configurator.labels.channel-for-role', { ...UNESCAPED, role: roleLabel(role) })}
-                          isInvalid={isRequired && !row.bind[role]}
-                          isCreatable
-                          isSearchable
-                          isClearable
-                          menuPortal
-                          onChange={(option: Option<string>) => bindRole(row, role, option?.value || null)}
-                        />
-                      </div>
+                      <RoleSelect
+                        key={role}
+                        role={role}
+                        isRequired={isRequired}
+                        options={devicesStore.filteredTopics}
+                        value={row.bind[role]}
+                        onChange={(key) => bindRole(row, role, key)}
+                      />
                     ))}
                   </div>
                 )}

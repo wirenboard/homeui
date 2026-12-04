@@ -6,21 +6,22 @@ import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import { Button } from '@/components/button';
 import { Checkbox } from '@/components/checkbox';
-import { Dialog } from '@/components/dialog';
+import { Confirm } from '@/components/confirm';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { Input } from '@/components/input';
 import {
-  configuratorStore, findType, recipeModelTitle, recipeSkipped, splitKey, topicOf, type NewDeviceRow, type RoleId,
+  configuratorStore, recipeModelTitle, recipeSkipped, splitKey, topicOf, typeRoles, type NewDeviceRow, type RoleId,
 } from '@/stores/configurator';
 import { DeviceType, devicesStore } from '@/stores/devices';
 import type { BoundChannel, DevicesDialogProps, RoleBinds, WbUnit } from '../types';
 import { plainUnits, recipeUnits, retype } from '../units';
 import {
-  deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, TYPE_ICONS, UNESCAPED,
+  deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, UNESCAPED,
 } from '../utils';
 import { DeviceFold } from './device-fold';
 import { ModelChip } from './model-chip';
 import { TypeChoice } from './type-choice';
+import { TypeIcons } from './type-icons';
 import { UnitRoles } from './unit-roles';
 
 // Model for devices without a recipe.
@@ -136,7 +137,7 @@ export const DevicesDialog = observer(({
   const rowsOf = (unit: WbUnit): NewDeviceRow[] => (
     unit.choices.length ? [retype(unit.rows[0], typeOf(unit))] : unit.rows
   ).map((row, at) => {
-    const roles = findType(row.type).roles.map(([role]) => role);
+    const roles = typeRoles(row.type);
     const bind = { ...row.bind, ...binds[`${unit.key}#${at}`] };
     return {
       ...row,
@@ -189,18 +190,17 @@ export const DevicesDialog = observer(({
     onClose();
   };
 
-  const icons = (rowTypes: string[]) => Array.from(new Set(rowTypes)).map((type) => {
-    const Icon = TYPE_ICONS[type];
-    return <Icon key={type} className="configurator-typeIcon" />;
-  });
-
   return (
-    <Dialog
-      className="configurator-addDialog configurator-devicesDialog"
+    <Confirm
+      className="configurator-devicesDialog"
       isOpened={isOpened}
       heading={t('configurator.labels.devices-title')}
       width={720}
-      onClose={onClose}
+      acceptLabel={t('configurator.buttons.create-devices', chosen.length ? { count: chosen.length } : {})}
+      isDisabled={!chosen.length || chosen.some(isBadName)}
+      closeCallback={onClose}
+      confirmCallback={create}
+      isPreventSubmit
     >
       <div className="configurator-addNew configurator-wbSections">
         <p className={classNames({ 'configurator-wbHint': all.length })}>
@@ -285,13 +285,13 @@ export const DevicesDialog = observer(({
                       <div className="configurator-channelHead">
                         <Checkbox
                           checked={checked.includes(unit.key)}
-                          ariaLabel={unit.label}
+                          ariaLabel={unit.name}
                           onChange={(isOn) => check([unit.key], isOn)}
                         />
                         <Input
                           className="configurator-wbName"
                           value={names[unit.key] ?? unit.name}
-                          ariaLabel={t('configurator.labels.wb-name', { ...UNESCAPED, label: unit.label })}
+                          ariaLabel={t('configurator.labels.wb-name', { ...UNESCAPED, label: unit.name })}
                           isInvalid={checked.includes(unit.key) && isBadName(unit)}
                           isFullWidth
                           onChange={(value) => {
@@ -299,9 +299,7 @@ export const DevicesDialog = observer(({
                             check([unit.key], true);
                           }}
                         />
-                        <span className="configurator-wbModelIcons" aria-hidden="true">
-                          {icons(unitRows.map((row) => row.type))}
-                        </span>
+                        <TypeIcons types={unitRows.map((row) => row.type)} />
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
                         <p className="configurator-wbNameError">{nameError(unit)}</p>
@@ -310,7 +308,7 @@ export const DevicesDialog = observer(({
                         <TypeChoice
                           types={unit.choices}
                           value={typeOf(unit)}
-                          ariaLabel={`${t('configurator.labels.type')}: ${unit.label}`}
+                          ariaLabel={`${t('configurator.labels.type')}: ${unit.name}`}
                           onChange={(typeId) => setTypes({ ...types, [unit.key]: typeId })}
                         />
                       )}
@@ -320,7 +318,7 @@ export const DevicesDialog = observer(({
                           options={groupOptions}
                           value={groups[unit.key] || null}
                           placeholder={t('configurator.labels.no-group')}
-                          ariaLabel={`${t('configurator.labels.group')}: ${unit.label}`}
+                          ariaLabel={`${t('configurator.labels.group')}: ${unit.name}`}
                           isSearchable
                           isClearable
                           isCreatable
@@ -386,15 +384,6 @@ export const DevicesDialog = observer(({
           onClick={onCompose}
         />
       </div>
-      <footer className="configurator-dialogFooter">
-        <span />
-        <Button variant="secondary" label={t('modal.labels.cancel')} onClick={onClose} />
-        <Button
-          label={t('configurator.buttons.create-devices', chosen.length ? { count: chosen.length } : {})}
-          disabled={!chosen.length || chosen.some(isBadName)}
-          onClick={create}
-        />
-      </footer>
-    </Dialog>
+    </Confirm>
   );
 });

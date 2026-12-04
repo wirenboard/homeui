@@ -1,7 +1,6 @@
 import { checkConfig } from './backend';
 import ConfiguratorStore, { ConfigInvalidError, ConfigVersionError, ConverterVersionError } from './configurator-store';
-
-const answer = (status: number, body: unknown) => ({ ok: status === 200, status, json: async () => body });
+import { respond, status } from './test-backend';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -12,12 +11,12 @@ describe('ConfiguratorStore.load of a config the backend rejects', () => {
     const reason = 'schema_version: 0.2 was expected';
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       if (url.endsWith('/status')) {
-        return answer(200, { has_config: true, parses: true, path: '/p.json' });
+        return status();
       }
       if (url.endsWith('/config')) {
-        return answer(422, { ok: false, error: reason, path: '/p.json' });
+        return respond({ ok: false, error: reason, path: '/p.json' }, false, 422);
       }
-      return answer(404, null);
+      return respond(null, false, 404);
     }));
 
     await expect(new ConfiguratorStore().load()).rejects.toEqual(new ConfigInvalidError('/p.json', reason));
@@ -27,7 +26,7 @@ describe('ConfiguratorStore.load of a config the backend rejects', () => {
 describe('checkConfig', () => {
   it('posts the file text to the converter check and throws its reason when the file is rejected', async () => {
     const reason = 'devices/0/parts: is a required property';
-    const fetchMock = vi.fn(async () => answer(400, { ok: false, error: reason }));
+    const fetchMock = vi.fn(async () => respond({ ok: false, error: reason }, false, 400));
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(checkConfig('{"devices": []}')).rejects.toThrow(reason);
@@ -38,22 +37,22 @@ describe('checkConfig', () => {
   });
 
   it('passes when the converter accepts the file', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => answer(200, { ok: true })));
+    vi.stubGlobal('fetch', vi.fn(async () => respond({ ok: true })));
 
     await expect(checkConfig('{}')).resolves.toBeUndefined();
   });
 });
 
 describe('ConfiguratorStore and the config version', () => {
-  const stub = (status: object, config?: object) => {
+  const stub = (extra: object, config?: object) => {
     const fetchMock = vi.fn(async (url: string) => {
       if (url.endsWith('/status')) {
-        return answer(200, { has_config: true, parses: true, path: '/p.json', ...status });
+        return status(extra);
       }
       if (url.endsWith('/config')) {
-        return answer(422, config);
+        return respond(config, false, 422);
       }
-      return answer(404, null);
+      return respond(null, false, 404);
     });
     vi.stubGlobal('fetch', fetchMock);
     return fetchMock;
@@ -76,7 +75,7 @@ describe('ConfiguratorStore and the config version', () => {
 
   it('throws ConfigVersionError when the converter rejects an imported file of another version', async () => {
     const rejected = { ok: false, code: 'version', version: '0.1', expected: '0.2' };
-    vi.stubGlobal('fetch', vi.fn(async () => answer(400, rejected)));
+    vi.stubGlobal('fetch', vi.fn(async () => respond(rejected, false, 400)));
 
     await expect(checkConfig('{}')).rejects.toEqual(new ConfigVersionError('0.1', '0.2'));
   });
@@ -85,8 +84,8 @@ describe('ConfiguratorStore and the config version', () => {
 describe('ConfiguratorStore after the stored config failed to load', () => {
   it('marks the load as failed so the file is not overwritten, and an import lifts the mark', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => (url.endsWith('/status')
-      ? answer(200, { has_config: true, parses: true, path: '/p.json' })
-      : answer(422, { ok: false, code: 'version', version: '0.1', expected: '0.2', path: '/p.json' }))));
+      ? status()
+      : respond({ ok: false, code: 'version', version: '0.1', expected: '0.2', path: '/p.json' }, false, 422))));
     const store = new ConfiguratorStore();
 
     await expect(store.load()).rejects.toBeInstanceOf(ConfigVersionError);

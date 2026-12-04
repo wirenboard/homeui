@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import type { DeviceFoldProps } from '../types';
-import { TYPE_ICONS, UNESCAPED } from '../utils';
+import { UNESCAPED } from '../utils';
+import { TypeIcons } from './type-icons';
 
 // Device header summary: row types, selected count and the fold button.
 export const DeviceFold = ({
@@ -11,12 +12,7 @@ export const DeviceFold = ({
   const { t } = useTranslation();
   return (
     <span className="configurator-wbSummary">
-      <span className="configurator-wbModelIcons" aria-hidden="true">
-        {Array.from(new Set(types)).map((type) => {
-          const Icon = TYPE_ICONS[type];
-          return <Icon key={type} className="configurator-typeIcon" />;
-        })}
-      </span>
+      <TypeIcons types={types} />
       {!!picked && t('configurator.labels.wb-devices-count', { count: picked })}
       <button
         type="button"

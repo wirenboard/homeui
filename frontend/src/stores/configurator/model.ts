@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import { findType, requiredRoles, ROLES } from './catalog';
+import { findType, requiredRoles, ROLES, typeRoles } from './catalog';
 import type {
   AdapterExports,
   BuiltConfig,
@@ -53,7 +53,7 @@ export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 // Row services: bound roles in type order, then unbound required roles.
 export const rowServices = (row: DeviceRow) => {
-  const roles = findType(row.type).roles.map(([role]) => role).filter((role) => row.bind[role]);
+  const roles = typeRoles(row.type).filter((role) => row.bind[role]);
   return {
     list: roles.map((role) => ({ role, key: row.bind[role] })),
     missing: requiredRoles(row.type, row.bind).filter((role) => !row.bind[role]),

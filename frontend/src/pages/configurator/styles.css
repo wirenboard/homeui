@@ -1,14 +1,3 @@
-.configurator-headerActions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-
-    @media (--max-mobile-width) {
-        gap: 6px;
-    }
-}
-
 .configurator-alert {
     margin-bottom: var(--content-gap);
 }
@@ -40,12 +29,23 @@
     margin-top: var(--content-gap);
 }
 
-.configurator-sectionHead {
+.configurator-sectionHead,
+.configurator-channelHead,
+.configurator-wbFilters,
+.configurator-wbOptions,
+.configurator-choice {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
+}
+
+.configurator-sectionHead,
+.configurator-channelHead {
+    justify-content: space-between;
+}
+
+.configurator-sectionHead {
     margin-bottom: 12px;
 }
 
@@ -120,17 +120,19 @@
     white-space: nowrap;
 }
 
-.configurator-listSection {
-    margin-top: var(--content-gap);
+.configurator-listItems,
+.configurator-channels,
+.configurator-pickedItems,
+.configurator-wbBinds {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .configurator-listItems {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 .configurator-listItem {
@@ -193,9 +195,7 @@
     gap: 6px;
     max-height: 96px;
     margin: 8px 0 0;
-    padding: 0;
     overflow-y: auto;
-    list-style: none;
 }
 
 .configurator-pickedItem {
@@ -235,9 +235,6 @@
 }
 
 .configurator-wbFilters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 6px;
 }
 
@@ -280,23 +277,7 @@
     }
 }
 
-.configurator-devicesDialog {
-    @media (--max-mobile-width) {
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - 32px);
-
-        .dialog-content {
-            flex: 1;
-            max-height: none;
-        }
-    }
-}
-
 .configurator-wbOptions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 8px 12px;
 }
 
@@ -329,15 +310,14 @@
     }
 }
 
-.configurator-wbBinds {
-    padding: 0;
-    list-style: none;
-}
-
+.configurator-addDevices,
 .configurator-wbRoles {
     display: flex;
     flex-direction: column;
     gap: 8px;
+}
+
+.configurator-wbRoles {
     margin-top: 8px;
     padding: 8px 12px;
     background: var(--background-accent-color);
@@ -469,7 +449,8 @@
     font-weight: 400;
 }
 
-.configurator-rowAction {
+.configurator-rowAction,
+.configurator-collapse {
     display: inline-flex;
     padding: 4px;
     border-radius: 12px;
@@ -479,10 +460,21 @@
     &:focus-visible {
         background: var(--container-background);
     }
+}
+
+.configurator-rowAction svg {
+    width: 14px;
+    height: 14px;
+}
+
+.configurator-collapse {
+    color: inherit;
+    background: transparent;
+    border: 0;
 
     svg {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
     }
 }
 
@@ -573,12 +565,6 @@
     gap: 8px;
 }
 
-.configurator-channels {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
 .configurator-channel {
     padding: 12px 0;
     border-top: 1px solid var(--light-gray-color);
@@ -608,14 +594,6 @@
     padding: 12px;
 }
 
-.configurator-channelHead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
 .configurator-channelTitle {
     display: inline-flex;
     flex: 1;
@@ -632,26 +610,6 @@
 .configurator-channelName {
     flex: 1;
     min-width: 0;
-}
-
-.configurator-collapse {
-    display: inline-flex;
-    padding: 4px;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    border-radius: 12px;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-        background: var(--container-background);
-    }
-
-    svg {
-        width: 12px;
-        height: 12px;
-    }
 }
 
 .configurator-typeIcon {
@@ -682,10 +640,6 @@
 }
 
 .configurator-choice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
     margin-top: 8px;
 }
 
@@ -722,10 +676,6 @@
 
 .configurator-addSearch {
     padding: var(--content-gap) var(--content-gap) 0;
-
-    @media (--max-mobile-width) {
-        padding: 0 0 var(--content-gap);
-    }
 }
 
 .configurator-addLayout {
@@ -752,16 +702,13 @@
     margin-bottom: var(--content-gap);
 }
 
-.configurator-addDevices {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
 .configurator-addNew {
     padding: var(--content-gap);
+}
 
-    @media (--max-mobile-width) {
+@media (--max-mobile-width) {
+    .configurator-addSearch,
+    .configurator-addNew {
         padding: 0 0 var(--content-gap);
     }
 }
@@ -769,38 +716,3 @@
 .configurator-addNew > p {
     margin: 0 0 var(--content-gap);
 }
-
-.configurator-dialogFooter {
-    position: sticky;
-    bottom: -16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: var(--content-gap);
-    background: var(--container-background);
-    border-top: 1px solid var(--light-gray-color);
-
-    @media (--max-mobile-width) {
-        justify-content: flex-end;
-        padding: 12px 0;
-    }
-
-    span {
-        flex: 1;
-
-        @media (--max-mobile-width) {
-            flex-basis: 100%;
-
-            &:empty {
-                display: none;
-            }
-        }
-    }
-}
-
-
-.configurator-fileInput {
-    display: none;
-}
-

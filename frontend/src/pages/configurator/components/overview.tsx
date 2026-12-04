@@ -6,7 +6,9 @@ import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/compo
 import { Tag } from '@/components/tag';
 import { configuratorStore, type Adapter, type Device } from '@/stores/configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
-import { adapterLabel, exportReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED } from '../utils';
+import {
+  adapterLabel, deviceLabel, exportReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED,
+} from '../utils';
 
 export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
@@ -109,7 +111,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
           >
             <TableCell>
               <span className="configurator-overviewName">
-                {device.name || t('configurator.labels.new-device')}
+                {deviceLabel(device)}
                 {hasLostBinding(device) && <Tag variant="warn">{t('configurator.labels.not-found')}</Tag>}
                 {configuratorStore.nameConflicts.has(device.id) && (
                   <Tag variant="warn">{t('configurator.labels.name-duplicate')}</Tag>

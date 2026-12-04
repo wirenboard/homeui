@@ -1,7 +1,7 @@
 import { Conditions } from '@/stores/device-manager/device-tab/device-settings-editor/conditions';
 import { findType } from './catalog';
 import type {
-  NewDeviceRow, RecipeFit, RecipeModel, RecipeRow, RoleId, SerialDevice, WbRecipe, WbRecipeChannel,
+  NewDeviceRow, RecipeFit, RecipeRow, RoleId, SerialDevice, WbRecipe, WbRecipeChannel,
 } from './types';
 
 // Meter power and energy: per-channel totals, else per phase.
@@ -41,7 +41,6 @@ const RECIPES: WbRecipe[] = [
   {
     models: { 'wb-mrps6': 'WB-MRPS6', 'wb-mr6lv': 'WB-MR6LV', 'wb-mr3lv': 'WB-MR3LV' },
     repeat: 6,
-    counts: { 'WB-MR3LV': 3 },
     split: 'index',
     channels: [{ type: 'switch', suggest: 'light', bind: { on_off: 'K{n}' } }],
   },
@@ -55,7 +54,6 @@ const RECIPES: WbRecipe[] = [
       'wb-mrm2-mini': 'WB-MRM2-mini-NO-inputs',
     },
     repeat: 6,
-    counts: { 'WB-MR3': 3, 'WB-MRM2-mini-NO-inputs': 2 },
     split: 'index',
     // Output pairs in curtain mode are excluded: the drive controls them, their K is read-only.
     channels: [{
@@ -122,7 +120,6 @@ const RECIPES: WbRecipe[] = [
     // Leak protection: common leak flag, inputs in sensor mode, valves and water meters.
     models: { 'wb-mwac-v2': 'WB-MWAC-v2 ver2' },
     repeat: 5,
-    counts: { 'WB-MWAC-v2 ver2': 1 },
     controlNames: true,
     byChannel: true,
     channels: [
@@ -169,7 +166,6 @@ const RECIPES: WbRecipe[] = [
     models: { 'wb-led': 'WB-LED' },
     repeat: 4,
     split: 'row',
-    counts: { 'WB-LED': 1 },
     controlNames: true,
     channels: [
       {
@@ -226,25 +222,6 @@ const TITLES: Record<string, string> = {
   'WB-MAP6S fw2': 'WB-MAP6S',
   'WB-MWAC-v2 ver2': 'WB-MWAC v.2',
 };
-
-// Identical channels are shown as one type with a count.
-const modelsOf = (recipe: WbRecipe): RecipeModel[] => {
-  const types = Array.from(new Set(recipe.channels.map((channel) => channel.type)));
-  const same = types.length === 1 ? recipe.channels.length : 1;
-  return Object.values(recipe.models).map((deviceType) => ({
-    title: TITLES[deviceType] ?? deviceType,
-    types,
-    count: recipe.counts?.[deviceType] ?? recipe.repeat ?? same,
-  }));
-};
-
-// Have a recipe but are hidden from the model list: old templates of current products
-// and discontinued products.
-const UNLISTED = new Set(['WB-MR6LV', 'WB-MR3LV', 'WB-MR6C-NC', 'WB-MS-THLS v.2']);
-
-// Models with a recipe shown to the user.
-export const recipeModels = (): RecipeModel[] => RECIPES.flatMap(modelsOf)
-  .filter(({ title }) => !UNLISTED.has(title));
 
 // Recipe by the model from the port config, else from a "model_address" id.
 const findRecipe = (deviceId: string, serial?: SerialDevice) => {

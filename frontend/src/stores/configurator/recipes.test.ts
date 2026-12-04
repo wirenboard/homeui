@@ -1,5 +1,5 @@
 import {
-  recipeModels, recipeModelTitle, recipeRows, recipeSkipped, serialDeviceId,
+  recipeModelTitle, recipeRows, recipeSkipped, serialDeviceId,
 } from './recipes';
 
 const binds = (deviceId: string, controlIds: string[], used: string[] = []) =>
@@ -81,17 +81,6 @@ describe('recipes with the wb-mqtt-serial config', () => {
 });
 
 describe('recipe models', () => {
-  it('lists every model with a recipe under a readable title with its channel types', () => {
-    const models = recipeModels();
-
-    expect(models.map(({ title }) => title)).toContain('WB-MRM2-mini');
-    expect(models.find(({ title }) => title === 'WB-MDM3')).toEqual({ title: 'WB-MDM3', types: ['light'], count: 3 });
-    expect(models.find(({ title }) => title === 'WB-MSW v.4').types).toHaveLength(4);
-    const titles = ['WB-MR6C v.2, WB-MR6LV/HV', 'WB-MR3LV/HV, WB-MRWL3', 'WB-MRM2-mini'];
-    const relays = models.filter(({ title }) => titles.includes(title));
-    expect(relays.map(({ count }) => count)).toEqual([6, 3, 2]);
-  });
-
   it('names the model of a device by its id or by the type from the config, null without a recipe', () => {
     expect(recipeModelTitle('wb-mdm3_7')).toBe('WB-MDM3');
     expect(recipeModelTitle('dimmer', { deviceType: 'tpl1_wb_mdm3', params: {} })).toBe('WB-MDM3');

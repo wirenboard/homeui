@@ -10,17 +10,15 @@ export const UnsupportedChannels = ({ items }: UnsupportedChannelsProps) => {
   }
 
   return (
-    <div className="configurator-unsupported">
-      <CollapsiblePanel title={t('configurator.labels.unsupported', { count: items.length })} isCollapsed>
-        <ul className="configurator-channels">
-          {items.map((item) => (
-            <li key={item.id} className="configurator-channel configurator-channelHead">
-              <span>{item.name}</span>
-              <span className="configurator-channelValue">{item.reason}</span>
-            </li>
-          ))}
-        </ul>
-      </CollapsiblePanel>
-    </div>
+    <CollapsiblePanel title={t('configurator.labels.unsupported', { count: items.length })} isCollapsed>
+      <ul className="configurator-channels">
+        {items.map((item) => (
+          <li key={item.id} className="configurator-channel configurator-channelHead">
+            <span>{item.name}</span>
+            <span>{item.reason}</span>
+          </li>
+        ))}
+      </ul>
+    </CollapsiblePanel>
   );
 };

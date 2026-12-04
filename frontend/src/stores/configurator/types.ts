@@ -59,8 +59,6 @@ export type ChannelClass =
 export interface ChannelClassDef {
   fits: RoleId[];
   types: string[];
-  // check the channel when adding a device
-  preset: boolean;
 }
 
 export interface ControlMeta {
@@ -191,8 +189,6 @@ export interface WbRecipe {
   models: Record<string, string>;
   // number of identical channels; without it the set is taken once
   repeat?: number;
-  // channel count for models with fewer than repeat; display only
-  counts?: Record<string, number>;
   channels: WbRecipeChannel[];
   // control showing that a device part is in a mode the recipe skips
   skipped?: string;
@@ -202,13 +198,6 @@ export interface WbRecipe {
   byChannel?: boolean;
   // device with independent outputs: a separate device per channel or per channel number
   split?: 'row' | 'index';
-}
-
-// Recipe model for display: channel types and the set repeat count.
-export interface RecipeModel {
-  title: string;
-  types: string[];
-  count: number;
 }
 
 export type RecipeFit = (_controlId: string, _role: RoleId) => boolean;

@@ -8,15 +8,16 @@ import CloseIcon from '@/assets/icons/close.svg';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { Button } from '@/components/button';
 import { Checkbox } from '@/components/checkbox';
-import { Dialog } from '@/components/dialog';
+import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, findType, primaryRole, splitKey, type NewDeviceRow,
+  CHANNEL_CLASSES, configuratorStore, splitKey, type NewDeviceRow,
 } from '@/stores/configurator';
 import type { Cell } from '@/stores/devices';
 import type { AddDialogProps, PickedChannel } from '../types';
+import { plainRow } from '../units';
 import {
-  classifyCell, defaultName, deviceControls, deviceTitle, formatValue, isSystemDevice, isVirtualDevice, listDevices,
+  classifyCell, deviceControls, deviceTitle, formatValue, isSystemDevice, isVirtualDevice, listDevices,
   TYPE_ICONS, typeName, UNESCAPED, whyText,
 } from '../utils';
 import { TypeChoice } from './type-choice';
@@ -24,7 +25,7 @@ import { TypeTiles } from './type-tiles';
 import { UnsupportedChannels } from './unsupported-channels';
 
 export const AddDialog = observer(({
-  isOpened, onClose, initialDeviceId, target, isEmpty, onAdded,
+  isOpened, onClose, target, isEmpty, onAdded,
 }: AddDialogProps) => {
   const { t } = useTranslation();
   const [isTilesShown, setIsTilesShown] = useState(false);
@@ -67,7 +68,7 @@ export const AddDialog = observer(({
     if (fromTarget && isSystemDevice(fromTarget)) {
       setShowSystem(true);
     }
-    setDeviceId(initialDeviceId ?? fromTarget ?? listDevices(false).find(hasFree) ?? listDevices(false)[0] ?? null);
+    setDeviceId(fromTarget ?? listDevices(false).find(hasFree) ?? listDevices(false)[0] ?? null);
   }, [isOpened]);
 
   const channelsOf = (id: string) => deviceControls(id).map((cell) => {
@@ -124,21 +125,11 @@ export const AddDialog = observer(({
   };
 
   const addChosen = () => {
-    const rows: NewDeviceRow[] = chosen.map(({
-      cell, classification, choice, deviceId,
-    }) => {
-      const battery = channelsOf(deviceId).find((channel) => channel.classification.cls === 'battery')?.cell.id;
-      const hasBattery = findType(choice.type).roles.some(([role]) => role === 'battery');
-      return {
-        type: choice.type,
-        name: defaultName(choice.type, cell, classification.cls),
-        bind: {
-          [primaryRole(choice.type, classification.cls)]: cell.id,
-          ...(battery && hasBattery ? { battery } : {}),
-        },
-        unit: classification.units,
-      };
-    });
+    const rows = chosen.map(({ cell, choice, deviceId }) => plainRow(
+      cell,
+      channelsOf(deviceId).find((channel) => channel.classification.cls === 'battery')?.cell.id,
+      choice.type,
+    ));
     const sources = Array.from(new Set(chosen.map((channel) => channel.deviceId)));
     add(sources.length === 1 ? deviceTitle(sources[0]) : t('configurator.labels.new-device'), rows);
   };
@@ -172,12 +163,39 @@ export const AddDialog = observer(({
   };
 
   return (
-    <Dialog
-      className="configurator-addDialog"
+    <Confirm
       isOpened={isOpened}
       heading={t(target ? 'configurator.labels.add-channels-title' : 'configurator.labels.add-title')}
       width={960}
-      onClose={onClose}
+      closeCallback={onClose}
+      footerActions={(
+        <>
+          <Button variant="secondary" label={t('modal.labels.cancel')} onClick={onClose} />
+          {isTilesShown && target && (
+            <Button
+              variant="secondary"
+              label={t('configurator.buttons.to-controller-devices')}
+              onClick={() => setIsTilesShown(false)}
+            />
+          )}
+          {!isTilesShown && (
+            <>
+              {target && (
+                <Button
+                  variant="secondary"
+                  label={t('configurator.buttons.empty-channel')}
+                  onClick={() => setIsTilesShown(true)}
+                />
+              )}
+              <Button
+                label={t(target ? 'configurator.buttons.add-channels' : 'configurator.buttons.add-device')}
+                disabled={!chosen.length || !chosen.every((channel) => channel.choice.type)}
+                onClick={addChosen}
+              />
+            </>
+          )}
+        </>
+      )}
     >
       {isTilesShown ? (
         <div className="configurator-addNew">
@@ -279,7 +297,7 @@ export const AddDialog = observer(({
                                 checked ? check(types) : { checked: false, type: '' },
                               )}
                             />
-                            <span className="configurator-channelValue">
+                            <span>
                               {isUsed ? t('configurator.labels.already-used') : (
                                 <>
                                   {t('configurator.labels.value', { ...UNESCAPED, value: formatValue(cell) })}
@@ -340,33 +358,6 @@ export const AddDialog = observer(({
           )}
         </section>
       )}
-      <footer className="configurator-dialogFooter">
-        <span />
-        <Button variant="secondary" label={t('modal.labels.cancel')} onClick={onClose} />
-        {isTilesShown && target && (
-          <Button
-            variant="secondary"
-            label={t('configurator.buttons.to-controller-devices')}
-            onClick={() => setIsTilesShown(false)}
-          />
-        )}
-        {!isTilesShown && (
-          <>
-            {target && (
-              <Button
-                variant="secondary"
-                label={t('configurator.buttons.empty-channel')}
-                onClick={() => setIsTilesShown(true)}
-              />
-            )}
-            <Button
-              label={t(target ? 'configurator.buttons.add-channels' : 'configurator.buttons.add-device')}
-              disabled={!chosen.length || !chosen.every((channel) => channel.choice.type)}
-              onClick={addChosen}
-            />
-          </>
-        )}
-      </footer>
-    </Dialog>
+    </Confirm>
   );
 });

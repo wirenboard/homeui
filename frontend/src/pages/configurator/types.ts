@@ -1,3 +1,4 @@
+import type { Option } from '@/components/dropdown';
 import type { Device, NewDeviceRow, RoleId } from '@/stores/configurator';
 
 export interface PageStatus {
@@ -60,9 +61,6 @@ export interface DevicePanelProps {
 export interface AddDialogProps {
   isOpened: boolean;
   onClose: () => void;
-  // controller device opened first; else taken from target bindings
-  // or the first one with free controls
-  initialDeviceId?: string | null;
   // card that receives the rows; a new one is created without it
   target?: Device;
   // open on the type tiles of an empty device
@@ -100,7 +98,6 @@ export interface UnitFieldProps {
 export interface WbUnit {
   key: string;
   name: string;
-  label: string;
   rows: NewDeviceRow[];
   // types to choose from; empty means no choice
   choices: string[];
@@ -133,12 +130,33 @@ export interface ModelChipProps {
   onClick: () => void;
 }
 
+export interface TypeIconsProps {
+  types: string[];
+}
+
 export interface DeviceFoldProps {
   title: string;
   types: string[];
   picked: number;
   isFolded: boolean;
   onToggle: () => void;
+}
+
+export interface RoleSelectProps {
+  role: RoleId;
+  isRequired: boolean;
+  options: Option<string>[];
+  value?: string;
+  onChange: (_key: string | null) => void;
+}
+
+// Labeled searchable dropdown that accepts a new value.
+export interface DropdownFieldProps {
+  title: string;
+  options: Option<string>[];
+  value: string;
+  placeholder: string;
+  onChange: (_option: Option<string>) => void;
 }
 
 export interface UnitRolesProps {

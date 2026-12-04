@@ -13,7 +13,7 @@ import { Tooltip } from '@/components/tooltip';
 import { Tree, type TreeItem } from '@/components/tree';
 import { configuratorStore, zoneNameError, type Device, type Zone } from '@/stores/configurator';
 import type { DeviceListProps } from '../types';
-import { hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
+import { deviceLabel, hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 
 const OVERVIEW_ID = 'overview';
 
@@ -46,7 +46,7 @@ export const DeviceList = observer(({
       label: (
         <span className="configurator-treeDevice">
           <span className="configurator-listText">
-            <span className="configurator-listTitle">{device.name || t('configurator.labels.new-device')}</span>
+            <span className="configurator-listTitle">{deviceLabel(device)}</span>
             {!device.rows.length && <span>{t('configurator.labels.channels-none')}</span>}
           </span>
           {!!problems && (
@@ -60,9 +60,7 @@ export const DeviceList = observer(({
             </Tooltip>
           )}
           {rowAction(
-            t('configurator.buttons.remove-device', {
-              ...UNESCAPED, name: device.name || t('configurator.labels.new-device'),
-            }),
+            t('configurator.buttons.remove-device', { ...UNESCAPED, name: deviceLabel(device) }),
             <TrashIcon />,
             () => setRemoved(device),
           )}
@@ -167,7 +165,7 @@ export const DeviceList = observer(({
       >
         <Trans
           i18nKey="configurator.labels.remove-prompt"
-          values={{ name: removed?.name || t('configurator.labels.new-device') }}
+          values={{ name: deviceLabel(removed) }}
           components={[<b key="device-name" />]}
           shouldUnescape
         />

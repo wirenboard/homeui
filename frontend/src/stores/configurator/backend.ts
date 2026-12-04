@@ -11,18 +11,20 @@ const ADAPTER_STATES: AdapterState[] = ['ok', 'stopped', 'unreachable', 'timeout
 
 const isObject = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
 
+// Parsed JSON answer; null on a network error, an error status or not JSON.
+const getJson = async (url: string): Promise<any> => {
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+};
+
 // Adapter description files; null if the converter did not return them.
 export const fetchRegistry = async (): Promise<Adapter[] | null> => {
-  try {
-    const response = await fetch(ADAPTERS_URL, { cache: 'no-store' });
-    const adapters = response.ok ? await response.json() : null;
-    if (Array.isArray(adapters)) {
-      return adapters;
-    }
-  } catch {
-    // Not JSON: no registry.
-  }
-  return null;
+  const adapters = await getJson(ADAPTERS_URL);
+  return Array.isArray(adapters) ? adapters : null;
 };
 
 // An answer that breaks the contract counts as an adapter error.
@@ -45,13 +47,8 @@ export const toAdapterExports = (item: any): AdapterExports | null => {
 
 // null if the converter did not answer: network error, 404 on an older converter, not JSON.
 export const fetchExports = async (): Promise<AdapterExports[] | null> => {
-  try {
-    const response = await fetch(EXPORTS_URL, { cache: 'no-store' });
-    const answer = response.ok ? await response.json() : null;
-    return Array.isArray(answer?.adapters) ? answer.adapters.map(toAdapterExports).filter(Boolean) : null;
-  } catch {
-    return null;
-  }
+  const answer = await getJson(EXPORTS_URL);
+  return Array.isArray(answer?.adapters) ? answer.adapters.map(toAdapterExports).filter(Boolean) : null;
 };
 
 const toOutcome = (exports: unknown): AdapterExports[] =>
@@ -102,11 +99,6 @@ export const checkConfig = async (text: string) => {
 };
 
 export const fetchStatus = async (): Promise<BackendStatus | null> => {
-  try {
-    const response = await fetch(STATUS_URL, { cache: 'no-store' });
-    const status = response.ok ? await response.json() : null;
-    return typeof status?.has_config === 'boolean' ? status : null;
-  } catch {
-    return null;
-  }
+  const status = await getJson(STATUS_URL);
+  return typeof status?.has_config === 'boolean' ? status : null;
 };

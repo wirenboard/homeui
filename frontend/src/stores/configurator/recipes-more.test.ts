@@ -1,4 +1,4 @@
-import { recipeModels, recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
+import { recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
 
 const binds = (deviceId: string, controls: string[]) =>
   recipeRows(deviceId, controls, new Set()).map(({ row }) => [row.type, row.bind]);
@@ -53,17 +53,5 @@ describe('WB-MAO4 recipe', () => {
       { on_off: `wb-mao4_55/Channel ${index} Switch`, brightness: `wb-mao4_55/Channel ${index} Dimming Level` },
       index,
     ]));
-  });
-});
-
-describe('list of supported models', () => {
-  it('shows the three new models once each', () => {
-    const models = recipeModels().filter(({ title }) => ['WB-MS v.2', 'WB-M1W2 v.3', 'WB-MAO4'].includes(title));
-
-    expect(models).toEqual([
-      { title: 'WB-MS v.2', types: ['sensor.temperature', 'sensor.humidity', 'sensor.illuminance'], count: 1 },
-      { title: 'WB-M1W2 v.3', types: ['sensor.temperature'], count: 2 },
-      { title: 'WB-MAO4', types: ['light'], count: 4 },
-    ]);
   });
 });

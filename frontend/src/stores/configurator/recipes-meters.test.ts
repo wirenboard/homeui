@@ -1,4 +1,4 @@
-import { recipeModels, recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
+import { recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
 
 const binds = (deviceId: string, controls: string[]) =>
   recipeRows(deviceId, controls, new Set()).map(({ row }) => Object.values(row.bind)[0].split('/')[1]);
@@ -51,14 +51,5 @@ describe('WB-MAP6S recipe', () => {
     expect(binds('wb-map6s_3', ['P 1', 'AP energy 1', 'P 6', 'AP energy 6', 'Irms 1'])).toEqual([
       'P 1', 'AP energy 1', 'P 6', 'AP energy 6',
     ]);
-  });
-});
-
-describe('meters in the list of supported models', () => {
-  it('shows each meter once with power and energy types', () => {
-    const meters = recipeModels().filter(({ title }) => title.startsWith('WB-MAP'));
-
-    expect(meters.map(({ title }) => title)).toEqual(['WB-MAP12E', 'WB-MAP3E', 'WB-MAP3ET', 'WB-MAP6S']);
-    expect(meters.every(({ types }) => types.join() === 'sensor.power,sensor.energy')).toBe(true);
   });
 });

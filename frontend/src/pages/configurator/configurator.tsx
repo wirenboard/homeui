@@ -15,6 +15,7 @@ import {
   configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL,
   type Device,
 } from '@/stores/configurator';
+import { downloadFile } from '@/utils/download';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import { AddDialog } from './components/add-dialog';
 import { AddMenu } from './components/add-menu';
@@ -35,7 +36,6 @@ const ConfiguratorPage = observer(() => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<PageStatus | null>(null);
   const [isAddOpened, setIsAddOpened] = useState(false);
-  const [addDeviceId, setAddDeviceId] = useState<string | null>(null);
   const [addTarget, setAddTarget] = useState<Device | null>(null);
   const [isAddEmpty, setIsAddEmpty] = useState(false);
   const [isDevicesOpened, setIsDevicesOpened] = useState(false);
@@ -91,8 +91,7 @@ const ConfiguratorPage = observer(() => {
     statusRef.current?.scrollIntoView({ block: 'nearest' });
   }, [status]);
 
-  const openAdd = (deviceId: string | null, target: Device | null = null, isEmpty = false) => {
-    setAddDeviceId(deviceId);
+  const openAdd = (target: Device | null = null, isEmpty = false) => {
     setAddTarget(target);
     setIsAddEmpty(isEmpty);
     setIsAddOpened(true);
@@ -168,11 +167,7 @@ const ConfiguratorPage = observer(() => {
 
   const exportConfig = () => {
     const json = configuratorStore.toJson(configuratorStore.build(liveControls).config);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    link.download = 'devices.json';
-    link.click();
-    URL.revokeObjectURL(link.href);
+    downloadFile('devices.json', new Blob([json], { type: 'application/json' }));
     setStatus({ variant: 'info', text: t('configurator.labels.exported-no-switches') });
   };
 
@@ -209,7 +204,7 @@ const ConfiguratorPage = observer(() => {
       isLoading={isLoading}
       errors={loadError ? [{ variant: 'danger', text: loadError, onClose: () => setLoadError(null) }] : []}
       actions={isPanelMode ? (
-        <div className="configurator-headerActions">
+        <>
           <Button
             size={buttonSize}
             variant="secondary"
@@ -217,14 +212,14 @@ const ConfiguratorPage = observer(() => {
             onClick={() => setIsPanelShown(false)}
           />
           {saveButton}
-        </div>
+        </>
       ) : (
-        <div className="configurator-headerActions">
+        <>
           <input
             ref={fileInputRef}
             type="file"
             accept=".json"
-            className="configurator-fileInput"
+            hidden
             onChange={selectFile}
           />
           {!isMobile && searchBar}
@@ -237,10 +232,10 @@ const ConfiguratorPage = observer(() => {
             onExport={exportConfig}
             onClear={configuratorStore.clearAll}
           />
-          <AddMenu size={buttonSize} onAddEmpty={() => openAdd(null, null, true)} onAddFromController={openDevices} />
+          <AddMenu size={buttonSize} onAddEmpty={() => openAdd(null, true)} onAddFromController={openDevices} />
           {isDirty && <DiscardButton size={buttonSize} onDiscard={configuratorStore.revert} />}
           {saveButton}
-        </div>
+        </>
       )}
       stickyHeader
     >
@@ -274,7 +269,7 @@ const ConfiguratorPage = observer(() => {
               <DevicePanel
                 key={selected.id}
                 item={selected}
-                onAddRows={() => openAdd(null, selected)}
+                onAddRows={() => openAdd(selected)}
               />
             ) : hasDevices ? (
               <Overview
@@ -295,7 +290,6 @@ const ConfiguratorPage = observer(() => {
 
       <AddDialog
         isOpened={isAddOpened}
-        initialDeviceId={addDeviceId}
         target={addTarget}
         isEmpty={isAddEmpty}
         onAdded={() => setIsPanelShown(true)}
@@ -308,7 +302,7 @@ const ConfiguratorPage = observer(() => {
         onClose={() => setIsDevicesOpened(false)}
         onCompose={() => {
           setIsDevicesOpened(false);
-          openAdd(null);
+          openAdd();
         }}
       />
 
