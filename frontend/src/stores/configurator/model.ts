@@ -49,8 +49,6 @@ export const stable = (value: unknown): string => {
   return JSON.stringify(value === undefined ? null : value);
 };
 
-export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
-
 // Row services: bound roles in type order, then unbound required roles.
 export const rowServices = (row: DeviceRow) => {
   const roles = typeRoles(row.type).filter((role) => row.bind[role]);

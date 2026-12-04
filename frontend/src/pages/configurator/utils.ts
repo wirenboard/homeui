@@ -119,6 +119,9 @@ export const formatValue = (cell: Cell | undefined): string => {
   if (!value || value === '-') {
     return '—';
   }
+  if (cell.isEnum) {
+    return cell.getEnumName(value);
+  }
   const units = cell.units || classifyCell(cell).units;
   return units ? `${value} ${t(`units.${units}`, units)}` : value;
 };

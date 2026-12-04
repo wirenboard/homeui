@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash/cloneDeep';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './backend';
 import { hasUnit, typeRoles } from './catalog';
@@ -5,7 +6,7 @@ import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,
 } from './errors';
 import ExportsState from './exports-state';
-import { clone, deviceName, exportsBody, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
+import { deviceName, exportsBody, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -199,7 +200,7 @@ export default class ConfiguratorStore {
         ({ orig: this.orig, raw: this.raw } = fromConfig(config));
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ devices: this.devices });
-        this._savedExtras = clone({ zones: this.zones, raw: this.raw, orig: this.orig });
+        this._savedExtras = cloneDeep({ zones: this.zones, raw: this.raw, orig: this.orig });
         this.exports.take(outcome);
         this._keepSelection();
       });
@@ -246,7 +247,7 @@ export default class ConfiguratorStore {
 
   revert() {
     this.devices = this.savedModel.devices;
-    Object.assign(this, clone(this._savedExtras));
+    Object.assign(this, cloneDeep(this._savedExtras));
     this.exports.clearEdits();
     this._keepSelection();
   }
@@ -386,7 +387,7 @@ export default class ConfiguratorStore {
       this.orig = parsed.orig;
       this._modifiedAt = modifiedAt;
       this._savedModel = stable({ devices: parsed.devices });
-      this._savedExtras = clone({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig });
+      this._savedExtras = cloneDeep({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig });
       this.exports.clearEdits();
       this._keepSelection();
     });

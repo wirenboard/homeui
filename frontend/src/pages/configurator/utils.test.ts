@@ -42,6 +42,11 @@ describe('formatValue', () => {
   it('appends translated units', () => {
     expect(formatValue(cell({ type: 'value', valueType: 'number', value: 21.5, units: 'deg C' }))).toBe('21.5 °C');
   });
+
+  it('shows the translated name of an enum value instead of its key', () => {
+    const getEnumName = (value: string) => ({ 2: 'Auto' })[value] ?? value;
+    expect(formatValue(cell({ type: 'value', valueType: 'number', value: 2, isEnum: true, getEnumName }))).toBe('Auto');
+  });
 });
 
 describe('hasLostBinding', () => {
