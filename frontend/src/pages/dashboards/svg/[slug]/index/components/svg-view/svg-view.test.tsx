@@ -1,7 +1,22 @@
-// @vitest-environment happy-dom
+// DOMPurify (used by SvgView to sanitize svg markup) isn't supported under happy-dom and
+// mis-strips the root <svg> tag there; jsdom matches real-browser behavior.
+// @vitest-environment jsdom
 import { render, waitFor } from '@testing-library/react';
 import { observable } from 'mobx';
 import { SvgView } from './svg-view';
+
+// jsdom has no PointerEvent implementation; the handlers under test only read .pointerId.
+if (typeof PointerEvent === 'undefined') {
+  class PointerEventPolyfill extends MouseEvent {
+    pointerId: number;
+
+    constructor(type: string, params: Record<string, any> = {}) {
+      super(type, params);
+      this.pointerId = params.pointerId ?? 0;
+    }
+  }
+  (globalThis as any).PointerEvent = PointerEventPolyfill;
+}
 
 describe('SvgView', () => {
   const svgContent = '<svg><text id="label"><tspan>Hello</tspan></text><rect id="box" /></svg>';

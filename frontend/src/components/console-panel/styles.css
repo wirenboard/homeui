@@ -3,7 +3,6 @@
     flex-direction: column;
     flex-shrink: 0;
     position: relative;
-    min-width: 370px;
     max-height: 100dvh;
     box-shadow: 2px 0 6px rgb(136, 136, 136, 1);
     background: var(--background-color);
@@ -12,6 +11,10 @@
 
 .consolePanel-bottom {
     width: 100%;
+}
+
+.consolePanel-right {
+    min-width: 370px;
 }
 
 .consolePanel-resizer {
