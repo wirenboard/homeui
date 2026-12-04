@@ -65,6 +65,10 @@ describe('MqttClient', () => {
   });
 
   afterEach(() => {
+    // Stops any pending resume-watchdog retry: it's a real setTimeout (not under fake timers in
+    // most tests here), and with pool: vmThreads an uncleared one fires mid-way through a later,
+    // unrelated test file sharing the same worker.
+    mqttClient.disconnect();
     vi.restoreAllMocks();
   });
 
