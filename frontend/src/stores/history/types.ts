@@ -9,6 +9,7 @@ export interface ChartsControl {
   controlId: string;
   valueType?: string;
   widget?: { id: string; name: string };
+  hidden?: boolean;
 }
 
 export interface ChartProgress {
