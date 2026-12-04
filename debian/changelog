@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.295.5) stable; urgency=medium
+
+  * Fix device cards showing no controls after changing the device type filter
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Fri, 04 Dec 2026 11:13:41 +0500
+
 wb-mqtt-homeui (2.295.4) stable; urgency=medium
 
   * Show a selected channel of a hidden service device in channel pickers
