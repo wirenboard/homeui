@@ -10,14 +10,14 @@ import { adapterLabel, exportReason, hasLostBinding, isAdapterOn, matchesQuery, 
 
 export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
-  // An adapter without the api chooses on its own page: no column.
+  // Adapters without the api choose on their own page: no column.
   const adapters = configuratorStore.adapters
     .filter(({ id }) => configuratorStore.exports.of(id)?.state !== 'no_api');
 
   const [column, setColumn] = useState<OverviewColumn>('group');
   const [direction, setDirection] = useState<TableCellSortDirection>('asc');
 
-  // State of the adapter for the device: 0 - passed on, 1 - unknown or not answered yet, 2 - off.
+  // Adapter state for the device: 0 passed on, 1 unknown or pending, 2 off.
   const rank = (device: Device, adapter: Adapter) => {
     if (configuratorStore.exports.of(adapter.id)?.state !== 'ok') {
       return 1;
@@ -25,7 +25,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     return isAdapterOn(device, adapter) ? 0 : 2;
   };
 
-  // A check - passed on; empty - off or not answered yet (no loader per cell); a dash - the adapter did not answer.
+  // Check: passed on; empty: off or pending; dash: the adapter did not answer.
   const stateOf = (device: Device, adapter: Adapter): ReactNode => {
     const read = configuratorStore.exports.of(adapter.id);
     if (!read) {
@@ -52,7 +52,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     );
   };
 
-  // Пустые имена и группы остаются внизу в любом направлении; при равенстве порядок по имени.
+  // Empty names and groups sort last in both directions; ties go by name.
   const byText = (a: string, b: string) => Number(!a) - Number(!b)
     || (direction === 'asc' ? a.localeCompare(b) : b.localeCompare(a));
   const compare = (a: Device, b: Device) => {
@@ -77,7 +77,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     setColumn(next);
   };
 
-  // Заголовок, сортирующий по нажатию и на название, и на значок рядом.
+  // Sortable header: clicking the label or the icon sorts.
   const heading = (key: OverviewColumn, label: string) => (
     <TableCell
       key={key}

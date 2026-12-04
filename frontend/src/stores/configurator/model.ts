@@ -22,7 +22,7 @@ import type {
 import { sortZones } from './zones';
 
 export const SCHEMA_VERSION = '0.7';
-// Те же лимиты проверяет конвертер при сохранении.
+// The converter checks the same limits on save.
 export const MAX_PARTS_TOTAL = 254;
 export const MAX_PARTS = 25;
 
@@ -38,7 +38,7 @@ export const splitKey = (key: string): [string, string] => {
   return [key.slice(0, index), key.slice(index + 1)];
 };
 
-// Сериализация с отсортированными ключами — для сравнения моделей.
+// Serialization with sorted keys, for comparing models.
 export const stable = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `[${value.map(stable).join(',')}]`;
@@ -51,7 +51,7 @@ export const stable = (value: unknown): string => {
 
 export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
-// Сервисы строки: привязанные роли в порядке описания типа и обязательные роли без привязки.
+// Row services: bound roles in type order, then unbound required roles.
 export const rowServices = (row: DeviceRow) => {
   const roles = findType(row.type).roles.map(([role]) => role).filter((role) => row.bind[role]);
   return {
@@ -62,7 +62,7 @@ export const rowServices = (row: DeviceRow) => {
 
 export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
 
-// Части, которые попадут в конфиг: строки без черновиков и части нераспознанных записей.
+// Parts that go into the config: non-draft rows and parts of unrecognized records.
 export const partLimits = (devices: Device[], raw: unknown[]) => {
   const written = (device: Device) => device.rows.filter((row) => !rowServices(row).missing.length).length;
   const rawCount = raw.reduce<number>((sum, entry) => {
@@ -82,7 +82,7 @@ export const origKey = (did: string, pid: number) => `${did}/${pid}`;
 const rowKeys = new WeakMap<DeviceRow, number>();
 let lastRowKey = 0;
 
-// Ключ строки на странице: pid есть не у всех строк, а ключ — у каждой.
+// Row key on the page: not every row has a pid, every row has a key.
 export const rowKey = (row: DeviceRow) => {
   if (!rowKeys.has(row)) {
     lastRowKey += 1;
@@ -91,7 +91,7 @@ export const rowKey = (row: DeviceRow) => {
   return rowKeys.get(row);
 };
 
-// Имя канала без своего: у первого — имя устройства, у остальных — с типом и номером.
+// Name of an unnamed channel: the device name for the first, type and number for the rest.
 export const inheritedName = (device: Pick<Device, 'name' | 'rows'>, row: DeviceRow) => {
   const index = device.rows.indexOf(row);
   if (index <= 0) {
@@ -105,7 +105,7 @@ export const inheritedName = (device: Pick<Device, 'name' | 'rows'>, row: Device
 export const rowName = (device: Pick<Device, 'name' | 'rows'>, row: DeviceRow) =>
   row.name.trim() || inheritedName(device, row);
 
-// Единственный канал без своего имени: имя в конфиг не пишется.
+// A single unnamed channel: no name is written to the config.
 export const isUnnamed = (device: Pick<Device, 'rows'>, row: DeviceRow) =>
   device.rows.length === 1 && !row.name.trim();
 
@@ -125,7 +125,7 @@ const toRow = (part: ConfigPart): DeviceRow => {
   return { pid: part.pid, type: part.type, name: part.name || '', bind, ...(unit ? { unit } : {}) };
 };
 
-// Конфиг -> модель: устройства с нераспознанной частью уходят в raw целиком.
+// Config -> model: devices with an unrecognized part go to raw whole.
 export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
   const devices: Device[] = [];
   const raw: unknown[] = [];
@@ -177,7 +177,7 @@ const buildProperty = (
 ): ConfigProperty => {
   const topic = topicOf(deviceId, controlId);
   const meta = live.meta(deviceId, controlId);
-  // Канал сейчас не публикуется — сохраняем исходную привязку без изменений.
+  // The channel is not published now: keep the original binding as is.
   if (!meta && orig?.binding?.state === topic) {
     return {
       role, binding: orig.binding,
@@ -201,7 +201,7 @@ const buildProperty = (
     }
   }
   const service: ConfigProperty = { role, binding };
-  // Единицы значения в MQTT; у числовых ролей их задаёт поле части.
+  // Value units in MQTT; numeric roles take them from the part field.
   if (meta?.units?.trim() && !ROLES[role].unit) {
     service.unit = meta.units.trim();
   }
@@ -218,8 +218,8 @@ const buildProperty = (
   return service;
 };
 
-// Модель -> конфиг: части без канала для обязательной роли уходят в drafts.
-// Если частей больше одной, имя первой пишется всегда, иначе — только своё.
+// Model -> config: parts missing a required role's channel go to drafts.
+// With several parts the first one's name is always written, otherwise only an own name.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
   orig: ParsedConfig['orig'],
@@ -284,13 +284,13 @@ export const toConfig = (
   };
 };
 
-// The effective state by the contract: the record of the adapter, else its default; a new device has no record.
+// Effective state per contract: the adapter's record, else its default; new devices have no record.
 export const exportedOf = (read: AdapterExports, did?: string): boolean => {
   const record = did === undefined ? undefined : read.devices?.[did];
   return typeof record?.enabled === 'boolean' ? record.enabled : read.default === true;
 };
 
-// A saved device goes by did, a new one by its index in config.devices.
+// Saved devices go by did, new ones by index in config.devices.
 export const exportsBody = (
   written: BuiltConfig['written'], pending: ExportEdits,
 ): Record<string, ExportsChange> => {

@@ -81,20 +81,20 @@ export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {
   none: { fits: [], types: [], preset: false },
 };
 
-// Тип по классу нельзя угадать — пользователь выбирает его сам.
+// The type cannot be guessed from the class; the user picks it.
 export const isAmbiguousClass = (cls: ChannelClass) =>
   !CHANNEL_CLASSES[cls].preset && CHANNEL_CLASSES[cls].types.length > 1;
 
-// Единицы из скобок в конце имени канала: «LED Period (s)» → «s».
+// Units in trailing parentheses of the channel name: "LED Period (s)" -> "s".
 const unitsFromName = (id?: string) => /\(([^()]+)\)\s*$/.exec(id ?? '')?.[1] ?? '';
 
-// Шкалы яркости и положения без единиц (WB и zigbee-лампы).
+// Unitless brightness and position scales (WB and zigbee lamps).
 const LEVEL_SCALES = new Set([100, 254, 255]);
 
-// Значения action у кнопок zigbee2mqtt (Sonoff, Aqara, Tuya).
+// zigbee2mqtt button action values (Sonoff, Aqara, Tuya).
 const PRESS_VALUES = new Set(['single', 'double', 'triple', 'long', 'hold']);
 
-// Служебные числа: качество связи zigbee, адрес Modbus, серийный номер.
+// Service numbers: zigbee link quality, Modbus address, serial number.
 const SERVICE_IDS = /^(linkquality|modbus[ _]slave[ _]id|serial([ _]number)?)$/i;
 
 const UNITS_CLASS: Record<string, ChannelClass> = {
@@ -106,7 +106,7 @@ const TYPE_CLASS: Record<string, ChannelClass> = {
   power: 'power', power_consumption: 'energy',
 };
 
-// Класс канала по его /meta: какие роли он закрывает, или почему не подходит ни одной.
+// Channel class from its /meta: roles it covers, or why it fits none.
 export const classify = (meta: ControlMeta): Classification => {
   const type = meta.type || '';
   const units = meta.units || '';
@@ -114,7 +114,7 @@ export const classify = (meta: ControlMeta): Classification => {
     cls: meta.readonly ? 'number' : 'setting',
     units: units || unitsFromName(meta.id),
   });
-  // available у wb-mqtt-zigbee — связь с устройством, а не датчик.
+  // wb-mqtt-zigbee `available` is device connectivity, not a sensor.
   if (meta.readonly && meta.id === 'available') {
     return { cls: 'none', why: 'availability' };
   }
@@ -156,17 +156,17 @@ export const classify = (meta: ControlMeta): Classification => {
 
 export const findType = (id: string): DeviceTypeDef | undefined => DEVICE_TYPES.find((type) => type.id === id);
 
-// У типа есть единицы, если они есть у его основной роли.
+// A type has units if its primary role has them.
 export const hasUnit = (typeId: string) => !!ROLES[findType(typeId)?.roles[0][0]]?.unit;
 
-// Роль, которую закрывает основной канал устройства выбранного типа.
+// Role covered by the main channel of a device of the given type.
 export const primaryRole = (typeId: string, cls?: ChannelClass): RoleId => {
   const type = findType(typeId);
   const fits = cls ? CHANNEL_CLASSES[cls].fits : [];
   return (type.roles.find(([role]) => fits.includes(role)) ?? type.roles[0])[0];
 };
 
-// Обязательные роли типа; цвет и цветовая температура лампы требуют яркость.
+// Required roles of the type; lamp color and color temperature require brightness.
 export const requiredRoles = (typeId: string, bound: Partial<Record<RoleId, unknown>>): RoleId[] => {
   const need = findType(typeId).roles.filter(([, required]) => required).map(([role]) => role);
   if ((bound.color_temperature || bound.color) && !need.includes('brightness')) {

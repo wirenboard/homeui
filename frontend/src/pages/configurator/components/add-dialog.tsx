@@ -30,10 +30,10 @@ export const AddDialog = observer(({
   const [isTilesShown, setIsTilesShown] = useState(false);
   const [showSystem, setShowSystem] = useState(false);
   const [deviceId, setDeviceId] = useState<string | null>(null);
-  // На телефоне устройство и его каналы — два шага; true — открыт шаг каналов.
+  // Phone layout: true when the channels step is open.
   const [isChannelsStep, setIsChannelsStep] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  // Выбор по всем устройствам контроллера: ключ — «устройство/контрол».
+  // Picked channels of all controller devices, keyed by "device/control".
   const [picked, setPicked] = useState<Record<string, PickedChannel>>({});
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
@@ -43,7 +43,7 @@ export const AddDialog = observer(({
     deviceControls(id).filter((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].types.length);
   const hasFree = (id: string) => suitableControls(id).some((cell) => !used.has(cell.id));
 
-  // Совпало устройство — видны все его каналы, иначе только совпавшие по имени, id или топику.
+  // A matching device shows all its channels, otherwise only channels matching by name, id or topic.
   const isDeviceFound = (id: string) => !needle || `${deviceTitle(id)} ${id}`.toLowerCase().includes(needle);
   const isCellFound = (cell: Cell) => [cell.name, cell.id, `/devices/${splitKey(cell.id).join('/controls/')}`]
     .some((text) => String(text).toLowerCase().includes(needle));
@@ -93,12 +93,12 @@ export const AddDialog = observer(({
     .map((channel) => ({ ...channel, deviceId: id })));
   const pickedCount = (id: string) => chosen.filter((channel) => channel.deviceId === id).length;
 
-  // Отмеченному каналу ставится первый подходящий тип; его видно в строке и можно сменить.
+  // A checked channel gets its first fitting type.
   const check = (types: string[]): PickedChannel => ({ checked: true, type: types[0] });
 
   const pick = (key: string, choice: PickedChannel) => setPicked({ ...picked, [key]: choice });
 
-  // Все свободные каналы текущего устройства; уже отмеченные сохраняют свой тип.
+  // All free channels of the current device; already picked ones keep their type.
   const free = typed.filter(({ isUsed }) => !isUsed);
 
   const pickAll = () => setPicked({

@@ -31,7 +31,7 @@ const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
 
 const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
-// The converter gives out did and pid to new ones and answers with the adapters from `saved`.
+// The converter assigns did and pid to new items and answers with the adapters from `saved`.
 const converted = (body: string, saved: unknown[]) => {
   const sent = JSON.parse(body).config;
   return respond({
@@ -48,7 +48,7 @@ const converted = (body: string, saved: unknown[]) => {
   });
 };
 
-// Answers by URL; the bodies posted to the config go to posts. /exports answers in turn, the last one repeats.
+// Answers by URL; config POST bodies go to posts. /exports answers in turn, the last one repeats.
 const stubBackend = (routes: {
   status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exports?: unknown[]; saved?: unknown[];
 }) => {
@@ -83,7 +83,7 @@ describe('ConfiguratorStore adapter switches', () => {
   const okMatter = (devices: object = {}) => ({ id: MATTER, state: 'ok', default: true, devices });
   const exportsOf = (...adapters: unknown[]) => respond({ adapters });
 
-  // The config is read and then the switches, as on the page; the rest of routes answer the saving.
+  // Reads the config, then the switches, as the page does; other routes answer the save.
   const opened = async (routes: Parameters<typeof stubBackend>[0]) => {
     const posts = stubBackend({ status: [status({ modified_at: 1 })], config: respond(config), ...routes });
     const store = new ConfiguratorStore();
@@ -92,7 +92,7 @@ describe('ConfiguratorStore adapter switches', () => {
     return { store, posts, device: store.devices[0] };
   };
 
-  // Reads of /exports, counting the first one on opening.
+  // Number of /exports reads, including the initial one.
   const exportsReads = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/exports')).length;
 
   it('waits for the switches apart from the config, then takes the record of the adapter or its default', async () => {
@@ -298,7 +298,7 @@ describe('ExportsState reading against a saving answer', () => {
   const MATTER = 'matter-bridge';
   const device = { id: 'did:d10', did: 'd10', name: 'X', zoneId: '', rows: [] };
 
-  // /exports answers once, when the test says so.
+  // /exports answers once, when the test resolves it.
   const deferredExports = () => {
     let answer: (_adapters: unknown[]) => void;
     vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => {

@@ -47,7 +47,7 @@ export interface ConfigFileMenuProps {
 
 export interface DeviceListProps {
   query?: string;
-  // без него пункта «Все устройства» нет
+  // without it there is no "All devices" item
   onOverview?: () => void;
   onSelect: () => void;
 }
@@ -60,17 +60,17 @@ export interface DevicePanelProps {
 export interface AddDialogProps {
   isOpened: boolean;
   onClose: () => void;
-  // устройство контроллера, открытое сразу; иначе из привязок target
-  // или первое со свободными контролами
+  // controller device opened first; else taken from target bindings
+  // or the first one with free controls
   initialDeviceId?: string | null;
-  // карточка, в которую добавляются строки; без неё создаётся новая
+  // card that receives the rows; a new one is created without it
   target?: Device;
-  // открыть сразу на плитках типов пустого устройства
+  // open on the type tiles of an empty device
   isEmpty?: boolean;
   onAdded?: (_device: Device) => void;
 }
 
-// Выбор канала в диалоге добавления; type '' — тип ещё не выбран.
+// Channel picked in the add dialog; type '' means not chosen yet.
 export interface PickedChannel {
   checked: boolean;
   type: string;
@@ -96,14 +96,13 @@ export interface UnitFieldProps {
   onChange: (_unit: string) => void;
 }
 
-// Строка второго этапа: то, что станет одним устройством.
+// Second-step row: what becomes one device.
 export interface WbUnit {
   key: string;
-  // имя будущего устройства
   name: string;
   label: string;
   rows: NewDeviceRow[];
-  // типы, между которыми можно выбрать; пусто — выбора нет
+  // types to choose from; empty means no choice
   choices: string[];
   suggest?: string;
 }
@@ -112,11 +111,11 @@ export interface DevicesDialogProps {
   isOpened: boolean;
   onClose: () => void;
   onAdded: () => void;
-  // переход к сборке устройства из каналов разных устройств
+  // switch to composing a device from channels of different devices
   onCompose: () => void;
 }
 
-// Канал, привязанный к роли будущего устройства.
+// Channel bound to a role of the new device.
 export interface BoundChannel {
   role: RoleId;
   name: string;
@@ -124,7 +123,7 @@ export interface BoundChannel {
   topic: string;
 }
 
-// Подмена каналов строки: роль → ключ канала, null — роль очищена.
+// Row channel overrides: role -> channel key, null clears the role.
 export type RoleBinds = Partial<Record<RoleId, string | null>>;
 
 export interface ModelChipProps {
@@ -148,7 +147,7 @@ export interface UnitRolesProps {
   onBind: (_at: number, _role: RoleId, _key: string | null) => void;
 }
 
-// Столбец обзора, по которому идёт сортировка; адаптер — по его id.
+// Overview sort column; adapters by id.
 export type OverviewColumn = 'name' | 'group' | 'channels' | `adapter:${string}`;
 
 export interface OverviewProps {

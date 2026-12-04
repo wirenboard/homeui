@@ -58,7 +58,7 @@ const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
   text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
 });
 
-// The converter gives out did and pid to new ones and answers with the adapters from exports.
+// The converter assigns did and pid to new items and answers with the adapters from exports.
 const converted = (body: string, exports: unknown[]) => {
   const sent = JSON.parse(body).config;
   return respond({
@@ -75,8 +75,8 @@ const converted = (body: string, exports: unknown[]) => {
   });
 };
 
-// Ответы бэкенда по URL; POST на конфиг пишется в posts. Ответы /status и /exports идут по очереди,
-// последний повторяется.
+// Backend answers by URL; config POSTs go to posts. /status and /exports answer in turn,
+// the last one repeats.
 const stubBackend = (routes: {
   status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exports?: unknown[]; saved?: unknown[];
 }) => {

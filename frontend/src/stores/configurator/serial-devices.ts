@@ -1,10 +1,10 @@
 import { serialDeviceId } from './recipes';
 import type { SerialDevice } from './types';
 
-// Устройства из конфига wb-mqtt-serial по идентификатору в MQTT; пусто, если конфиг недоступен.
+// wb-mqtt-serial config devices by MQTT id; empty if the config is unavailable.
 export const loadSerialDevices = async (): Promise<Record<string, SerialDevice>> => {
   try {
-    // Сервисы тянут за собой клиент MQTT, поэтому подключаются только при вызове.
+    // Imported lazily: services pull in the MQTT client.
     const { serialProxy } = await import('@/services');
     const { config } = await serialProxy.Load({ lang: 'en' });
     const entries = (config?.ports ?? []).flatMap((port: any) => port?.devices ?? [])

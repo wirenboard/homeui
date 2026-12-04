@@ -25,7 +25,7 @@ export const NewDevicesAlert = observer(() => {
     && !dismissed.includes(id)
     && deviceControls(id).some((cell) => {
       const { types, fits } = CHANNEL_CLASSES[classifyCell(cell).cls];
-      // Устройство только с числовыми датчиками и настройками новым не считаем.
+      // A device with only numeric sensors and settings is not new.
       return types.length && !fits.some((role) => ROLES[role].unit);
     }));
 
@@ -39,7 +39,7 @@ export const NewDevicesAlert = observer(() => {
     try {
       localStorage.setItem(DISMISSED_KEY, JSON.stringify(next));
     } catch {
-      // Без хранилища блок просто скроется до перезагрузки страницы.
+      // Without storage the alert stays hidden until page reload.
     }
   };
 

@@ -1,7 +1,7 @@
 import { SCHEMA_VERSION } from './model';
 import type { AdapterExports } from './types';
 
-// The config was not saved; outcome - the adapters that took the switches before the converter failed to write the file.
+// Config not saved; outcome lists the adapters that took the switches before the file write failed.
 export class ConfigSaveError extends Error {
   constructor(message: string, public outcome?: AdapterExports[]) {
     super(message);

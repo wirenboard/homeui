@@ -17,7 +17,7 @@ const device = (fields: Partial<Device> = {}): Device => ({
   id: 'did:d', did: 'd', name: 'd', zoneId: '', rows: [], ...fields,
 });
 
-// Edits of the previous test are dropped before rendering: dropping them later would rerender a mounted component.
+// Drop the previous test's edits before render: dropping them later rerenders a mounted component.
 const show = (adapters: Adapter[], read: AdapterExports[] | null, target = device()) => {
   runInAction(() => {
     configuratorStore.revert();

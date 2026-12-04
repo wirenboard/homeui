@@ -70,7 +70,7 @@ export const deviceControls = (deviceId: string): Cell[] =>
 
 const isLiveDevice = (deviceId: string) => deviceControls(deviceId).length > 0;
 
-// wb-gpio для homeui служебный, но его входы и выходы — обычные реле и датчики контроллера.
+// wb-gpio is a system device, but its inputs and outputs are regular relays and sensors.
 export const isSystemDevice = (deviceId: string) =>
   deviceId !== 'wb-gpio' && devicesStore.devices.get(deviceId)?.type === DeviceType.System;
 
@@ -85,7 +85,7 @@ export const liveControls: LiveControls = {
   },
 };
 
-// Устройства с каналами: сначала обычные, потом служебные, внутри по имени.
+// Devices with channels: regular first, then system, each sorted by name.
 export const listDevices = (withSystem: boolean): string[] =>
   Array.from(devicesStore.devices.keys())
     .filter((id) => (withSystem || !isSystemDevice(id)) && isLiveDevice(id))
@@ -94,11 +94,11 @@ export const listDevices = (withSystem: boolean): string[] =>
 
 export const deviceTitle = (deviceId: string) => devicesStore.devices.get(deviceId)?.name || deviceId;
 
-// Хотя бы один привязанный контрол устройства сейчас не публикуется.
+// At least one bound control of the device is not published now.
 export const hasLostBinding = (device: Device) =>
   device.rows.some((row) => Object.values(row.bind).some((key) => !liveControls.meta(...splitKey(key))));
 
-// Каналы без канала для обязательной роли: при сохранении они не пишутся.
+// Channels missing a control for a required role; they are not saved.
 export const incompleteChannels = (devices: Device[]): IncompleteChannel[] => devices.flatMap((device) => device.rows
   .map((row) => ({ device, name: rowName(device, row) || typeName(row.type), role: rowServices(row).missing[0] }))
   .filter(({ role }) => role));
@@ -129,8 +129,8 @@ export const roleLabel = (role: string) => t(`configurator.roles.${role}`, { def
 
 export const whyText = (classification: Classification) => t(`configurator.why.${classification.why ?? 'none'}`);
 
-// Имя канала в приложениях: без типа и для числовых классов — имя канала,
-// для прочих однозначных классов — название роли, иначе тип и имя канала.
+// Channel name in apps: the channel name without a type or for numeric classes,
+// the role title for other unambiguous classes, else type and channel name.
 export const defaultName = (typeId: string, cell: Cell | undefined, cls: ChannelClass) => {
   if (!typeId || CHANNEL_CLASSES[cls]?.fits.some((role) => ROLES[role].unit)) {
     return cell?.name ?? '';
@@ -145,7 +145,7 @@ export const adapterLabel = (adapter: Adapter, language: string) =>
 
 export const isAdapterOn = (device: Device, adapter: Adapter) => configuratorStore.exports.switchOf(device, adapter.id);
 
-// Why the choice of the adapter is unknown, for a state other than ok.
+// Why the adapter's choice is unknown, for a non-ok state.
 export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterExports, 'id'>) => {
   if (isConverterSilent) {
     return t('configurator.labels.exports-silent');
@@ -154,7 +154,7 @@ export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterEx
     case 'stopped':
       return t('configurator.labels.exports-stopped');
     case 'error':
-      // The bridge answers 503 device_metadata_unread when its device metadata file cannot be read; the converter passes the code on.
+      // The bridge answers 503 device_metadata_unread when it cannot read its metadata file.
       return error?.includes('device_metadata_unread')
         ? t('configurator.labels.device-metadata-unread')
         : t('configurator.labels.exports-error', { error: error || state });
@@ -167,7 +167,7 @@ export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterEx
   }
 };
 
-// What the adapters did not take on saving: adapters with reasons, and new devices they will pass on anyway.
+// Adapters that refused on save, with reasons, and new devices they pass on anyway.
 export const refusedText = (refused: RefusedExports[], language: string) => {
   const titled = refused.map((item) => ({
     ...item,
@@ -182,12 +182,12 @@ export const refusedText = (refused: RefusedExports[], language: string) => {
   ].join(' ');
 };
 
-// Имя канала по рецепту: «Канал N» у повторяющихся, иначе название основной роли.
+// Recipe channel name: "Channel N" for repeated ones, else the primary role title.
 export const recipeRowName = ({ row, index }: RecipeRow) => (index
   ? t('configurator.labels.recipe-channel', { index })
   : roleLabel(primaryRole(row.type)));
 
-// Подходит ли устройство под поиск: имя, зона, имена частей и их привязки.
+// Whether the device matches the search: name, zone, part names and bindings.
 export const matchesQuery = (device: Device, query: string) => {
   const needle = query.trim().toLowerCase();
   return !needle || [

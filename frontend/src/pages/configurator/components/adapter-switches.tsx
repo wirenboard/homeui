@@ -21,7 +21,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
         label: adapterLabel(adapter, i18n.language),
         read,
         isOn: isAdapterOn(target, adapter),
-        // The adapter has a switch, but its choice is unknown.
+        // Adapter has a switch but its choice is unknown.
         isUnknown: !!read && read.state !== 'ok' && read.state !== 'no_api',
       };
     });

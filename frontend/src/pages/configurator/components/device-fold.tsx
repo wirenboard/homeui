@@ -4,7 +4,7 @@ import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import type { DeviceFoldProps } from '../types';
 import { TYPE_ICONS, UNESCAPED } from '../utils';
 
-// Сводка устройства в шапке: типы строк, сколько выбрано, и кнопка сворачивания.
+// Device header summary: row types, selected count and the fold button.
 export const DeviceFold = ({
   title, types, picked, isFolded, onToggle,
 }: DeviceFoldProps) => {

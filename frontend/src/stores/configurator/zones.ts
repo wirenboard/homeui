@@ -1,6 +1,6 @@
 import type { Zone, ZoneNameError } from './types';
 
-// UUID v4 из getRandomValues: crypto.randomUUID нет на странице, открытой по http.
+// UUID v4 via getRandomValues: crypto.randomUUID is missing on pages served over http.
 export const newZoneId = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = 0x40 + (bytes[6] % 16);
@@ -13,7 +13,7 @@ const zoneKey = (name: string) => name.trim().toLowerCase();
 
 export const sortZones = (zones: Zone[]) => [...zones].sort((a, b) => a.name.localeCompare(b.name));
 
-// Зона с таким же именем без учёта регистра и пробелов по краям.
+// Zone with the same name, ignoring case and surrounding spaces.
 export const findZone = (zones: Zone[], name: string) => zones.find((zone) => zoneKey(zone.name) === zoneKey(name));
 
 export const zoneNameError = (zones: Zone[], id: string, name: string): ZoneNameError | null => {

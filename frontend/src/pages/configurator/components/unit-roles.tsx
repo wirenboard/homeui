@@ -8,7 +8,7 @@ import type { UnitRolesProps } from '../types';
 import { fits } from '../units';
 import { roleLabel, UNESCAPED } from '../utils';
 
-// Каналы ролей у строк будущего устройства; каналы своего устройства в списке первыми.
+// Role channels of new device rows; the own device's channels are listed first.
 export const UnitRoles = observer(({ rows, deviceId, onBind }: UnitRolesProps) => {
   const { t } = useTranslation();
   const all = devicesStore.filteredTopics;

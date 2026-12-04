@@ -7,10 +7,10 @@ import i18n from '@/i18n/config';
 import { cellType } from '@/stores/devices';
 import type { UnitFieldProps } from '../types';
 
-// Единицы конвенции, которых нет ни у типов ячеек, ни в словарях units.
+// Units missing from both cell types and units dictionaries.
 const EXTRA_UNITS = ['%', 'ppb', 'ms', 'K', 'kW', 'dBA'];
 
-// Коды единиц из типов ячеек и словарей units всех языков.
+// Unit codes from cell types and units dictionaries of all languages.
 const UNIT_CODES = Array.from(new Set([
   ...EXTRA_UNITS,
   ...Array.from(cellType.values()).map((entry) => entry.units).filter(Boolean),

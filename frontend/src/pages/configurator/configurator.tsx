@@ -57,7 +57,7 @@ const ConfiguratorPage = observer(() => {
   const hasNameless = !!configuratorStore.nameless.size;
   const { isOverTotal, overDevices } = configuratorStore.partLimits;
   const isOverLimit = isOverTotal || !!overDevices.size;
-  // В одну колонку на экране либо список устройств, либо панель выбранного, как в менеджере устройств.
+  // A single column shows either the device list or the selected device's panel.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
 
   useEffect(() => {

@@ -36,14 +36,14 @@ export const DevicePanel = observer(({
   const { t } = useTranslation();
   const devices = listDevices(true);
 
-  // Свёрнутые каналы карточки по их ключу на странице.
+  // Collapsed channels by row key.
   const [collapsed, setCollapsed] = useState<number[]>([]);
   const [editedName, setEditedName] = useState<number | null>(null);
   const isAllCollapsed = item.rows.every((row) => collapsed.includes(rowKey(row)));
   const listRef = useRef<HTMLUListElement>(null);
   const knownKeys = useRef(item.rows.map(rowKey));
 
-  // Добавленный канал встаёт в конец: прокручиваем к нему.
+  // Scroll to a newly added channel at the end.
   useEffect(() => {
     const added = item.rows.find((row) => !knownKeys.current.includes(rowKey(row)));
     knownKeys.current = item.rows.map(rowKey);
@@ -53,7 +53,7 @@ export const DevicePanel = observer(({
     }
   });
 
-  // Необязательная роль показывается, только если на контроллере есть канал, который ей подходит.
+  // An optional role is shown only if some controller channel fits it.
   const hasFit = (role: RoleId) => devices.some((deviceId) => deviceControls(deviceId)
     .some((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].fits.includes(role)));
 
@@ -70,7 +70,7 @@ export const DevicePanel = observer(({
     configuratorStore.bindRole(row, role, key);
   };
 
-  // Живой контрол первой привязанной роли, если она основная для его класса.
+  // Live control of the first bound role, if it is primary for its class.
   const primaryChannel = (row: DeviceRow) => {
     const role = findType(row.type).roles.map(([typeRole]) => typeRole).find((typeRole) => row.bind[typeRole]);
     const cell = role && liveControls.meta(...splitKey(row.bind[role])) ? devicesStore.cells.get(row.bind[role]) : null;

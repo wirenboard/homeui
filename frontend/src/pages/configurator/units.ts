@@ -6,13 +6,13 @@ import { devicesStore, type Cell } from '@/stores/devices';
 import type { WbUnit } from './types';
 import { classifyCell, controlMeta, defaultName, deviceTitle, recipeRowName } from './utils';
 
-// Заряд батареи каталог относит к роли «батарея», но как числовое показание он тоже годится.
+// Battery level also fits as a numeric reading, though the catalog maps it to the battery role.
 export const fits = (cell: Cell, role: RoleId) => {
   const { cls } = classifyCell(cell);
   return CHANNEL_CLASSES[cls].fits.includes(role) || (role === 'number' && cls === 'battery');
 };
 
-// Будущие устройства по рецепту модели; null — рецепта нет.
+// New devices from the model recipe; null if there is no recipe.
 export const recipeUnits = (
   id: string,
   cells: Cell[],
@@ -29,7 +29,7 @@ export const recipeUnits = (
   const units: WbUnit[] = [];
   found.forEach((item, at) => {
     const cell = cells.find(({ id: cellId }) => cellId === item.row.bind[primaryRole(item.row.type)]);
-    // У числового датчика имя и единицы берутся от самого контрола.
+    // Numeric sensors take name and units from the control.
     const row: NewDeviceRow = {
       ...item.row,
       name: item.byControl || hasUnit(item.row.type) ? cell.name : recipeRowName(item),
@@ -48,7 +48,7 @@ export const recipeUnits = (
         name: split ? label : deviceTitle(id),
         label: split ? label : deviceTitle(id),
         rows: [row],
-        // Тип можно менять, только пока в строке один канал с несколькими подходящими типами.
+        // Type is changeable only for a single-channel row with several fitting types.
         choices: split && choices.includes(row.type) ? choices : [],
         suggest: item.suggest,
       });
@@ -59,7 +59,7 @@ export const recipeUnits = (
   return units;
 };
 
-// Строка по каналу с первым подходящим типом.
+// Row for a channel with its first fitting type.
 const plainRow = (cell: Cell, battery?: string): NewDeviceRow => {
   const { cls, units } = classifyCell(cell);
   const [type] = CHANNEL_CLASSES[cls].types;
@@ -72,8 +72,8 @@ const plainRow = (cell: Cell, battery?: string): NewDeviceRow => {
   };
 };
 
-// Без рецепта: каждый выход — своё устройство, все датчики — одно общее.
-// Один выключатель с каналами уровня считается одной лампой, как у Zigbee.
+// Without a recipe: each output is a device, all sensors form one.
+// A switch with level channels counts as one lamp.
 export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit[] => {
   const free = cells.filter((cell) => !used.has(cell.id));
   const ofClass = (cls: string) => free.filter((cell) => classifyCell(cell).cls === cls);
@@ -101,7 +101,7 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit
     taken.push(cell.id);
     unit(`${id}#${cell.controlId}`, [plainRow(cell)], cell.name, CHANNEL_CLASSES[classifyCell(cell).cls].types);
   });
-  // Настройки прибора (смещения, таймауты) оконечным оборудованием не являются.
+  // Device settings (offsets, timeouts) are not end equipment.
   const sensors = free
     .filter((cell) => !taken.includes(cell.id) && classifyCell(cell).cls !== 'setting'
       && CHANNEL_CLASSES[classifyCell(cell).cls].types.length)
@@ -110,11 +110,11 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit
     const only = sensors.length === 1 && free.find((cell) => cell.id === Object.values(sensors[0].bind)[0]);
     unit(`${id}#sensors`, sensors, deviceTitle(id), only ? CHANNEL_CLASSES[classifyCell(only).cls].types : []);
   }
-  // Единственное будущее устройство называется по устройству контроллера.
+  // A single new device is named after the controller device.
   return units.length === 1 ? [{ ...units[0], name: deviceTitle(id), label: deviceTitle(id) }] : units;
 };
 
-// Строка под выбранный тип: лишние роли отбрасываются, основной канал переходит на основную роль типа.
+// Row for the chosen type: extra roles are dropped, the main channel moves to the type's primary role.
 export const retype = (row: NewDeviceRow, type: string): NewDeviceRow => {
   const roles = findType(type).roles.map(([role]) => role);
   const bind = Object.fromEntries(roles.filter((role) => row.bind[role]).map((role) => [role, row.bind[role]]));

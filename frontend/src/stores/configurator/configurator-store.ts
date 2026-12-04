@@ -43,7 +43,7 @@ export default class ConfiguratorStore {
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
   isSaving = false;
-  // Файл с контроллера не загрузился: сохранение затёрло бы его.
+  // The controller file failed to load: saving would overwrite it.
   isConfigLoadFailed = false;
 
   private _savedModel = stable({ devices: [] });
@@ -72,7 +72,7 @@ export default class ConfiguratorStore {
     return this.selection ? this.devices.find((device) => device.id === this.selection.id) : undefined;
   }
 
-  // Ключи "device/control" всех привязок модели.
+  // "device/control" keys of all bindings in the model.
   get usedKeys(): Set<string> {
     const used = new Set<string>();
     this.devices.forEach((device) => device.rows.forEach((row) => {
@@ -81,7 +81,7 @@ export default class ConfiguratorStore {
     return used;
   }
 
-  // id карточек, чьё название совпадает с другой карточкой.
+  // ids of cards whose name duplicates another card's.
   get nameConflicts(): Set<string> {
     const byName = new Map<string, string[]>();
     this.devices.forEach((device) => {
@@ -97,7 +97,7 @@ export default class ConfiguratorStore {
     return partLimits(this.devices, this.raw);
   }
 
-  // id карточек без названия, ещё не сохранённых на контроллере.
+  // ids of unnamed cards not yet saved on the controller.
   get nameless(): Set<string> {
     return new Set(this.devices
       .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
@@ -115,7 +115,7 @@ export default class ConfiguratorStore {
   async load() {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
-    // Not awaited: the device list does not wait for an adapter that may take three seconds.
+    // Not awaited: an adapter may take seconds to answer.
     this.exports.read(true);
     try {
       const status = await fetchStatus();
@@ -163,7 +163,7 @@ export default class ConfiguratorStore {
     }
   }
 
-  // Сохраняет конфиг; confirmOverwrite спрашивают, если файл на контроллере менялся после загрузки.
+  // Saves the config; asks confirmOverwrite if the controller file changed since loading.
   async save(live: LiveControls, confirmOverwrite: () => Promise<boolean>): Promise<SavedConfig | null> {
     if (this.nameConflicts.size) {
       throw new Error('Device names are not unique');
@@ -216,7 +216,7 @@ export default class ConfiguratorStore {
     }
   }
 
-  // Заменяет модель конфигом из файла; на контроллер попадёт только после save().
+  // Replaces the model with a config from a file; it reaches the controller only on save().
   importConfig(text: string): number {
     const config = JSON.parse(text) as Config;
     if (!config || !Array.isArray(config.devices)) {
@@ -229,7 +229,7 @@ export default class ConfiguratorStore {
     this.orig = parsed.orig;
     this.selection = null;
     this.isConfigLoadFailed = false;
-    // The file has no switches: the ones of the adapters stay.
+    // The file has no switches: the adapters' ones stay.
     this.exports.clearEdits();
     this._keepSelection();
     return config.devices.length;
@@ -257,7 +257,7 @@ export default class ConfiguratorStore {
     this.selection = null;
   }
 
-  // Занятое название получает суффикс « 2», « 3», ...; единственный канал зовётся как устройство.
+  // A taken name gets a " 2", " 3", ... suffix; a single channel is named after the device.
   addDevice(name: string, rows: NewDeviceRow[]): Device {
     const taken = new Set(this.devices.map(deviceName));
     let freeName = name;
@@ -313,7 +313,7 @@ export default class ConfiguratorStore {
     return this.zones.find((zone) => zone.id === id)?.name ?? '';
   }
 
-  // id зоны с таким именем; если её нет — создаёт новую; '' для пустого имени.
+  // Returns the id of the zone with this name, creating it if missing; '' for an empty name.
   addZone(name: string): string {
     if (!name.trim()) {
       return '';
@@ -334,7 +334,7 @@ export default class ConfiguratorStore {
     }
   }
 
-  // Зону держат и нераспознанные записи конфига: без неё их не сохранить.
+  // Unrecognized config records may reference the zone too; they cannot be saved without it.
   isZoneUsed(id: string) {
     return this.devices.some((device) => device.zoneId === id)
       || this.raw.some((entry) => (entry as ConfigDevice)?.zone === id);
@@ -354,7 +354,7 @@ export default class ConfiguratorStore {
     Object.assign(row, patch);
   }
 
-  // Привязка первой роли переходит на role нового типа; роли, которых нет в типе, отбрасываются.
+  // The first role's binding moves to `role` of the new type; roles missing from the type are dropped.
   changeType(row: DeviceRow, type: string, role: RoleId, name: string) {
     const roles = findType(type).roles.map(([item]) => item);
     const [first, ...extra] = findType(row.type).roles.map(([item]) => item).filter((item) => row.bind[item]);

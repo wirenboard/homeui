@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import type { ModelChipProps } from '../types';
 
-// Метка модели со счётчиком устройств; подпись Button — только строка, поэтому классы кнопки заданы вручную.
+// Model chip with a device count; button classes are set by hand since Button takes only a string label.
 export const ModelChip = ({
   label, count, isActive, onClick,
 }: ModelChipProps) => (

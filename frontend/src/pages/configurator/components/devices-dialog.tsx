@@ -23,10 +23,10 @@ import { ModelChip } from './model-chip';
 import { TypeChoice } from './type-choice';
 import { UnitRoles } from './unit-roles';
 
-// Модель устройств без рецепта.
+// Model for devices without a recipe.
 const OTHER = '';
 const NO_SYSTEM = 'no-system';
-// Типы устройств, как в фильтре страницы устройств.
+// Device types, as in the devices page filter.
 const KINDS: Record<string, DeviceType> = {
   system: DeviceType.System,
   virtual: DeviceType.Virtual,
@@ -44,12 +44,12 @@ export const DevicesDialog = observer(({
   const [types, setTypes] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
   const [groups, setGroups] = useState<Record<string, string>>({});
-  // Подмены каналов по строкам: ключ — «ключ строки диалога#номер строки устройства».
+  // Channel overrides keyed by "dialog row key#device row index".
   const [binds, setBinds] = useState<Record<string, RoleBinds>>({});
   const [expanded, setExpanded] = useState<string[]>([]);
   const [kind, setKind] = useState(NO_SYSTEM);
   const [query, setQuery] = useState('');
-  // Свёрнутость устройств, заданная руками; без неё одно показанное развёрнуто, несколько — свёрнуты.
+  // Manual fold state; by default a single device is expanded, several are folded.
   const [folded, setFolded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -112,7 +112,7 @@ export const DevicesDialog = observer(({
   const chosen = units.filter(({ key }) => checked.includes(key));
   const typeOf = (unit: WbUnit) => types[unit.key] ?? unit.suggest ?? unit.rows[0].type;
   const owners = new Map(all.flatMap((device) => device.units.map((unit) => [unit.key, device.id])));
-  // Имя по умолчанию дополняется устройством контроллера, вписанное берётся как есть.
+  // The default name gets the controller device appended; a typed name is kept as is.
   const nameOf = (unit: WbUnit) => {
     const title = deviceTitle(owners.get(unit.key));
     if (names[unit.key] !== undefined) {
@@ -132,7 +132,7 @@ export const DevicesDialog = observer(({
   };
   const isBadName = (unit: WbUnit) => !!nameError(unit);
 
-  // Строки будущего устройства с выбранным типом и подменёнными каналами.
+  // Rows of the new device with the chosen type and overridden channels.
   const rowsOf = (unit: WbUnit): NewDeviceRow[] => (
     unit.choices.length ? [retype(unit.rows[0], typeOf(unit))] : unit.rows
   ).map((row, at) => {
@@ -148,7 +148,7 @@ export const DevicesDialog = observer(({
     ? Array.from(new Set([...checked, ...keys]))
     : checked.filter((key) => !keys.includes(key)));
 
-  // Флажок над набором строк: отмечены все, часть или ни одной.
+  // Checkbox for a set of rows: all, some or none checked.
   const groupBox = (keys: string[], label: string, title?: string) => {
     const count = keys.filter((key) => checked.includes(key)).length;
     return (
@@ -171,7 +171,7 @@ export const DevicesDialog = observer(({
   const create = () => {
     const created = chosen.map((unit) => {
       const rows = rowsOf(unit);
-      // У устройства из одного канала канал называется так же, как устройство.
+      // A single-channel device names its channel after itself.
       const device = configuratorStore.addDevice(
         nameOf(unit),
         rows.length === 1 ? [{ ...rows[0], name: nameOf(unit) }] : rows,

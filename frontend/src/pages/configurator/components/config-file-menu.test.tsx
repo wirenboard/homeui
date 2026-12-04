@@ -4,7 +4,7 @@ import { ConfigFileMenu } from './config-file-menu';
 
 const show = (isClearDisabled: boolean) => {
   const handlers = { onImport: vi.fn(), onExport: vi.fn(), onClear: vi.fn() };
-  // Popup рисует меню в портал .floating из разметки приложения.
+  // Popup renders the menu into the app's .floating portal.
   document.body.insertAdjacentHTML('beforeend', '<div class="floating"></div>');
   render(<ConfigFileMenu size="default" isExportDisabled={false} isClearDisabled={isClearDisabled} {...handlers} />);
   fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.config-file' }));

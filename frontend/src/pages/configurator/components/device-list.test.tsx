@@ -16,7 +16,7 @@ const show = (groups: string[]) => {
   render(<DeviceList onSelect={vi.fn()} />);
 };
 
-// Ветки дерева верхнего уровня: заголовок группы (null у плоского списка) и устройства в ней.
+// Top-level tree branches: group title (null for a flat list) and its devices.
 const sections = () => {
   const top = Array.from(document.querySelectorAll('[role="tree"] > [role="treeitem"]'));
   if (!top.some((node) => node.querySelector('.configurator-treeGroup'))) {

@@ -24,7 +24,7 @@ export interface RoleDef {
   rw?: boolean;
   bool?: boolean;
   scale?: boolean;
-  // оператор задаёт единицы, они пишутся в сервис
+  // the user sets the units; they are written to the service
   unit?: boolean;
 }
 
@@ -33,9 +33,9 @@ export type TypeCategory = 'control' | 'sensors' | 'energy';
 export interface DeviceTypeDef {
   id: string;
   category: TypeCategory;
-  // [роль, обязательна]
+  // [role, required]
   roles: [RoleId, boolean][];
-  // не предлагать при добавлении устройства
+  // not offered when adding a device
   hidden?: boolean;
 }
 
@@ -59,7 +59,7 @@ export type ChannelClass =
 export interface ChannelClassDef {
   fits: RoleId[];
   types: string[];
-  // отмечать канал при добавлении устройства
+  // check the channel when adding a device
   preset: boolean;
 }
 
@@ -111,25 +111,25 @@ export interface ConfigProperty {
 }
 
 export interface ConfigPart {
-  // у новой части в теле сохранения нет: номер выдаёт конвертер
+  // absent for a new part in the save body; the converter assigns it
   pid?: number;
   type: string;
-  // только своё имя, отличное от имени устройства
+  // only an own name, different from the device name
   name?: string;
   properties: ConfigProperty[];
 }
 
 export interface ConfigDevice {
-  // у нового устройства в теле сохранения нет: номер выдаёт конвертер
+  // absent for a new device in the save body; the converter assigns it
   did?: string;
   name?: string;
   zone?: string;
-  // наибольший выданный pid; пишет конвертер
+  // highest assigned pid; written by the converter
   last_pid?: number;
   parts: ConfigPart[];
 }
 
-// Зона: id — UUID v4, на него ссылается zone устройств; имя меняется, id — никогда.
+// Zone: id is a UUID v4 referenced by device zone; the name may change, the id never does.
 export interface Zone {
   id: string;
   name: string;
@@ -143,68 +143,68 @@ export interface Config {
   devices: ConfigDevice[];
 }
 
-// Строка устройства — часть конфига; bind — роль → "device/control".
+// Device row, a part of the config; bind maps role -> "device/control".
 export interface DeviceRow {
-  // номер части в устройстве; у части, ещё не сохранённой на контроллере, его нет
+  // part number in the device; absent until saved on the controller
   pid?: number;
   name: string;
   type: string;
-  // единицы числового датчика или настройки
+  // units of a numeric sensor or setting
   unit?: string;
   bind: Partial<Record<RoleId, string>>;
 }
 
-// Строка при добавлении: pid выдаёт конвертер при сохранении.
+// Row being added: the converter assigns pid on save.
 export type NewDeviceRow = Omit<DeviceRow, 'pid'>;
 
-// Устройство конфига; у ещё не сохранённого на контроллере нет did.
+// Config device; has no did until saved on the controller.
 export interface Device {
   id: string;
   did?: string;
   name: string;
-  // id зоны или ''
+  // zone id or ''
   zoneId: string;
   lastPid?: number;
   rows: DeviceRow[];
 }
 
-// Канал рецепта: роль → имя контрола устройства; {n} — номер канала, {pair} — номер пары каналов.
+// Recipe channel: role -> device control name; {n} is the channel number, {pair} the pair number.
 export interface WbRecipeChannel {
   type: string;
   bind: Partial<Record<RoleId, string>>;
-  // условие шаблона wb-mqtt-serial над параметрами устройства; без него канал берётся всегда
+  // wb-mqtt-serial template condition over device params; without it the channel is always taken
   condition?: string;
-  // контрол, при наличии которого канал не нужен
+  // control whose presence makes the channel unneeded
   unless?: string;
-  // тип, который предлагается по умолчанию, когда у канала есть выбор
+  // default type when the channel has a choice
   suggest?: string;
 }
 
-// Устройство из конфига wb-mqtt-serial: тип шаблона и параметры, от которых зависит режим.
+// wb-mqtt-serial config device: template type and the params that define its mode.
 export interface SerialDevice {
   deviceType: string;
   params: Record<string, unknown>;
 }
 
 export interface WbRecipe {
-  // идентификатор устройства без адреса → тип шаблона, например wb-msw-v4 → WB-MSW v.4
+  // device id without address -> template type, e.g. wb-msw-v4 -> WB-MSW v.4
   models: Record<string, string>;
-  // число одинаковых каналов; без него набор берётся один раз
+  // number of identical channels; without it the set is taken once
   repeat?: number;
-  // число каналов у моделей, где оно меньше repeat; нужно только для показа
+  // channel count for models with fewer than repeat; display only
   counts?: Record<string, number>;
   channels: WbRecipeChannel[];
-  // контрол, по которому видно, что часть устройства в режиме, который рецепт не берёт
+  // control showing that a device part is in a mode the recipe skips
   skipped?: string;
-  // каналы называются как их контролы, а не по роли
+  // channels are named after their controls, not by role
   controlNames?: boolean;
-  // каналы идут группами в порядке рецепта, а не по номерам
+  // channels go grouped in recipe order, not by number
   byChannel?: boolean;
-  // прибор с независимыми выходами: отдельное устройство на каждый канал или на каждый номер
+  // device with independent outputs: a separate device per channel or per channel number
   split?: 'row' | 'index';
 }
 
-// Модель с рецептом для показа: типы каналов и сколько раз набор повторяется.
+// Recipe model for display: channel types and the set repeat count.
 export interface RecipeModel {
   title: string;
   types: string[];
@@ -213,13 +213,13 @@ export interface RecipeModel {
 
 export type RecipeFit = (_controlId: string, _role: RoleId) => boolean;
 
-// Строка по рецепту; index — номер канала у повторяющихся, иначе null.
+// Recipe row; index is the channel number for repeated ones, else null.
 export interface RecipeRow {
   row: NewDeviceRow;
   index: number | null;
-  // имя канала берётся от контрола
+  // channel name comes from the control
   byControl?: boolean;
-  // тип, который стоит предложить вместо основного
+  // type to suggest instead of the primary one
   suggest?: string;
 }
 
@@ -236,7 +236,7 @@ export interface EditorModel {
 export interface ParsedConfig extends EditorModel {
   zones: Zone[];
   raw: unknown[];
-  // по ключу origKey(did, pid)
+  // keyed by origKey(did, pid)
   orig: Record<string, Partial<Record<RoleId, OrigBinding>>>;
 }
 
@@ -248,7 +248,7 @@ export interface Draft {
 export interface BuiltConfig {
   config: Config;
   drafts: Draft[];
-  // устройства и строки в порядке devices и parts конфига, без нераспознанных записей
+  // devices and rows in config devices/parts order, without unrecognized records
   written: { device: Device; rows: DeviceRow[] }[];
 }
 
@@ -291,7 +291,7 @@ export interface ExportRecord {
   enabled?: boolean;
 }
 
-// An item of /converter-ext/exports and of exports in the answer to saving.
+// Item of /converter-ext/exports and of exports in the save answer.
 export interface AdapterExports {
   id: string;
   state: AdapterState;
@@ -300,7 +300,7 @@ export interface AdapterExports {
   // records by did; only with ok
   devices?: Record<string, ExportRecord>;
   error?: string;
-  // not an answer field: the converter itself did not answer
+  // not an answer field: set when the converter itself did not answer
   isConverterSilent?: boolean;
 }
 
@@ -309,7 +309,7 @@ export type ExportsReading = 'loading' | 'read' | 'failed';
 // Switch edits by adapter id, then by device id on the page.
 export type ExportEdits = Record<string, Record<string, boolean>>;
 
-// Switches of one adapter in the saving body: devices by did, new by index in config.devices.
+// Switches of one adapter in the save body: devices by did, new ones by index in config.devices.
 export interface ExportsChange {
   devices: Record<string, ExportRecord>;
   new: Record<string, ExportRecord>;

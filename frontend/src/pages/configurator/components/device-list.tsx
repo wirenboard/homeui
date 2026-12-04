@@ -26,7 +26,7 @@ export const DeviceList = observer(({
   const { devices, zones, selection, isOverview } = configuratorStore;
   const shown = devices.filter((device) => matchesQuery(device, query));
 
-  // Без поиска видны и пустые зоны, иначе их не переименовать и не удалить.
+  // Empty zones stay visible without a search, so they can be renamed or deleted.
   const groups = Array.from(new Set([
     ...shown.map((device) => device.zoneId),
     ...(query.trim() ? [] : zones.map((zone) => zone.id)),
@@ -71,7 +71,7 @@ export const DeviceList = observer(({
     };
   };
 
-  // Значок действия внутри строки дерева: сама строка — button, поэтому span, как у сворачивания в Tree.
+  // Row action icon; a span because the tree row itself is a button.
   const rowAction = (label: string, icon: ReactElement, action: () => void) => {
     const run = (ev: MouseEvent | KeyboardEvent) => {
       ev.stopPropagation();
@@ -116,7 +116,7 @@ export const DeviceList = observer(({
     );
   };
 
-  // Зоны — ветки дерева; пока зон нет, список плоский.
+  // Zones are tree branches; without zones the list is flat.
   const tree: TreeItem[] = groups.some(Boolean)
     ? groups.map((group) => ({
       id: `group:${group}`,

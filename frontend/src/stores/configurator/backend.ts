@@ -11,7 +11,7 @@ const ADAPTER_STATES: AdapterState[] = ['ok', 'stopped', 'unreachable', 'timeout
 
 const isObject = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
 
-// Файлы описания адаптеров; null, если конвертер их не отдал.
+// Adapter description files; null if the converter did not return them.
 export const fetchRegistry = async (): Promise<Adapter[] | null> => {
   try {
     const response = await fetch(ADAPTERS_URL, { cache: 'no-store' });
@@ -20,12 +20,12 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
       return adapters;
     }
   } catch {
-    // Ответ не JSON: реестра нет.
+    // Not JSON: no registry.
   }
   return null;
 };
 
-// An answer that does not follow the contract counts as an error of the adapter.
+// An answer that breaks the contract counts as an adapter error.
 export const toAdapterExports = (item: any): AdapterExports | null => {
   if (!isObject(item) || typeof item.id !== 'string') {
     return null;
@@ -43,7 +43,7 @@ export const toAdapterExports = (item: any): AdapterExports | null => {
   return { id: item.id, state: 'ok', default: item.default, devices: item.devices };
 };
 
-// null - the converter did not answer: network, 404 of an older converter, not JSON.
+// null if the converter did not answer: network error, 404 on an older converter, not JSON.
 export const fetchExports = async (): Promise<AdapterExports[] | null> => {
   try {
     const response = await fetch(EXPORTS_URL, { cache: 'no-store' });
@@ -57,8 +57,8 @@ export const fetchExports = async (): Promise<AdapterExports[] | null> => {
 const toOutcome = (exports: unknown): AdapterExports[] =>
   (Array.isArray(exports) ? exports.map(toAdapterExports).filter(Boolean) : []);
 
-// A refusal because of the switches carries the reason of the converter, and so does a file
-// it failed to write after the adapters were sent the switches: that answer tells what they did.
+// Switch refusals and write failures after sending switches carry the converter's answer,
+// which tells what the adapters did.
 const saveError = (status: number, text: string) => {
   try {
     const answer = JSON.parse(text);
@@ -67,12 +67,12 @@ const saveError = (status: number, text: string) => {
       return new ConfigSaveError(answer.error, hasOutcome ? toOutcome(answer.exports) : undefined);
     }
   } catch {
-    // Not JSON: kept as it is.
+    // Not JSON: kept as is.
   }
   return new ConfigSaveError(`${status} ${text}`);
 };
 
-// Saves the config and the switches; outcome - the adapters that were sent switches.
+// Saves the config and the switches; outcome lists the adapters that were sent switches.
 export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExports[] }> => {
   const response = await fetch(CONFIG_URL, {
     method: 'POST',
@@ -86,7 +86,7 @@ export const postConfig = async (body: SaveBody): Promise<{ config: Config; outc
   return { config, outcome: toOutcome(exports) };
 };
 
-// Проверяет конфиг на конвертере без записи; при отказе бросает ошибку с причиной.
+// Validates the config on the converter without writing; throws with the reason on refusal.
 export const checkConfig = async (text: string) => {
   const response = await fetch(CHECK_URL, {
     method: 'POST',
