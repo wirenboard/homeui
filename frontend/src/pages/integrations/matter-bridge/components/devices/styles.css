@@ -1,0 +1,82 @@
+.matterBridge-hint {
+    margin: var(--content-gap) 0 0;
+    font-size: var(--font-size-small);
+    color: var(--gray-color);
+}
+
+.matterBridge-rowDeviceLine {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.matterBridge-rowDeviceLine .matterBridge-deviceLink.matterBridge-rowDevice {
+    min-width: 0;
+    font-size: var(--font-size-small);
+    color: var(--gray-color);
+    overflow-wrap: anywhere;
+}
+
+.matterBridge-rowDeviceLine .toggle-switchy.matterBridge-exportSwitch {
+    flex: none;
+}
+
+.matterBridge-exportLine {
+    margin-top: 6px;
+}
+
+.toggle-switchy.matterBridge-exportSwitch {
+    display: inline-flex;
+}
+
+.matterBridge-devices .matterBridge-rowInDevice .wb-tableCell.matterBridge-deviceCell,
+.matterBridge-devices .matterBridge-row.matterBridge-rowInDevice {
+    border-bottom-color: transparent;
+}
+
+.matterBridge-deviceLink {
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.matterBridge-deviceLink:hover {
+    text-decoration: underline;
+}
+
+.matterBridge-deviceLink:focus-visible {
+    outline: none;
+    box-shadow: var(--input-active-shadow);
+    border-radius: var(--input-border-radius);
+}
+
+.matterBridge-rowOff,
+.matterBridge-rowOff .wb-tableCell {
+    color: var(--gray-color);
+}
+
+.matterBridge-rowOff .matterBridge-rowName,
+.matterBridge-rowNameDerived {
+    font-weight: 400;
+}
+
+.matterBridge-rowOff .matterBridge-details {
+    color: var(--text-color);
+}
+
+.wb-tableWrapper + .matterBridge-hint {
+    padding: 0 12px;
+}
+
+.matterBridge-swatch {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 2px;
+    vertical-align: baseline;
+}

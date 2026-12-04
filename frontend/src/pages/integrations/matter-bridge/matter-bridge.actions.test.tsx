@@ -1,0 +1,284 @@
+// @vitest-environment happy-dom
+import { configuratorStore } from '@/stores/device-configurator';
+import {
+  type MatterBridgeAdvice, changeMatterCode, checkFabricLink, closeMatterWindow, openMatterWindow, resetMatterBridge,
+  setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
+} from '@/stores/matter-bridge';
+import { held, makePairing, makeStatus } from '@/stores/matter-bridge/fixtures';
+import {
+  fireEvent, screen, waitFor, within,
+} from '@/test/render';
+import {
+  didOf, makeFabric, makePart, makeParts,
+} from './fixtures';
+import {
+  askToChangeCode, cardOf, closeMatterBridgePage, dialogSays, navigateTo, renderMatterBridgePage,
+  resetMatterBridgePage,
+} from './page-helpers';
+import { buttonState, useFloatingRoot } from './test-helpers';
+
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
+vi.mock('@/stores/ui', () => import('@/test/mocks/matter-bridge-ui-store'));
+vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
+vi.mock('@/layouts/page', () => import('@/test/mocks/matter-bridge-page-layout'));
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...await importOriginal<object>(), useNavigate: () => navigateTo,
+}));
+
+useFloatingRoot();
+beforeEach(resetMatterBridgePage);
+afterEach(closeMatterBridgePage);
+
+const AQARA = makeFabric(1, 'Aqara');
+const YANDEX = makeFabric(5, 'Yandex');
+const PAIRED = makeStatus({ fabrics: [AQARA] });
+const HALL_SOCKET = makeParts([makePart(10, 1, { device: { name: 'Hall socket' } })]);
+
+const askToReset = () => fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.reset' }));
+const askToUnpair = async (place = 0) => {
+  fireEvent.click(screen.getAllByRole('button', { name: /^matter-bridge\.buttons\.fabric-actions/ })[place]);
+  fireEvent.click(await screen.findByRole('button', { name: 'matter-bridge.buttons.unpair' }));
+};
+
+describe('MatterBridgePage', () => {
+  describe('the unpairing of a fabric', () => {
+    it('shows where to unpair first and unpairs the chosen fabric only on confirm', async () => {
+      await renderMatterBridgePage(makeStatus({ fabrics: [AQARA, YANDEX] }));
+      await askToUnpair(1);
+
+      expect(dialogSays()).toEqual({
+        heading: 'matter-bridge.labels.unpair-heading',
+        lines: [
+          'matter-bridge.labels.unpair-where(label=Yandex)',
+          'matter-bridge.labels.unpair-why',
+          'matter-bridge.labels.unpair-code',
+          'matter-bridge.labels.unpair-here-note',
+        ],
+      });
+      expect(unpairFabric).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.unpair-here' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(unpairFabric).toHaveBeenCalledExactlyOnceWith(5);
+    });
+
+    it('warns that the bridge is offline and still lets unpair', async () => {
+      await renderMatterBridgePage(makeStatus({ fabrics: [AQARA], network_error: { code: 'no_ipv6', reason: 'r' } }));
+      await askToUnpair();
+
+      expect(screen.getByText('matter-bridge.labels.unpair-offline')).toBeInTheDocument();
+      expect(buttonState('matter-bridge.buttons.unpair-here')).toBe('enabled');
+    });
+
+    it('does not warn of being offline on the network and lets unpair', async () => {
+      await renderMatterBridgePage(PAIRED);
+      await askToUnpair();
+
+      expect(screen.queryByText('matter-bridge.labels.unpair-offline')).not.toBeInTheDocument();
+      expect(buttonState('matter-bridge.buttons.unpair-here')).toBe('enabled');
+    });
+  });
+
+  describe('a refused request of a dialog', () => {
+    const ASK = { unpair: askToUnpair, reset: askToReset, 'new-code': askToChangeCode };
+
+    it.each([
+      {
+        dialog: 'unpair', request: unpairFabric, confirm: 'matter-bridge.buttons.unpair-here',
+        close: 'common.buttons.close',
+      },
+      {
+        dialog: 'reset', request: resetMatterBridge, confirm: 'matter-bridge.buttons.reset-confirm',
+        close: 'matter-bridge.buttons.cancel',
+      },
+      {
+        dialog: 'new-code', request: changeMatterCode, confirm: 'matter-bridge.buttons.new-code-confirm',
+        close: 'matter-bridge.buttons.new-code-cancel',
+      },
+    ])('shows the refusal in the $dialog dialog and not once the dialog is opened again', async ({
+      dialog, request, confirm, close,
+    }) => {
+      vi.mocked(request).mockRejectedValue(new Error('409'));
+      await renderMatterBridgePage(PAIRED);
+      await ASK[dialog]();
+      fireEvent.click(screen.getByRole('button', { name: confirm }));
+
+      expect(await within(screen.getByRole('dialog')).findByText(`matter-bridge.labels.${dialog}-failed`))
+        .toBeInTheDocument();
+      // A refusal of a dialog is not a refusal of the window.
+      expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: close }));
+      await ASK[dialog]();
+      expect(dialogSays().lines).not.toContain(`matter-bridge.labels.${dialog}-failed`);
+    });
+  });
+
+  describe('a dialog waiting for the bridge', () => {
+    const ASK = { unpair: askToUnpair, reset: askToReset, 'new-code': askToChangeCode };
+
+    it.each([
+      { dialog: 'unpair', request: unpairFabric, confirm: 'matter-bridge.buttons.unpair-here' },
+      { dialog: 'reset', request: resetMatterBridge, confirm: 'matter-bridge.buttons.reset-confirm' },
+      { dialog: 'new-code', request: changeMatterCode, confirm: 'matter-bridge.buttons.new-code-confirm' },
+    ])('keeps the $dialog dialog open on Escape and on a press outside until the answer', async ({
+      dialog, request, confirm,
+    }) => {
+      const answer = held<void>();
+      vi.mocked(request).mockReturnValue(answer.promise);
+      await renderMatterBridgePage(PAIRED);
+      await ASK[dialog]();
+      fireEvent.click(screen.getByRole('button', { name: confirm }));
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.pointerDown(document.querySelector('.dialog-overlay'));
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+      answer.answer();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+  });
+
+  describe('the reset of the bridge', () => {
+    it('shows the cost of a reset to the paired fabrics and resets only on confirm', async () => {
+      await renderMatterBridgePage(PAIRED);
+      askToReset();
+
+      expect(dialogSays()).toEqual({
+        heading: 'matter-bridge.labels.reset-heading',
+        lines: [
+          'matter-bridge.labels.reset-fabrics(count=1)', 'matter-bridge.labels.reset-apps',
+          'matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps',
+        ],
+      });
+      expect(resetMatterBridge).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.reset-confirm' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(resetMatterBridge).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the cost of a reset to a bridge with no fabric', async () => {
+      await renderMatterBridgePage(makeStatus({ fabrics: [] }));
+      askToReset();
+
+      expect(dialogSays().lines).toEqual([
+        'matter-bridge.labels.reset-no-fabrics', 'matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps',
+      ]);
+    });
+  });
+
+  describe('a button that sends a request at once', () => {
+    // The details of Yandex are open in every row: the check of the link stands in them.
+    it.each([
+      { role: 'button', name: 'matter-bridge.buttons.open-window', pairing: null, request: openMatterWindow, args: [] },
+      {
+        role: 'button', name: 'matter-bridge.buttons.close-window', pairing: makePairing(), request: closeMatterWindow,
+        args: [],
+      },
+      {
+        role: 'checkbox', name: 'matter-bridge.labels.name-in-model', pairing: null, request: setMatterBridgeSettings,
+        args: [{ name_in_model: false }],
+      },
+      { role: 'button', name: 'matter-bridge.buttons.check-link', pairing: null, request: checkFabricLink, args: [5] },
+    ])('sends it once when $name is pressed', async ({
+      role, name, pairing, request, args,
+    }) => {
+      await renderMatterBridgePage(makeStatus({ fabrics: [AQARA, YANDEX], pairing }));
+      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.fabric-details(label=Yandex)' }));
+      fireEvent.click(screen.getByRole(role, { name }));
+
+      await waitFor(() => expect(request).toHaveBeenCalledExactlyOnceWith(...args));
+    });
+  });
+
+  describe('the switches', () => {
+    const nameInModel = () => screen.getByRole('checkbox', { name: 'matter-bridge.labels.name-in-model' });
+
+    it('shows a refused setting in the card of settings and keeps the switch on', async () => {
+      vi.mocked(setMatterBridgeSettings).mockRejectedValue(new Error('500'));
+      await renderMatterBridgePage(PAIRED);
+      fireEvent.click(nameInModel());
+
+      expect(await within(cardOf('matter-bridge.labels.settings')).findByText('matter-bridge.labels.settings-failed'))
+        .toBeInTheDocument();
+      expect(nameInModel()).toBeChecked();
+    });
+
+    it('disables the switch of a device until its answer, over a broken file too', async () => {
+      const request = held<void>();
+      vi.mocked(setMatterBridgeExport).mockReturnValue(request.promise);
+      await renderMatterBridgePage(makeStatus({
+        parts: HALL_SOCKET,
+        device_metadata_error: {
+          code: 'device_metadata_unread', path: '/x.json', reason: 'r', held: true, bad_path: null, bad_at: null,
+        },
+      }));
+      const theSwitch = () => screen.getByRole('checkbox', {
+        name: 'matter-bridge.labels.export-switch(name=Hall socket)',
+      });
+      fireEvent.click(theSwitch());
+
+      expect(setMatterBridgeExport).toHaveBeenCalledExactlyOnceWith(didOf(10), false);
+      expect(theSwitch()).toBeDisabled();
+      request.answer();
+      await waitFor(() => expect(theSwitch()).toBeEnabled());
+    });
+  });
+
+  it('selects the device in the configurator and opens it from the device name', async () => {
+    await renderMatterBridgePage(makeStatus({ parts: HALL_SOCKET }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hall socket' }));
+
+    expect(configuratorStore.selection).toEqual({ id: `did:${didOf(10)}` });
+    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/integrations/device-configurator');
+  });
+
+  describe('an advice to reconnect a fabric', () => {
+    const RECONNECT: MatterBridgeAdvice = {
+      code: 'reconnect_for_new_devices', line: 'parts', text: { ru: 'Переподключите', en: 'Reconnect it' },
+      action: {
+        kind: 'reconnect',
+        label: { ru: 'Переподключить', en: 'Reconnect' },
+        confirm: { ru: 'Удалит', en: 'Removes it' },
+      },
+    };
+    const ADVISED = makeStatus({ fabrics: [makeFabric(3, 'Yandex', { advice: [RECONNECT] })] });
+    const reconnect = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+    };
+
+    it('shows the words of the bridge, then unpairs the fabric and opens a window on confirm', async () => {
+      await renderMatterBridgePage(ADVISED);
+      reconnect();
+
+      expect(dialogSays()).toEqual({
+        heading: 'Reconnect',
+        lines: ['matter-bridge.labels.advice-fabric(label=Yandex)', 'Removes it'],
+      });
+      expect(unpairFabric).not.toHaveBeenCalled();
+
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reconnect' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(unpairFabric).toHaveBeenCalledExactlyOnceWith(3);
+      expect(openMatterWindow).toHaveBeenCalledTimes(1);
+    });
+
+    // The dialog closes once the fabric is gone: a window that failed to open is said at its button.
+    it.each([
+      { request: unpairFabric, failed: 'unpair-failed', inDialog: true },
+      { request: openMatterWindow, failed: 'window-failed', inDialog: false },
+    ])('shows the refusal of $failed where it happened', async ({ request, failed, inDialog }) => {
+      vi.mocked(request).mockRejectedValue(new Error('409'));
+      await renderMatterBridgePage(ADVISED);
+      reconnect();
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reconnect' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog') !== null).toBe(inDialog));
+      expect(await within(inDialog ? screen.getByRole('dialog') : cardOf('matter-bridge.labels.fabrics'))
+        .findByText(`matter-bridge.labels.${failed}`)).toBeInTheDocument();
+    });
+  });
+});

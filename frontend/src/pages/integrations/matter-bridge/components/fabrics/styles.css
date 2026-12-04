@@ -1,0 +1,236 @@
+.matterBridge-pairing {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--content-gap);
+    align-items: start;
+}
+
+.matterBridge-qr {
+    width: fit-content;
+}
+
+.matterBridge-qrImage {
+    display: block;
+    width: 148px;
+    height: 148px;
+}
+
+.matterBridge-pairingBody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.matterBridge-steps {
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+.matterBridge-newFabric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.matterBridge-newFabricText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.matterBridge-waitingTrio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 16px;
+}
+
+.matterBridge-waitingLeft {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.matterBridge-waiting::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--warn-color);
+}
+
+.matterBridge-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.matterBridge-fieldValue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.matterBridge-fieldText {
+    padding: 0 0 1px;
+    border: 0;
+    border-bottom: 1px dashed var(--gray-color);
+    background: none;
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.matterBridge-fieldText:focus-visible {
+    outline: none;
+    box-shadow: var(--input-active-shadow);
+}
+
+.matterBridge-advice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 320px;
+    line-height: 1.5;
+}
+
+.matterBridge-fabricMenuContent {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+}
+
+.matterBridge-fabricMenuItem {
+    all: unset;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border-radius: var(--input-border-radius);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.matterBridge-fabricMenuItem:hover {
+    background-color: var(--light-gray-color);
+}
+
+.matterBridge-fabricMenuItem:focus-visible {
+    box-shadow: var(--input-active-shadow);
+}
+
+.matterBridge-fabricMenuItemDanger {
+    color: var(--danger-color);
+}
+
+.matterBridge-window {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.wb-tableWrapper + .matterBridge-window {
+    margin-top: 10px;
+    padding: 18px 12px 4px;
+    border-top: 1px solid var(--border-color);
+}
+
+.matterBridge-rows + .matterBridge-window {
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.matterBridge-rowButtons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.matterBridge-detailsController {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 2px solid var(--light-gray-color);
+}
+
+.matterBridge-detailsController + .matterBridge-detailsController {
+    margin-top: 6px;
+}
+
+.matterBridge-detailsController .matterBridge-facts {
+    grid-template-columns: 208px minmax(0, 1fr);
+}
+
+.matterBridge-detailsControllerTitle {
+    font-size: var(--font-size-small);
+    font-weight: 400;
+}
+
+.matterBridge-detailsCheck {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+@media (--max-mobile-width) {
+    .matterBridge-newFabric {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .matterBridge-fieldValue {
+        justify-content: space-between;
+    }
+
+    .matterBridge-waitingTrio {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        justify-content: stretch;
+    }
+
+    .matterBridge-waitingTrio .button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .matterBridge-window .matterBridge-pairing {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .matterBridge-window .matterBridge-pairingBody {
+        display: contents;
+    }
+
+    .matterBridge-window .matterBridge-qr {
+        order: 1;
+        align-self: center;
+    }
+
+    .matterBridge-detailsCheck {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .matterBridge-detailsController .matterBridge-facts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+}
