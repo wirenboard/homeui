@@ -12,7 +12,7 @@ const matter: Adapter = {
   url: 'integrations/matter-bridge',
 };
 
-const unread: AdapterExports = { id: 'matter-bridge', state: 'error', error: 'HTTP 503: exports_unread' };
+const unread: AdapterExports = { id: 'matter-bridge', state: 'error', error: 'HTTP 503: device_metadata_unread' };
 
 const show = (read: AdapterExports) => {
   const target: Device = { id: 'did:d', did: 'd', name: 'd', zoneId: '', rows: [] };
@@ -39,14 +39,14 @@ describe('AdapterSwitches notes for screen readers and own words', () => {
     expect(switchLine.querySelector('.sr-only').textContent).toBe(exportReason({ state: 'no_api' }));
   });
 
-  it('words an unreadable switches file of the adapter in own words in both languages', async () => {
+  it('words an unreadable device metadata file of the adapter in own words in both languages', async () => {
     await i18n.changeLanguage('en');
-    expect(exportReason(unread)).toBe('the switches file cannot be read — open the adapter page');
+    expect(exportReason(unread)).toBe('the device metadata file cannot be read — open the adapter page');
     await i18n.changeLanguage('ru');
-    expect(exportReason(unread)).toBe('файл выключателей не читается — откройте страницу адаптера');
+    expect(exportReason(unread)).toBe('файл метаданных устройств не читается — откройте страницу адаптера');
   });
 
-  it('keeps the link to the adapter page under the switch of an adapter whose switches file is unreadable', () => {
+  it('keeps the link to the adapter page under the switch of an adapter with an unreadable metadata file', () => {
     show(unread);
 
     expect(screen.getByRole('alert').textContent).toContain('configurator.labels.adapter-problem');

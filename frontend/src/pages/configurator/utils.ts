@@ -154,9 +154,9 @@ export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterEx
     case 'stopped':
       return t('configurator.labels.exports-stopped');
     case 'error':
-      // The bridge answers 503 exports_unread when its switches file cannot be read; the converter passes the code on.
-      return error?.includes('exports_unread')
-        ? t('configurator.labels.exports-unread')
+      // The bridge answers 503 device_metadata_unread when its device metadata file cannot be read; the converter passes the code on.
+      return error?.includes('device_metadata_unread')
+        ? t('configurator.labels.device-metadata-unread')
         : t('configurator.labels.exports-error', { error: error || state });
     case 'unsupported':
       return t('configurator.labels.exports-unsupported');

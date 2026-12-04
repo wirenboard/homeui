@@ -1291,7 +1291,7 @@
          "exports-stopped": "the service is not running",
          "exports-unreachable": "starting or not answering",
          "exports-error": "the adapter refused: {{- error}}",
-         "exports-unread": "the switches file cannot be read — open the adapter page",
+         "device-metadata-unread": "the device metadata file cannot be read — open the adapter page",
          "exports-unsupported": "this adapter version is not supported",
          "exports-silent": "the configurator did not answer",
          "exports-no-api": "chosen on the adapter page",
