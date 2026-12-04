@@ -2,7 +2,7 @@ import { request } from '@/utils/request';
 import type { MatterSettings, MatterStatus, MatterWindow } from './types';
 
 export const getMatterStatus = async () => {
-  const { data } = await request.get<MatterStatus>('/matter/status');
+  const { data } = await request.get<MatterStatus>('/matter-bridge/status');
   return data;
 };
 
@@ -10,7 +10,7 @@ export const getMatterStatus = async () => {
  * The QR code is drawn by the service, so the page only points an img at it. The version
  * keeps the browser from showing the code of a previous pairing out of its cache.
  */
-export const pairingQrUrl = (version: string) => `/matter/pairing.svg?v=${encodeURIComponent(version)}`;
+export const pairingQrUrl = (version: string) => `/matter-bridge/pairing.svg?v=${encodeURIComponent(version)}`;
 
 /**
  * Opens the pairing window, which is the only way the bridge becomes pairable at all:
@@ -23,13 +23,13 @@ export const pairingQrUrl = (version: string) => `/matter/pairing.svg?v=${encode
  * there is one place that decides whether a credential may be shown.
  */
 export const openMatterWindow = async () => {
-  const { data } = await request.post<MatterWindow>('/matter/pair');
+  const { data } = await request.post<MatterWindow>('/matter-bridge/pair');
   return data;
 };
 
 /** Closes the window before its time, and the code stops being offered. */
 export const closeMatterWindow = async () => {
-  const { data } = await request.post<MatterWindow>('/matter/pair/close');
+  const { data } = await request.post<MatterWindow>('/matter-bridge/pair/close');
   return data;
 };
 
@@ -42,7 +42,7 @@ export const closeMatterWindow = async () => {
  * failure. The new code is not in this answer either, for the same reason as above.
  */
 export const changeMatterCode = async () => {
-  const { data } = await request.post<MatterWindow>('/matter/pair/new-code');
+  const { data } = await request.post<MatterWindow>('/matter-bridge/pair/new-code');
   return data;
 };
 
@@ -52,7 +52,7 @@ export const changeMatterCode = async () => {
  * treats like any other failure: it reloads the state and the page shows what is true.
  */
 export const unpairFabric = async (index: number) => {
-  await request.post('/matter/unpair', { index });
+  await request.post('/matter-bridge/unpair', { index });
 };
 
 /**
@@ -61,7 +61,7 @@ export const unpairFabric = async (index: number) => {
  * of it is in /status a few seconds later.
  */
 export const resetMatterBridge = async () => {
-  await request.post('/matter/reset');
+  await request.post('/matter-bridge/reset');
 };
 
 /**
@@ -69,7 +69,7 @@ export const resetMatterBridge = async () => {
  * answered or not, which can take a quarter of a minute.
  */
 export const checkFabricLink = async (index: number) => {
-  await request.post('/matter/fabric-check', { index });
+  await request.post('/matter-bridge/fabric-check', { index });
 };
 
 /**
@@ -82,7 +82,7 @@ export const checkFabricLink = async (index: number) => {
  * fabric, not by the device it paired with.
  */
 export const setLocalFabricLabel = async (index: number, localFabricLabel: string) => {
-  await request.post('/matter/local-fabric-label', { index, localFabricLabel });
+  await request.post('/matter-bridge/local-fabric-label', { index, localFabricLabel });
 };
 
 /**
@@ -91,5 +91,5 @@ export const setLocalFabricLabel = async (index: number, localFabricLabel: strin
  * a 400, which the store treats like any other failure.
  */
 export const setMatterSettings = async (settings: Partial<MatterSettings>) => {
-  await request.post('/matter/settings', settings);
+  await request.post('/matter-bridge/settings', settings);
 };

@@ -133,7 +133,7 @@ describe('PairingWindow', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     // The picture is asked for by the tag of the payload: the payload is a credential and
     // must not travel in a query string.
-    expect(screen.getByAltText('matter.labels.qr-alt')).toHaveAttribute('src', '/matter/pairing.svg?v=abcdef12');
+    expect(screen.getByAltText('matter.labels.qr-alt')).toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
     expect(screen.queryByRole('button', { name: 'matter.buttons.open-window' })).not.toBeInTheDocument();
   });
 

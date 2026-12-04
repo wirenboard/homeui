@@ -164,7 +164,7 @@ describe('MatterPage', () => {
     render(<MatterPage />);
 
     const qr = await screen.findByAltText('matter.labels.qr-alt');
-    expect(qr).toHaveAttribute('src', '/matter/pairing.svg?v=abcdef12');
+    expect(qr).toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
   });
 
   it('copies the manual code without the grouping dashes', async () => {
