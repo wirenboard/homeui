@@ -20,9 +20,9 @@ export default defineConfig({
   test: {
     globals: true,
     setupFiles: ['./src/test/setup-components.ts'],
-    // Isolated like threads, but node_modules and happy-dom load once per worker instead of once per file
-    pool: 'vmThreads',
-    vmMemoryLimit: '300MB',
+    // vmThreads broke react-router-dom's CJS/ESM interop (vitest can't execute the "module-sync"
+    // condition's ESM file inside its CJS shim) - back to the per-file-isolated default pool
+    pool: 'threads',
     // On CI the tests run alongside eslint, tsc and pylint, all workers on every core starve each other
     maxWorkers: '50%',
     coverage: {

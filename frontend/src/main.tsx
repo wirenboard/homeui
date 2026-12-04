@@ -49,7 +49,17 @@ polyfillsReady
     if (!isRedirectingToHttps) {
       uiStore.setHttpsSetupPhase(HttpsSetupPhase.Done);
       root.render(<App router={createHashRouter(routes)} />);
+      return;
     }
+    // Some browsers (iPadOS/iOS Safari) can silently refuse to navigate to an untrusted
+    // cert without unloading the page. If we're still here after a while, give up and
+    // carry on over the current origin.
+    setTimeout(() => {
+      if (uiStore.httpsSetupPhase !== HttpsSetupPhase.Done) {
+        uiStore.setHttpsSetupPhase(HttpsSetupPhase.Done);
+        root.render(<App router={createHashRouter(routes)} />);
+      }
+    }, 8000);
   })
   .catch((err) => {
     console.error('Failed to start the app', err);

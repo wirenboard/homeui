@@ -124,7 +124,8 @@
       },
       "connection": {
          "active": "Подключено",
-         "inactive": "Отключено"
+         "inactive": "Отключено",
+         "reconnecting": "Подключение"
       }
    },
    "history": {

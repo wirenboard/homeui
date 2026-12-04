@@ -16,6 +16,25 @@ vi.stubGlobal('localStorage', (() => {
   };
 })());
 
+// The real DOM only ever registers one listener (the mqttClient singleton is built once), so the
+// stub mirrors that instead of accumulating a listener per re-imported module under test
+let visibilityState: 'visible' | 'hidden' = 'visible';
+let visibilityListener: (() => void) | null = null;
+vi.stubGlobal('document', {
+  get visibilityState() {
+    return visibilityState;
+  },
+  addEventListener: (type: string, listener: () => void) => {
+    if (type === 'visibilitychange') visibilityListener = listener;
+  },
+  removeEventListener: () => {},
+});
+
+function setVisibility(state: 'visible' | 'hidden') {
+  visibilityState = state;
+  visibilityListener?.();
+}
+
 describe('MqttClient', () => {
   let mqttClient: typeof mqttClientType;
   let mockClient: Record<string, ReturnType<typeof vi.fn>>;
@@ -39,13 +58,17 @@ describe('MqttClient', () => {
       authStore: { checkAuth: vi.fn(() => Promise.resolve()), isAuthenticated: true },
     }));
     vi.doMock('@/stores/ui', () => ({
-      uiStore: { setIsConnected: vi.fn() },
+      uiStore: { setIsConnected: vi.fn(), setIsReconnecting: vi.fn() },
     }));
 
     mqttClient = (await import('./mqtt-client')).mqttClient;
   });
 
   afterEach(() => {
+    // Stops any pending resume-watchdog retry: it's a real setTimeout (not under fake timers in
+    // most tests here), and with pool: vmThreads an uncleared one fires mid-way through a later,
+    // unrelated test file sharing the same worker.
+    mqttClient.disconnect();
     vi.restoreAllMocks();
   });
 
@@ -375,6 +398,91 @@ describe('MqttClient', () => {
       expect(mqttConnect).toHaveBeenCalledTimes(2);
       expect(mqttConnect.mock.calls[1][0]).toBe('ws://new-host');
       expect(mqttConnect.mock.calls[1][1]).toMatchObject({ username: 'user', password: 'pass' });
+    });
+  });
+
+  describe('wake reconnect', () => {
+    test('forces a reconnect when the page becomes visible while disconnected', () => {
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      closeHandler();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+
+      expect(mockClient.reconnect).toHaveBeenCalledOnce();
+    });
+
+    test('does not force a reconnect when the connection is still up', () => {
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+
+      expect(mockClient.reconnect).not.toHaveBeenCalled();
+    });
+
+    test('does not restart an attempt already in flight', () => {
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      closeHandler();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+      expect(mockClient.reconnect).toHaveBeenCalledOnce();
+
+      const reconnectHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'reconnect')[1];
+      reconnectHandler();
+
+      setVisibility('hidden');
+      setVisibility('visible');
+
+      expect(mockClient.reconnect).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('resume watchdog backoff', () => {
+    test('retries on an increasing schedule capped at 15s while disconnected', () => {
+      vi.useFakeTimers();
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      closeHandler();
+
+      vi.advanceTimersByTime(2000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(4000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(8000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(3);
+      vi.advanceTimersByTime(15000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(4);
+      vi.advanceTimersByTime(15000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(5);
+
+      vi.useRealTimers();
+    });
+
+    test('stops retrying once reconnected', () => {
+      vi.useFakeTimers();
+      mockClient.reconnect = vi.fn();
+      triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      closeHandler();
+
+      vi.advanceTimersByTime(2000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(1);
+
+      const connectHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'connect')[1];
+      connectHandler();
+
+      vi.advanceTimersByTime(30000);
+      expect(mockClient.reconnect).toHaveBeenCalledTimes(1);
+
+      vi.useRealTimers();
     });
   });
 });
