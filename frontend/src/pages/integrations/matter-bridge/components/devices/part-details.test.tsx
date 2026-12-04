@@ -1,0 +1,116 @@
+// @vitest-environment happy-dom
+import type { MatterBridgeFabric, MatterBridgePart } from '@/stores/matter-bridge';
+import {
+  fireEvent, render, screen, within,
+} from '@/test/render';
+import { copyToClipboard } from '@/utils/clipboard';
+import {
+  makeFabric, makeNotGivenPart, makePart, shortIdOf,
+} from '../../fixtures';
+import {
+  factIn, factsIn, sectionOf,
+} from '../../test-helpers';
+import { PartDetails } from './part-details';
+
+vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
+vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
+
+const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [makeFabric(1, 'Yandex')]) => render(
+  <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={vi.fn()} />,
+);
+
+describe('PartDetails', () => {
+  it('shows the answer of each app by name or fabric number and the reasons for no', () => {
+    showDetails(makePart(1, 1, {
+      followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
+    }));
+    const apps = sectionOf('matter-bridge.labels.section-apps');
+
+    expect(factsIn(apps)).toEqual([
+      ['Yandex', 'matter-bridge.labels.app-says-yes'], ['#2', 'matter-bridge.labels.app-says-no'],
+    ]);
+    expect(within(apps).getAllByRole('listitem').map((reason) => reason.textContent)).toEqual([
+      'matter-bridge.labels.app-no-added-later', 'matter-bridge.labels.app-no-type',
+    ]);
+  });
+
+  it('shows every channel with its reading or reason and its control', () => {
+    showDetails(makePart(1, 1, {
+      channels: [
+        { role: 'on_off', control: 'wb-led_150/K1', status: 'ok', text: 'off' },
+        { role: 'brightness', control: 'wb-led_150/Level', status: 'ok', text: '50 %' },
+        { role: 'color_temperature', control: 'wb-led_150/CCT', status: 'error', code: 'unit_unknown' },
+      ],
+    }));
+
+    expect(within(sectionOf('matter-bridge.labels.section-channels')).getAllByRole('definition')
+      .map((value) => within(value).getAllByText(/./).map((line) => line.textContent))).toEqual([
+      ['matter-bridge.labels.state-off', 'wb-led_150/K1'],
+      ['50 %', 'wb-led_150/Level'],
+      ['matter-bridge.labels.reason-unit_unknown', 'wb-led_150/CCT'],
+    ]);
+  });
+
+  it.each([
+    {
+      power: 'wired',
+      endpoint: 7,
+      zone: { id: 'z1', name: 'Kitchen' },
+      given: [
+        ['matter-bridge.labels.fact-matter-type', 'Light'],
+        ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+        ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.zone-as-room(zone=Kitchen)'],
+        ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-wired'],
+        ['matter-bridge.labels.fact-endpoint', '7'],
+      ],
+    },
+    {
+      power: null,
+      endpoint: null,
+      zone: null,
+      // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
+      given: [
+        ['matter-bridge.labels.fact-matter-type', 'Light'],
+        ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+        ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.none'],
+        ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
+        ['matter-bridge.labels.fact-endpoint', 'matter-bridge.labels.unknown'],
+      ],
+    },
+  ] as const)('shows what apps are given for the power $power and the endpoint $endpoint', ({
+    power, endpoint, zone, given,
+  }) => {
+    showDetails(makePart(1, 1, { name: 'Kitchen lamp', matter: { type: 'Light', power, endpoint }, device: { zone } }));
+
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
+  });
+
+  it('copies the name, number, reason and channels as text, the control in brackets', () => {
+    showDetails(makeNotGivenPart(1, 'type_held', 'off', {
+      name: 'Smoke', channels: [{ role: 'smoke', control: 'wb-msw-v4_90/Smoke', status: 'ok', text: 'clear' }],
+    }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
+
+    // The control stands under its reading on the screen; in a line of text it goes into brackets.
+    expect(copyToClipboard).toHaveBeenCalledWith([
+      'Smoke',
+      `matter-bridge.labels.fact-short-id: ${shortIdOf(1, 1)}`,
+      '',
+      'matter-bridge.labels.section-not-passed',
+      'matter-bridge.labels.fact-reason: matter-bridge.labels.reason-type_held',
+      '',
+      'matter-bridge.labels.section-channels',
+      'configurator.roles.smoke: clear (wb-msw-v4_90/Smoke)',
+    ].join('\n'));
+  });
+
+  it('shows only the reason of a part not given, as unknown when the bridge gave none', () => {
+    showDetails(makeNotGivenPart(1, null, 'off', { reason: null }));
+
+    expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
+      .toEqual(['matter-bridge.labels.section-not-passed']);
+    expect(factIn(sectionOf('matter-bridge.labels.section-not-passed'), 'matter-bridge.labels.fact-reason'))
+      .toBe('matter-bridge.labels.unknown');
+  });
+});

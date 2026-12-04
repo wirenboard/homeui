@@ -1,0 +1,174 @@
+.matterBridge-problemHead {
+    display: block;
+    font-weight: 600;
+}
+
+.matterBridge-problemTodo {
+    display: block;
+}
+
+.matterBridge-sign {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--warn-color);
+}
+
+.matterBridge-line {
+    overflow-wrap: anywhere;
+}
+
+.matterBridge-lineName {
+    margin-right: 6px;
+    color: var(--gray-color);
+}
+
+.matterBridge-dialogText {
+    margin: 0 0 var(--content-gap);
+    line-height: 1.6;
+}
+
+.matterBridge-dialogText:last-child {
+    margin-bottom: 0;
+}
+
+.matterBridge-detailsToggle,
+.matterBridge-detailsCopy {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--input-border-radius);
+    color: var(--gray-color);
+    cursor: pointer;
+}
+
+.matterBridge-detailsToggle:hover,
+.matterBridge-detailsCopy:hover {
+    background-color: var(--light-gray-color);
+}
+
+.matterBridge-detailsToggle:focus-visible,
+.matterBridge-detailsCopy:focus-visible {
+    box-shadow: var(--input-active-shadow);
+}
+
+.matterBridge-detailsToggle svg,
+.matterBridge-detailsCopy svg {
+    width: 16px;
+    height: 16px;
+}
+
+.matterBridge-details {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2px 14px;
+    border-radius: var(--input-border-radius);
+    background-color: var(--background-accent-color);
+}
+
+.matterBridge-detailsCopy {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+}
+
+.matterBridge-detailsBody > .matterBridge-detailsSection:first-child {
+    padding-right: 36px;
+}
+
+.matterBridge-detailsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.matterBridge-detailsSection + .matterBridge-detailsSection {
+    border-top: 1px solid var(--light-gray-color);
+}
+
+.matterBridge-detailsHeading {
+    font-size: inherit;
+    font-weight: 600;
+}
+
+.matterBridge-detailsAdvice {
+    line-height: 1.5;
+}
+
+.matterBridge-detailsAdvice ul {
+    margin: 2px 0 0;
+    padding-left: 18px;
+}
+
+.matterBridge-detailsFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 0 12px;
+    border-top: 1px solid var(--light-gray-color);
+}
+
+.matterBridge-detailsCommand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+}
+
+.matterBridge-detailsNote {
+    font-size: var(--font-size-small);
+    color: var(--gray-color);
+    overflow-wrap: anywhere;
+}
+
+.matterBridge-dialogError {
+    color: var(--danger-color);
+}
+
+.matterBridge-facts {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 4px 12px;
+}
+
+.matterBridge-fact {
+    display: contents;
+}
+
+.matterBridge-fact dd {
+    overflow-wrap: anywhere;
+}
+
+@media (--max-mobile-width) {
+    .matterBridge-detailsToggle,
+    .matterBridge-detailsCopy {
+        width: 44px;
+        height: 44px;
+    }
+
+    .matterBridge-detailsCopy {
+        top: 0;
+        right: 0;
+    }
+
+    .matterBridge-detailsBody > .matterBridge-detailsSection:first-child {
+        padding-right: 44px;
+    }
+
+    .matterBridge-facts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+
+    .matterBridge-fact dd {
+        margin-bottom: 8px;
+    }
+}
