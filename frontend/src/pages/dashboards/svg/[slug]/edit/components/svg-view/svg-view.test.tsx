@@ -1,4 +1,6 @@
-// @vitest-environment happy-dom
+// DOMPurify (used by SvgView to sanitize svg markup) isn't supported under happy-dom and
+// mis-strips the root <svg> tag there; jsdom matches real-browser behavior.
+// @vitest-environment jsdom
 import { render, fireEvent } from '@testing-library/react';
 import { SvgView } from './svg-view';
 

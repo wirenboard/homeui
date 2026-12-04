@@ -1,5 +1,7 @@
+import DOMPurify from 'dompurify';
 import { get, reaction } from 'mobx';
 import { useRef, useLayoutEffect } from 'react';
+import { compileExpression } from '@/utils/safe-expression';
 import type { SvgViewProps, ParamProps } from './types';
 
 const getSvgElement = (svg: Element, id: string) => {
@@ -10,7 +12,7 @@ const setReadHandler = (element, param: ParamProps, values) => {
   const el = element.querySelector('tspan') || element;
   let fn;
   try {
-    fn = new Function('val', `return ${param.value}`);
+    fn = compileExpression(param.value);
   } catch (e) {
     // Syntax error in rule
   }
@@ -30,7 +32,7 @@ const setReadHandler = (element, param: ParamProps, values) => {
 const setStyleHandler = (element, param: ParamProps, values) => {
   let fn;
   try {
-    fn = new Function('val', `return ${param.value}`);
+    fn = compileExpression(param.value);
   } catch (e) {
     // Syntax error in rule
   }
@@ -51,7 +53,7 @@ const setStyleHandler = (element, param: ParamProps, values) => {
 const setVisibleHandler = (element, param: ParamProps, values) => {
   let fn;
   try {
-    fn = new Function('val', `return val${param.condition}${param.value}`);
+    fn = compileExpression(`val${param.condition}${param.value}`);
   } catch (e) {
     // Syntax error in rule
   }
@@ -118,7 +120,11 @@ export const SvgView = ({
   const svgWrapperRef = useRef(null);
 
   useLayoutEffect(() => {
-    svgWrapperRef.current.innerHTML = svg ?? '';
+    svgWrapperRef.current.innerHTML = DOMPurify.sanitize(svg ?? '', {
+      USE_PROFILES: { svg: true },
+      SANITIZE_DOM: false,
+      ADD_TAGS: ['use'],
+    });
     return () => {
       if (svgWrapperRef.current) {
         svgWrapperRef.current.innerHTML = '';
