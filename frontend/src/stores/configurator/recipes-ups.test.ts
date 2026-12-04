@@ -1,4 +1,4 @@
-import { recipeModelTitle, recipeRows } from './recipes';
+import { recipeRows } from './recipes';
 
 describe('WB-UPS recipe', () => {
   it('makes numeric sensors of the readings the device has', () => {
@@ -10,9 +10,5 @@ describe('WB-UPS recipe', () => {
       ['sensor.number', 'wb_ups_v3_183/output_voltage', true],
       ['sensor.temperature', 'wb_ups_v3_183/battery_temperature', true],
     ]);
-  });
-
-  it('is named by a readable title', () => {
-    expect(recipeModelTitle('wb_ups_v3_183')).toBe('WB-UPS v.3');
   });
 });

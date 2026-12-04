@@ -245,22 +245,11 @@ export type Selection = { id: string } | null;
 
 export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
-// How the converter talks to the adapter; without it the adapter has no switch.
-export interface AdapterApi {
-  version?: number;
-  transport?: string;
-  path?: string;
-}
-
 // An adapter file from /converter-ext/adapters.
 export interface Adapter {
   id: string;
-  manifest_version?: number;
   title?: { ru?: string; en?: string };
-  package?: string;
-  service?: string;
   url?: string;
-  api?: AdapterApi;
 }
 
 export interface BackendStatus {
@@ -268,7 +257,6 @@ export interface BackendStatus {
   parses?: boolean;
   path?: string;
   modified_at?: number;
-  device_count?: number;
   schema_version?: string;
 }
 

@@ -288,23 +288,27 @@ const ConfiguratorPage = observer(() => {
         )}
       </div>
 
-      <AddDialog
-        isOpened={isAddOpened}
-        target={addTarget}
-        isEmpty={isAddEmpty}
-        onAdded={() => setIsPanelShown(true)}
-        onClose={() => setIsAddOpened(false)}
-      />
+      {isAddOpened && (
+        <AddDialog
+          target={addTarget}
+          isEmpty={isAddEmpty}
+          isOpened
+          onAdded={() => setIsPanelShown(true)}
+          onClose={() => setIsAddOpened(false)}
+        />
+      )}
 
-      <DevicesDialog
-        isOpened={isDevicesOpened}
-        onAdded={() => setIsPanelShown(true)}
-        onClose={() => setIsDevicesOpened(false)}
-        onCompose={() => {
-          setIsDevicesOpened(false);
-          openAdd();
-        }}
-      />
+      {isDevicesOpened && (
+        <DevicesDialog
+          isOpened
+          onAdded={() => setIsPanelShown(true)}
+          onClose={() => setIsDevicesOpened(false)}
+          onCompose={() => {
+            setIsDevicesOpened(false);
+            openAdd();
+          }}
+        />
+      )}
 
       <Confirm
         isOpened={!!incomplete.length}

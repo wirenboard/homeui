@@ -300,7 +300,7 @@ export const recipeRows = (
   }
   // Channels go by number; with byChannel, grouped in recipe order.
   return recipe.byChannel
-    ? rows.map((row, at) => ({ row, at })).sort((a, b) => places[a.at] - places[b.at] || a.at - b.at)
+    ? rows.map((row, at) => ({ row, at })).sort((a, b) => places[a.at] - places[b.at])
       .map(({ row }) => row)
     : rows;
 };

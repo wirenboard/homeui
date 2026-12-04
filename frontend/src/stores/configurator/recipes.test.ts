@@ -86,4 +86,23 @@ describe('recipe models', () => {
     expect(recipeModelTitle('dimmer', { deviceType: 'tpl1_wb_mdm3', params: {} })).toBe('WB-MDM3');
     expect(recipeModelTitle('wb-none_1')).toBeNull();
   });
+
+  it.each([
+    ['tpl1_wb_mdm3', 'wb-mdm3', 'WB-MDM3'],
+    ['WB-MDM3', 'wb-mdm3', 'WB-MDM3'],
+    ['WB-MDM3-since-fw-2.12', 'wb-mdm3', 'WB-MDM3'],
+    ['tpl1_wb_ms_v2', 'wb-ms', 'WB-MS v.2'],
+    ['WB-MS-v2-since-fw-4.36', 'wb-ms', 'WB-MS v.2'],
+    ['WB-MS v.2', 'wb-ms', 'WB-MS v.2'],
+    ['WB-M1W2 BUTTONS', 'wb-m1w2', 'WB-M1W2 v.3'],
+    ['WB-LED-since-fw-3.8', 'wb-led', 'WB-LED'],
+    ['WB-MAP12E fw2', 'wb-map12e', 'WB-MAP12E'],
+    ['WB-MAP3E', 'wb-map3e', 'WB-MAP3E'],
+    ['WB-MWAC-v2', 'wb-mwac-v2', 'WB-MWAC v.2'],
+    ['wb_ups_v3', 'wb_ups_v3', 'WB-UPS v.3'],
+  ])('serves the %s template as %s, titled %s by the id and under a renamed id', (deviceType, model, title) => {
+    expect(serialDeviceId(deviceType, '7')).toBe(`${model}_7`);
+    expect(recipeModelTitle(`${model}_7`)).toBe(title);
+    expect(recipeModelTitle('renamed', { deviceType, params: {} })).toBe(title);
+  });
 });

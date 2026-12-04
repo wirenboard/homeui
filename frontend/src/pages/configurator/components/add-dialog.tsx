@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import ArrowLeftIcon from '@/assets/icons/arrow-left.svg';
@@ -28,9 +28,19 @@ export const AddDialog = observer(({
   isOpened, onClose, target, isEmpty, onAdded,
 }: AddDialogProps) => {
   const { t } = useTranslation();
-  const [isTilesShown, setIsTilesShown] = useState(false);
-  const [showSystem, setShowSystem] = useState(false);
-  const [deviceId, setDeviceId] = useState<string | null>(null);
+  const used = configuratorStore.usedKeys;
+  const suitableControls = (id: string) =>
+    deviceControls(id).filter((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].types.length);
+  const hasFree = (id: string) => suitableControls(id).some((cell) => !used.has(cell.id));
+  const targetDevice = () => {
+    const bound = target?.rows.flatMap((row) => Object.values(row.bind).map((key) => splitKey(key)[0])) ?? [];
+    return listDevices(true).find((id) => bound.includes(id) && hasFree(id));
+  };
+  const [isTilesShown, setIsTilesShown] = useState(!!isEmpty);
+  const [showSystem, setShowSystem] = useState(() => isSystemDevice(targetDevice()));
+  const [deviceId, setDeviceId] = useState<string | null>(
+    () => targetDevice() ?? listDevices(false).find(hasFree) ?? listDevices(false)[0] ?? null,
+  );
   // Phone layout: true when the channels step is open.
   const [isChannelsStep, setIsChannelsStep] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -38,11 +48,6 @@ export const AddDialog = observer(({
   const [picked, setPicked] = useState<Record<string, PickedChannel>>({});
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
-
-  const used = configuratorStore.usedKeys;
-  const suitableControls = (id: string) =>
-    deviceControls(id).filter((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].types.length);
-  const hasFree = (id: string) => suitableControls(id).some((cell) => !used.has(cell.id));
 
   // A matching device shows all its channels, otherwise only channels matching by name, id or topic.
   const isDeviceFound = (id: string) => !needle || `${deviceTitle(id)} ${id}`.toLowerCase().includes(needle);
@@ -54,22 +59,6 @@ export const AddDialog = observer(({
   const devices = [...allDevices.filter(hasFree), ...allDevices.filter((id) => !hasFree(id))];
   const systemCount = listDevices(true).filter(isSystemDevice).length;
   const current = deviceId && devices.includes(deviceId) ? deviceId : (needle && devices[0]) || null;
-
-  useEffect(() => {
-    if (!isOpened) {
-      return;
-    }
-    setIsTilesShown(!!isEmpty);
-    setPicked({});
-    setQuery('');
-    setIsChannelsStep(false);
-    const bound = target?.rows.flatMap((row) => Object.values(row.bind).map((key) => splitKey(key)[0])) ?? [];
-    const fromTarget = listDevices(true).find((id) => bound.includes(id) && hasFree(id));
-    if (fromTarget && isSystemDevice(fromTarget)) {
-      setShowSystem(true);
-    }
-    setDeviceId(fromTarget ?? listDevices(false).find(hasFree) ?? listDevices(false)[0] ?? null);
-  }, [isOpened]);
 
   const channelsOf = (id: string) => deviceControls(id).map((cell) => {
     const classification = classifyCell(cell);

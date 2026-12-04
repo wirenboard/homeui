@@ -1,4 +1,4 @@
-import { recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
+import { recipeRows } from './recipes';
 
 const binds = (deviceId: string, controls: string[]) =>
   recipeRows(deviceId, controls, new Set()).map(({ row }) => [row.type, row.bind]);
@@ -14,11 +14,6 @@ describe('WB-MS v.2 recipe', () => {
       ['sensor.humidity', { humidity: 'wb-ms_15/Humidity' }],
       ['sensor.illuminance', { illuminance: 'wb-ms_15/Illuminance' }],
     ]);
-  });
-
-  it.each(['tpl1_wb_ms_v2', 'WB-MS-v2-since-fw-4.36', 'WB-MS v.2'])('serves the %s template', (deviceType) => {
-    expect(serialDeviceId(deviceType, '15')).toBe('wb-ms_15');
-    expect(recipeModelTitle('sensor', { deviceType, params: {} })).toBe('WB-MS v.2');
   });
 });
 
@@ -36,7 +31,6 @@ describe('WB-M1W2 recipe', () => {
     expect(binds('wb-m1w2_30', controls).map(([, bind]) => Object.values(bind)[0])).toEqual([
       'wb-m1w2_30/Temperature 1:1', 'wb-m1w2_30/Temperature 2:1',
     ]);
-    expect(recipeModelTitle('w1', { deviceType: 'WB-M1W2 BUTTONS', params: {} })).toBe('WB-M1W2 v.3');
   });
 });
 

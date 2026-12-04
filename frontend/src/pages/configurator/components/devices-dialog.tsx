@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
@@ -52,21 +52,6 @@ export const DevicesDialog = observer(({
   const [query, setQuery] = useState('');
   // Manual fold state; by default a single device is expanded, several are folded.
   const [folded, setFolded] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    if (isOpened) {
-      setModel(null);
-      setChecked([]);
-      setTypes({});
-      setNames({});
-      setGroups({});
-      setBinds({});
-      setExpanded([]);
-      setKind(NO_SYSTEM);
-      setQuery('');
-      setFolded({});
-    }
-  }, [isOpened]);
 
   const used = configuratorStore.usedKeys;
   const boundOf = (row: NewDeviceRow): BoundChannel[] => Object.entries(row.bind).map(([role, key]) => {

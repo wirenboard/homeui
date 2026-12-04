@@ -182,17 +182,6 @@ describe('fromConfig / toConfig', () => {
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
 
-  it('writes no adapter switches into the config, not even ones left in a file of an older format', () => {
-    const live = liveOf({ 'wb-gpio/A1_OUT': { type: 'switch' } });
-    const older = fromConfig({
-      ...relayConfig,
-      devices: [{ ...relayConfig.devices[0], adapter_settings: { matter: false } } as Config['devices'][0]],
-    });
-
-    expect(older.devices[0]).not.toHaveProperty('adapterSettings');
-    expect(toConfig(older, live, older.orig).config.devices[0]).not.toHaveProperty('adapter_settings');
-  });
-
   it('reads the parts of a device as its rows with their pids, even with channels from several devices', () => {
     const parsed = fromConfig({
       schema_version: '0.7',
@@ -351,6 +340,24 @@ describe('fromConfig / toConfig', () => {
     ]);
     expect(blank.properties[0]).not.toHaveProperty('unit');
     expect(fromConfig(built.config).devices[0].rows[1].unit).toBeUndefined();
+  });
+
+  it('keeps the saved unit of a property whose control is not published now', () => {
+    const parsed = fromConfig({
+      schema_version: '0.7',
+      devices: [{
+        did: 'd10', name: 'Т',
+        parts: [{
+          pid: 1,
+          type: 'sensor.temperature',
+          properties: [{ role: 'temperature', unit: 'deg C', binding: { state: '/devices/msw/controls/Temperature' } }],
+        }],
+      }],
+    });
+
+    const built = toConfig(parsed, liveOf({}), parsed.orig);
+
+    expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 
   it('fills range defaults of a numeric setting and omits the range without max', () => {

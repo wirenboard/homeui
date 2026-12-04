@@ -1,4 +1,3 @@
-import cloneDeep from 'lodash/cloneDeep';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './backend';
 import { hasUnit, typeRoles } from './catalog';
@@ -16,7 +15,6 @@ import type {
   ConfigDevice,
   Device,
   DeviceRow,
-  EditorModel,
   LiveControls,
   NewDeviceRow,
   ParsedConfig,
@@ -47,11 +45,9 @@ export default class ConfiguratorStore {
   // The controller file failed to load: saving would overwrite it.
   isConfigLoadFailed = false;
 
-  private _savedModel = stable({ devices: [] });
+  private _savedModel = stable({ devices: [], zones: [], raw: [] });
+  private _savedOrig: ParsedConfig['orig'] = {};
   private _modifiedAt: number | null = null;
-  private _savedExtras: Pick<ParsedConfig, 'zones' | 'raw' | 'orig'> = {
-    zones: [], raw: [], orig: {},
-  };
   private _newCount = 0;
 
   constructor() {
@@ -59,14 +55,7 @@ export default class ConfiguratorStore {
   }
 
   get isDirty() {
-    return stable({ devices: this.devices }) !== this._savedModel
-      || stable(this.zones) !== stable(this._savedExtras.zones)
-      || stable(this.raw) !== stable(this._savedExtras.raw)
-      || !!Object.keys(this.exports.pending).length;
-  }
-
-  get savedModel(): EditorModel {
-    return JSON.parse(this._savedModel);
+    return this._snapshot() !== this._savedModel || !!Object.keys(this.exports.pending).length;
   }
 
   get selected() {
@@ -199,8 +188,8 @@ export default class ConfiguratorStore {
         this.devices = this.devices.filter((device) => device.rows.length);
         ({ orig: this.orig, raw: this.raw } = fromConfig(config));
         this._modifiedAt = saved?.modified_at ?? null;
-        this._savedModel = stable({ devices: this.devices });
-        this._savedExtras = cloneDeep({ zones: this.zones, raw: this.raw, orig: this.orig });
+        this._savedModel = this._snapshot();
+        this._savedOrig = this.orig;
         this.exports.take(outcome);
         this._keepSelection();
       });
@@ -223,16 +212,10 @@ export default class ConfiguratorStore {
     if (!config || !Array.isArray(config.devices)) {
       throw new ConfigFormatError();
     }
-    const parsed = fromConfig(config);
-    this.devices = parsed.devices;
-    this.zones = parsed.zones;
-    this.raw = parsed.raw;
-    this.orig = parsed.orig;
     this.selection = null;
     this.isConfigLoadFailed = false;
     // The file has no switches: the adapters' ones stay.
-    this.exports.clearEdits();
-    this._keepSelection();
+    this._setModel(fromConfig(config));
     return config.devices.length;
   }
 
@@ -246,10 +229,7 @@ export default class ConfiguratorStore {
   }
 
   revert() {
-    this.devices = this.savedModel.devices;
-    Object.assign(this, cloneDeep(this._savedExtras));
-    this.exports.clearEdits();
-    this._keepSelection();
+    this._setModel({ ...JSON.parse(this._savedModel), orig: this._savedOrig });
   }
 
   clearAll() {
@@ -381,16 +361,24 @@ export default class ConfiguratorStore {
 
   private _apply(parsed: ParsedConfig, modifiedAt: number | null) {
     runInAction(() => {
-      this.devices = parsed.devices;
-      this.zones = parsed.zones;
-      this.raw = parsed.raw;
-      this.orig = parsed.orig;
       this._modifiedAt = modifiedAt;
-      this._savedModel = stable({ devices: parsed.devices });
-      this._savedExtras = cloneDeep({ zones: parsed.zones, raw: parsed.raw, orig: parsed.orig });
-      this.exports.clearEdits();
-      this._keepSelection();
+      this._setModel(parsed);
+      this._savedModel = this._snapshot();
+      this._savedOrig = parsed.orig;
     });
+  }
+
+  private _setModel(parsed: ParsedConfig) {
+    this.devices = parsed.devices;
+    this.zones = parsed.zones;
+    this.raw = parsed.raw;
+    this.orig = parsed.orig;
+    this.exports.clearEdits();
+    this._keepSelection();
+  }
+
+  private _snapshot() {
+    return stable({ devices: this.devices, zones: this.zones, raw: this.raw });
   }
 
   private _keepSelection() {

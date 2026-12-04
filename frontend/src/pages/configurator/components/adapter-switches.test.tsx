@@ -9,7 +9,6 @@ import { AdapterSwitches } from './adapter-switches';
 const matter: Adapter = {
   id: 'matter-bridge',
   title: { ru: 'Matter', en: 'Matter' },
-  package: 'wb-mqtt-matter-bridge',
   url: 'integrations/matter-bridge',
 };
 

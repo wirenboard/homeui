@@ -1,15 +1,11 @@
 import { ConfigSaveError, ConfigVersionError } from './errors';
-import type { Adapter, AdapterExports, AdapterState, BackendStatus, Config, SaveBody } from './types';
+import type { Adapter, AdapterExports, BackendStatus, Config, SaveBody } from './types';
 
 export const CONFIG_URL = '/converter-ext/config';
 const STATUS_URL = '/converter-ext/status';
 const ADAPTERS_URL = '/converter-ext/adapters';
 const EXPORTS_URL = '/converter-ext/exports';
 const CHECK_URL = '/converter-ext/config/check';
-
-const ADAPTER_STATES: AdapterState[] = ['ok', 'stopped', 'unreachable', 'timeout', 'error', 'unsupported', 'no_api'];
-
-const isObject = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
 
 // Parsed JSON answer; null on a network error, an error status or not JSON.
 const getJson = async (url: string): Promise<any> => {
@@ -27,32 +23,14 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
   return Array.isArray(adapters) ? adapters : null;
 };
 
-// An answer that breaks the contract counts as an adapter error.
-export const toAdapterExports = (item: any): AdapterExports | null => {
-  if (!isObject(item) || typeof item.id !== 'string') {
-    return null;
-  }
-  const error = typeof item.error === 'string' ? item.error : undefined;
-  if (!ADAPTER_STATES.includes(item.state)) {
-    return { id: item.id, state: 'error', error: error ?? String(item.state) };
-  }
-  if (item.state !== 'ok') {
-    return { id: item.id, state: item.state, ...(error === undefined ? {} : { error }) };
-  }
-  if (typeof item.default !== 'boolean' || !isObject(item.devices)) {
-    return { id: item.id, state: 'error', error: 'invalid answer' };
-  }
-  return { id: item.id, state: 'ok', default: item.default, devices: item.devices };
-};
-
 // null if the converter did not answer: network error, 404 on an older converter, not JSON.
 export const fetchExports = async (): Promise<AdapterExports[] | null> => {
   const answer = await getJson(EXPORTS_URL);
-  return Array.isArray(answer?.adapters) ? answer.adapters.map(toAdapterExports).filter(Boolean) : null;
+  return Array.isArray(answer?.adapters) ? answer.adapters : null;
 };
 
 const toOutcome = (exports: unknown): AdapterExports[] =>
-  (Array.isArray(exports) ? exports.map(toAdapterExports).filter(Boolean) : []);
+  (Array.isArray(exports) ? exports : []);
 
 // Switch refusals and write failures after sending switches carry the converter's answer,
 // which tells what the adapters did.

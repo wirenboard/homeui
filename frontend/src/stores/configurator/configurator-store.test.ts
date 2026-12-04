@@ -277,18 +277,6 @@ describe('ConfiguratorStore editing', () => {
     expect(row.bind).toEqual({ brightness: 'dimmer/Channel 1' });
     expect(Array.from(store.usedKeys)).toEqual(['dimmer/Channel 1']);
   });
-
-  it('renames a device and leaves its switches alone while the adapters are not read', () => {
-    const store = new ConfiguratorStore();
-    const device = store.addDevice('A', [relay('r/K1')]);
-
-    store.setName(device, 'Кухня');
-    store.setAdapters(device, { 'matter-bridge': false });
-
-    expect(device.name).toBe('Кухня');
-    expect(store.exports.of('matter-bridge')).toBeNull();
-    expect(store.exports.pending).toEqual({});
-  });
 });
 
 describe('ConfiguratorStore adapters registry', () => {

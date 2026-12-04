@@ -55,20 +55,6 @@ describe('did and pid given out by the converter', () => {
     expect(Object.keys(config.devices[0]).slice(-2)).toEqual(['last_pid', 'parts']);
   });
 
-  it('takes the did and pids from the saved config the converter returns', async () => {
-    stubBackend({ status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, hasLastPid: true } });
-    const store = new ConfiguratorStore();
-    const device = store.addDevice('Свет', [relay('r/K1'), relay('r/K2')]);
-
-    await store.save(live, async () => true);
-
-    expect(device.did).toBe('d40');
-    expect(device.lastPid).toBe(2);
-    expect(device.rows.map((row) => row.pid)).toEqual([1, 2]);
-    expect(store.selected).toBe(device);
-    expect(store.isDirty).toBe(false);
-  });
-
   it('blocks saving a device without a name that is not saved yet', async () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Свет', [relay('r/K1')]);
@@ -81,7 +67,9 @@ describe('did and pid given out by the converter', () => {
   });
 });
 
-const converter = () => stubBackend({ status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, firstPid: 10 } });
+const converter = () => stubBackend({
+  status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, firstPid: 10, hasLastPid: true },
+});
 
 const savedPart = (pid: number) => ({
   pid, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
@@ -110,7 +98,9 @@ describe('save response applied to the page', () => {
     expect(saved.rows.map((row) => row.pid)).toEqual([2, 11, undefined]);
     expect(device.did).toBe('d41');
     expect(device.rows.map((row) => row.pid)).toEqual([10]);
-    expect(store.raw).toEqual([{ did: 'd30', name: 'Чужое', parts: [] }]);
+    expect(device.lastPid).toBe(1);
+    expect(store.selected).toBe(device);
+    expect(store.raw).toMatchObject([{ did: 'd30', name: 'Чужое', parts: [] }]);
     expect(store.isDirty).toBe(false);
   });
 

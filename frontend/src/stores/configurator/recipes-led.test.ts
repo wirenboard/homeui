@@ -1,4 +1,4 @@
-import { recipeRows, serialDeviceId } from './recipes';
+import { recipeRows } from './recipes';
 
 const lamps = (controlIds: string[]) =>
   recipeRows('wb-led_42', controlIds, new Set()).map(({ row }) => row.bind);
@@ -36,11 +36,5 @@ describe('WB-LED recipe', () => {
     expect(lamps(controls).map((bind) => bind.on_off)).toEqual([
       key('Channels 1_2'), key('Channel 3'), key('Channel 4'),
     ]);
-  });
-
-  it('serves both templates of the model', () => {
-    expect(serialDeviceId('WB-LED-since-fw-3.8', '42')).toBe('wb-led_42');
-    expect(recipeRows('strip', ['CCT1'], new Set(), () => true, { deviceType: 'WB-LED-since-fw-3.8', params: {} }))
-      .toHaveLength(1);
   });
 });

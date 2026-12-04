@@ -1,5 +1,6 @@
 import ConfiguratorStore from './configurator-store';
 import { toConfig } from './model';
+import { respond, status, stubBackend } from './test-backend';
 import type { LiveControls } from './types';
 import { newZoneId, zoneNameError } from './zones';
 
@@ -20,11 +21,7 @@ const fileWithZones = () => JSON.stringify({
 });
 
 const loaded = async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({
-    ok: true,
-    status: 200,
-    json: async () => (url.endsWith('/status') ? { has_config: true, path: '/p.json' } : JSON.parse(fileWithZones())),
-  })));
+  stubBackend({ status: [status()], config: respond(JSON.parse(fileWithZones())) });
   const store = new ConfiguratorStore();
   await store.load();
   vi.unstubAllGlobals();
@@ -113,14 +110,7 @@ describe('configurator zones', () => {
 
   it('saves new, renamed and empty zones with their ids and leaves nothing unsaved', async () => {
     const store = await loaded();
-    const posts: string[] = [];
-    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
-      if (init?.method === 'POST') {
-        posts.push(init.body);
-        return { ok: true, status: 200, json: async () => ({ ok: true, config: JSON.parse(init.body).config }) };
-      }
-      return { ok: true, status: 200, json: async () => ({ has_config: true, path: '/p.json' }) };
-    }));
+    const posts = stubBackend({ status: [status()] });
     const added = store.addZone('Балкон');
     store.renameZone(KITCHEN, 'Кухня-столовая');
 

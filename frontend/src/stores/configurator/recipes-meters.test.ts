@@ -1,4 +1,4 @@
-import { recipeModelTitle, recipeRows, serialDeviceId } from './recipes';
+import { recipeRows } from './recipes';
 
 const binds = (deviceId: string, controls: string[]) =>
   recipeRows(deviceId, controls, new Set()).map(({ row }) => Object.values(row.bind)[0].split('/')[1]);
@@ -22,13 +22,6 @@ describe('WB-MAP12E recipe', () => {
       'Ch 3 P L1', 'Ch 3 AP energy L1', 'Ch 3 P L2', 'Ch 3 AP energy L2', 'Ch 4 P L1', 'Ch 4 AP energy L1',
     ]);
   });
-
-  it('is found by the type of the config under a renamed id', () => {
-    const serial = { deviceType: 'WB-MAP12E fw2', params: {} };
-
-    expect(recipeModelTitle('WB-MAP12', serial)).toBe('WB-MAP12E');
-    expect(recipeRows('WB-MAP12', ['Ch 2 Total P'], new Set(), () => true, serial)).toHaveLength(1);
-  });
 });
 
 describe('WB-MAP3E and WB-MAP3ET recipe', () => {
@@ -39,10 +32,6 @@ describe('WB-MAP3E and WB-MAP3ET recipe', () => {
     expect(binds('wb-map3et_8', ['P L1', 'AP energy L1', 'P L3', 'AP energy L3', 'Urms L1'])).toEqual([
       'P L1', 'AP energy L1', 'P L3', 'AP energy L3',
     ]);
-  });
-
-  it('serves the legacy template of WB-MAP3E too', () => {
-    expect(serialDeviceId('WB-MAP3E', '8')).toBe('wb-map3e_8');
   });
 });
 

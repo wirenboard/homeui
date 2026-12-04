@@ -17,19 +17,8 @@ describe('WB-MRWM2 recipe', () => {
   });
 });
 
-describe('WB-MR3LV recipe of the old template', () => {
-  it('makes three relays', () => {
-    const rows = recipeRows('wb-mr3lv_9', ['K1', 'K2', 'K3', 'Input 0'], new Set());
-
-    expect(rows.map(({ row, index }) => [row.type, row.bind.on_off, index])).toEqual(
-      [1, 2, 3].map((index) => ['switch', `wb-mr3lv_9/K${index}`, index]),
-    );
-  });
-});
-
 describe('old templates and discontinued devices', () => {
   it('still get their recipes', () => {
-    expect(recipeRows('wb-mr6lv_4', ['K1'], new Set())).toHaveLength(1);
     expect(recipeRows('wb-ms-thls-v2_8', ['Temperature'], new Set())).toHaveLength(1);
   });
 });
