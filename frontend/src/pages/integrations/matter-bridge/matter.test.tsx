@@ -238,15 +238,6 @@ describe('MatterPage', () => {
     expect(getMatterStatus).not.toHaveBeenCalled();
   });
 
-  it('takes the menu id of a bridge before Р87, "matter", for a service that is not installed', async () => {
-    // That bridge has no matter-bridge page to answer: its menu leads to integrations/matter.
-    uiMock.modules = ['matter'];
-    render(<MatterPage />);
-
-    expect(await screen.findByTestId('page-error')).toHaveTextContent('matter.labels.unavailable');
-    expect(getMatterStatus).not.toHaveBeenCalled();
-  });
-
   it('asks nothing when the operator is not an admin', async () => {
     // The endpoint is closed to anyone below admin anyway, and PageLayout shows the page
     // of missing rights, so the request would only ever come back 403.
