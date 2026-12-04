@@ -26,7 +26,8 @@ export interface ProblemLinesProps {
   head: string;
   // What to do about it; a <link>part</link> of it leads to `to`.
   todo: string;
-  to: string;
+  // Absent for a problem whose remedy is not on a page: what to do is then said as it is.
+  to?: string;
 }
 
 export interface DetailsProps {
@@ -162,6 +163,12 @@ export interface DevicesCardProps {
   fabrics?: MatterFabric[];
   // The config could not be read: an empty list is then not "nothing is configured".
   isUnread?: boolean;
+  // The devices whose switch "give to Matter" is on its way to the bridge, by did.
+  exportingDids?: ReadonlySet<string>;
+  // The device whose last switch did not go through, by did.
+  failedExportDid?: string | null;
+  // Throws the switch of a device; without it a device has no switch.
+  onExport?: (_did: string, _enabled: boolean) => void;
 }
 
 export interface PartProps {
@@ -172,6 +179,11 @@ export interface DeviceNameProps extends PartProps {
   onOpenInConfigurator: () => void;
   // One line, the zone beside the name: the way it stands over a part on a phone.
   isLine?: boolean;
+  // The switch "give to Matter" of the device is on its way, or did not go through.
+  isExporting?: boolean;
+  hasExportFailed?: boolean;
+  // Throws that switch; without it there is none.
+  onExport?: (_enabled: boolean) => void;
 }
 
 export interface ChannelProps {

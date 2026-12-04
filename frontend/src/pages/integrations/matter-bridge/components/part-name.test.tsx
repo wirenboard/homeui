@@ -30,6 +30,7 @@ describe('PartName, the name of a part of a device', () => {
   it('says the name the bridge made after the device for a later part with no name, quieter', () => {
     const device = {
       did: didOf(10), tail: tailOf(10), name: 'Hall', derived: false, zone: null, first: false, last: true,
+      exported: true,
     };
     const later = part({
       pid: 2, short_id: shortIdOf(10, 2), name: 'Hall 2', as_device: false, derived: true, device,
@@ -42,7 +43,7 @@ describe('PartName, the name of a part of a device', () => {
   it('says that name in the words of the page for a device with no name', () => {
     const device = {
       did: didOf(10), tail: tailOf(10),
-      name: `Device ${tailOf(10)}`, derived: true, zone: null, first: false, last: true,
+      name: `Device ${tailOf(10)}`, derived: true, zone: null, first: false, last: true, exported: true,
     };
     const later = part({
       pid: 2, short_id: shortIdOf(10, 2), name: `Device ${tailOf(10)} 2`, as_device: false, derived: true, device,

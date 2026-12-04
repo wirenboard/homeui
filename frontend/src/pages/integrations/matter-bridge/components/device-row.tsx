@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
+import { Switch } from '@/components/switch';
 import { Tag } from '@/components/tag';
 import type {
   DeviceNameProps, ChannelProps, PartAppsProps, PartProps,
@@ -13,28 +14,64 @@ import { NamedLine, StatusLine } from './status-line';
 const TRANSLATED_READINGS = new Set(['on', 'off']);
 
 /**
- * The device as the configurator has it - its card - which leads there, and its zone.
- * Said once for a device, at its first part: the parts after it have nothing to say here.
- * In one line on a phone, where it stands over the name of the part.
+ * The device as the configurator has it - its card - which leads there, its zone, and its
+ * switch "give to Matter" (Р92): a device is switched as a whole, so the switch stands once,
+ * by its name. Said once for a device, at its first part: the parts after it have nothing to
+ * say here. In one line on a phone, where it stands over the name of the part; the switch is
+ * beside the button there and not in it - a label with an input does not go into a button.
+ *
+ * The switch shows what the bridge holds, and is busy only while its own request is on its
+ * way: with a file of switches that cannot be read, writing one is the way out.
  */
-export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: DeviceNameProps) => {
+export const DeviceName = ({
+  part, onOpenInConfigurator, isLine = false, isExporting = false, hasExportFailed = false, onExport,
+}: DeviceNameProps) => {
   const { t } = useTranslation();
   const { device } = part;
   if (!device.first) {
     return null;
   }
   const name = deviceName(device, t);
+  const button = (
+    <button
+      type="button"
+      className={isLine ? 'matter-rowDevice matter-deviceLink' : 'matter-deviceName matter-deviceLink'}
+      title={t('matter.labels.open-device', { name })}
+      onClick={onOpenInConfigurator}
+    >
+      {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
+    </button>
+  );
+  const exportSwitch = onExport && (
+    <Switch
+      className="matter-exportSwitch"
+      value={device.exported}
+      isDisabled={isExporting}
+      ariaLabel={t('matter.labels.export-switch', { name })}
+      onChange={onExport}
+    />
+  );
+  const failure = hasExportFailed && (
+    <span className="matter-detailsNote matter-dialogError">{t('matter.labels.export-failed')}</span>
+  );
+
+  if (isLine) {
+    return (
+      <>
+        <div className="matter-rowDeviceLine">
+          {button}
+          {exportSwitch}
+        </div>
+        {failure}
+      </>
+    );
+  }
   return (
     <>
-      <button
-        type="button"
-        className={isLine ? 'matter-rowDevice matter-deviceLink' : 'matter-deviceName matter-deviceLink'}
-        title={t('matter.labels.open-device', { name })}
-        onClick={onOpenInConfigurator}
-      >
-        {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
-      </button>
-      {!isLine && device.zone && <span className="matter-rowLine">{device.zone.name}</span>}
+      {button}
+      {device.zone && <span className="matter-rowLine">{device.zone.name}</span>}
+      {exportSwitch && <div className="matter-exportLine">{exportSwitch}</div>}
+      {failure}
     </>
   );
 };

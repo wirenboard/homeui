@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterStatus, openMatterWindow,
-  resetMatterBridge, setLocalFabricLabel, setMatterSettings, unpairFabric,
+  resetMatterBridge, setLocalFabricLabel, setMatterExport, setMatterSettings, unpairFabric,
 } from './api';
 import type { MatterSettings, MatterStatus, MatterWindow } from './types';
 
@@ -74,6 +74,12 @@ export default class MatterStore {
   isSavingSettings = false;
   // The last change of a switch did not go through. Cleared when the next one starts.
   hasSettingsFailed = false;
+  // The devices whose switch "give to Matter" is on its way to the bridge, by did. A set and
+  // not one did: two switches thrown in quick succession are both busy until each is answered.
+  // Replaced and not changed in place, so that a page reading it as a prop is told.
+  exportingDids: ReadonlySet<string> = new Set<string>();
+  // The device whose last switch did not go through. Cleared when the next one starts.
+  failedExportDid: string | null = null;
   // How far the clock of the controller is ahead of the clock of this browser, in
   // milliseconds. Zero for a service that does not say what time it has.
   clockOffset = 0;
@@ -162,18 +168,10 @@ export default class MatterStore {
   async unpair(index: number) {
     this.unpairingIndex = index;
     this.hasUnpairFailed = false;
-    let ok = true;
-    try {
-      await unpairFabric(index);
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(() => unpairFabric(index), (ok) => {
       this.unpairingIndex = null;
       this.hasUnpairFailed = !ok;
     });
-    return ok;
   }
 
   /**
@@ -192,36 +190,20 @@ export default class MatterStore {
   async resetBridge() {
     this.isResetting = true;
     this.hasResetFailed = false;
-    let ok = true;
-    try {
-      await resetMatterBridge();
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(resetMatterBridge, (ok) => {
       this.isResetting = false;
       this.hasResetFailed = !ok;
     });
-    return ok;
   }
 
   /** Has the bridge check the link to one fabric; what came of it is read from /status. */
   async checkLink(index: number) {
     this.checkingIndex = index;
     this.failedCheckIndex = null;
-    let ok = true;
-    try {
-      await checkFabricLink(index);
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(() => checkFabricLink(index), (ok) => {
       this.checkingIndex = null;
       this.failedCheckIndex = ok ? null : index;
     });
-    return ok;
   }
 
   /**
@@ -231,18 +213,10 @@ export default class MatterStore {
   async setLocalFabricLabel(index: number, value: string) {
     this.labellingIndex = index;
     this.hasLabelFailed = false;
-    let ok = true;
-    try {
-      await setLocalFabricLabel(index, value);
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(() => setLocalFabricLabel(index, value), (ok) => {
       this.labellingIndex = null;
       this.hasLabelFailed = !ok;
     });
-    return ok;
   }
 
   /**
@@ -252,18 +226,26 @@ export default class MatterStore {
   async setSettings(settings: Partial<MatterSettings>) {
     this.isSavingSettings = true;
     this.hasSettingsFailed = false;
-    let ok = true;
-    try {
-      await setMatterSettings(settings);
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(() => setMatterSettings(settings), (ok) => {
       this.isSavingSettings = false;
       this.hasSettingsFailed = !ok;
     });
-    return ok;
+  }
+
+  /**
+   * Throws the switch "give to Matter" of one device. As with the switches of the page, the
+   * state is read again whatever the answer: the switch shows `exported` as the bridge holds
+   * it, so a change that was refused springs back by itself.
+   */
+  async setExport(did: string, enabled: boolean) {
+    this.exportingDids = new Set([...this.exportingDids, did]);
+    this.failedExportDid = null;
+    return this.#ask(() => setMatterExport(did, enabled), (ok) => {
+      this.exportingDids = new Set([...this.exportingDids].filter((busy) => busy !== did));
+      if (!ok) {
+        this.failedExportDid = did;
+      }
+    });
   }
 
   /**
@@ -316,6 +298,7 @@ export default class MatterStore {
     this.hasWindowFailed = false;
     this.hasSettingsFailed = false;
     this.failedCheckIndex = null;
+    this.failedExportDid = null;
     this.#isLeft = false;
     void this.fetch();
     this.#timer = setInterval(() => {
@@ -340,6 +323,25 @@ export default class MatterStore {
     this.#openUntil = null;
     this.#forgetCode();
     this.#isLeft = true;
+  }
+
+  /**
+   * One request that changes the bridge, its busy flag already set by the caller: the state is
+   * read again whatever the answer - /status is the truth, not this reply - and only then is
+   * `done` told whether the request went through, to clear the flag and note a failure. An
+   * answer `{ ok: false }` of the window is a failure as well.
+   */
+  async #ask(call: () => Promise<{ ok?: boolean } | void>, done: (_ok: boolean) => void) {
+    let ok = true;
+    try {
+      const answer = await call();
+      ok = (answer as { ok?: boolean })?.ok !== false;
+    } catch {
+      ok = false;
+    }
+    await this.fetch();
+    runInAction(() => done(ok));
+    return ok;
   }
 
   /**
@@ -382,18 +384,9 @@ export default class MatterStore {
   ) {
     this[busy] = true;
     this[failure] = false;
-    let ok = true;
-    try {
-      const answer = await call();
-      ok = answer?.ok !== false;
-    } catch {
-      ok = false;
-    }
-    await this.fetch();
-    runInAction(() => {
+    return this.#ask(call, (ok) => {
       this[busy] = false;
       this[failure] = !ok;
     });
-    return ok;
   }
 }

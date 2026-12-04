@@ -7,7 +7,7 @@ import { type ErrorInfo, PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { configuratorStore } from '@/stores/configurator';
 import {
-  MatterAdviceActionKind, type MatterFabric, type MatterPart, matterStore,
+  MatterAdviceActionKind, type MatterDeviceMetadataError, type MatterFabric, type MatterPart, matterStore,
 } from '@/stores/matter';
 import { uiStore } from '@/stores/ui';
 import { AboutCard } from './components/about-card';
@@ -17,6 +17,7 @@ import { FabricsCard } from './components/fabrics-card';
 import { PairingWindow } from './components/pairing-window';
 import { ProblemLines } from './components/problem-lines';
 import { SettingsCard } from './components/settings-card';
+import { useTimes } from './hooks';
 import { MATTER_MODULE_ID } from './module-id';
 import { type AskedAdvice, FabricMenuAction } from './types';
 import {
@@ -33,9 +34,13 @@ const ADVISED: Record<string, (_fabric: MatterFabric) => Promise<boolean>> = {
 // No device config at all: the bridge is off the network until the configurator saves one.
 const CONFIG_MISSING = 'config_missing';
 
+// The file of the switches "give to Matter" cannot be read, and there is no last good one:
+// the bridge stays off the network (Р92).
+const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
+
 // The network problems this page has its own words for. Any other code means a service
 // newer than the page, and then its English sentence is better than nothing.
-const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING]);
+const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING, DEVICE_METADATA_UNREAD]);
 
 // Said in two lines, what happened and what to do: the device config is the person's to fix.
 const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
@@ -88,6 +93,12 @@ const MatterPage = observer(() => {
   // A request about the way in or about the code is on its way: no button asks the bridge
   // for the other one meanwhile.
   const isAskingBridge = matterStore.isChangingWindow || matterStore.isRenewingCode;
+  const { minute } = useTimes(Date.now() + matterStore.clockOffset);
+
+  // The copy the bridge made of a broken file of the switches, with its date: said only when there is one.
+  const badCopy = (error: MatterDeviceMetadataError | null) => (error?.bad_path && Number.isFinite(error.bad_at)
+    ? ` ${t('matter.labels.device-metadata-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
+    : '');
 
   useEffect(() => {
     if (!isInstalled || !isAdmin) {
@@ -130,6 +141,11 @@ const MatterPage = observer(() => {
     // fixed the first should not find the second only then. One exception: a config that
     // is not there is said once, with the way to the page that writes it.
     const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
+    // The same goes for the file of the switches.
+    const isDeviceMetadataUnread = status?.network_error?.code === DEVICE_METADATA_UNREAD;
+    const detail = status?.network_error?.detail;
+    const deviceMetadataError = status?.device_metadata_error
+      ?? (isDeviceMetadataUnread && typeof detail === 'object' ? detail : null);
     if (status?.network_error) {
       const { code } = status.network_error;
       let text: ErrorInfo['text'] = t('matter.labels.network-error', { reason: status.network_error.reason });
@@ -139,6 +155,14 @@ const MatterPage = observer(() => {
             head={t(`matter.labels.network-${code}`)}
             todo={t(`matter.labels.network-${code}-do`)}
             to="/configurator"
+          />
+        );
+      } else if (code === DEVICE_METADATA_UNREAD) {
+        // No page writes the file right: it is fixed or removed by hand, so there is no link.
+        text = (
+          <ProblemLines
+            head={t('matter.labels.network-device_metadata_unread', { path: deviceMetadataError?.path ?? '' })}
+            todo={t('matter.labels.network-device_metadata_unread-do') + badCopy(deviceMetadataError)}
           />
         );
       } else if (NETWORK_CODES.has(code)) {
@@ -154,6 +178,17 @@ const MatterPage = observer(() => {
       // A config that cannot be read leaves the bridge working on the last good one, so
       // this is a warning over the data and not an error instead of it.
       errors.push({ variant: 'warn', text: t('matter.labels.config-error', { error: status.parts.config_error }) });
+    }
+    // A warning over the data. Only a bridge on the network that holds a last good choice works
+    // with it, and only then does throwing a switch below write the file anew and help.
+    if (status?.device_metadata_error && !isDeviceMetadataUnread) {
+      const { path, reason, held } = status.device_metadata_error;
+      errors.push({
+        variant: 'warn',
+        text: held && !status.network_error
+          ? t('matter.labels.device-metadata-error', { path, reason }) + badCopy(status.device_metadata_error)
+          : t('matter.labels.device-metadata-error-short', { path, reason }),
+      });
     }
   }
 
@@ -200,7 +235,11 @@ const MatterPage = observer(() => {
           <DevicesCard
             parts={status.parts}
             fabrics={status.fabrics}
-            isUnread={Boolean(status.parts.config_error)}
+            // Waiting for its switches, the bridge has not gone over the config: an empty list says nothing.
+            isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
+            exportingDids={matterStore.exportingDids}
+            failedExportDid={matterStore.failedExportDid}
+            onExport={matterStore.setExport}
             onOpenInConfigurator={openInConfigurator}
           />
 

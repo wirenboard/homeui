@@ -41,7 +41,7 @@ export const CLIMATE_TEMPERATURE: MatterPart = {
   followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
   device: {
     did: didOf(12), tail: tailOf(12),
-    name: 'Климат в гостиной', derived: false, zone: LIVING_ROOM, first: true, last: false,
+    name: 'Климат в гостиной', derived: false, zone: LIVING_ROOM, first: true, last: false, exported: true,
   },
 };
 
@@ -111,13 +111,13 @@ export const HELD_SMOKE: MatterPart = {
   followed_by: null,
   device: {
     did: didOf(14), tail: tailOf(14),
-    name: 'Датчик дыма на кухне', derived: false, zone: null, first: true, last: true,
+    name: 'Датчик дыма на кухне', derived: false, zone: null, first: true, last: true, exported: true,
   },
 };
 
 const TRIPLE_DEVICE = {
   did: didOf(16), tail: tailOf(16),
-  name: 'Тройная розетка', derived: false, zone: null, first: true, last: false,
+  name: 'Тройная розетка', derived: false, zone: null, first: true, last: false, exported: true,
 };
 
 /** The first part with no name of its own: called as its device, which stands beside it. */
@@ -190,7 +190,7 @@ export const NAMELESS_SOCKET: MatterPart = {
   followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
   device: {
     did: didOf(15), tail: tailOf(15),
-    name: `Device ${tailOf(15)}`, derived: true, zone: null, first: true, last: false,
+    name: `Device ${tailOf(15)}`, derived: true, zone: null, first: true, last: false, exported: true,
   },
 };
 

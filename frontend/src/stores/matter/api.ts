@@ -1,5 +1,7 @@
 import { request } from '@/utils/request';
-import type { MatterSettings, MatterStatus, MatterWindow } from './types';
+import type {
+  MatterExportsChange, MatterSettings, MatterStatus, MatterWindow,
+} from './types';
 
 export const getMatterStatus = async () => {
   const { data } = await request.get<MatterStatus>('/matter-bridge/status');
@@ -92,4 +94,14 @@ export const setLocalFabricLabel = async (index: number, localFabricLabel: strin
  */
 export const setMatterSettings = async (settings: Partial<MatterSettings>) => {
   await request.post('/matter-bridge/settings', settings);
+};
+
+/**
+ * Throws the switch "give to Matter" of one device, by its did (Р92). The bridge keeps it in
+ * a file of its own, not in the device config, and answers once the file is written; the
+ * configurator throws the same switch through its backend. A refusal - 400, 500, 503 while
+ * the file of the switches cannot be read at the start - the store treats like any other.
+ */
+export const setMatterExport = async (did: string, enabled: boolean) => {
+  await request.post('/matter-bridge/exports', { devices: { [did]: { enabled } } } satisfies MatterExportsChange);
 };

@@ -41,4 +41,12 @@ describe('ProblemLines, a problem over the Matter page in two lines', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText(words(ru, 'network-config_unread-do'))).toBeInTheDocument();
   });
+
+  // The file of the switches is mended or removed by hand: no page to send a person to.
+  it('says what to do without the marks when there is no page to go to', () => {
+    render(<ProblemLines head="Head" todo="Fix the <link>file</link> by hand" />);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('Fix the file by hand')).toBeInTheDocument();
+  });
 });

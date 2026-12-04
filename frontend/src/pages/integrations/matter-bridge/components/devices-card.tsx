@@ -21,14 +21,15 @@ import { PartDetails } from './part-details';
  * device is named once, in a column of its own, beside the first of its parts. The bridge
  * puts the parts of a device together and says where each stands (`device`).
  *
- * Two names, two columns: the device leads to its card in the configurator, the part is
- * what an app shows. Then the two questions people bring here - what of it is passed and
+ * Two names, two columns: the device leads to its card in the configurator and carries its
+ * switch "give to Matter", which the configurator throws as well (Р92); the part is what an
+ * app shows. Then the two questions people bring here - what of it is passed and
  * which apps show it; the column of the apps is there only when there is an app. On a
  * phone the device is a line over the name of its first part. The button of a row opens
  * the details of its part.
  */
 export const DevicesCard = ({
-  parts, onOpenInConfigurator, fabrics = [], isUnread = false,
+  parts, onOpenInConfigurator, fabrics = [], isUnread = false, exportingDids, failedExportDid = null, onExport,
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -46,6 +47,18 @@ export const DevicesCard = ({
   // No line between the parts of one device: they read as one.
   const rowClass = (part: MatterPart) => (
     classNames({ 'matter-rowOff': !part.exposed, 'matter-rowInDevice': !part.device.last })
+  );
+
+  // The name of a device, with its switch "give to Matter" when the page can throw it.
+  const deviceOf = (part: MatterPart, isLine = false) => (
+    <DeviceName
+      part={part}
+      isLine={isLine}
+      isExporting={exportingDids?.has(part.device.did)}
+      hasExportFailed={failedExportDid === part.device.did}
+      onExport={onExport && ((enabled) => onExport(part.device.did, enabled))}
+      onOpenInConfigurator={() => onOpenInConfigurator(part)}
+    />
   );
 
   const detailsOf = (part: MatterPart) => (
@@ -66,7 +79,7 @@ export const DevicesCard = ({
       {parts.list.map((part) => (
         <li className={classNames('matter-row', 'matter-rowWithDetails', rowClass(part))} key={part.key}>
           <div className="matter-rowMain">
-            <DeviceName part={part} isLine onOpenInConfigurator={() => onOpenInConfigurator(part)} />
+            {deviceOf(part, true)}
             <PartName part={part} />
             <div className="matter-rowBlock"><PartChannels part={part} /></div>
             <div className="matter-rowBlock"><PartApps part={part} fabrics={fabrics} /></div>
@@ -101,7 +114,7 @@ export const DevicesCard = ({
           {parts.list.flatMap((part) => [
             <TableRow key={part.key} className={rowClass(part)}>
               <TableCell className="matter-deviceCell" verticalAlign="top">
-                <DeviceName part={part} onOpenInConfigurator={() => onOpenInConfigurator(part)} />
+                {deviceOf(part)}
               </TableCell>
               <TableCell verticalAlign="top"><PartName part={part} /></TableCell>
               <TableCell className="matter-linesCell" verticalAlign="top">

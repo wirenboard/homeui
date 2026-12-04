@@ -209,6 +209,30 @@
     overflow-wrap: anywhere;
 }
 
+.matter-rowDeviceLine {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.matter-rowDeviceLine .matter-deviceLink.matter-rowDevice {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.matter-rowDeviceLine .toggle-switchy.matter-exportSwitch {
+    flex: none;
+}
+
+.matter-exportLine {
+    margin-top: 6px;
+}
+
+.toggle-switchy.matter-exportSwitch {
+    display: inline-flex;
+}
+
 .matter-devices .matter-rowInDevice .wb-tableCell.matter-deviceCell,
 .matter-devices .matter-row.matter-rowInDevice {
     border-bottom-color: transparent;
@@ -663,6 +687,10 @@
     font-size: var(--font-size-small);
     color: var(--gray-color);
     overflow-wrap: anywhere;
+}
+
+.matter-detailsNote.matter-dialogError {
+    color: var(--danger-color);
 }
 
 .matter-detailsMissing {

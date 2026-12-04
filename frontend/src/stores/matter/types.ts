@@ -215,22 +215,17 @@ export interface MatterAdvice {
 
 export interface MatterFabric {
   index: number;
-  // The label the fabric gave itself: FabricDescriptorStruct.Label, written by the app
-  // that paired. Often empty - half of the controllers never set one.
+  // The label the fabric gave itself (FabricDescriptorStruct.Label), written by the app that paired; often empty.
   adminFabricLabel: string;
   vendor_id: number;
-  // The label the operator typed on this controller. It wins over adminFabricLabel,
-  // because that one belongs to whoever paired and Matter gives a bridge no way to write
-  // it: UpdateFabricLabel is fabric-scoped.
+  // The label the operator typed on this controller. It wins over adminFabricLabel: that one belongs to whoever
+  // paired, and Matter gives a bridge no way to write it (UpdateFabricLabel is fabric-scoped).
   localFabricLabel?: string;
-  // When this app paired, in milliseconds since the epoch. Missing for an app that was
-  // already paired before the bridge started keeping dates - then MatterStatus.fabrics_since
-  // is what the page can honestly say instead of a blank.
+  // When this app paired, in ms since the epoch. Missing for an app paired before the bridge kept dates: then
+  // MatterStatus.fabrics_since is what the page can honestly say instead of a blank.
   paired_at?: number;
-  // Whether the app is on the line, as the bridge counts it: it holds a subscription, or
-  // something was heard from it within the last two minutes. An open session alone does
-  // not count (М49), and an app that is not on the line is not broken either: ecosystems
-  // let subscriptions lapse and make them anew.
+  // On the line, as the bridge counts it: a subscription held, or a word within two minutes; a session alone is not
+  // (М49). One off the line is not broken either: ecosystems let subscriptions lapse and make them anew.
   online?: boolean;
   // Everything below is undefined from a bridge older than this page.
   label?: MatterLabel;
@@ -250,17 +245,14 @@ export interface MatterFabric {
 }
 
 export interface MatterPairing {
-  // When the window closes, in milliseconds since the epoch. The page counts down to
-  // it: a code with no visible end looks like a code that lasts forever, which is the
-  // thing this whole mechanism exists to stop.
+  // When the window closes, in ms since the epoch. The page counts down to it: a code with no visible end looks
+  // like a code that lasts forever, which is the thing this whole mechanism exists to stop.
   closes_at: number;
   // The code to type in by hand, without the grouping dashes the apps print.
   manual_code: string;
-  // What the QR code encodes. The page does not show it: the picture is drawn by the
-  // bridge, and a tool that wants the text reads it from here or from the journal.
+  // What the QR code encodes. Not shown: the bridge draws the picture, a tool reads the text here or in the journal.
   payload: string;
-  // Tag of the payload for the picture URL: the payload itself is a credential and must
-  // not end up in a query string.
+  // Tag of the payload for the picture URL: the payload is a credential and must not end up in a query string.
   qr_version: string;
 }
 
@@ -286,6 +278,7 @@ export interface MatterConfigDevice {
   // Whether this is the first part of its device and the last: named at the first, a line after the last.
   first: boolean;
   last: boolean;
+  exported: boolean; // "give to Matter" as the bridge holds it (Р92): its record or its default, not the config
 }
 
 // A row of the list: a part of a device of the configurator, one Matter device (Р89, Р90).
@@ -338,28 +331,39 @@ export interface MatterSettings {
   // device by its model and Alice prints the model in the device card, and neither shows the name. See
   // docs/ecosystems.md of wb-mqtt-matter-bridge, finding Я31.
   name_in_model: boolean;
-  // Every part of a device is given to Matter as a device of its own. The one way the
-  // bridge has so far: shown as a setting, and named in settings_fixed of the status.
+  // Every part of a device is a Matter device of its own: the one way so far, so named in settings_fixed.
   parts_apart?: boolean;
-  // The journal of the service keeps every exchange with an app. Applied at once;
-  // undefined from a bridge that takes the level of its journal from a file.
+  // The journal keeps every exchange with an app. Applied at once; undefined from a bridge that reads it from a file.
   detailed_journal?: boolean;
+}
+
+/** device-metadata.json of the bridge, with the switches "give to Matter", cannot be read (Р92): where it is and why. */
+export interface MatterDeviceMetadataError {
+  code: string;
+  path: string;
+  reason: string;
+  held: boolean; // the bridge keeps a last good choice; none at the start, and then it stays off the network
+  bad_path: string | null; // the copy of the broken file, when the bridge made one
+  bad_at: number | null; // when that copy was written, on the clock of the controller
 }
 
 /** Why the bridge is not doing its job: a code for the page, a sentence for support. */
 export interface MatterProblem {
   code: string;
   reason: string;
-  detail?: string;
+  detail?: string | MatterDeviceMetadataError | null; // for 'device_metadata_unread' the same as device_metadata_error
 }
 
-// What the bridge says of itself, for the card "About the bridge". Read off the Matter
-// node by the bridge, so it is what an app is told.
+/** What POST /exports takes: only the devices given change, by did. */
+export interface MatterExportsChange {
+  devices: Record<string, { enabled: boolean }>;
+}
+
+// What the bridge says of itself, for the card "About the bridge": read off its node, so it is what an app is told.
 export interface MatterBridgeAbout {
   name: string;
   matter_version: string | null;
-  // When the identifiers the apps know the bridge and its devices by were drawn, on the
-  // clock of the controller. Null when the bridge never wrote that down.
+  // When the identifiers the apps know the bridge by were drawn, on the controller clock; null if never written.
   identity_since: number | null;
 }
 
@@ -371,21 +375,18 @@ export interface MatterStatus {
   // clock and the countdown runs in the browser, whose clock is another one: a controller with no time server can
   // be hours away. Undefined from a service older than this page.
   now?: number;
-  // Null while all is well, undefined from a service older than this page. With a
-  // network error Matter has not started at all, and no button of this page will work.
+  // Null while all is well. With a network error Matter has not started, and no button of this page will work.
   network_error?: MatterProblem | null;
-  // While the broker is lost the states shown are from before the outage and a command
-  // of an app cannot reach a device.
+  device_metadata_error?: MatterDeviceMetadataError | null; // null while device-metadata.json of the bridge is read
+  // While the broker is lost the states shown are from before the outage, and a command cannot reach a device.
   broker_error?: MatterProblem | null;
   paired: boolean;
   fabrics: MatterFabric[];
-  // When this controller started keeping pairing dates, so the page can say "paired
-  // before <date>" for an app with no date of its own. Null from a service that keeps
-  // none, undefined from one older than this page.
+  // When this controller started keeping pairing dates, so the page can say "paired before <date>" for an app
+  // with no date of its own. Null from a service that keeps none, undefined from one older than this page.
   fabrics_since?: number | null;
-  // Null whenever the pairing window is closed, which is how the bridge comes up: a
-  // controller out of the box is not pairable until somebody opens the window here.
-  // Also null right after pairing, when the window closes on its own.
+  // Null whenever the pairing window is closed, which is how the bridge comes up: a controller out of the box is
+  // not pairable until somebody opens the window here. Also null right after pairing, when it closes on its own.
   pairing: MatterPairing | null;
   parts: MatterParts;
   // Undefined from a service older than this page, which has no settings to show.

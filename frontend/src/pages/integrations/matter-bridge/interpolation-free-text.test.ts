@@ -14,6 +14,14 @@ const section = (bundle: Record<string, any>, name: string) => bundle.matter[nam
 const FREE_TEXT: [string, string, string][] = [
   ['labels', 'config-error', 'error'],
   ['labels', 'network-error', 'reason'],
+  ['labels', 'network-device_metadata_unread', 'path'],
+  ['labels', 'device-metadata-error', 'path'],
+  ['labels', 'device-metadata-error', 'reason'],
+  ['labels', 'device-metadata-error-short', 'path'],
+  ['labels', 'device-metadata-error-short', 'reason'],
+  ['labels', 'device-metadata-bad-copy', 'at'],
+  ['labels', 'device-metadata-bad-copy', 'bad_path'],
+  ['labels', 'export-switch', 'name'],
   ['labels', 'status-quiet', 'ago'],
   ['labels', 'unpair-where', 'label'],
   ['labels', 'open-device', 'name'],
@@ -34,8 +42,10 @@ const NUMBERS = ['count', 'of', 'index', 'revision', 'shown', 'left'];
 // Every text the page can put over itself: see `errors` in matter.tsx.
 const PAGE_PROBLEMS = [
   'unavailable', 'starting', 'unreachable', 'network-no_ipv6', 'network-config_unread', 'network-config_missing',
-  'network-config_unread-do', 'network-config_missing-do', 'network-error',
-  'broker-lost', 'config-error',
+  'network-config_unread-do', 'network-config_missing-do',
+  'network-device_metadata_unread', 'network-device_metadata_unread-do',
+  'network-error', 'broker-lost', 'config-error',
+  'device-metadata-error', 'device-metadata-error-short', 'device-metadata-bad-copy',
 ];
 
 describe('free text this page interpolates into translations', () => {
