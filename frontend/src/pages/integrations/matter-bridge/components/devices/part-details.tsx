@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
+import type { MatterBridgeChosenForm } from '@/stores/matter-bridge';
 import {
   appLabel, deviceTypeText, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
@@ -17,14 +18,19 @@ export const PartDetails = ({
   const { t } = useTranslation();
   // Kept while the part is built anew in the form chosen: the list stays open through it.
   const [isPicking, setPicking] = useState(false);
+  const formsId = useId();
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
   const { matter, followed_by: followed, device: { zone } } = part;
-  const canChoose = Boolean(onChooseForm) && (matter?.forms?.length ?? 0) > 1;
+  // A choice kept by the bridge can always be given back, whatever there is to choose from now.
+  const canChoose = Boolean(onChooseForm) && ((matter?.forms?.length ?? 0) > 1 || Boolean(matter?.chosen));
   const chosenUnfit = matter?.chosen && !matter.chosen.fits ? matter.chosen : null;
-  // Grey: the bridge kept the choice and gives the part as it would itself, nothing is broken.
-  const chosenRow = (code: string): DetailsFactsProps['rows'][number] => [
-    label('matter-chosen'), reasonText(code, t), 'off',
+  // Quiet: the bridge kept the choice and gives the part as it would itself, nothing is broken.
+  const chosenRow = ({ device_type: type, code }: MatterBridgeChosenForm): DetailsFactsProps['rows'][number] => [
+    label('matter-chosen'),
+    <span className="matterBridge-lineQuiet" key="chosen">
+      {[type && deviceTypeText(type), reasonText(code, t)].filter(Boolean).join(', ')}
+    </span>,
   ];
 
   const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
@@ -92,21 +98,24 @@ export const PartDetails = ({
               [
                 label('matter-type'),
                 <span className="matterBridge-formType" key="type">
-                  <span>{deviceTypeText(matter.form.device_type)}</span>
+                  {/* A bridge from before the form was told says no type. */}
+                  <span>{matter.form ? deviceTypeText(matter.form.device_type) : unknown}</span>
                   {canChoose && (
                     <span data-nocopy>
                       <Button
+                        className="matterBridge-formToggle"
                         size="small"
                         variant="secondary"
                         label={t(isPicking ? 'matter-bridge.buttons.form-close' : 'matter-bridge.buttons.form-change')}
                         aria-expanded={isPicking}
+                        aria-controls={formsId}
                         onClick={() => setPicking(!isPicking)}
                       />
                     </span>
                   )}
                 </span>,
               ],
-              ...(chosenUnfit ? [chosenRow(chosenUnfit.code)] : []),
+              ...(chosenUnfit ? [chosenRow(chosenUnfit)] : []),
               [label('matter-model'), matter.model ?? unknown],
               [label('matter-name'), part.name],
               [
@@ -118,7 +127,14 @@ export const PartDetails = ({
             ]}
           />
           {canChoose && isPicking && (
-            <PartForms matter={matter} isBusy={isChoosingForm} hasFailed={hasFormFailed} onChoose={onChooseForm} />
+            <div id={formsId}>
+              <PartForms matter={matter} isBusy={isChoosingForm} onChoose={onChooseForm} />
+            </div>
+          )}
+          {hasFormFailed && (
+            <span className="matterBridge-detailsNote matterBridge-dialogError" data-nocopy>
+              {t('matter-bridge.labels.form-failed')}
+            </span>
           )}
         </Section>
       )}

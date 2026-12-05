@@ -74,7 +74,7 @@ describe('MatterBridgeStore.setForm', () => {
     expect(store.failedFormKey).toBeNull();
   });
 
-  it('stops waiting after the last recheck, and is free with no failure: the bridge took the choice', async () => {
+  it('stops waiting after the last recheck and says it failed: the type on the page is still the old one', async () => {
     vi.useFakeTimers();
     const store = makeStore();
     vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
@@ -82,9 +82,24 @@ describe('MatterBridgeStore.setForm', () => {
     const done = store.setForm(LAMP, 'light');
     await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
 
-    expect(await done).toBe(true);
+    expect(await done).toBe(false);
     expect(getMatterBridgeStatus).toHaveBeenCalledTimes(FORM_RECHECKS + 1);
-    expect([...store.formingKeys]).toEqual([]);
+    expect([[...store.formingKeys], store.failedFormKey]).toEqual([[], LAMP.key]);
+  });
+
+  it('stops the rechecks when the page is left, and says nothing to nobody', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopWatching();
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
+
+    expect(await done).toBe(true);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(2);
+    expect(store.failedFormKey).toBeNull();
   });
 
   it('marks the part failed on a refusal, waits for nothing, and clears the mark at the next try', async () => {

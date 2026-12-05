@@ -186,13 +186,15 @@ export default class MatterBridgeStore {
     });
   }
 
-  /** Null gives the form back to the bridge. Busy until /status shows the part in it, or the wait is over. */
+  /** Null gives the form back to the bridge. Busy until /status shows the part in it; a wait run out fails. */
   async setForm(part: MatterBridgePart, variant: string | null) {
     this.formingKeys = new Set([...this.formingKeys, part.key]);
     this.failedFormKey = null;
     return this.#ask(async () => {
       await setMatterBridgeForm({ did: part.device.did, pid: part.pid, variant });
-      await this.#untilFormShown(part.key, variant);
+      if (!await this.#untilFormShown(part.key, variant)) {
+        throw new Error('the part was not shown in the form chosen');
+      }
     }, (ok) => {
       this.formingKeys = new Set([...this.formingKeys].filter((busy) => busy !== part.key));
       if (!ok) {
@@ -273,18 +275,22 @@ export default class MatterBridgeStore {
     return ok;
   }
 
-  // While the endpoint is built again the part has no `matter` for a moment: that is not the form shown yet.
+  // False when the wait ran out; a page left is told nothing. A part with no `matter` is not one shown yet.
   async #untilFormShown(key: MatterBridgePartKey, variant: string | null) {
-    for (let recheck = 0; recheck < FORM_RECHECKS && !this.#isLeft; recheck += 1) {
+    for (let recheck = 0; recheck < FORM_RECHECKS; recheck += 1) {
+      if (this.#isLeft) {
+        return true;
+      }
       await this.fetch();
       const matter = this.status?.parts.list.find((part) => part.key === key)?.matter;
       if (matter && (matter.chosen?.variant ?? null) === variant) {
-        return;
+        return true;
       }
       await new Promise((resolve) => {
         setTimeout(resolve, FORM_RECHECK_MS);
       });
     }
+    return false;
   }
 
   // The slack is for a poll that lands a moment before the bridge closes a window that ran out.

@@ -141,6 +141,8 @@ export type MatterBridgeChosenFormCode = 'form_unfit' | 'form_foreign';
 /** A form a person chose; one that does not fit is kept and not taken, and `code` says why. */
 export interface MatterBridgeChosenForm {
   variant: string;
+  /** Absent only for an id that is no variant of the bridge at all. */
+  device_type?: MatterBridgeDeviceType;
   fits: boolean;
   code?: MatterBridgeChosenFormCode;
 }

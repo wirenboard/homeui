@@ -24,7 +24,6 @@ export type ChooseForm = (_variant: string | null) => void;
 export interface PartFormsProps {
   matter: MatterBridgeEndpoint;
   isBusy: boolean;
-  hasFailed: boolean;
   onChoose: ChooseForm;
 }
 
