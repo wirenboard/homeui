@@ -85,7 +85,11 @@ describe('PartDetails', () => {
     power, endpoint, zone, given,
   }) => {
     showDetails(makePart(1, 1, {
-      name: 'Kitchen lamp', matter: { form: DIMMABLE, model: 'Kitchen lamp', power, endpoint }, device: { zone },
+      name: 'Kitchen lamp',
+      matter: {
+        form: DIMMABLE, model: 'Kitchen lamp', power, endpoint, forms: [], chosen: null,
+      },
+      device: { zone },
     }));
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);

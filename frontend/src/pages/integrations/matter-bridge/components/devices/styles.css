@@ -92,6 +92,58 @@
     padding: 0 12px;
 }
 
+.matterBridge-formType {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.matterBridge-forms {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.matterBridge-formList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.matterBridge-formOption {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--input-border-radius);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.matterBridge-formOption:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.matterBridge-formOption:focus-visible {
+    outline: none;
+    box-shadow: var(--input-active-shadow);
+}
+
+.matterBridge-formOptionPicked {
+    border-color: var(--primary-color);
+    box-shadow: inset 0 0 0 1px var(--primary-color);
+}
+
 .matterBridge-swatch {
     display: inline-block;
     width: 11px;

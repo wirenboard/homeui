@@ -92,7 +92,10 @@ const MatterBridgePage = observer(() => {
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
             exportingDids={matterBridgeStore.exportingDids}
             failedExportDid={matterBridgeStore.failedExportDid}
+            formingKeys={matterBridgeStore.formingKeys}
+            failedFormKey={matterBridgeStore.failedFormKey}
             onExport={matterBridgeStore.setExport}
+            onChooseForm={matterBridgeStore.setForm}
             onOpenInConfigurator={openInConfigurator}
           />
 

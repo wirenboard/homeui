@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import {
@@ -7,13 +8,24 @@ import {
   Details, type DetailsFactsProps, Facts, Section,
 } from '../common';
 import { ChannelReading } from './device-row';
+import { PartForms } from './part-forms';
 import type { PartDetailsProps } from './types';
 
-export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetailsProps) => {
+export const PartDetails = ({
+  part, fabrics, onOpenInConfigurator, isChoosingForm = false, hasFormFailed = false, onChooseForm,
+}: PartDetailsProps) => {
   const { t } = useTranslation();
+  // Kept while the part is built anew in the form chosen: the list stays open through it.
+  const [isPicking, setPicking] = useState(false);
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
   const { matter, followed_by: followed, device: { zone } } = part;
+  const canChoose = Boolean(onChooseForm) && (matter?.forms?.length ?? 0) > 1;
+  const chosenUnfit = matter?.chosen && !matter.chosen.fits ? matter.chosen : null;
+  // Grey: the bridge kept the choice and gives the part as it would itself, nothing is broken.
+  const chosenRow = (code: string): DetailsFactsProps['rows'][number] => [
+    label('matter-chosen'), reasonText(code, t), 'off',
+  ];
 
   const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
     appLabel(fabrics, index, t),
@@ -77,7 +89,24 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
         <Section title={t('matter-bridge.labels.section-given')}>
           <Facts
             rows={[
-              [label('matter-type'), deviceTypeText(matter.form.device_type)],
+              [
+                label('matter-type'),
+                <span className="matterBridge-formType" key="type">
+                  <span>{deviceTypeText(matter.form.device_type)}</span>
+                  {canChoose && (
+                    <span data-nocopy>
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        label={t(isPicking ? 'matter-bridge.buttons.form-close' : 'matter-bridge.buttons.form-change')}
+                        aria-expanded={isPicking}
+                        onClick={() => setPicking(!isPicking)}
+                      />
+                    </span>
+                  )}
+                </span>,
+              ],
+              ...(chosenUnfit ? [chosenRow(chosenUnfit.code)] : []),
               [label('matter-model'), matter.model ?? unknown],
               [label('matter-name'), part.name],
               [
@@ -88,6 +117,9 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
               [label('endpoint'), matter.endpoint ?? unknown],
             ]}
           />
+          {canChoose && isPicking && (
+            <PartForms matter={matter} isBusy={isChoosingForm} hasFailed={hasFormFailed} onChoose={onChooseForm} />
+          )}
         </Section>
       )}
     </Details>

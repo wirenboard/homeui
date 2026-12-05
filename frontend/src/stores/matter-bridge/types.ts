@@ -129,12 +129,31 @@ export interface MatterBridgeForm {
   device_type: MatterBridgeDeviceType;
 }
 
+/** A form a part can take now; `auto` is the one the bridge takes itself, the others are poorer. */
+export interface MatterBridgeFormOffer extends MatterBridgeForm {
+  auto: boolean;
+  /** The roles `auto` carries and this form would not. */
+  uncarried: string[];
+}
+
+export type MatterBridgeChosenFormCode = 'form_unfit' | 'form_foreign';
+
+/** A form a person chose; one that does not fit is kept and not taken, and `code` says why. */
+export interface MatterBridgeChosenForm {
+  variant: string;
+  fits: boolean;
+  code?: MatterBridgeChosenFormCode;
+}
+
 export interface MatterBridgeEndpoint {
   form: MatterBridgeForm;
   /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
   model: string | null;
   power: 'wired' | 'battery' | null;
   endpoint: number | null;
+  /** One form is nothing to choose. */
+  forms: MatterBridgeFormOffer[];
+  chosen: MatterBridgeChosenForm | null;
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
@@ -219,6 +238,8 @@ export interface MatterBridgeConfigDevice {
 export interface MatterBridgePart {
   key: MatterBridgePartKey;
   short_id: string; // "<tail of its device>/<pid>", as the journal tells it
+  /** Its number in its device: what POST /forms names it by, beside the did. */
+  pid: number;
   name: string;
   /** The first part, named as its device (its own name equal to it, or none): the page says no name. */
   as_device: boolean;
@@ -273,6 +294,13 @@ export interface MatterBridgeProblem {
 /** What POST /exports takes: only the devices given change, by did. */
 export interface MatterBridgeExportsChange {
   devices: Record<string, { enabled: boolean }>;
+}
+
+/** What POST /forms takes: null gives the form back to the bridge. */
+export interface MatterBridgeFormChange {
+  did: string;
+  pid: number;
+  variant: string | null;
 }
 
 export interface MatterBridgeAbout {

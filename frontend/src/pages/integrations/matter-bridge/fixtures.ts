@@ -78,6 +78,8 @@ export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBrid
   ...over,
 });
 
+const SWITCH_FORM = { variant: 'switch', device_type: { id: 0x010a, name: 'OnOffPlugInUnit' } };
+
 /** Part `pid` of device `n`, given to Matter; the fields of `device` a test does not set stay as they are. */
 export const makePart = (
   n: number,
@@ -86,6 +88,7 @@ export const makePart = (
 ): MatterBridgePart => ({
   key: keyOf(n, pid),
   short_id: shortIdOf(n, pid),
+  pid,
   name: `Part ${n}/${pid}`,
   as_device: false,
   type: 'outlet',
@@ -95,10 +98,12 @@ export const makePart = (
   reason_status: null,
   channels: [],
   matter: {
-    form: { variant: 'switch', device_type: { id: 0x010a, name: 'OnOffPlugInUnit' } },
+    form: SWITCH_FORM,
     model: 'Switch',
     power: 'wired',
     endpoint: n,
+    forms: [{ ...SWITCH_FORM, auto: true, uncarried: [] }],
+    chosen: null,
   },
   followed_by: null,
   ...over,

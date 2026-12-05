@@ -1,0 +1,86 @@
+// @vitest-environment happy-dom
+import { didOf, makePart } from '@/pages/integrations/matter-bridge/fixtures';
+import { getMatterBridgeStatus, setMatterBridgeForm } from '@/stores/matter-bridge/api';
+import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
+import { makeStatus } from './fixtures';
+import { FORM_RECHECK_MS, FORM_RECHECKS } from './matter-bridge-store';
+import { makeStore } from './test-helpers';
+import type { MatterBridgeChosenForm } from './types';
+
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
+
+beforeEach(resetMatterBridgeApi);
+
+const LAMP = makePart(10, 2);
+
+/** The state with the lamp in the form chosen, or with no `matter` while its endpoint is built again. */
+const stateWith = (chosen: MatterBridgeChosenForm | null, isBuilding = false) => makeStatus({
+  parts: {
+    configured: 1,
+    exposed: isBuilding ? 0 : 1,
+    skipped: 0,
+    config_error: null,
+    list: [{ ...LAMP, matter: isBuilding ? null : { ...LAMP.matter, chosen } }],
+  },
+});
+
+describe('MatterBridgeStore.setForm', () => {
+  it('names the part by its did and pid, and is busy until the state shows it built in the form chosen', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus)
+      .mockResolvedValueOnce(stateWith(null))
+      .mockResolvedValueOnce(stateWith(null, true))
+      .mockResolvedValue(stateWith({ variant: 'light', fits: true }));
+
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(0);
+    expect([...store.formingKeys]).toEqual([LAMP.key]);
+    // The old form, then the part with no `matter` while it is built: neither is the answer.
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
+    expect([...store.formingKeys]).toEqual([LAMP.key]);
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
+
+    expect(await done).toBe(true);
+    expect(setMatterBridgeForm).toHaveBeenCalledWith({ did: didOf(10), pid: 2, variant: 'light' });
+    expect([...store.formingKeys]).toEqual([]);
+    expect(store.failedFormKey).toBeNull();
+  });
+
+  it('gives the form back to the bridge with null, and is free once the state shows none chosen', async () => {
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+
+    expect(await store.setForm(LAMP, null)).toBe(true);
+
+    expect(setMatterBridgeForm).toHaveBeenCalledWith({ did: didOf(10), pid: 2, variant: null });
+    // Shown at the first reading, and read once more as every request is.
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops waiting after the last recheck, and is free with no failure: the bridge took the choice', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
+
+    expect(await done).toBe(true);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(FORM_RECHECKS + 1);
+    expect([...store.formingKeys]).toEqual([]);
+  });
+
+  it('marks the part failed on a refusal, waits for nothing, and clears the mark at the next try', async () => {
+    const store = makeStore();
+    vi.mocked(setMatterBridgeForm).mockRejectedValueOnce(new Error('409'));
+
+    expect(await store.setForm(LAMP, 'light')).toBe(false);
+
+    expect([store.failedFormKey, [...store.formingKeys]]).toEqual([LAMP.key, []]);
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith({ variant: 'light', fits: true }));
+    expect(await store.setForm(LAMP, 'light')).toBe(true);
+    expect(store.failedFormKey).toBeNull();
+  });
+});

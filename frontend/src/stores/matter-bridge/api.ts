@@ -1,6 +1,6 @@
 import { request } from '@/utils/request';
 import type {
-  MatterBridgeExportsChange, MatterBridgeSettings, MatterBridgeStatus,
+  MatterBridgeExportsChange, MatterBridgeFormChange, MatterBridgeSettings, MatterBridgeStatus,
 } from './types';
 
 export const getMatterBridgeStatus = async () => {
@@ -50,4 +50,9 @@ export const setMatterBridgeSettings = async (settings: Partial<MatterBridgeSett
 
 export const setMatterBridgeExport = async (did: string, enabled: boolean) => {
   await request.post('/matter-bridge/exports', { devices: { [did]: { enabled } } } satisfies MatterBridgeExportsChange);
+};
+
+// The answer comes once the choice is kept; the part is built in the new form a moment later.
+export const setMatterBridgeForm = async (change: MatterBridgeFormChange) => {
+  await request.post('/matter-bridge/forms', change);
 };
