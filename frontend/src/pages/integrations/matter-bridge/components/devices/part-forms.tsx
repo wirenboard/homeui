@@ -1,11 +1,13 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
+import CheckIcon from '@/assets/icons/check.svg';
 import { deviceTypeText } from '../../utils';
 import type { PartFormsProps } from './types';
 
 /**
  * The forms a part can take, chosen at once on a click; the warning stands before them. "Automatically"
  * follows the channels of the part, a form named stays as it is: the two differ once a channel is added.
+ * A list of buttons and not radios: a radio is chosen by an arrow, and here a choice rebuilds the device.
  */
 export const PartForms = ({ matter, isBusy, onChoose }: PartFormsProps) => {
   const { t } = useTranslation();
@@ -19,22 +21,25 @@ export const PartForms = ({ matter, isBusy, onChoose }: PartFormsProps) => {
     .map((role) => t(`configurator.roles.${role}`, { defaultValue: role }))
     .join(', ');
 
+  // aria-disabled and not disabled: the button pressed keeps the focus while the bridge works.
   const option = (variant: string | null, text: string, note: string) => (
     <li key={variant ?? ''}>
       <button
         type="button"
-        role="radio"
         className={classNames('matterBridge-formOption', { 'matterBridge-formOptionPicked': isPicked(variant) })}
-        aria-checked={isPicked(variant)}
-        disabled={isBusy}
+        aria-current={isPicked(variant) || undefined}
+        aria-disabled={isBusy || undefined}
         onClick={() => {
-          if (!isPicked(variant)) {
+          if (!isBusy && !isPicked(variant)) {
             onChoose(variant);
           }
         }}
       >
-        <span>{text}</span>
-        <span className="matterBridge-detailsNote">{note}</span>
+        <span className="matterBridge-formOptionText">
+          <span>{text}</span>
+          <span className="matterBridge-detailsNote">{note}</span>
+        </span>
+        {isPicked(variant) && <CheckIcon className="matterBridge-formOptionCheck" aria-hidden="true" />}
       </button>
     </li>
   );
@@ -42,10 +47,15 @@ export const PartForms = ({ matter, isBusy, onChoose }: PartFormsProps) => {
   return (
     <div className="matterBridge-forms" data-nocopy>
       <span className="matterBridge-detailsNote">{t('matter-bridge.labels.form-warning')}</span>
-      <ul className="matterBridge-formList" role="radiogroup" aria-label={t('matter-bridge.labels.fact-matter-type')}>
-        {auto && option(
+      <span className="matterBridge-detailsNote" role="status">
+        {isBusy ? t('matter-bridge.labels.form-busy') : ''}
+      </span>
+      <ul className="matterBridge-formList" aria-label={t('matter-bridge.labels.fact-matter-type')}>
+        {(auto || chosen) && option(
           null,
-          t('matter-bridge.labels.form-auto', { type: deviceTypeText(auto.device_type) }),
+          auto
+            ? t('matter-bridge.labels.form-auto', { type: deviceTypeText(auto.device_type) })
+            : t('matter-bridge.labels.form-auto-plain'),
           t('matter-bridge.labels.form-auto-note'),
         )}
         {matter.forms.map((form) => option(

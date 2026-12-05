@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import type { MatterBridgeChosenForm } from '@/stores/matter-bridge';
@@ -24,6 +24,12 @@ export const PartDetails = ({
   const { matter, followed_by: followed, device: { zone } } = part;
   // A choice kept by the bridge can always be given back, whatever there is to choose from now.
   const canChoose = Boolean(onChooseForm) && ((matter?.forms?.length ?? 0) > 1 || Boolean(matter?.chosen));
+  // Closed with its button gone: it does not open again by itself when the button comes back.
+  useEffect(() => {
+    if (!canChoose) {
+      setPicking(false);
+    }
+  }, [canChoose]);
   const chosenUnfit = matter?.chosen && !matter.chosen.fits ? matter.chosen : null;
   // Quiet: the bridge kept the choice and gives the part as it would itself, nothing is broken.
   const chosenRow = ({ device_type: type, code }: MatterBridgeChosenForm): DetailsFactsProps['rows'][number] => [
@@ -132,7 +138,7 @@ export const PartDetails = ({
             </div>
           )}
           {hasFormFailed && (
-            <span className="matterBridge-detailsNote matterBridge-dialogError" data-nocopy>
+            <span className="matterBridge-detailsNote matterBridge-dialogError" role="status" data-nocopy>
               {t('matter-bridge.labels.form-failed')}
             </span>
           )}

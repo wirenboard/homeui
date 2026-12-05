@@ -117,8 +117,9 @@
 
 .matterBridge-formOption {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     width: 100%;
     padding: 6px 10px;
     border: 1px solid var(--input-border-color);
@@ -129,7 +130,21 @@
     cursor: pointer;
 }
 
-.matterBridge-formOption:disabled {
+.matterBridge-formOptionText {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.matterBridge-formOptionCheck {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--primary-color);
+}
+
+.matterBridge-formOption[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
 }

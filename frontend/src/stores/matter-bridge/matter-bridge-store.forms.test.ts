@@ -87,6 +87,36 @@ describe('MatterBridgeStore.setForm', () => {
     expect([[...store.formingKeys], store.failedFormKey]).toEqual([[], LAMP.key]);
   });
 
+  it('takes the failure back when a bridge only slow shows the form at a later poll', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
+    await done;
+    expect(store.failedFormKey).toBe(LAMP.key);
+
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith({ variant: 'light', fits: true }));
+    await store.fetch();
+
+    expect(store.failedFormKey).toBeNull();
+  });
+
+  it('says nothing to a visit that came after the one the wait began on', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopWatching();
+    store.startWatching();
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
+
+    expect(await done).toBe(true);
+    expect(store.failedFormKey).toBeNull();
+  });
+
   it('stops the rechecks when the page is left, and says nothing to nobody', async () => {
     vi.useFakeTimers();
     const store = makeStore();

@@ -41,10 +41,13 @@ const showDetails = (part: MatterBridgePart, props: Partial<PartDetailsProps> = 
 
 const given = () => sectionOf('matter-bridge.labels.section-given');
 const change = () => within(given()).getByRole('button', { name: 'matter-bridge.buttons.form-change' });
-const option = (name: RegExp) => within(given()).getByRole('radio', { name });
-const checked = () => within(given()).getAllByRole('radio')
-  .filter((radio) => radio.getAttribute('aria-checked') === 'true')
-  .map((radio) => radio.firstChild.textContent);
+const forms = () => within(given()).getByRole('list', { name: 'matter-bridge.labels.fact-matter-type' });
+const option = (name: RegExp) => within(forms()).getByRole('button', { name });
+const options = () => within(forms()).getAllByRole('button');
+// The first line of each option marked as the current one.
+const checked = () => options()
+  .filter((button) => button.getAttribute('aria-current') === 'true')
+  .map((button) => button.firstChild.firstChild.textContent);
 
 describe('PartDetails, the Matter type of a part', () => {
   it.each([
@@ -62,7 +65,7 @@ describe('PartDetails, the Matter type of a part', () => {
 
     fireEvent.click(change());
 
-    expect(within(given()).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(within(forms()).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'matter-bridge.labels.form-auto(type=DimmableLight (0x0101))matter-bridge.labels.form-auto-note',
       'DimmableLight (0x0101)matter-bridge.labels.form-kept',
       'OnOffLight (0x0100)matter-bridge.labels.form-uncarried(roles=configurator.roles.brightness)',
@@ -108,23 +111,43 @@ describe('PartDetails, the Matter type of a part', () => {
     expect(onChooseForm.mock.calls).toEqual([[null]]);
   });
 
-  it('holds the forms while the part is built anew, and says a refusal with the list closed', () => {
-    showDetails(lamp(), { isChoosingForm: true, hasFormFailed: true });
+  it('holds the forms while the part is built anew, says so, and says a refusal with the list closed', () => {
+    const { onChooseForm } = showDetails(lamp(), { isChoosingForm: true, hasFormFailed: true });
 
-    expect(within(given()).getByText('matter-bridge.labels.form-failed')).toBeTruthy();
+    expect(within(given()).getByText('matter-bridge.labels.form-failed').getAttribute('role')).toBe('status');
     fireEvent.click(change());
-    expect(within(given()).getAllByRole('radio').map((radio) => radio.hasAttribute('disabled')))
-      .toEqual([true, true, true]);
+    fireEvent.click(option(/OnOffLight/));
+
+    expect(onChooseForm).not.toHaveBeenCalled();
+    expect(options().map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true']);
+    expect(within(given()).getAllByRole('status').map((status) => status.textContent))
+      .toEqual(['matter-bridge.labels.form-busy', 'matter-bridge.labels.form-failed']);
   });
 
-  it('keeps the list open through a moment with no Matter side of the part', () => {
+  it('keeps the list open while the part is rebuilt, and closes it with its button gone', () => {
     const { view } = showDetails(lamp());
     fireEvent.click(change());
 
-    view.rerender(detailsOf({ ...lamp(), exposed: false, matter: null }));
     view.rerender(detailsOf(lamp({ form: ON_OFF, chosen: { variant: 'light', fits: true } })));
-
     expect(checked()).toEqual(['OnOffLight (0x0100)']);
+
+    view.rerender(detailsOf(lamp(), { onChooseForm: undefined }));
+    view.rerender(detailsOf(lamp()));
+    expect(within(given()).queryByRole('list')).toBeNull();
+  });
+
+  it('offers to give back a choice kept with no form marked as the bridge\'s own', () => {
+    showDetails(lamp({ forms: [], chosen: { variant: 'light', fits: false, code: 'form_foreign' } }));
+    fireEvent.click(change());
+
+    expect(within(forms()).getAllByRole('listitem').map((item) => item.firstChild.firstChild.firstChild.textContent))
+      .toEqual(['matter-bridge.labels.form-auto-plain']);
+  });
+
+  it('offers no change of a kept choice on a page that cannot change it', () => {
+    showDetails(lamp({ chosen: { variant: 'light', fits: false, code: 'form_unfit' } }), { onChooseForm: undefined });
+
+    expect(within(given()).queryByRole('button')).toBeNull();
   });
 
   it.each([

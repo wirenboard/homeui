@@ -66,6 +66,10 @@ export default class MatterBridgeStore {
   // Nobody is on the page: a re-read after a request that ended late keeps all but the code.
   // False in a store never started, which takes the code as it comes.
   #isLeft = false;
+  // Counted at each start: a wait begun on an earlier visit says nothing to this one.
+  #visit = 0;
+  // The form asked for whose wait ran out: a bridge only slow shows it later, and the failure goes.
+  #lateForm: { key: MatterBridgePartKey; variant: string | null } | null = null;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
   // A field, so that removeEventListener is given the same function.
@@ -94,6 +98,10 @@ export default class MatterBridgeStore {
         this.#noteWindowEnd(status);
         this.#openUntil = this.#isLeft ? null : status?.pairing?.closes_at ?? null;
         this.status = this.#isLeft && status?.pairing ? { ...status, pairing: null } : status;
+        if (this.#lateForm && this.#isFormShown(this.#lateForm.key, this.#lateForm.variant)) {
+          this.failedFormKey = this.failedFormKey === this.#lateForm.key ? null : this.failedFormKey;
+          this.#lateForm = null;
+        }
         this.isUnreachable = false;
         this.silentFor = 0;
         this.#silentSince = null;
@@ -190,14 +198,19 @@ export default class MatterBridgeStore {
   async setForm(part: MatterBridgePart, variant: string | null) {
     this.formingKeys = new Set([...this.formingKeys, part.key]);
     this.failedFormKey = null;
+    const visit = this.#visit;
+    let isLate = false;
     return this.#ask(async () => {
       await setMatterBridgeForm({ did: part.device.did, pid: part.pid, variant });
-      if (!await this.#untilFormShown(part.key, variant)) {
+      if (!await this.#untilFormShown(part.key, variant, visit)) {
+        isLate = true;
+        this.#lateForm = { key: part.key, variant };
         throw new Error('the part was not shown in the form chosen');
       }
     }, (ok) => {
       this.formingKeys = new Set([...this.formingKeys].filter((busy) => busy !== part.key));
-      if (!ok) {
+      // A form shown by the re-read right after the wait is no failure; an earlier visit fails nothing here.
+      if (!ok && this.#visit === visit && (!isLate || this.#lateForm?.key === part.key)) {
         this.failedFormKey = part.key;
       }
     });
@@ -238,6 +251,8 @@ export default class MatterBridgeStore {
     this.failedCheckIndex = null;
     this.failedExportDid = null;
     this.failedFormKey = null;
+    this.#lateForm = null;
+    this.#visit += 1;
     this.#isLeft = false;
     void this.fetch();
     this.#timer = setInterval(() => {
@@ -275,22 +290,29 @@ export default class MatterBridgeStore {
     return ok;
   }
 
-  // False when the wait ran out; a page left is told nothing. A part with no `matter` is not one shown yet.
-  async #untilFormShown(key: MatterBridgePartKey, variant: string | null) {
+  // False when the wait ran out; a page left, or left and opened again, is told nothing.
+  async #untilFormShown(key: MatterBridgePartKey, variant: string | null, visit: number) {
     for (let recheck = 0; recheck < FORM_RECHECKS; recheck += 1) {
-      if (this.#isLeft) {
+      if (recheck > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, FORM_RECHECK_MS);
+        });
+      }
+      if (this.#isLeft || this.#visit !== visit) {
         return true;
       }
       await this.fetch();
-      const matter = this.status?.parts.list.find((part) => part.key === key)?.matter;
-      if (matter && (matter.chosen?.variant ?? null) === variant) {
+      if (this.#isFormShown(key, variant)) {
         return true;
       }
-      await new Promise((resolve) => {
-        setTimeout(resolve, FORM_RECHECK_MS);
-      });
     }
     return false;
+  }
+
+  // A part with no `matter` is not one shown yet: it is being built again.
+  #isFormShown(key: MatterBridgePartKey, variant: string | null) {
+    const matter = this.status?.parts.list.find((part) => part.key === key)?.matter;
+    return Boolean(matter) && (matter.chosen?.variant ?? null) === variant;
   }
 
   // The slack is for a poll that lands a moment before the bridge closes a window that ran out.

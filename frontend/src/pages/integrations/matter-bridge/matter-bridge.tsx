@@ -95,8 +95,7 @@ const MatterBridgePage = observer(() => {
             formingKeys={matterBridgeStore.formingKeys}
             failedFormKey={matterBridgeStore.failedFormKey}
             onExport={matterBridgeStore.setExport}
-            // The bridge cannot keep a choice in a file it cannot read: it would refuse it.
-            onChooseForm={status.device_metadata_error ? undefined : matterBridgeStore.setForm}
+            onChooseForm={matterBridgeStore.setForm}
             onOpenInConfigurator={openInConfigurator}
           />
 
