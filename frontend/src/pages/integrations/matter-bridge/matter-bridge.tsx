@@ -95,7 +95,8 @@ const MatterBridgePage = observer(() => {
             formingKeys={matterBridgeStore.formingKeys}
             failedFormKey={matterBridgeStore.failedFormKey}
             onExport={matterBridgeStore.setExport}
-            onChooseForm={matterBridgeStore.setForm}
+            // A form kept while the config is unread would be built unseen once it is mended: the bridge refuses it.
+            onChooseForm={status.parts.config_error ? undefined : matterBridgeStore.setForm}
             onOpenInConfigurator={openInConfigurator}
           />
 

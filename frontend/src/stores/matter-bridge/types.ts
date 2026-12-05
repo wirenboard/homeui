@@ -147,15 +147,22 @@ export interface MatterBridgeChosenForm {
   code?: MatterBridgeChosenFormCode;
 }
 
+/** Optional where a bridge older than the page says nothing of them. */
 export interface MatterBridgeEndpoint {
-  form: MatterBridgeForm;
+  form?: MatterBridgeForm;
   /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
   model: string | null;
   power: 'wired' | 'battery' | null;
   endpoint: number | null;
   /** One form is nothing to choose. */
-  forms: MatterBridgeFormOffer[];
-  chosen: MatterBridgeChosenForm | null;
+  forms?: MatterBridgeFormOffer[];
+  chosen?: MatterBridgeChosenForm | null;
+}
+
+/** A form asked for and not shown in time: a later poll that shows it takes the failure back. */
+export interface MatterBridgeFormAsked {
+  key: MatterBridgePartKey;
+  variant: string | null;
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
@@ -258,6 +265,8 @@ export interface MatterBridgePart {
   channels: MatterBridgeChannel[];
   /** Null for a part that is not exposed. */
   matter?: MatterBridgeEndpoint | null;
+  /** The form chosen for the part as the bridge keeps it, of a part not given too: then it can be given back. */
+  chosen_variant?: string | null;
   followed_by?: MatterBridgeFollowedBy | null;
 }
 

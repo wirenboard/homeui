@@ -13,14 +13,19 @@ beforeEach(resetMatterBridgeApi);
 
 const LAMP = makePart(10, 2);
 
-/** The state with the lamp in the form chosen, or with no `matter` while its endpoint is built again. */
-const stateWith = (chosen: MatterBridgeChosenForm | null, isBuilding = false) => makeStatus({
+/** The state with the lamp given in the form chosen, or not given with a form kept, say, after a failed build. */
+const stateWith = (
+  chosen: MatterBridgeChosenForm | null,
+  notGivenWith: string | null | undefined = undefined,
+) => makeStatus({
   parts: {
     configured: 1,
-    exposed: isBuilding ? 0 : 1,
+    exposed: notGivenWith === undefined ? 1 : 0,
     skipped: 0,
     config_error: null,
-    list: [{ ...LAMP, matter: isBuilding ? null : { ...LAMP.matter, chosen } }],
+    list: [notGivenWith === undefined
+      ? { ...LAMP, matter: { ...LAMP.matter, chosen }, chosen_variant: chosen?.variant ?? null }
+      : { ...LAMP, exposed: false, matter: null, chosen_variant: notGivenWith }],
   },
 });
 
@@ -30,13 +35,13 @@ describe('MatterBridgeStore.setForm', () => {
     const store = makeStore();
     vi.mocked(getMatterBridgeStatus)
       .mockResolvedValueOnce(stateWith(null))
-      .mockResolvedValueOnce(stateWith(null, true))
+      .mockResolvedValueOnce(stateWith(null))
       .mockResolvedValue(stateWith({ variant: 'light', fits: true }));
 
     const done = store.setForm(LAMP, 'light');
     await vi.advanceTimersByTimeAsync(0);
     expect([...store.formingKeys]).toEqual([LAMP.key]);
-    // The old form, then the part with no `matter` while it is built: neither is the answer.
+    // The old form twice: the bridge has kept the choice and not built it yet.
     await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
     expect([...store.formingKeys]).toEqual([LAMP.key]);
     await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
@@ -47,19 +52,19 @@ describe('MatterBridgeStore.setForm', () => {
     expect(store.failedFormKey).toBeNull();
   });
 
-  it('gives the form back to the bridge with null, and does not take a part being built for none chosen', async () => {
+  it('gives back the form of a part not given, and waits until the bridge keeps none', async () => {
     vi.useFakeTimers();
     const store = makeStore();
     vi.mocked(getMatterBridgeStatus)
-      .mockResolvedValueOnce(stateWith(null, true))
-      .mockResolvedValue(stateWith(null));
+      .mockResolvedValueOnce(stateWith(null, 'light'))
+      .mockResolvedValue(stateWith(null, null));
 
     const done = store.setForm(LAMP, null);
     await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
 
     expect(await done).toBe(true);
     expect(setMatterBridgeForm).toHaveBeenCalledWith({ did: didOf(10), pid: 2, variant: null });
-    // Built, then shown, then read once more as after every request.
+    // Still kept, then gone, then read once more as after every request.
     expect(getMatterBridgeStatus).toHaveBeenCalledTimes(3);
   });
 
@@ -67,6 +72,7 @@ describe('MatterBridgeStore.setForm', () => {
     const store = makeStore();
     vi.mocked(setMatterBridgeForm).mockRejectedValueOnce(new Error('409'));
     await store.setForm(LAMP, 'light');
+    expect(store.failedFormKey).toBe(LAMP.key);
 
     store.stopWatching();
     store.startWatching();
@@ -100,6 +106,47 @@ describe('MatterBridgeStore.setForm', () => {
     await store.fetch();
 
     expect(store.failedFormKey).toBeNull();
+  });
+
+  it('shows no failure when the read right after the wait finds the form', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    const late = vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+    for (let read = 0; read < FORM_RECHECKS; read += 1) {
+      late.mockResolvedValueOnce(stateWith(null));
+    }
+    late.mockResolvedValueOnce(stateWith({ variant: 'light', fits: true }));
+
+    const done = store.setForm(LAMP, 'light');
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
+    await done;
+
+    expect(store.failedFormKey).toBeNull();
+  });
+
+  it('keeps two parts busy at once and frees each on its own', async () => {
+    vi.useFakeTimers();
+    const store = makeStore();
+    const other = makePart(11, 1);
+    vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus({
+      parts: {
+        configured: 2,
+        exposed: 2,
+        skipped: 0,
+        config_error: null,
+        list: [{ ...LAMP, matter: { ...LAMP.matter, chosen: { variant: 'light', fits: true } } }, other],
+      },
+    }));
+
+    const first = store.setForm(LAMP, 'light');
+    const second = store.setForm(other, 'light');
+    await vi.advanceTimersByTimeAsync(0);
+    await first;
+
+    expect([...store.formingKeys]).toEqual([other.key]);
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS * FORM_RECHECKS);
+    await second;
+    expect([...store.formingKeys]).toEqual([]);
   });
 
   it('says nothing to a visit that came after the one the wait began on', async () => {

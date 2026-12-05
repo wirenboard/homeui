@@ -5,7 +5,7 @@ import {
   unpairFabric,
 } from './api';
 import type {
-  MatterBridgePart, MatterBridgePartKey, MatterBridgeSettings, MatterBridgeStatus,
+  MatterBridgeFormAsked, MatterBridgePart, MatterBridgePartKey, MatterBridgeSettings, MatterBridgeStatus,
 } from './types';
 
 /** A silent bridge is taken to be starting this long: restarted or updated, it is back in 45 s. */
@@ -69,7 +69,7 @@ export default class MatterBridgeStore {
   // Counted at each start: a wait begun on an earlier visit says nothing to this one.
   #visit = 0;
   // The form asked for whose wait ran out: a bridge only slow shows it later, and the failure goes.
-  #lateForm: { key: MatterBridgePartKey; variant: string | null } | null = null;
+  #lateForm: MatterBridgeFormAsked | null = null;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
   // A field, so that removeEventListener is given the same function.
@@ -309,10 +309,13 @@ export default class MatterBridgeStore {
     return false;
   }
 
-  // A part with no `matter` is not one shown yet: it is being built again.
+  // A part given shows the form of its built endpoint; one not given - a build failed, say - only what is kept.
   #isFormShown(key: MatterBridgePartKey, variant: string | null) {
-    const matter = this.status?.parts.list.find((part) => part.key === key)?.matter;
-    return Boolean(matter) && (matter.chosen?.variant ?? null) === variant;
+    const part = this.status?.parts.list.find((one) => one.key === key);
+    if (part?.matter) {
+      return (part.matter.chosen?.variant ?? null) === variant;
+    }
+    return Boolean(part) && variant === null && (part.chosen_variant ?? null) === null;
   }
 
   // The slack is for a poll that lands a moment before the bridge closes a window that ran out.

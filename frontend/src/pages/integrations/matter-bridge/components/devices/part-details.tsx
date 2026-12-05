@@ -31,6 +31,11 @@ export const PartDetails = ({
     }
   }, [canChoose]);
   const chosenUnfit = matter?.chosen && !matter.chosen.fits ? matter.chosen : null;
+  const failure = (
+    <span className="matterBridge-detailsNote matterBridge-dialogError" role="status" data-nocopy>
+      {t('matter-bridge.labels.form-failed')}
+    </span>
+  );
   // Quiet: the bridge kept the choice and gives the part as it would itself, nothing is broken.
   const chosenRow = ({ device_type: type, code }: MatterBridgeChosenForm): DetailsFactsProps['rows'][number] => [
     label('matter-chosen'),
@@ -73,6 +78,23 @@ export const PartDetails = ({
       {!part.exposed && (
         <Section title={t('matter-bridge.labels.section-not-passed')}>
           <Facts rows={[[label('reason'), partReason(part, t) || unknown]]} />
+          {/* A form kept for a part not given - its build failed, say - can be given back here alone. */}
+          {part.chosen_variant && onChooseForm && (
+            <div className="matterBridge-detailsCheck" data-nocopy>
+              <Button
+                size="small"
+                variant="secondary"
+                label={t('matter-bridge.buttons.form-give-back')}
+                isLoading={isChoosingForm}
+                disabled={isChoosingForm}
+                onClick={() => onChooseForm(null)}
+              />
+              <span className="matterBridge-detailsNote">
+                {t('matter-bridge.labels.form-kept-not-given')}
+              </span>
+            </div>
+          )}
+          {hasFormFailed && !matter && failure}
         </Section>
       )}
 
@@ -137,11 +159,7 @@ export const PartDetails = ({
               <PartForms matter={matter} isBusy={isChoosingForm} onChoose={onChooseForm} />
             </div>
           )}
-          {hasFormFailed && (
-            <span className="matterBridge-detailsNote matterBridge-dialogError" role="status" data-nocopy>
-              {t('matter-bridge.labels.form-failed')}
-            </span>
-          )}
+          {hasFormFailed && failure}
         </Section>
       )}
     </Details>

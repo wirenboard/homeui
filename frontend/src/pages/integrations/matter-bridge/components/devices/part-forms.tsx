@@ -11,7 +11,8 @@ import type { PartFormsProps } from './types';
  */
 export const PartForms = ({ matter, isBusy, onChoose }: PartFormsProps) => {
   const { t } = useTranslation();
-  const auto = matter.forms.find((form) => form.auto);
+  const forms = matter.forms ?? [];
+  const auto = forms.find((form) => form.auto);
   const { chosen } = matter;
   // A form chosen and not taken is no option to mark: the row above the list says why.
   const isPicked = (variant: string | null) => (variant === null
@@ -58,7 +59,8 @@ export const PartForms = ({ matter, isBusy, onChoose }: PartFormsProps) => {
             : t('matter-bridge.labels.form-auto-plain'),
           t('matter-bridge.labels.form-auto-note'),
         )}
-        {matter.forms.map((form) => option(
+        {/* One form is nothing to pin: there is only a kept choice to give back. */}
+        {forms.length > 1 && forms.map((form) => option(
           form.variant,
           deviceTypeText(form.device_type),
           form.uncarried.length > 0

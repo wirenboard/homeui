@@ -136,6 +136,35 @@ describe('PartDetails, the Matter type of a part', () => {
     expect(within(given()).queryByRole('list')).toBeNull();
   });
 
+  it('offers only to give back a kept choice when the part has one form: there is nothing to pin', () => {
+    showDetails(lamp({
+      form: ON_OFF,
+      forms: [{ ...ON_OFF, auto: true, uncarried: [] }],
+      chosen: { variant: 'outlet', fits: false, code: 'form_foreign' },
+    }));
+    fireEvent.click(change());
+
+    expect(options().map((button) => button.firstChild.firstChild.textContent))
+      .toEqual(['matter-bridge.labels.form-auto(type=OnOffLight (0x0100))']);
+  });
+
+  it('gives back the form kept for a part not given, from the section that says why', () => {
+    const { onChooseForm } = showDetails({
+      ...lamp(), exposed: false, matter: null, reason_code: 'build_failed', chosen_variant: 'light',
+    }, { hasFormFailed: true });
+    const notPassed = sectionOf('matter-bridge.labels.section-not-passed');
+
+    fireEvent.click(within(notPassed).getByRole('button', { name: 'matter-bridge.buttons.form-give-back' }));
+
+    expect(onChooseForm.mock.calls).toEqual([[null]]);
+    expect(within(notPassed).getByText('matter-bridge.labels.form-failed')).toBeTruthy();
+  });
+
+  it('shows as the model in the app what the bridge says it is, not the name of the part', () => {
+    showDetails(lamp({ model: 'Dimmable light' }));
+    expect(factIn(given(), 'matter-bridge.labels.fact-matter-model')).toBe('Dimmable light');
+  });
+
   it('offers to give back a choice kept with no form marked as the bridge\'s own', () => {
     showDetails(lamp({ forms: [], chosen: { variant: 'light', fits: false, code: 'form_foreign' } }));
     fireEvent.click(change());
