@@ -19,6 +19,8 @@ const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [ma
   <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={vi.fn()} />,
 );
 
+const DIMMABLE = { variant: 'dimmable_light', device_type: { id: 0x0101, name: 'DimmableLight' } };
+
 describe('PartDetails', () => {
   it('shows the answer of each app by name or fabric number and the reasons for no', () => {
     showDetails(makePart(1, 1, {
@@ -57,7 +59,8 @@ describe('PartDetails', () => {
       endpoint: 7,
       zone: { id: 'z1', name: 'Kitchen' },
       given: [
-        ['matter-bridge.labels.fact-matter-type', 'Light'],
+        ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
+        ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.zone-as-room(zone=Kitchen)'],
         ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-wired'],
@@ -70,7 +73,8 @@ describe('PartDetails', () => {
       zone: null,
       // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
       given: [
-        ['matter-bridge.labels.fact-matter-type', 'Light'],
+        ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
+        ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.none'],
         ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
@@ -80,7 +84,9 @@ describe('PartDetails', () => {
   ] as const)('shows what apps are given for the power $power and the endpoint $endpoint', ({
     power, endpoint, zone, given,
   }) => {
-    showDetails(makePart(1, 1, { name: 'Kitchen lamp', matter: { type: 'Light', power, endpoint }, device: { zone } }));
+    showDetails(makePart(1, 1, {
+      name: 'Kitchen lamp', matter: { form: DIMMABLE, model: 'Kitchen lamp', power, endpoint }, device: { zone },
+    }));
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
   });

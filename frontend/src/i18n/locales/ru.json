@@ -1782,6 +1782,7 @@
          "fact-short-id": "Номер",
          "fact-reason": "Причина",
          "fact-matter-type": "Тип в Matter",
+         "fact-matter-model": "Модель в приложении",
          "fact-matter-name": "Имя",
          "fact-matter-zone": "Зона",
          "zone-as-room": "{{- zone}}, подсказкой о комнате",

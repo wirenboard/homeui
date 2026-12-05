@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import {
-  appLabel, partReason, partName, reasonText, STATUS_OF_ANSWER,
+  appLabel, deviceTypeText, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -77,7 +77,8 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
         <Section title={t('matter-bridge.labels.section-given')}>
           <Facts
             rows={[
-              [label('matter-type'), matter.type],
+              [label('matter-type'), deviceTypeText(matter.form.device_type)],
+              [label('matter-model'), matter.model ?? unknown],
               [label('matter-name'), part.name],
               [
                 label('matter-zone'),

@@ -1751,6 +1751,7 @@
          "fact-short-id": "Number",
          "fact-reason": "Reason",
          "fact-matter-type": "Type in Matter",
+         "fact-matter-model": "Model in the app",
          "fact-matter-name": "Name",
          "fact-matter-zone": "Zone",
          "zone-as-room": "{{- zone}}, as a hint of the room",

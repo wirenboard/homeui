@@ -2,8 +2,8 @@ import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
 import type { Selection } from '@/stores/device-configurator';
 import type {
-  MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeFabric, MatterBridgeLabel,
-  MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
+  MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeDeviceType, MatterBridgeFabric,
+  MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
 } from '@/stores/matter-bridge';
 
 // The file of the switches "give to Matter" cannot be read, and there is no last good one.
@@ -112,6 +112,9 @@ export const detailsText = (title: string, details: HTMLElement) => {
 };
 
 export const vendorHex = (vendorId: number) => `0x${vendorId.toString(16).toUpperCase().padStart(4, '0')}`;
+
+// Numbers of Matter are written alike: a device type as a vendor.
+export const deviceTypeText = (type: MatterBridgeDeviceType) => `${type.name} (${vendorHex(type.id)})`;
 
 export const roleSaysKey = (role: MatterBridgeControllerRole, isDated: boolean) => {
   const key = `role-says-${role === 'paired_alone' ? 'paired' : role.replace(/_/g, '-')}`;

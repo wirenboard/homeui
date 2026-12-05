@@ -116,9 +116,23 @@ export interface MatterBridgeFollowedBy {
   answers: { index: number; answer: MatterBridgeAnswer }[];
 }
 
+export interface MatterBridgeDeviceType {
+  /** The number of the specification: 0x0101. */
+  id: number;
+  /** As matter.js names it: "DimmableLight". */
+  name: string;
+}
+
+export interface MatterBridgeForm {
+  /** The variant of the bridge: two of them may share a device type (a switch and an outlet). */
+  variant: string;
+  device_type: MatterBridgeDeviceType;
+}
+
 export interface MatterBridgeEndpoint {
-  /** In the words of Matter: "Dimmable light". */
-  type: string;
+  form: MatterBridgeForm;
+  /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
+  model: string | null;
   power: 'wired' | 'battery' | null;
   endpoint: number | null;
 }

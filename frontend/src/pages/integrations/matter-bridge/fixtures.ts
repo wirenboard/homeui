@@ -94,7 +94,12 @@ export const makePart = (
   reason: null,
   reason_status: null,
   channels: [],
-  matter: { type: 'On/Off plug-in unit', power: 'wired', endpoint: n },
+  matter: {
+    form: { variant: 'switch', device_type: { id: 0x010a, name: 'OnOffPlugInUnit' } },
+    model: 'Switch',
+    power: 'wired',
+    endpoint: n,
+  },
   followed_by: null,
   ...over,
   device: {
