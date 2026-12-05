@@ -37,6 +37,10 @@ describe('api', () => {
       name: 'setMatterBridgeExport', args: [DID, false],
       call: ['/matter-bridge/exports', { devices: { [DID]: { enabled: false } } }],
     },
+    {
+      name: 'setMatterBridgeForm', args: [{ did: DID, pid: 2, variant: null }],
+      call: ['/matter-bridge/forms', { did: DID, pid: 2, variant: null }],
+    },
   ])('$name posts its body to its path', async ({ name, args, call }) => {
     await api[name](...args);
 

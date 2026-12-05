@@ -47,15 +47,31 @@ describe('MatterBridgeStore.setForm', () => {
     expect(store.failedFormKey).toBeNull();
   });
 
-  it('gives the form back to the bridge with null, and is free once the state shows none chosen', async () => {
+  it('gives the form back to the bridge with null, and does not take a part being built for none chosen', async () => {
+    vi.useFakeTimers();
     const store = makeStore();
-    vi.mocked(getMatterBridgeStatus).mockResolvedValue(stateWith(null));
+    vi.mocked(getMatterBridgeStatus)
+      .mockResolvedValueOnce(stateWith(null, true))
+      .mockResolvedValue(stateWith(null));
 
-    expect(await store.setForm(LAMP, null)).toBe(true);
+    const done = store.setForm(LAMP, null);
+    await vi.advanceTimersByTimeAsync(FORM_RECHECK_MS);
 
+    expect(await done).toBe(true);
     expect(setMatterBridgeForm).toHaveBeenCalledWith({ did: didOf(10), pid: 2, variant: null });
-    // Shown at the first reading, and read once more as every request is.
-    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(2);
+    // Built, then shown, then read once more as after every request.
+    expect(getMatterBridgeStatus).toHaveBeenCalledTimes(3);
+  });
+
+  it('forgets a refusal when the page is opened again', async () => {
+    const store = makeStore();
+    vi.mocked(setMatterBridgeForm).mockRejectedValueOnce(new Error('409'));
+    await store.setForm(LAMP, 'light');
+
+    store.stopWatching();
+    store.startWatching();
+
+    expect(store.failedFormKey).toBeNull();
   });
 
   it('stops waiting after the last recheck, and is free with no failure: the bridge took the choice', async () => {
