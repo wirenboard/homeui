@@ -19,7 +19,7 @@ export const DeviceName = ({
 }: DeviceNameProps) => {
   const { t } = useTranslation();
   const { device } = part;
-  // Said once, at the first part; on a phone the switch stands beside the button: an input cannot go in one.
+  // Said once, at the first part.
   if (!device.first) {
     return null;
   }

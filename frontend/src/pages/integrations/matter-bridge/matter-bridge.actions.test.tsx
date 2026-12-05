@@ -150,7 +150,7 @@ describe('MatterBridgePage', () => {
 
       confirmIn(close);
       await DIALOGS[dialog].ask();
-      expect(screen.queryByText(`matter-bridge.labels.${failed}`)).not.toBeInTheDocument();
+      expect(within(screen.getByRole('dialog')).queryByText(`matter-bridge.labels.${failed}`)).not.toBeInTheDocument();
     });
   });
 

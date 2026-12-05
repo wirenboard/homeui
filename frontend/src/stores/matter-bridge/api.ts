@@ -29,6 +29,7 @@ export const unpairFabric = async (index: number) => {
   await request.post('/matter-bridge/unpair', { index });
 };
 
+// The answer says that it began; what came of it is in /status a few seconds later.
 export const resetMatterBridge = async () => {
   await request.post('/matter-bridge/reset');
 };

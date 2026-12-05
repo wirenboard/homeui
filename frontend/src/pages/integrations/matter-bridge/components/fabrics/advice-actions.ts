@@ -1,17 +1,9 @@
-import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
-import type { AdviceAction } from './types';
+import { MatterBridgeAdviceActionKind } from '@/stores/matter-bridge';
 
-const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
-  // A window that failed to open is said at its button, not here.
-  [MatterBridgeAdviceActionKind.Reconnect]: {
-    run: (fabric) => matterBridgeStore.reconnect(fabric.index),
-    hasFailedHere: () => matterBridgeStore.hasUnpairFailed,
-    failureKey: 'matter-bridge.labels.unpair-failed',
-  },
-};
+const KNOWN_KINDS: string[] = Object.values(MatterBridgeAdviceActionKind);
 
-// What the page can do for an advice of the bridge; an action of a newer bridge has no entry and stays words.
-// The kind comes from the bridge: own keys only, or "constructor" would find a function of Object.
-export const adviceActionOf = (kind: string): AdviceAction | undefined => (
-  Object.hasOwn(ADVICE_ACTIONS, kind) ? ADVICE_ACTIONS[kind as MatterBridgeAdviceActionKind] : undefined
+// Whether this page can do an action the bridge advises; an action of a newer bridge stays words.
+// A list and not a lookup in an object: "constructor" would be found on the prototype of one.
+export const isKnownAdviceAction = (kind: string | undefined): kind is MatterBridgeAdviceActionKind => (
+  KNOWN_KINDS.includes(kind)
 );

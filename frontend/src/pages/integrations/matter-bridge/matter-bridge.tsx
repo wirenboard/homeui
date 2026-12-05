@@ -13,8 +13,8 @@ import { FabricsCard, PairingWindow } from './components/fabrics';
 import { SettingsCard } from './components/settings';
 import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
-import { DEVICE_METADATA_UNREAD, usePageProblems } from './use-page-problems';
-import { configuratorSelection, timeLeft } from './utils';
+import { usePageProblems } from './use-page-problems';
+import { configuratorSelection, DEVICE_METADATA_UNREAD, timeLeft } from './utils';
 import './styles.css';
 
 const MatterBridgePage = observer(() => {

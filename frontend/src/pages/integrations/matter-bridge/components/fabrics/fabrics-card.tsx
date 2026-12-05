@@ -8,12 +8,13 @@ import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { useOpened, useTimes } from '../../hooks';
 import { fabricDisplayLabel } from '../../utils';
 import { DetailsToggle } from '../common';
+import { AdviceDialog } from './advice-dialog';
 import { FabricDetails } from './fabric-details';
-import { AdviceDialog, UnpairDialog } from './fabric-dialogs';
 import { FabricLabelDialog } from './fabric-label-dialog';
 import { FabricMenu } from './fabric-menu';
 import { FabricLines, FabricName } from './fabric-row';
 import { type AdviceToConfirm, type FabricsCardProps, FabricMenuAction } from './types';
+import { UnpairDialog } from './unpair-dialog';
 import '../common/styles.css';
 import './styles.css';
 

@@ -7,7 +7,7 @@ import { matterBridgeStore } from '@/stores/matter-bridge';
 import { DialogError } from '../common';
 import type { FabricLabelDialogProps } from './types';
 
-// Matter's own limit for a fabric label.
+// Matter's own limit, so a label typed here can be written as a fabric label the day there is a way.
 const FABRIC_LABEL_MAX_LENGTH = 32;
 
 export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialogProps) => {

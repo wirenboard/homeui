@@ -4,10 +4,9 @@ import { type MatterBridgeDeviceMetadataError, matterBridgeStore } from '@/store
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
 import type { PageProblemsOptions } from './types';
+import { DEVICE_METADATA_UNREAD } from './utils';
 
 const CONFIG_MISSING = 'config_missing';
-
-export const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
 
 // Codes said in one sentence of the page; the others above have lines of their own.
 const NETWORK_CODES = new Set(['no_ipv6']);
@@ -17,7 +16,7 @@ const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
   const { t } = useTranslation();
   const { status, isUnreachable } = matterBridgeStore;
-  const { minute } = useTimes(Date.now() + matterBridgeStore.clockOffset);
+  const { minute } = useTimes(Date.now());
 
   const brokenFileCopyNote = (error: MatterBridgeDeviceMetadataError | null) => (
     error?.bad_path && Number.isFinite(error.bad_at)

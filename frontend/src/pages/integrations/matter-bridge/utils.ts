@@ -6,6 +6,9 @@ import type {
   MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
 } from '@/stores/matter-bridge';
 
+// The file of the switches "give to Matter" cannot be read, and there is no last good one.
+export const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
+
 // The bridge speaks Russian and English; any other language of the build gets English.
 export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
   words[getLanguage(language).code as keyof MatterBridgeWords] ?? words.en

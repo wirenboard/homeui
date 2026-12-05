@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import { InfoIconButton } from '@/components/info-icon-button';
 import { Popup } from '@/components/popup';
 import { inPageLanguage } from '../../utils';
-import { adviceActionOf } from './advice-actions';
+import { isKnownAdviceAction } from './advice-actions';
 import type { FabricAdviceProps } from './types';
 import './styles.css';
 
@@ -20,7 +20,7 @@ export const FabricAdvice = ({ advice, onAdviceAction }: FabricAdviceProps) => {
           {advice.map((one) => (
             <div className="matterBridge-advice" key={one.code}>
               <p>{inPageLanguage(one.text, i18n.language)}</p>
-              {onAdviceAction && one.action && adviceActionOf(one.action.kind) && (
+              {onAdviceAction && one.action && isKnownAdviceAction(one.action.kind) && (
                 <Button
                   size="small"
                   variant="secondary"

@@ -123,6 +123,7 @@ export default class MatterBridgeStore {
     });
   }
 
+  // A bridge left with no fabric remakes its node before it opens a window.
   async reconnect(index: number) {
     // Nobody left on the page to pair: a window opened then would stand open for whoever finds it.
     return await this.unpair(index) && !this.#isLeft && this.openWindow();
