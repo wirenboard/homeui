@@ -97,7 +97,9 @@ describe('PartDetails, the Matter type of a part', () => {
     const chosen: MatterBridgeChosenForm = {
       variant: 'dimmable_light', device_type: DIMMABLE.device_type, fits: false, code: 'form_unfit',
     };
-    const { onChooseForm } = showDetails(lamp({ form: ON_OFF, forms: [{ ...ON_OFF, auto: true, uncarried: [] }], chosen }));
+    const { onChooseForm } = showDetails(lamp({
+      form: ON_OFF, forms: [{ ...ON_OFF, auto: true, uncarried: [] }], chosen,
+    }));
     fireEvent.click(change());
 
     expect(checked()).toEqual([]);
