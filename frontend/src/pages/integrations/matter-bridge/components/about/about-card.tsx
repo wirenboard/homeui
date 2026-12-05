@@ -10,7 +10,7 @@ import './styles.css';
 export const AboutCard = ({ about, version, isBusy }: AboutCardProps) => {
   const { t } = useTranslation();
   const times = useTimes(Date.now());
-  const [isResetDialogOpen, setResetDialogOpen] = useState(false);
+  const [isResetDialogOpened, setResetDialogOpened] = useState(false);
   const lines: [string, string | null | undefined][] = [
     ['about-name', about?.name],
     ['about-version', version],
@@ -40,13 +40,13 @@ export const AboutCard = ({ about, version, isBusy }: AboutCardProps) => {
               variant="danger"
               label={t('matter-bridge.buttons.reset')}
               disabled={isBusy}
-              onClick={() => setResetDialogOpen(true)}
+              onClick={() => setResetDialogOpened(true)}
             />
           </dd>
         </div>
       </dl>
 
-      <ResetDialog isOpened={isResetDialogOpen} onClose={() => setResetDialogOpen(false)} />
+      <ResetDialog isOpened={isResetDialogOpened} onClose={() => setResetDialogOpened(false)} />
     </Card>
   );
 };

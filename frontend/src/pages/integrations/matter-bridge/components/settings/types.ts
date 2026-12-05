@@ -7,6 +7,11 @@ export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisab
   hint: ReactNode;
 }
 
+export interface NewCodeDialogProps {
+  isOpened: boolean;
+  onClose: () => void;
+}
+
 export interface SettingsCardProps {
   /** As the bridge holds them: the switch shows this and not what was clicked. */
   settings: MatterBridgeSettings;

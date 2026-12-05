@@ -31,9 +31,11 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
       isLoading={isSaving}
       isOverlayCloseDisabled={isSaving}
       closeCallback={() => {
-        if (!isSaving) {
-          onClose();
+        if (isSaving) {
+          return;
         }
+        onClose();
+        matterBridgeStore.forgetDialogFailures();
       }}
       confirmCallback={async () => {
         if (fabric && await matterBridgeStore.setLocalFabricLabel(fabric.index, draft)) {

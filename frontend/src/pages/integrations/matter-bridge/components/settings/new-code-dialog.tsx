@@ -2,10 +2,11 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import type { BridgeDialogProps } from '../../types';
 import { DialogError } from '../common';
+import type { NewCodeDialogProps } from './types';
 
-export const NewCodeDialog = observer(({ isOpened, onClose }: BridgeDialogProps) => {
+// A dialog and not a plain button: an app that remembered the old code will offer the wrong one afterwards.
+export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps) => {
   const { t } = useTranslation();
   const { isRenewingCode, hasCodeFailed } = matterBridgeStore;
 

@@ -1,3 +1,53 @@
+.matterBridge-newFabricTitle {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    color: var(--gray-color);
+}
+
+.matterBridge-newFabric .button,
+.matterBridge-detailsCheck .button {
+    flex: none;
+}
+
+.matterBridge-fieldLabel {
+    font-size: var(--font-size-small);
+    color: var(--gray-color);
+}
+
+.matterBridge-detailsRole,
+.matterBridge-detailsMissing {
+    font-weight: 600;
+}
+
+.matterBridge-lineRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.matterBridge-fabricWhen {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.matterBridge-fabrics .wb-tableCell:last-of-type {
+    width: 1%;
+    text-align: right;
+}
+
+.matterBridge-fabrics .matterBridge-detailsRow .wb-tableCell:last-of-type {
+    width: auto;
+    text-align: left;
+}
+
+@media (--max-mobile-width) {
+    .matterBridge-newFabric .button,
+    .matterBridge-fieldValue .button,
+    .matterBridge-detailsCheck .button {
+        min-height: 44px;
+    }
+}
+
 .matterBridge-pairing {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

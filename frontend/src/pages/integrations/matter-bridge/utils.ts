@@ -6,8 +6,9 @@ import type {
   MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
 } from '@/stores/matter-bridge';
 
+// The bridge speaks Russian and English; any other language of the build gets English.
 export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
-  getLanguage(language).code === 'ru' ? words.ru : words.en
+  words[getLanguage(language).code as keyof MatterBridgeWords] ?? words.en
 );
 
 export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> = {

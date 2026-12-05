@@ -4,7 +4,7 @@ import {
   YANDEX, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
 import {
-  fabricDisplayLabel, groupManualCode, partName, partNameByKey, partReason, replacedLabelText, timeLeft,
+  fabricDisplayLabel, groupManualCode, inPageLanguage, partName, partNameByKey, partReason, replacedLabelText, timeLeft,
 } from './utils';
 
 // A real i18next: a key with no words falls back to its default value, as it does on the page.
@@ -31,6 +31,16 @@ void i18n.init({
 const t = i18n.getFixedT('ru');
 
 const NAMELESS = { name: `Device ${tailOf(15)}`, derived: true };
+
+describe('inPageLanguage', () => {
+  it.each([
+    { language: 'ru', said: 'Переподключите' },
+    { language: 'en', said: 'Reconnect it' },
+    { language: 'de', said: 'Reconnect it' },
+  ])('returns $said for the page in $language', ({ language, said }) => {
+    expect(inPageLanguage({ ru: 'Переподключите', en: 'Reconnect it' }, language)).toBe(said);
+  });
+});
 
 describe('groupManualCode', () => {
   it.each([

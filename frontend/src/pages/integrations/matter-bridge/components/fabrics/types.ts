@@ -44,11 +44,9 @@ export interface AdviceToConfirm {
 
 export interface AdviceAction {
   run: (_fabric: MatterBridgeFabric) => Promise<boolean>;
-  isBusy: () => boolean;
   /** The failure is said in the dialog, which then stays; any other is said where it happened. */
   hasFailedHere: () => boolean;
-  /** The key of the words said in the dialog then. */
-  failure: string;
+  failureKey: string;
 }
 
 export interface UnpairDialogProps {

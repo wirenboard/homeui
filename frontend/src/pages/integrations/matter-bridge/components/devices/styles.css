@@ -1,3 +1,24 @@
+.matterBridge-deviceName {
+    display: block;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.matterBridge-reading {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.matterBridge-devices .wb-tableCell:last-of-type {
+    width: 1%;
+    text-align: right;
+}
+
+.matterBridge-devices .matterBridge-detailsRow .wb-tableCell:last-of-type {
+    width: auto;
+    text-align: left;
+}
+
 .matterBridge-hint {
     margin: var(--content-gap) 0 0;
     font-size: var(--font-size-small);

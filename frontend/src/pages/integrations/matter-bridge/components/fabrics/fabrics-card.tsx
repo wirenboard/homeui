@@ -4,7 +4,7 @@ import { useMediaQuery } from 'react-responsive';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
-import { type MatterBridgeFabric, matterBridgeStore } from '@/stores/matter-bridge';
+import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { useOpened, useTimes } from '../../hooks';
 import { fabricDisplayLabel } from '../../utils';
 import { DetailsToggle } from '../common';
@@ -133,13 +133,7 @@ export const FabricsCard = ({
 
       <UnpairDialog fabric={fabricToUnpair} onClose={() => setFabricToUnpair(null)} />
       <AdviceDialog adviceToConfirm={adviceToConfirm} onClose={() => setAdviceToConfirm(null)} />
-      <FabricLabelDialog
-        fabric={fabricToLabel}
-        onClose={() => {
-          setFabricToLabel(null);
-          matterBridgeStore.forgetDialogFailures();
-        }}
-      />
+      <FabricLabelDialog fabric={fabricToLabel} onClose={() => setFabricToLabel(null)} />
     </Card>
   );
 };

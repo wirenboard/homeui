@@ -1,3 +1,7 @@
+.matterBridge-aboutLine dt {
+    color: var(--gray-color);
+}
+
 .matterBridge-aboutLine {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);

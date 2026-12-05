@@ -28,12 +28,13 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
   );
 };
 
+// The code is changed here, not beside the button that adds a fabric: it is rare, costly and not part of adding.
 export const SettingsCard = ({
   settings, isSaving, hasSettingsFailed, onChange, fixed, canChangeCode, isBridgeOffline, isCodeBusy,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
   const isPartsFixed = fixed.includes('parts_apart');
-  const [isCodeDialogOpen, setCodeDialogOpen] = useState(false);
+  const [isCodeDialogOpened, setCodeDialogOpened] = useState(false);
 
   return (
     <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
@@ -79,12 +80,12 @@ export const SettingsCard = ({
             variant="secondary"
             label={t('matter-bridge.buttons.new-code')}
             disabled={isCodeBusy}
-            onClick={() => setCodeDialogOpen(true)}
+            onClick={() => setCodeDialogOpened(true)}
           />
         )}
       </div>
 
-      <NewCodeDialog isOpened={isCodeDialogOpen} onClose={() => setCodeDialogOpen(false)} />
+      <NewCodeDialog isOpened={isCodeDialogOpened} onClose={() => setCodeDialogOpened(false)} />
     </Card>
   );
 };

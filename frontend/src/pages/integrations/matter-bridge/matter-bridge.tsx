@@ -7,15 +7,16 @@ import { authStore, UserRole } from '@/stores/auth';
 import { configuratorStore } from '@/stores/device-configurator';
 import { type MatterBridgePart, matterBridgeStore } from '@/stores/matter-bridge';
 import { uiStore } from '@/stores/ui';
-import './styles.css';
 import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
 import { FabricsCard, PairingWindow } from './components/fabrics';
 import { SettingsCard } from './components/settings';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
-import { DEVICE_METADATA_UNREAD, usePageProblems } from './page-problems';
+import { DEVICE_METADATA_UNREAD, usePageProblems } from './use-page-problems';
 import { configuratorSelection, timeLeft } from './utils';
+import './styles.css';
 
+// Re-renders once a second while a window is open, so the countdown moves between the polls.
 const useNow = (isTicking: boolean) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -98,7 +99,7 @@ const MatterBridgePage = observer(() => {
           <DevicesCard
             parts={status.parts}
             fabrics={status.fabrics}
-            // Waiting for its switches, the bridge has not gone over the config: an empty list says nothing.
+            // Until device-metadata.json is read the bridge has not gone over the config: an empty list says nothing.
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
             exportingDids={matterBridgeStore.exportingDids}
             failedExportDid={matterBridgeStore.failedExportDid}

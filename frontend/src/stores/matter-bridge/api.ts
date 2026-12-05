@@ -20,6 +20,7 @@ export const closeMatterWindow = async () => {
   await request.post('/matter-bridge/pair/close');
 };
 
+// The bridge refuses with a 409 while a window is open.
 export const changeMatterCode = async () => {
   await request.post('/matter-bridge/pair/new-code');
 };

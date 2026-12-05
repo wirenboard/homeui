@@ -30,9 +30,11 @@ export default class MatterBridgeStore {
   failedCheckIndex: number | null = null;
   isChangingWindow = false;
   isRenewingCode = false;
+  // A 409 too: an app is pairing right now, or the bridge is remaking its Matter side.
   hasWindowFailed = false;
   // Apart from hasWindowFailed: said in the dialog of the code, not under the button that adds a fabric.
   hasCodeFailed = false;
+  // Opening after the last fabric left takes seconds: the page says so, a spinner alone looks hung.
   isOpeningWindow = false;
   isResetting = false;
   hasResetFailed = false;
@@ -53,9 +55,11 @@ export default class MatterBridgeStore {
   // By the controller's clock: tells a pairing that ran out from one that was closed.
   #openUntil: number | null = null;
   // Nobody is on the page: a re-read after a request that ended late keeps all but the code.
+  // False in a store never started, which takes the code as it comes.
   #isLeft = false;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
+  // A field, so that removeEventListener is given the same function.
   readonly #onVisibilityChange = () => {
     if (document.visibilityState === 'visible') {
       runInAction(() => this.#forgetCodeIfOver());
@@ -196,7 +200,7 @@ export default class MatterBridgeStore {
   }
 
   startWatching() {
-    // A singleton, and the page mounts twice under StrictMode: a second start must not leave a timer.
+    // A singleton: a second start without a stop would leave the first timer running.
     this.stopWatching();
     // A page opened anew starts clean: a failure or "time is up" is said to whoever was here.
     this.hasWindowExpired = false;

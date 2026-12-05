@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { configuratorStore } from '@/stores/device-configurator';
 import {
-  type MatterBridgeAdvice, changeMatterCode, checkFabricLink, closeMatterWindow, openMatterWindow, resetMatterBridge,
-  setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
+  type MatterBridgeAdvice, changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus,
+  matterBridgeStore, openMatterWindow, resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport,
+  setMatterBridgeSettings, unpairFabric,
 } from '@/stores/matter-bridge';
 import { held, makePairing, makeStatus } from '@/stores/matter-bridge/fixtures';
 import {
-  fireEvent, screen, waitFor, within,
+  act, fireEvent, screen, waitFor, within,
 } from '@/test/render';
 import {
   didOf, makeFabric, makePart, makeParts,
@@ -35,11 +36,37 @@ const YANDEX = makeFabric(5, 'Yandex');
 const PAIRED = makeStatus({ fabrics: [AQARA] });
 const HALL_SOCKET = makeParts([makePart(10, 1, { device: { name: 'Hall socket' } })]);
 
-const askToReset = () => fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.reset' }));
-const askToUnpair = async (place = 0) => {
-  fireEvent.click(screen.getAllByRole('button', { name: /^matter-bridge\.buttons\.fabric-actions/ })[place]);
-  fireEvent.click(await screen.findByRole('button', { name: 'matter-bridge.buttons.unpair' }));
+const RECONNECT: MatterBridgeAdvice = {
+  code: 'reconnect_for_new_devices', line: 'parts', text: { ru: 'Переподключите', en: 'Reconnect it' },
+  action: {
+    kind: 'reconnect',
+    label: { ru: 'Переподключить', en: 'Reconnect' },
+    confirm: { ru: 'Удалит', en: 'Removes it' },
+  },
 };
+const ADVISED = makeStatus({ fabrics: [makeFabric(3, 'Yandex', { advice: [RECONNECT] })] });
+
+const askToReset = () => fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.reset' }));
+const chooseInMenu = async (item: string, place = 0) => {
+  fireEvent.click(screen.getAllByRole('button', { name: /^matter-bridge\.buttons\.fabric-actions/ })[place]);
+  fireEvent.click(await screen.findByRole('button', { name: item }));
+};
+const askToUnpair = (place = 0) => chooseInMenu('matter-bridge.buttons.unpair', place);
+const askToLabel = () => chooseInMenu('matter-bridge.buttons.set-label');
+const askToReconnect = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+};
+
+const DIALOGS = {
+  unpair: { ask: askToUnpair, request: unpairFabric, status: PAIRED },
+  reset: { ask: askToReset, request: resetMatterBridge, status: PAIRED },
+  'new-code': { ask: askToChangeCode, request: changeMatterCode, status: PAIRED },
+  label: { ask: askToLabel, request: setLocalFabricLabel, status: PAIRED },
+  // The second request of a reconnect: the dialog is busy until the window opens too.
+  advice: { ask: askToReconnect, request: openMatterWindow, status: ADVISED },
+};
+const confirmIn = (name: string) => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 
 describe('MatterBridgePage', () => {
   describe('the unpairing of a fabric', () => {
@@ -78,30 +105,31 @@ describe('MatterBridgePage', () => {
       expect(screen.queryByText('matter-bridge.labels.unpair-offline')).not.toBeInTheDocument();
       expect(buttonState('matter-bridge.buttons.unpair-here')).toBe('enabled');
     });
+
+    it('does not warn of being offline when the bridge only stopped answering', async () => {
+      await renderMatterBridgePage(PAIRED);
+      vi.mocked(getMatterBridgeStatus).mockRejectedValue(new Error('502'));
+      await act(() => matterBridgeStore.fetch());
+      await askToUnpair();
+
+      expect(screen.queryByText('matter-bridge.labels.unpair-offline')).not.toBeInTheDocument();
+    });
   });
 
   describe('a refused request of a dialog', () => {
-    const ASK = { unpair: askToUnpair, reset: askToReset, 'new-code': askToChangeCode };
-
     it.each([
+      { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here', close: 'common.buttons.close' },
+      { dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm', close: 'matter-bridge.buttons.cancel' },
       {
-        dialog: 'unpair', request: unpairFabric, confirm: 'matter-bridge.buttons.unpair-here',
-        close: 'common.buttons.close',
-      },
-      {
-        dialog: 'reset', request: resetMatterBridge, confirm: 'matter-bridge.buttons.reset-confirm',
-        close: 'matter-bridge.buttons.cancel',
-      },
-      {
-        dialog: 'new-code', request: changeMatterCode, confirm: 'matter-bridge.buttons.new-code-confirm',
+        dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm',
         close: 'matter-bridge.buttons.new-code-cancel',
       },
-    ])('shows the refusal in the $dialog dialog and not once the dialog is opened again', async ({
-      dialog, request, confirm, close,
+    ] as const)('shows the refusal in the $dialog dialog and not once the dialog is opened again', async ({
+      dialog, confirm, close,
     }) => {
-      vi.mocked(request).mockRejectedValue(new Error('409'));
+      vi.mocked(DIALOGS[dialog].request).mockRejectedValue(new Error('409'));
       await renderMatterBridgePage(PAIRED);
-      await ASK[dialog]();
+      await DIALOGS[dialog].ask();
       fireEvent.click(screen.getByRole('button', { name: confirm }));
 
       expect(await within(screen.getByRole('dialog')).findByText(`matter-bridge.labels.${dialog}-failed`))
@@ -110,32 +138,41 @@ describe('MatterBridgePage', () => {
       expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: close }));
-      await ASK[dialog]();
+      await DIALOGS[dialog].ask();
       expect(dialogSays().lines).not.toContain(`matter-bridge.labels.${dialog}-failed`);
     });
   });
 
   describe('a dialog waiting for the bridge', () => {
-    const ASK = { unpair: askToUnpair, reset: askToReset, 'new-code': askToChangeCode };
-
     it.each([
-      { dialog: 'unpair', request: unpairFabric, confirm: 'matter-bridge.buttons.unpair-here' },
-      { dialog: 'reset', request: resetMatterBridge, confirm: 'matter-bridge.buttons.reset-confirm' },
-      { dialog: 'new-code', request: changeMatterCode, confirm: 'matter-bridge.buttons.new-code-confirm' },
-    ])('keeps the $dialog dialog open on Escape and on a press outside until the answer', async ({
-      dialog, request, confirm,
+      { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here' },
+      { dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm' },
+      { dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm' },
+      { dialog: 'label', confirm: 'common.buttons.save' },
+      { dialog: 'advice', confirm: 'Reconnect' },
+    ] as const)('keeps the $dialog dialog open on Escape and on a press outside until the answer', async ({
+      dialog, confirm,
     }) => {
       const answer = held<void>();
-      vi.mocked(request).mockReturnValue(answer.promise);
-      await renderMatterBridgePage(PAIRED);
-      await ASK[dialog]();
-      fireEvent.click(screen.getByRole('button', { name: confirm }));
+      vi.mocked(DIALOGS[dialog].request).mockReturnValue(answer.promise);
+      await renderMatterBridgePage(DIALOGS[dialog].status);
+      await DIALOGS[dialog].ask();
+      confirmIn(confirm);
 
       fireEvent.keyDown(document, { key: 'Escape' });
       fireEvent.pointerDown(document.querySelector('.dialog-overlay'));
       expect(screen.getByRole('dialog')).toBeInTheDocument();
 
       answer.answer();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('closes a dialog that waits for nothing on a press outside', async () => {
+      await renderMatterBridgePage(PAIRED);
+      askToReset();
+
+      fireEvent.pointerDown(document.querySelector('.dialog-overlay'));
+
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
   });
@@ -236,19 +273,7 @@ describe('MatterBridgePage', () => {
   });
 
   describe('an advice to reconnect a fabric', () => {
-    const RECONNECT: MatterBridgeAdvice = {
-      code: 'reconnect_for_new_devices', line: 'parts', text: { ru: 'Переподключите', en: 'Reconnect it' },
-      action: {
-        kind: 'reconnect',
-        label: { ru: 'Переподключить', en: 'Reconnect' },
-        confirm: { ru: 'Удалит', en: 'Removes it' },
-      },
-    };
-    const ADVISED = makeStatus({ fabrics: [makeFabric(3, 'Yandex', { advice: [RECONNECT] })] });
-    const reconnect = () => {
-      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
-    };
+    const reconnect = askToReconnect;
 
     it('shows the words of the bridge, then unpairs the fabric and opens a window on confirm', async () => {
       await renderMatterBridgePage(ADVISED);

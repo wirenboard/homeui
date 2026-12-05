@@ -1,4 +1,5 @@
 import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
@@ -7,20 +8,20 @@ import { DialogError } from '../common';
 import type { AdviceAction, AdviceDialogProps, UnpairDialogProps } from './types';
 
 const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
-  // Busy through the reopening too; a window that failed to open is said at its button, not here.
+  // A window that failed to open is said at its button, not here.
   [MatterBridgeAdviceActionKind.Reconnect]: {
     run: (fabric) => matterBridgeStore.reconnect(fabric.index),
-    isBusy: () => matterBridgeStore.unpairingIndex !== null || matterBridgeStore.isOpeningWindow,
     hasFailedHere: () => matterBridgeStore.hasUnpairFailed,
-    failure: 'matter-bridge.labels.unpair-failed',
+    failureKey: 'matter-bridge.labels.unpair-failed',
   },
 };
 
-/** An action of a newer bridge has no entry: its advice is words only. */
+// The kind comes from the bridge: own keys only, or "constructor" would find a function of Object.
 export const adviceActionOf = (kind: string): AdviceAction | undefined => (
-  (ADVICE_ACTIONS as Record<string, AdviceAction>)[kind]
+  Object.hasOwn(ADVICE_ACTIONS, kind) ? ADVICE_ACTIONS[kind as MatterBridgeAdviceActionKind] : undefined
 );
 
+// Unpairing in the app comes first: not every app acts on Leave, some keep the bridge as offline.
 export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) => {
   const { t } = useTranslation();
   const isUnpairing = matterBridgeStore.unpairingIndex !== null;
@@ -35,6 +36,7 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
       isLoading={isUnpairing}
       isOverlayCloseDisabled={isUnpairing}
       closeCallback={() => {
+        // Escape too: a failure forgotten before the answer would show in the next dialog.
         if (isUnpairing) {
           return;
         }
@@ -64,8 +66,9 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
 
 export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialogProps) => {
   const { t, i18n } = useTranslation();
+  // Busy with its own action only: a window opened from "Add a fabric" meanwhile is not this dialog's.
+  const [isRunning, setRunning] = useState(false);
   const action = adviceToConfirm ? adviceActionOf(adviceToConfirm.advice.action.kind) : undefined;
-  const isBusy = action?.isBusy() ?? false;
   const label = adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.label, i18n.language) : '';
 
   return (
@@ -74,10 +77,10 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
       heading={label}
       acceptLabel={label}
       cancelLabel={t('matter-bridge.buttons.cancel')}
-      isLoading={isBusy}
-      isOverlayCloseDisabled={isBusy}
+      isLoading={isRunning}
+      isOverlayCloseDisabled={isRunning}
       closeCallback={() => {
-        if (isBusy) {
+        if (isRunning) {
           return;
         }
         onClose();
@@ -87,7 +90,10 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
         if (!adviceToConfirm || !action) {
           return;
         }
-        if (await action.run(adviceToConfirm.fabric) || !action.hasFailedHere()) {
+        setRunning(true);
+        const isDone = await action.run(adviceToConfirm.fabric);
+        setRunning(false);
+        if (isDone || !action.hasFailedHere()) {
           onClose();
         }
       }}
@@ -100,7 +106,7 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
       <p className="matterBridge-dialogText">
         {adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.confirm, i18n.language) : ''}
       </p>
-      {action?.hasFailedHere() && <DialogError>{t(action.failure)}</DialogError>}
+      {action?.hasFailedHere() && <DialogError>{t(action.failureKey)}</DialogError>}
     </Confirm>
   );
 });

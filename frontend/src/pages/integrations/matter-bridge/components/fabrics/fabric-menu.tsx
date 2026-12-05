@@ -6,6 +6,7 @@ import { Popup } from '@/components/popup';
 import { FabricMenuAction, type FabricMenuProps } from './types';
 import './styles.css';
 
+// Unpairing is behind a menu, not a button in the row: it cannot be undone, and a stray click would do it.
 export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
   const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);

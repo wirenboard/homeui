@@ -3,8 +3,3 @@ export interface PageProblemsOptions {
   isMenuLoaded: boolean;
   isInstalled: boolean;
 }
-
-export interface BridgeDialogProps {
-  isOpened: boolean;
-  onClose: () => void;
-}

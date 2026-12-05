@@ -32,6 +32,8 @@ describe('FabricAdvice', () => {
   it.each([
     // A kind of action this page does not know: a newer bridge.
     { kind: 'fly', onAdviceAction: vi.fn() },
+    // A name every object has: found on the prototype of a plain table.
+    { kind: 'constructor', onAdviceAction: vi.fn() },
     { kind: 'reconnect', onAdviceAction: undefined },
   ])('shows an advice with the action $kind in words alone when the page cannot do it', ({ kind, onAdviceAction }) => {
     render(

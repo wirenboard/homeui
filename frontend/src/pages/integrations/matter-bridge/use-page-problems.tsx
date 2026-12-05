@@ -34,8 +34,8 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       : { variant: 'danger', text: t('matter-bridge.labels.unreachable') }];
   }
 
+  // All at once, so the second is not found only after the first is fixed; a missing file is said once.
   const errors: ErrorInfo[] = [];
-  // A missing file is said once.
   const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
   const isDeviceMetadataUnread = status?.network_error?.code === DEVICE_METADATA_UNREAD;
   if (status?.network_error) {
@@ -69,6 +69,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     errors.push({ variant: 'danger', text: t('matter-bridge.labels.broker-lost') });
   }
   if (status?.parts.config_error && !isConfigMissing) {
+    // The bridge works on the last good config: a warning over the data, not an error instead of it.
     errors.push({
       variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
     });
