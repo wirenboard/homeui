@@ -5,6 +5,7 @@ import { Card } from '@/components/card';
 import { Switch } from '@/components/switch';
 import { NewCodeDialog } from './new-code-dialog';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
+import '../common/styles.css';
 import './styles.css';
 
 const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwitchProps) => {

@@ -14,6 +14,7 @@ import {
 } from './device-row';
 import { PartDetails } from './part-details';
 import type { DevicesCardProps } from './types';
+import '../common/styles.css';
 import './styles.css';
 
 export const DevicesCard = ({
@@ -33,6 +34,7 @@ export const DevicesCard = ({
   );
 
   const rowClass = (part: MatterBridgePart) => (
+    // No rule between the parts of one device, so they read as one.
     classNames({ 'matterBridge-rowOff': !part.exposed, 'matterBridge-rowInDevice': !part.device.last })
   );
 

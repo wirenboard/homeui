@@ -195,6 +195,7 @@ export interface MatterBridgeConfigDevice {
   name: string; // "Device <tail>" by the bridge for a device with no name: `derived`
   derived: boolean;
   zone: MatterBridgeZone | null;
+  /** A row is a part: its device is named once, at the first part, with no rule between its parts. */
   first: boolean;
   last: boolean;
   exported: boolean; // "give to Matter" as the bridge holds it: its record or its default, not the config
@@ -273,7 +274,7 @@ export interface MatterBridgeStatus {
   bridge?: MatterBridgeAbout | null;
   /** The clock of the controller, which every time of the bridge is on: it can be hours off the browser. */
   now: number;
-  /** Matter has not started, and no button of this page will work. */
+  /** Off the network: adding a fabric, a check and a new code wait; unpairing and the reset still work, unheard by the apps. */
   network_error: MatterBridgeProblem | null;
   device_metadata_error: MatterBridgeDeviceMetadataError | null;
   /** The states shown are from before the outage, and a command cannot reach a device. */

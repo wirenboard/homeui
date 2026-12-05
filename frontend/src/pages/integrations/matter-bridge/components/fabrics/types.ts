@@ -74,7 +74,8 @@ export interface FabricsCardProps {
   children: ReactNode;
   parts?: MatterBridgePart[];
   fabricsSince?: number | null;
-  now?: number;
+  /** By the clock of the controller. */
+  now: number;
   checkingIndex?: number | null;
   failedCheckIndex?: number | null;
   isBridgeOffline?: boolean;
@@ -90,6 +91,7 @@ export interface PairingWindowProps {
   skippedCount?: number;
   /** What is left of an open window, as the text to show. */
   left: string;
+  /** A request about the window or the code is on its way. */
   isChanging: boolean;
   isOpening?: boolean;
   hasFailed: boolean;

@@ -40,14 +40,6 @@
     text-align: left;
 }
 
-@media (--max-mobile-width) {
-    .matterBridge-newFabric .button,
-    .matterBridge-fieldValue .button,
-    .matterBridge-detailsCheck .button {
-        min-height: 44px;
-    }
-}
-
 .matterBridge-pairing {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -237,6 +229,12 @@
 }
 
 @media (--max-mobile-width) {
+    .matterBridge-newFabric .button,
+    .matterBridge-fieldValue .button,
+    .matterBridge-detailsCheck .button {
+        min-height: 44px;
+    }
+
     .matterBridge-newFabric {
         flex-direction: column;
         align-items: stretch;

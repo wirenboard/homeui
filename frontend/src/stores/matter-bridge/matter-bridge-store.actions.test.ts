@@ -225,6 +225,20 @@ describe('MatterBridgeStore', () => {
       expect({ unpair: store.hasUnpairFailed, window: store.hasWindowFailed }).toEqual({ unpair: true, window: false });
       expect(openMatterWindow).not.toHaveBeenCalled();
     });
+
+    it('opens no window when the page was left while the fabric was being unpaired', async () => {
+      const store = makeStore();
+      const unpairing = held<void>();
+      vi.mocked(unpairFabric).mockReturnValueOnce(unpairing.promise);
+      store.startWatching();
+
+      const reconnecting = store.reconnect(3);
+      store.stopWatching();
+      unpairing.answer();
+
+      expect(await reconnecting).toBe(false);
+      expect(openMatterWindow).not.toHaveBeenCalled();
+    });
   });
 
   describe('setExport', () => {

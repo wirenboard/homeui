@@ -5,6 +5,7 @@ import { Card } from '@/components/card';
 import { useTimes } from '../../hooks';
 import { ResetDialog } from './reset-dialog';
 import type { AboutCardProps } from './types';
+import '../common/styles.css';
 import './styles.css';
 
 export const AboutCard = ({ about, version, isBusy }: AboutCardProps) => {

@@ -49,3 +49,15 @@ export const useOpened = <Id extends number | string>() => {
 
   return [(id: Id) => opened.includes(id), toggle] as const;
 };
+
+// Re-renders once a second while asked to, so a countdown moves between the polls.
+export const useSecondTicks = (isTicking: boolean) => {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!isTicking) {
+      return undefined;
+    }
+    const timer = setInterval(() => setTick((tick) => tick + 1), 1000);
+    return () => clearInterval(timer);
+  }, [isTicking]);
+};

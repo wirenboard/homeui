@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { PageLayout } from '@/layouts/page';
@@ -11,24 +11,11 @@ import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
 import { FabricsCard, PairingWindow } from './components/fabrics';
 import { SettingsCard } from './components/settings';
+import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { DEVICE_METADATA_UNREAD, usePageProblems } from './use-page-problems';
 import { configuratorSelection, timeLeft } from './utils';
 import './styles.css';
-
-// Re-renders once a second while a window is open, so the countdown moves between the polls.
-const useNow = (isTicking: boolean) => {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!isTicking) {
-      return undefined;
-    }
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [isTicking]);
-  return now;
-};
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
@@ -41,7 +28,9 @@ const MatterBridgePage = observer(() => {
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // The state of a bridge that does not answer is stale, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
-  const now = useNow(Boolean(pairing));
+  useSecondTicks(Boolean(pairing));
+  // Drawn anew every second while a window is open, and on every answer of the bridge.
+  const controllerNow = Date.now() + matterBridgeStore.clockOffset;
   const isAskingBridge = matterBridgeStore.isChangingWindow || matterBridgeStore.isRenewingCode;
 
   useEffect(() => {
@@ -73,7 +62,7 @@ const MatterBridgePage = observer(() => {
             fabrics={status.fabrics}
             parts={status.parts.list}
             fabricsSince={status.fabrics_since}
-            now={Date.now() + matterBridgeStore.clockOffset}
+            now={controllerNow}
             checkingIndex={matterBridgeStore.checkingIndex}
             failedCheckIndex={matterBridgeStore.failedCheckIndex}
             isBridgeOffline={isBridgeOffline}
@@ -85,7 +74,7 @@ const MatterBridgePage = observer(() => {
               exposedCount={status.parts.exposed}
               configuredCount={status.parts.configured}
               skippedCount={status.parts.skipped}
-              left={pairing ? timeLeft(pairing.closes_at, now + matterBridgeStore.clockOffset) : ''}
+              left={pairing ? timeLeft(pairing.closes_at, controllerNow) : ''}
               isChanging={isAskingBridge}
               isOpening={matterBridgeStore.isOpeningWindow}
               hasFailed={matterBridgeStore.hasWindowFailed && !isUnreachable}

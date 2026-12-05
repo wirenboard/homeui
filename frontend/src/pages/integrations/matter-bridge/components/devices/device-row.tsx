@@ -7,7 +7,7 @@ import {
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
-  DeviceNameProps, ChannelProps, PartAppsProps, PartProps,
+  ChannelProps, DeviceNameProps, PartAppsProps, PartProps,
 } from './types';
 import './styles.css';
 
@@ -19,6 +19,7 @@ export const DeviceName = ({
 }: DeviceNameProps) => {
   const { t } = useTranslation();
   const { device } = part;
+  // Said once, at the first part; on a phone the switch stands beside the button: an input cannot go in one.
   if (!device.first) {
     return null;
   }
@@ -119,6 +120,7 @@ export const PartChannels = ({ part }: PartProps) => {
           <NamedLine
             status={channel.status}
             name={t(`configurator.roles.${channel.role}`, { defaultValue: channel.role })}
+            // The first channel is what the part is read by: its name is the type above.
             isFirst={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}
           >
@@ -140,6 +142,7 @@ export const PartApps = ({ part, fabrics }: PartAppsProps) => {
     .filter((app) => app.answer === followed.answer)
     .map((app) => appLabel(fabrics, app.index, t))
     .join(', ');
+  // A single app is named: its name says more than "all 1".
   const everyApp = followed.of === 1 ? names : t('matter-bridge.labels.apps-all', { count: followed.of });
 
   return (

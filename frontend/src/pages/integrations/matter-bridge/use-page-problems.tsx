@@ -9,8 +9,8 @@ const CONFIG_MISSING = 'config_missing';
 
 export const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
 
-// Any other code is a newer bridge: its own sentence is better than nothing.
-const NETWORK_CODES = new Set(['no_ipv6', 'config_unread', CONFIG_MISSING, DEVICE_METADATA_UNREAD]);
+// Codes said in one sentence of the page; the others above have lines of their own.
+const NETWORK_CODES = new Set(['no_ipv6']);
 
 const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
 
@@ -40,6 +40,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const isDeviceMetadataUnread = status?.network_error?.code === DEVICE_METADATA_UNREAD;
   if (status?.network_error) {
     const { code } = status.network_error;
+    // Any other code is a newer bridge: its own sentence is better than nothing.
     let text: ErrorInfo['text'] = t('matter-bridge.labels.network-error', { reason: status.network_error.reason });
     if (CONFIG_CODES.has(code)) {
       text = (

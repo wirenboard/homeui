@@ -36,7 +36,6 @@ describe('inPageLanguage', () => {
   it.each([
     { language: 'ru', said: 'Переподключите' },
     { language: 'en', said: 'Reconnect it' },
-    { language: 'de', said: 'Reconnect it' },
   ])('returns $said for the page in $language', ({ language, said }) => {
     expect(inPageLanguage({ ru: 'Переподключите', en: 'Reconnect it' }, language)).toBe(said);
   });

@@ -2,24 +2,11 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
-import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
+import { matterBridgeStore } from '@/stores/matter-bridge';
 import { fabricDisplayLabel, inPageLanguage } from '../../utils';
 import { DialogError } from '../common';
-import type { AdviceAction, AdviceDialogProps, UnpairDialogProps } from './types';
-
-const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
-  // A window that failed to open is said at its button, not here.
-  [MatterBridgeAdviceActionKind.Reconnect]: {
-    run: (fabric) => matterBridgeStore.reconnect(fabric.index),
-    hasFailedHere: () => matterBridgeStore.hasUnpairFailed,
-    failureKey: 'matter-bridge.labels.unpair-failed',
-  },
-};
-
-// The kind comes from the bridge: own keys only, or "constructor" would find a function of Object.
-export const adviceActionOf = (kind: string): AdviceAction | undefined => (
-  Object.hasOwn(ADVICE_ACTIONS, kind) ? ADVICE_ACTIONS[kind as MatterBridgeAdviceActionKind] : undefined
-);
+import { adviceActionOf } from './advice-actions';
+import type { AdviceDialogProps, UnpairDialogProps } from './types';
 
 // Unpairing in the app comes first: not every app acts on Leave, some keep the bridge as offline.
 export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) => {
@@ -91,8 +78,13 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
           return;
         }
         setRunning(true);
-        const isDone = await action.run(adviceToConfirm.fabric);
-        setRunning(false);
+        let isDone = false;
+        try {
+          isDone = await action.run(adviceToConfirm.fabric);
+        } finally {
+          // A dialog left busy could not be closed at all: Cancel, Escape and a press outside wait for it.
+          setRunning(false);
+        }
         if (isDone || !action.hasFailedHere()) {
           onClose();
         }

@@ -14,10 +14,11 @@ import { FabricLabelDialog } from './fabric-label-dialog';
 import { FabricMenu } from './fabric-menu';
 import { FabricLines, FabricName } from './fabric-row';
 import { type AdviceToConfirm, type FabricsCardProps, FabricMenuAction } from './types';
+import '../common/styles.css';
 import './styles.css';
 
 export const FabricsCard = ({
-  fabrics, parts = [], fabricsSince, now = Date.now(), checkingIndex = null,
+  fabrics, parts = [], fabricsSince, now, checkingIndex = null,
   failedCheckIndex = null, isBridgeOffline, onCheck, children,
 }: FabricsCardProps) => {
   const { t } = useTranslation();

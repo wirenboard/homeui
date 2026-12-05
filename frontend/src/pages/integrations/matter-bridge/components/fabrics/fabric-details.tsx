@@ -3,7 +3,7 @@ import { Button } from '@/components/button';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, partNameByKey, replacedLabelText, inPageLanguage, vendorHex,
+  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, vendorHex,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section, StatusLine,

@@ -58,13 +58,14 @@ const askToReconnect = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 };
 
+// The request a refusal of which the dialog says, and the one it waits for last.
 const DIALOGS = {
-  unpair: { ask: askToUnpair, request: unpairFabric, status: PAIRED },
-  reset: { ask: askToReset, request: resetMatterBridge, status: PAIRED },
-  'new-code': { ask: askToChangeCode, request: changeMatterCode, status: PAIRED },
-  label: { ask: askToLabel, request: setLocalFabricLabel, status: PAIRED },
-  // The second request of a reconnect: the dialog is busy until the window opens too.
-  advice: { ask: askToReconnect, request: openMatterWindow, status: ADVISED },
+  unpair: { ask: askToUnpair, status: PAIRED, refused: unpairFabric, waited: unpairFabric },
+  reset: { ask: askToReset, status: PAIRED, refused: resetMatterBridge, waited: resetMatterBridge },
+  'new-code': { ask: askToChangeCode, status: PAIRED, refused: changeMatterCode, waited: changeMatterCode },
+  label: { ask: askToLabel, status: PAIRED, refused: setLocalFabricLabel, waited: setLocalFabricLabel },
+  // A reconnect unpairs, then opens a window: the dialog is busy until the window opens too.
+  advice: { ask: askToReconnect, status: ADVISED, refused: unpairFabric, waited: openMatterWindow },
 };
 const confirmIn = (name: string) => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 
@@ -118,28 +119,38 @@ describe('MatterBridgePage', () => {
 
   describe('a refused request of a dialog', () => {
     it.each([
-      { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here', close: 'common.buttons.close' },
-      { dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm', close: 'matter-bridge.buttons.cancel' },
+      {
+        dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here', close: 'common.buttons.close',
+        failed: 'unpair-failed',
+      },
+      {
+        dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm', close: 'matter-bridge.buttons.cancel',
+        failed: 'reset-failed',
+      },
       {
         dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm',
-        close: 'matter-bridge.buttons.new-code-cancel',
+        close: 'matter-bridge.buttons.new-code-cancel', failed: 'new-code-failed',
       },
+      {
+        dialog: 'label', confirm: 'common.buttons.save', close: 'matter-bridge.buttons.cancel',
+        failed: 'fabric-label-failed',
+      },
+      { dialog: 'advice', confirm: 'Reconnect', close: 'matter-bridge.buttons.cancel', failed: 'unpair-failed' },
     ] as const)('shows the refusal in the $dialog dialog and not once the dialog is opened again', async ({
-      dialog, confirm, close,
+      dialog, confirm, close, failed,
     }) => {
-      vi.mocked(DIALOGS[dialog].request).mockRejectedValue(new Error('409'));
-      await renderMatterBridgePage(PAIRED);
+      vi.mocked(DIALOGS[dialog].refused).mockRejectedValue(new Error('409'));
+      await renderMatterBridgePage(DIALOGS[dialog].status);
       await DIALOGS[dialog].ask();
-      fireEvent.click(screen.getByRole('button', { name: confirm }));
+      confirmIn(confirm);
 
-      expect(await within(screen.getByRole('dialog')).findByText(`matter-bridge.labels.${dialog}-failed`))
-        .toBeInTheDocument();
+      expect(await within(screen.getByRole('dialog')).findByText(`matter-bridge.labels.${failed}`)).toBeInTheDocument();
       // A refusal of a dialog is not a refusal of the window.
       expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: close }));
+      confirmIn(close);
       await DIALOGS[dialog].ask();
-      expect(dialogSays().lines).not.toContain(`matter-bridge.labels.${dialog}-failed`);
+      expect(screen.queryByText(`matter-bridge.labels.${failed}`)).not.toBeInTheDocument();
     });
   });
 
@@ -154,10 +165,11 @@ describe('MatterBridgePage', () => {
       dialog, confirm,
     }) => {
       const answer = held<void>();
-      vi.mocked(DIALOGS[dialog].request).mockReturnValue(answer.promise);
+      vi.mocked(DIALOGS[dialog].waited).mockReturnValue(answer.promise);
       await renderMatterBridgePage(DIALOGS[dialog].status);
       await DIALOGS[dialog].ask();
       confirmIn(confirm);
+      await waitFor(() => expect(DIALOGS[dialog].waited).toHaveBeenCalled());
 
       fireEvent.keyDown(document, { key: 'Escape' });
       fireEvent.pointerDown(document.querySelector('.dialog-overlay'));
@@ -273,11 +285,9 @@ describe('MatterBridgePage', () => {
   });
 
   describe('an advice to reconnect a fabric', () => {
-    const reconnect = askToReconnect;
-
     it('shows the words of the bridge, then unpairs the fabric and opens a window on confirm', async () => {
       await renderMatterBridgePage(ADVISED);
-      reconnect();
+      askToReconnect();
 
       expect(dialogSays()).toEqual({
         heading: 'Reconnect',
@@ -285,7 +295,7 @@ describe('MatterBridgePage', () => {
       });
       expect(unpairFabric).not.toHaveBeenCalled();
 
-      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reconnect' }));
+      confirmIn('Reconnect');
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(unpairFabric).toHaveBeenCalledExactlyOnceWith(3);
       expect(openMatterWindow).toHaveBeenCalledTimes(1);
@@ -298,8 +308,8 @@ describe('MatterBridgePage', () => {
     ])('shows the refusal of $failed where it happened', async ({ request, failed, inDialog }) => {
       vi.mocked(request).mockRejectedValue(new Error('409'));
       await renderMatterBridgePage(ADVISED);
-      reconnect();
-      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reconnect' }));
+      askToReconnect();
+      confirmIn('Reconnect');
 
       await waitFor(() => expect(screen.queryByRole('dialog') !== null).toBe(inDialog));
       expect(await within(inDialog ? screen.getByRole('dialog') : cardOf('matter-bridge.labels.fabrics'))

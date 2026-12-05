@@ -124,7 +124,8 @@ export default class MatterBridgeStore {
   }
 
   async reconnect(index: number) {
-    return await this.unpair(index) && this.openWindow();
+    // Nobody left on the page to pair: a window opened then would stand open for whoever finds it.
+    return await this.unpair(index) && !this.#isLeft && this.openWindow();
   }
 
   async resetBridge() {

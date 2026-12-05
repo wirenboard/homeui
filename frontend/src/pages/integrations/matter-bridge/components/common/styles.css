@@ -10,9 +10,6 @@
 
 .matterBridge-card .wb-tableRowHeading .wb-tableCell {
     background: none;
-}
-
-.matterBridge-card .wb-tableRowHeading .wb-tableCell {
     font-size: var(--font-size-small);
     font-weight: 600;
     color: var(--gray-color);
@@ -115,6 +112,7 @@
     display: flex;
     align-items: flex-start;
     gap: 6px;
+    overflow-wrap: anywhere;
 }
 
 .matterBridge-card .wb-tableCell.matterBridge-linesCell {
@@ -151,12 +149,6 @@
     text-align: left;
 }
 
-@media (--max-mobile-width) {
-    .matterBridge-detailsFooter .button {
-        min-height: 44px;
-    }
-}
-
 .matterBridge-problemHead {
     display: block;
     font-weight: 600;
@@ -172,10 +164,6 @@
     height: 16px;
     margin-top: 2px;
     color: var(--warn-color);
-}
-
-.matterBridge-line {
-    overflow-wrap: anywhere;
 }
 
 .matterBridge-lineName {
@@ -307,6 +295,10 @@
 }
 
 @media (--max-mobile-width) {
+    .matterBridge-detailsFooter .button {
+        min-height: 44px;
+    }
+
     .matterBridge-detailsToggle,
     .matterBridge-detailsCopy {
         width: 44px;
