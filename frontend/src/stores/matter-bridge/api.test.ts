@@ -33,10 +33,6 @@ describe('api', () => {
       name: 'setMatterBridgeSettings', args: [{ detailed_journal: false }],
       call: ['/matter-bridge/settings', { detailed_journal: false }],
     },
-    {
-      name: 'setMatterBridgeExport', args: [DID, false],
-      call: ['/matter-bridge/exports', { devices: { [DID]: { enabled: false } } }],
-    },
   ])('$name posts its body to its path', async ({ name, args, call }) => {
     await api[name](...args);
 

@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { Switch } from '@/components/switch';
 import { Tag } from '@/components/tag';
 import {
   appLabel, deviceName, partReason, partName, reasonText, STATUS_OF_ANSWER,
@@ -13,10 +12,7 @@ import './styles.css';
 
 const TRANSLATED_READINGS = new Set(['on', 'off']);
 
-/** The switch stands beside the button, not in it: an input cannot go inside a button. */
-export const DeviceName = ({
-  part, onOpenInConfigurator, isLine = false, isExporting = false, hasExportFailed = false, onExport,
-}: DeviceNameProps) => {
+export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: DeviceNameProps) => {
   const { t } = useTranslation();
   const { device } = part;
   // Said once, at the first part.
@@ -36,37 +32,13 @@ export const DeviceName = ({
       {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
     </button>
   );
-  // Busy only while its own request is on its way: with an unreadable file, writing one is the way out.
-  const exportSwitch = (
-    <Switch
-      className="matterBridge-exportSwitch"
-      value={device.exported}
-      isDisabled={isExporting}
-      ariaLabel={t('matter-bridge.labels.export-switch', { name })}
-      onChange={onExport}
-    />
-  );
-  const failure = hasExportFailed && (
-    <span className="matterBridge-detailsNote matterBridge-dialogError">{t('matter-bridge.labels.export-failed')}</span>
-  );
-
   if (isLine) {
-    return (
-      <>
-        <div className="matterBridge-rowDeviceLine">
-          {button}
-          {exportSwitch}
-        </div>
-        {failure}
-      </>
-    );
+    return <div className="matterBridge-rowDeviceLine">{button}</div>;
   }
   return (
     <>
       {button}
       {device.zone && <span className="matterBridge-rowLine">{device.zone.name}</span>}
-      <div className="matterBridge-exportLine">{exportSwitch}</div>
-      {failure}
     </>
   );
 };

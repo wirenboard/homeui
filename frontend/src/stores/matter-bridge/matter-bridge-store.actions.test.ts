@@ -3,7 +3,7 @@ import type { Mock } from 'vitest';
 import { didOf } from '@/pages/integrations/matter-bridge/fixtures';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow, resetMatterBridge,
-  setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
+  setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
 } from '@/stores/matter-bridge/api';
 import { callsBesides, refuseEveryRequest, resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
@@ -51,23 +51,16 @@ const ACTIONS = [
     action: 'resetBridge', args: [], request: resetMatterBridge, busy: { isResetting: true },
     failed: { hasResetFailed: true },
   },
-  {
-    action: 'setExport', args: [DID, false], request: setMatterBridgeExport,
-    busy: { exportingDids: [DID] }, failed: { failedExportDid: DID },
-  },
 ];
 const IDLE = {
   unpairingIndex: null, labellingIndex: null, checkingIndex: null, isChangingWindow: false, isRenewingCode: false,
-  isSavingSettings: false, isResetting: false, exportingDids: [],
+  isSavingSettings: false, isResetting: false,
 };
 const CLEAN = {
   hasUnpairFailed: false, hasLabelFailed: false, hasCodeFailed: false, hasResetFailed: false,
-  hasWindowFailed: false, hasSettingsFailed: false, failedCheckIndex: null, failedExportDid: null,
+  hasWindowFailed: false, hasSettingsFailed: false, failedCheckIndex: null,
   hasWindowExpired: false,
 };
-
-// MobX keeps the busy switches in a set of its own, which toMatchObject does not take for a Set.
-const flagsOf = (store: MatterBridgeStore) => ({ ...store, exportingDids: [...store.exportingDids] });
 
 const refuseEach = async (store: MatterBridgeStore) => {
   refuseEveryRequest();
@@ -86,12 +79,12 @@ describe('MatterBridgeStore', () => {
       const done = store[action](...args);
       await vi.waitFor(() => expect(getMatterBridgeStatus).toHaveBeenCalled());
 
-      expect(flagsOf(store)).toMatchObject(busy);
+      expect(store).toMatchObject(busy);
       expect(request).toHaveBeenCalledWith(...args);
       expect(callsBesides(request)).toEqual([]);
       reread.answer(makeStatus());
       await done;
-      expect(flagsOf(store)).toMatchObject(IDLE);
+      expect(store).toMatchObject(IDLE);
     });
 
     it.each(ACTIONS)('$action sets its failure, frees itself and clears the failure at the next try', async ({
@@ -102,7 +95,7 @@ describe('MatterBridgeStore', () => {
 
       expect(await store[action](...args)).toBe(false);
 
-      expect(flagsOf(store)).toMatchObject({ ...failed, ...IDLE });
+      expect(store).toMatchObject({ ...failed, ...IDLE });
       // A refused request reads the state again too: /status is the truth, not the answer.
       expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
       expect(await store[action](...args)).toBe(true);
@@ -113,7 +106,7 @@ describe('MatterBridgeStore', () => {
   describe('startWatching', () => {
     const REFUSED = {
       hasUnpairFailed: true, hasLabelFailed: true, hasCodeFailed: true, hasResetFailed: true,
-      hasWindowFailed: true, hasSettingsFailed: true, failedCheckIndex: 3, failedExportDid: DID, hasWindowExpired: true,
+      hasWindowFailed: true, hasSettingsFailed: true, failedCheckIndex: 3, hasWindowExpired: true,
     };
 
     it('forgets every refusal and window of the last visit when the page is opened again', async () => {
@@ -238,27 +231,6 @@ describe('MatterBridgeStore', () => {
 
       expect(await reconnecting).toBe(false);
       expect(openMatterWindow).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('setExport', () => {
-    it('keeps each of two switches busy until its own answer and names the refused one', async () => {
-      const store = makeStore();
-      const other = didOf(11);
-      const first = held<void>();
-      const second = held<void>();
-      vi.mocked(setMatterBridgeExport).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
-
-      const firstDone = store.setExport(DID, false);
-      const secondDone = store.setExport(other, false);
-      expect([...store.exportingDids]).toEqual([DID, other]);
-      second.refuse();
-      await secondDone;
-      expect([...store.exportingDids]).toEqual([DID]);
-      first.answer();
-      await firstDone;
-
-      expect({ busy: [...store.exportingDids], failed: store.failedExportDid }).toEqual({ busy: [], failed: other });
     });
   });
 

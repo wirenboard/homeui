@@ -214,7 +214,6 @@ export interface MatterBridgeConfigDevice {
   /** A row is a part: its device is named once, at the first part, with no rule between its parts. */
   first: boolean;
   last: boolean;
-  exported: boolean; // "give to Matter" as the bridge holds it: its record or its default, not the config
 }
 
 /** A row of the list: a part of a device of the configurator, one Matter device. */
@@ -245,6 +244,8 @@ export interface MatterBridgePart {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
+  /** Devices, not parts, switched off for Matter Bridge in the configurator: they are not in the list. */
+  switched_off: number;
   skipped: number;
   /** A missing file is not said here: it is the code of network_error. */
   config_error: string | null;
@@ -272,11 +273,6 @@ export interface MatterBridgeDeviceMetadataError {
 export interface MatterBridgeProblem {
   code: string;
   reason: string;
-}
-
-/** What POST /exports takes: only the devices given change, by did. */
-export interface MatterBridgeExportsChange {
-  devices: Record<string, { enabled: boolean }>;
 }
 
 export interface MatterBridgeAbout {

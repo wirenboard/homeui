@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
-  resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
+  resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
 } from './api';
 import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
 
@@ -42,9 +42,6 @@ export default class MatterBridgeStore {
   hasWindowExpired = false;
   isSavingSettings = false;
   hasSettingsFailed = false;
-  // Two switches thrown at once are each busy until answered; replaced, not changed, so a prop sees it.
-  exportingDids: ReadonlySet<string> = new Set<string>();
-  failedExportDid: string | null = null;
   // The controller's clock minus the browser's, in milliseconds.
   clockOffset = 0;
 
@@ -166,17 +163,6 @@ export default class MatterBridgeStore {
     });
   }
 
-  async setExport(did: string, enabled: boolean) {
-    this.exportingDids = new Set([...this.exportingDids, did]);
-    this.failedExportDid = null;
-    return this.#ask(() => setMatterBridgeExport(did, enabled), (ok) => {
-      this.exportingDids = new Set([...this.exportingDids].filter((busy) => busy !== did));
-      if (!ok) {
-        this.failedExportDid = did;
-      }
-    });
-  }
-
   async openWindow() {
     this.isOpeningWindow = true;
     const ok = await this.#changeWindow(openMatterWindow);
@@ -210,7 +196,6 @@ export default class MatterBridgeStore {
     this.hasWindowFailed = false;
     this.hasSettingsFailed = false;
     this.failedCheckIndex = null;
-    this.failedExportDid = null;
     this.#isLeft = false;
     void this.fetch();
     this.#timer = setInterval(() => {

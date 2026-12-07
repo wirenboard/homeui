@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => false }));
 
 const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
-  <DevicesCard parts={parts} exportingDids={new Set()} onOpenInConfigurator={vi.fn()} onExport={vi.fn()} {...props} />,
+  <DevicesCard parts={parts} onOpenInConfigurator={vi.fn()} {...props} />,
 );
 
 // A board of two parts, the first called as the board, and a sensor alone.

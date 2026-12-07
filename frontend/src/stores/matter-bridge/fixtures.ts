@@ -16,7 +16,7 @@ export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridge
   fabrics: [],
   fabrics_since: null,
   pairing: null,
-  parts: { configured: 0, exposed: 0, skipped: 0, config_error: null, list: [] },
+  parts: { configured: 0, exposed: 0, switched_off: 0, skipped: 0, config_error: null, list: [] },
   settings: { name_in_model: true, parts_apart: true, detailed_journal: true },
   settings_fixed: ['parts_apart'],
   ...over,

@@ -2,7 +2,7 @@
 import { configuratorStore } from '@/stores/device-configurator';
 import {
   type MatterBridgeAdvice, changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus,
-  matterBridgeStore, openMatterWindow, resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport,
+  matterBridgeStore, openMatterWindow, resetMatterBridge, setLocalFabricLabel,
   setMatterBridgeSettings, unpairFabric,
 } from '@/stores/matter-bridge';
 import { held, makePairing, makeStatus } from '@/stores/matter-bridge/fixtures';
@@ -253,26 +253,6 @@ describe('MatterBridgePage', () => {
       expect(await within(cardOf('matter-bridge.labels.settings')).findByText('matter-bridge.labels.settings-failed'))
         .toBeInTheDocument();
       expect(nameInModel()).toBeChecked();
-    });
-
-    it('disables the switch of a device until its answer, over a broken file too', async () => {
-      const request = held<void>();
-      vi.mocked(setMatterBridgeExport).mockReturnValue(request.promise);
-      await renderMatterBridgePage(makeStatus({
-        parts: HALL_SOCKET,
-        device_metadata_error: {
-          code: 'device_metadata_unread', path: '/x.json', reason: 'r', held: true, bad_path: null, bad_at: null,
-        },
-      }));
-      const theSwitch = () => screen.getByRole('checkbox', {
-        name: 'matter-bridge.labels.export-switch(name=Hall socket)',
-      });
-      fireEvent.click(theSwitch());
-
-      expect(setMatterBridgeExport).toHaveBeenCalledExactlyOnceWith(didOf(10), false);
-      expect(theSwitch()).toBeDisabled();
-      request.answer();
-      await waitFor(() => expect(theSwitch()).toBeEnabled());
     });
   });
 

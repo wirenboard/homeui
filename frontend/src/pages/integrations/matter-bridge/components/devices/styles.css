@@ -39,18 +39,6 @@
     overflow-wrap: anywhere;
 }
 
-.matterBridge-rowDeviceLine .toggle-switchy.matterBridge-exportSwitch {
-    flex: none;
-}
-
-.matterBridge-exportLine {
-    margin-top: 6px;
-}
-
-.toggle-switchy.matterBridge-exportSwitch {
-    display: inline-flex;
-}
-
 .matterBridge-devices .matterBridge-rowInDevice .wb-tableCell.matterBridge-deviceCell,
 .matterBridge-devices .matterBridge-row.matterBridge-rowInDevice {
     border-bottom-color: transparent;

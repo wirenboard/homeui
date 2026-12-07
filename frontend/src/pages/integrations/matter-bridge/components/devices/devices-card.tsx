@@ -18,7 +18,7 @@ import '../common/styles.css';
 import './styles.css';
 
 export const DevicesCard = ({
-  parts, onOpenInConfigurator, fabrics = [], isUnread = false, exportingDids, failedExportDid = null, onExport,
+  parts, onOpenInConfigurator, fabrics = [], isUnread = false,
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -42,9 +42,6 @@ export const DevicesCard = ({
     <DeviceName
       part={part}
       isLine={isLine}
-      isExporting={exportingDids.has(part.device.did)}
-      hasExportFailed={failedExportDid === part.device.did}
-      onExport={(enabled) => onExport(part.device.did, enabled)}
       onOpenInConfigurator={() => onOpenInConfigurator(part)}
     />
   );
@@ -54,6 +51,9 @@ export const DevicesCard = ({
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');
+  if (parts.switched_off > 0) {
+    emptyText = t('matter-bridge.labels.devices-all-off');
+  }
   if (parts.skipped > 0) {
     emptyText = t('matter-bridge.labels.devices-none-read');
   }
@@ -126,6 +126,7 @@ export const DevicesCard = ({
       )}
       <p className="matterBridge-hint">
         {parts.skipped > 0 && `${t('matter-bridge.labels.devices-skipped', { count: parts.skipped })} `}
+        {parts.switched_off > 0 && `${t('matter-bridge.labels.devices-switched-off', { count: parts.switched_off })} `}
         {t('matter-bridge.labels.devices-hint')}
         {' '}
         <Link to="/integrations/device-configurator">{t('matter-bridge.labels.devices-link')}</Link>

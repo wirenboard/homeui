@@ -90,9 +90,6 @@ const MatterBridgePage = observer(() => {
             fabrics={status.fabrics}
             // Until device-metadata.json is read the bridge has not gone over the config: an empty list says nothing.
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
-            exportingDids={matterBridgeStore.exportingDids}
-            failedExportDid={matterBridgeStore.failedExportDid}
-            onExport={matterBridgeStore.setExport}
             onOpenInConfigurator={openInConfigurator}
           />
 

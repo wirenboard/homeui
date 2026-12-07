@@ -1,7 +1,5 @@
 import { request } from '@/utils/request';
-import type {
-  MatterBridgeExportsChange, MatterBridgeSettings, MatterBridgeStatus,
-} from './types';
+import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
 
 export const getMatterBridgeStatus = async () => {
   const { data } = await request.get<MatterBridgeStatus>('/matter-bridge/status');
@@ -46,8 +44,4 @@ export const setLocalFabricLabel = async (index: number, localFabricLabel: strin
 
 export const setMatterBridgeSettings = async (settings: Partial<MatterBridgeSettings>) => {
   await request.post('/matter-bridge/settings', settings);
-};
-
-export const setMatterBridgeExport = async (did: string, enabled: boolean) => {
-  await request.post('/matter-bridge/exports', { devices: { [did]: { enabled } } } satisfies MatterBridgeExportsChange);
 };

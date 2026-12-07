@@ -8,9 +8,6 @@ export interface DevicesCardProps {
   fabrics?: MatterBridgeFabric[];
   /** The config could not be read: an empty list is then not "nothing is configured". */
   isUnread?: boolean;
-  exportingDids: ReadonlySet<string>;
-  failedExportDid?: string | null;
-  onExport: (_did: string, _enabled: boolean) => void;
 }
 
 export interface PartProps {
@@ -21,9 +18,6 @@ export interface DeviceNameProps extends PartProps {
   onOpenInConfigurator: () => void;
   /** One line, the zone beside the name: the way it stands over a part on a phone. */
   isLine?: boolean;
-  isExporting?: boolean;
-  hasExportFailed?: boolean;
-  onExport: (_enabled: boolean) => void;
 }
 
 export interface ChannelProps {

@@ -16,11 +16,10 @@ export const resetMatterBridge: Mock = vi.fn();
 export const checkFabricLink: Mock = vi.fn();
 export const setLocalFabricLabel: Mock = vi.fn();
 export const setMatterBridgeSettings: Mock = vi.fn();
-export const setMatterBridgeExport: Mock = vi.fn();
 
 const REQUESTS = {
   openMatterWindow, closeMatterWindow, changeMatterCode, unpairFabric, resetMatterBridge,
-  checkFabricLink, setLocalFabricLabel, setMatterBridgeSettings, setMatterBridgeExport,
+  checkFabricLink, setLocalFabricLabel, setMatterBridgeSettings,
 };
 
 /** A bridge that is well and takes every request. */
