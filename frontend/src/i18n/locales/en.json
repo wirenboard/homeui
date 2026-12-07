@@ -1566,7 +1566,7 @@
          "network-config_missing": "The bridge is off the network: there is no device config.",
          "network-config_missing-do": "Add devices in the <link>configurator</link> and save them - the bridge goes onto the network by itself.",
          "network-device_metadata_unread": "The bridge is off the network: {{- path}}, the file of which devices to publish over Matter, cannot be read.",
-         "network-device_metadata_unread-do": "Fix the file or bring back the copy the bridge made when it broke - the bridge goes onto the network by itself. Remove the file last: without it no device is published.",
+         "network-device_metadata_unread-do": "Fix the file - the bridge goes onto the network by itself. Remove the file last: without it no device is published.",
          "network-device_metadata_missing": "The bridge is off the network: the file of which devices to publish over Matter is gone. Without it the apps would lose every device of the bridge.",
          "network-device_metadata_missing-do": "Switch the devices you need on for Matter Bridge in the <link>configurator</link> and save - the bridge goes onto the network by itself.",
          "network-error": "Matter is not running: {{- reason}}",
