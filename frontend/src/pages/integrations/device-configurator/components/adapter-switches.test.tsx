@@ -12,7 +12,9 @@ const matter: Adapter = {
   url: 'integrations/matter-bridge',
 };
 
-const okMatter: AdapterExports = { id: 'matter-bridge', state: 'ok', default: true, devices: {} };
+const okMatter: AdapterExports = {
+  id: 'matter-bridge', state: 'ok', export_new_devices: true, devices: { d: { enabled: true } },
+};
 const unread: AdapterExports = { id: 'matter-bridge', state: 'error', error: 'HTTP 503: device_metadata_unread' };
 
 const device = (fields: Partial<Device> = {}): Device => ({

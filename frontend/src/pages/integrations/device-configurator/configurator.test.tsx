@@ -72,7 +72,7 @@ describe('ConfiguratorPage statuses', () => {
   });
 
   it('warns after saving when an adapter did not take a switch, naming the adapter', async () => {
-    storeMock.save.mockResolvedValue(saved([{ id: 'matter-bridge', state: 'stopped', newOff: ['Lamp'] }]));
+    storeMock.save.mockResolvedValue(saved([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'] }]));
     render(<ConfiguratorPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));

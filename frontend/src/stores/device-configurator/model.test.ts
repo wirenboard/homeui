@@ -376,13 +376,15 @@ describe('fromConfig / toConfig', () => {
 });
 
 describe('adapter switches', () => {
-  const matter = { id: 'matter-bridge', state: 'ok' as const, default: true, devices: { a: { enabled: false } } };
+  const devices = { a: { enabled: false }, c: { enabled: true }, d: {} };
+  const matter = { id: 'matter-bridge', state: 'ok' as const, export_new_devices: true, devices };
 
-  it('takes the record of the adapter, else its default, and only the default for a device without did', () => {
-    expect(exportedOf(matter, 'a')).toBe(false);
-    expect(exportedOf(matter, 'b')).toBe(true);
-    expect(exportedOf(matter, undefined)).toBe(true);
-    expect(exportedOf({ ...matter, default: false, devices: { a: { enabled: 'no' } as never } }, 'a')).toBe(false);
+  it.each([
+    [{ did: 'c' }, {}, true], [{ did: 'a' }, {}, false], [{ did: 'b' }, {}, false], [{ did: 'd' }, {}, false],
+    [{ isCreated: true }, {}, true], [{ isCreated: true }, { export_new_devices: false }, false], [{}, {}, false],
+    [{ did: 'a' }, { devices: { a: { enabled: 'yes' } as never } }, false],
+  ])('gives %o only by a record that says enabled, a created one by the setting', (device, over, given) => {
+    expect(exportedOf({ ...matter, ...over }, device)).toBe(given);
   });
 
   it('puts a saved device under its did and a new one under its index in the config, skipping untouched ones', () => {

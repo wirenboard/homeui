@@ -12,7 +12,9 @@ afterEach(() => {
 describe('ConfiguratorStore adapter switches', () => {
   const MATTER = 'matter-bridge';
   const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
-  const okMatter = (devices: object = {}) => ({ id: MATTER, state: 'ok', default: true, devices });
+  const okMatter = (devices: object = { d10: { enabled: true } }, isNewOn = true) => ({
+    id: MATTER, state: 'ok', export_new_devices: isNewOn, devices,
+  });
   const exportsOf = (...adapters: unknown[]) => respond({ adapters });
 
   // Reads the config, then the switches, as the page does; other routes answer the save.
@@ -27,7 +29,7 @@ describe('ConfiguratorStore adapter switches', () => {
   // Number of /exports reads, including the initial one.
   const exportsReads = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/exports')).length;
 
-  it('waits for the switches apart from the config, then takes the record of the adapter or its default', async () => {
+  it('waits for the switches, then takes the record of the adapter, and its setting for a created device', async () => {
     let answer: (_value: unknown) => void;
     stubBackend({
       status: [status({ modified_at: 1 })],
@@ -50,6 +52,71 @@ describe('ConfiguratorStore adapter switches', () => {
 
     store.addDevice('Новое', [relay('r/K9')]);
     expect(store.exports.switchOf(store.selected, MATTER)).toBe(true);
+  });
+
+  it.each([
+    { what: 'a saved device with no record', devices: {}, isNewOn: true },
+    { what: 'a device of an imported file without did', devices: { d10: { enabled: true } }, isNewOn: true },
+  ])('shows $what switched off: an adapter gives nothing it has no record of', async ({ devices, isNewOn }) => {
+    const { store } = await opened({ exports: [exportsOf(okMatter(devices, isNewOn))] });
+    if (Object.keys(devices).length) {
+      const { did: _did, ...noDid } = JSON.parse(json).devices[0];
+      store.importConfig(JSON.stringify({ ...config, devices: [noDid] }));
+    }
+
+    expect(store.exports.switchOf(store.devices[0], MATTER)).toBe(false);
+  });
+
+  it.each([true, false])('sends a created device untouched as the setting of the adapter says: %s', async (isNewOn) => {
+    const { store, posts } = await opened({
+      exports: [exportsOf(okMatter(undefined, isNewOn))],
+      saved: [okMatter({ d10: { enabled: true }, n1: { enabled: isNewOn } }, isNewOn)],
+    });
+    store.addDevice('Лампа', [relay('r/K9')]);
+
+    await store.save(live, async () => true);
+
+    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: isNewOn } } } });
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('tells of a created device an adapter that did not answer will not give', async () => {
+    const { store, posts } = await opened({
+      adapters: respond([{ id: MATTER }]),
+      exports: [exportsOf({ id: MATTER, state: 'stopped' })],
+    });
+    store.addDevice('Лампа', [relay('r/K9')]);
+
+    const saved = await store.save(live, async () => true);
+
+    expect(JSON.parse(posts[0]).exports).toEqual({});
+    expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'] }]);
+  });
+
+  it('waits for the switches before saving a created device', async () => {
+    let answer: (_value: unknown) => void;
+    const posts = stubBackend({
+      status: [status({ modified_at: 1 })],
+      config: respond(config),
+      exports: [new Promise((resolve) => {
+        answer = resolve;
+      }), exportsOf(okMatter())],
+    });
+    const store = new ConfiguratorStore();
+    await store.load();
+    store.addDevice('Лампа', [relay('r/K9')]);
+
+    const saving = store.save(live, async () => true);
+    answer(exportsOf(okMatter()));
+    await saving;
+
+    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+  });
+
+  it('takes an adapter that answers ok without the setting for new devices as unsupported', async () => {
+    const { store } = await opened({ exports: [exportsOf({ id: MATTER, state: 'ok', default: true, devices: {} })] });
+
+    expect(store.exports.of(MATTER)).toEqual({ id: MATTER, state: 'unsupported' });
   });
 
   it('marks every adapter unreachable when the converter does not answer /exports, the switch off', async () => {
@@ -112,19 +179,18 @@ describe('ConfiguratorStore adapter switches', () => {
       saved: [{ id: MATTER, state: 'timeout' }],
     });
     const lamp = store.addDevice('Лампа', [relay('r/K9')]);
-    store.setAdapters(lamp, { [MATTER]: false });
 
     const saved = await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: false } } } });
-    expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOff: ['Лампа'] }]);
+    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Лампа'] }]);
     expect(exportsReads()).toBe(2);
     expect(lamp.did).toBe('n1');
-    expect(store.exports.switchOf(lamp, MATTER)).toBe(false);
+    expect(store.exports.switchOf(lamp, MATTER)).toBe(true);
     expect(store.isDirty).toBe(true);
 
     await store.save(live, async () => true);
-    expect(JSON.parse(posts[1]).exports).toEqual({ [MATTER]: { devices: { n1: { enabled: false } }, new: {} } });
+    expect(JSON.parse(posts[1]).exports).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new: {} } });
   });
 
   it('reports an adapter that refused with its reason and an adapter missing from the answer', async () => {
@@ -139,8 +205,8 @@ describe('ConfiguratorStore adapter switches', () => {
     const saved = await store.save(live, async () => true);
 
     expect(saved.refused).toEqual([
-      { id: MATTER, state: 'error', error: 'disk full', newOff: [] },
-      { id: 'alice', state: 'error', newOff: [] },
+      { id: MATTER, state: 'error', error: 'disk full', newOn: [] },
+      { id: 'alice', state: 'error', newOn: [] },
     ]);
   });
 
@@ -212,17 +278,17 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(false);
   });
 
-  it('keeps an adapter that timed out with only the new devices it still does not hold switched off', async () => {
+  it('keeps an adapter that timed out with only the new devices switched on it still does not hold', async () => {
     const { store } = await opened({
-      exports: [exportsOf(okMatter()), exportsOf(okMatter({ n1: { enabled: false } }))],
+      exports: [exportsOf(okMatter()), exportsOf(okMatter({ d10: { enabled: true }, n1: { enabled: true } }))],
       saved: [{ id: MATTER, state: 'timeout' }],
     });
-    store.setAdapters(store.addDevice('Лампа', [relay('r/K9')]), { [MATTER]: false });
-    store.setAdapters(store.addDevice('Фен', [relay('r/K8')]), { [MATTER]: false });
+    store.addDevice('Лампа', [relay('r/K9')]);
+    store.addDevice('Фен', [relay('r/K8')]);
 
     const saved = await store.save(live, async () => true);
 
-    expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOff: ['Фен'] }]);
+    expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Фен'] }]);
   });
 });
 
@@ -243,13 +309,13 @@ describe('ExportsState reading against a saving answer', () => {
     const answer = deferredExports();
     const exports = new ExportsState(() => [device]);
     runInAction(() => {
-      exports.states = { [MATTER]: { id: MATTER, state: 'ok', default: true, devices: {} } };
+      exports.states = { [MATTER]: { id: MATTER, state: 'ok', export_new_devices: true, devices: {} } };
       exports.reading = 'read';
     });
 
     const late = exports.read();
-    exports.take([{ id: MATTER, state: 'ok', default: true, devices: { d10: { enabled: false } } }]);
-    answer([{ id: MATTER, state: 'ok', default: true, devices: {} }]);
+    exports.take([{ id: MATTER, state: 'ok', export_new_devices: true, devices: { d10: { enabled: false } } }]);
+    answer([{ id: MATTER, state: 'ok', export_new_devices: true, devices: { d10: { enabled: true } } }]);
     await late;
 
     expect(exports.switchOf(device, MATTER)).toBe(false);
@@ -261,7 +327,7 @@ describe('ExportsState reading against a saving answer', () => {
 
     const first = exports.read(true);
     exports.take([{ id: MATTER, state: 'timeout' }]);
-    answer([{ id: MATTER, state: 'ok', default: true, devices: {} }, { id: 'alice', state: 'no_api' }]);
+    answer([{ id: MATTER, state: 'ok', export_new_devices: true, devices: {} }, { id: 'alice', state: 'no_api' }]);
     await first;
 
     expect(exports.reading).toBe('read');

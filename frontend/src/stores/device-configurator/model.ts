@@ -282,10 +282,14 @@ export const toConfig = (
   };
 };
 
-// Effective state per contract: the adapter's record, else its default; new devices have no record.
-export const exportedOf = (read: AdapterExports, did?: string): boolean => {
-  const record = did === undefined ? undefined : read.devices?.[did];
-  return typeof record?.enabled === 'boolean' ? record.enabled : read.default === true;
+// Effective state per contract, the one place of it on the page: only a record saying enabled gives a
+// device. A device created here starts as the adapter's setting; one without a record - imported,
+// made before the adapter or while it was down - is not given.
+export const exportedOf = (read: AdapterExports, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
+  if (device.did === undefined) {
+    return device.isCreated === true && read.export_new_devices === true;
+  }
+  return read.devices?.[device.did]?.enabled === true;
 };
 
 // Saved devices go by did, new ones by index in config.devices.

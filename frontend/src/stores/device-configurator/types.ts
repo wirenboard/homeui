@@ -164,6 +164,8 @@ export interface Device {
   zoneId: string;
   lastPid?: number;
   rows: DeviceRow[];
+  // made with the add button and not saved yet: its switches start as the adapters' setting for new devices
+  isCreated?: boolean;
 }
 
 // Recipe channel: role -> device control name; {n} is the channel number, {pair} the pair number.
@@ -272,8 +274,8 @@ export interface ExportRecord {
 export interface AdapterExports {
   id: string;
   state: AdapterState;
-  // what the adapter does with a device without a record; only with ok
-  default?: boolean;
+  // the adapter's setting: where the switch of a device created on this page starts; only with ok
+  export_new_devices?: boolean;
   // records by did; only with ok
   devices?: Record<string, ExportRecord>;
   error?: string;
@@ -297,12 +299,12 @@ export interface SaveBody {
   exports: Record<string, ExportsChange>;
 }
 
-// newOff - names of new devices the adapter did not switch off.
+// newOn - names of new devices switched on that the adapter did not take: it does not give them.
 export interface RefusedExports {
   id: string;
   state: AdapterState;
   error?: string;
-  newOff: string[];
+  newOn: string[];
 }
 
 export interface SavedConfig extends BuiltConfig {

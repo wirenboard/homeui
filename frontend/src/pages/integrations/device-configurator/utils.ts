@@ -170,7 +170,7 @@ export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterEx
   }
 };
 
-// Adapters that refused on save, with reasons, and new devices they pass on anyway.
+// Adapters that refused on save, with reasons, and new devices switched on that they do not give.
 export const refusedText = (refused: RefusedExports[], language: string) => {
   const titled = refused.map((item) => ({
     ...item,
@@ -180,8 +180,8 @@ export const refusedText = (refused: RefusedExports[], language: string) => {
     t('configurator.labels.exports-refused', {
       list: titled.map(({ title, ...item }) => `${title} (${exportReason(item)})`).join(', '),
     }),
-    ...titled.filter(({ newOff }) => newOff.length).map(({ title, newOff }) =>
-      t('configurator.labels.exports-refused-new', { title, names: newOff.join(', ') })),
+    ...titled.filter(({ newOn }) => newOn.length).map(({ title, newOn }) =>
+      t('configurator.labels.exports-refused-new', { title, names: newOn.join(', ') })),
   ].join(' ');
 };
 

@@ -24,13 +24,18 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
 };
 
 // null if the converter did not answer: network error, 404 on an older converter, not JSON.
+// An ok answer without the setting for new devices is of an older converter: its switches would be read wrong.
+const checked = (item: AdapterExports): AdapterExports => (
+  item.state === 'ok' && typeof item.export_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
+);
+
 export const fetchExports = async (): Promise<AdapterExports[] | null> => {
   const answer = await getJson(EXPORTS_URL);
-  return Array.isArray(answer?.adapters) ? answer.adapters : null;
+  return Array.isArray(answer?.adapters) ? answer.adapters.map(checked) : null;
 };
 
 const toOutcome = (exports: unknown): AdapterExports[] =>
-  (Array.isArray(exports) ? exports : []);
+  (Array.isArray(exports) ? exports.map(checked) : []);
 
 // Switch refusals and write failures after sending switches carry the converter's answer,
 // which tells what the adapters did.

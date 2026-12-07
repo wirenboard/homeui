@@ -1296,7 +1296,7 @@
          "exports-silent": "the configurator did not answer",
          "exports-no-api": "chosen on the adapter page",
          "exports-refused": "The \"Show in apps\" choice was not accepted: {{- list}}.",
-         "exports-refused-new": "{{- title}} did not accept the choice for new devices: {{- names}}. If it is running or starts, they will be passed on — switch them off on the {{- title}} page.",
+         "exports-refused-new": "{{- title}} did not get the choice for new devices: {{- names}}. Without it, it does not pass them on - press Save again once {{- title}} is running.",
          "exported-no-switches": "The \"Show in apps\" switches are not in the file: a backup does not bring back the choice of where devices go.",
          "channels": "Parts",
          "name-in-apps": "Name in apps",

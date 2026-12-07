@@ -6,7 +6,10 @@ import { exportReason } from '../utils';
 import { Overview } from './overview';
 
 const matter: Adapter = { id: 'matter', title: { en: 'Matter' } };
-const okMatter: AdapterExports = { id: 'matter', state: 'ok', default: true, devices: { b: { enabled: false } } };
+const okMatter: AdapterExports = {
+  id: 'matter', state: 'ok', export_new_devices: true,
+  devices: { a: { enabled: true }, b: { enabled: false }, c: { enabled: true } },
+};
 
 const card = (did: string, name: string, zoneId = ''): Device => ({ id: `did:${did}`, did, name, zoneId, rows: [] });
 
@@ -31,7 +34,7 @@ const show = (read: AdapterExports[] | null = [okMatter], onSelect = vi.fn()) =>
 const rows = () => screen.getAllByRole('button').filter((row) => row.tagName === 'TR').map((row) => row.textContent);
 
 describe('Overview', () => {
-  it('lists devices by group with the adapter state of each: off by the record of the adapter or on by default', () => {
+  it('lists devices by group with the adapter state of each, by the record of the adapter', () => {
     show();
 
     expect(screen.getByRole('columnheader', { name: 'Matter' })).toBeTruthy();
@@ -95,7 +98,10 @@ describe('Overview', () => {
     const alice: Adapter = { id: 'alice', title: { en: 'Alice' } };
     setUp(
       [card('a', 'Бра'), card('b', 'Акустика'), card('c', 'Вентилятор')],
-      [okMatter, { id: 'alice', state: 'ok', default: false, devices: { a: { enabled: true } } }],
+      [
+        okMatter,
+        { id: 'alice', state: 'ok', export_new_devices: false, devices: { a: { enabled: true } } },
+      ],
       [matter, alice],
     );
     render(<Overview onSelect={vi.fn()} />);

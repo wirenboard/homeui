@@ -172,6 +172,12 @@ export default class ConfiguratorStore {
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
       }
+      // The switches of a created device go with it: until they are read there is nothing to send.
+      if (this.exports.reading === 'loading') {
+        await this.exports.read();
+      }
+      this.exports.fixCreated();
+      const unasked = this.exports.unaskedFor(this.adapters.map(({ id }) => id));
       const body: SaveBody = { config: built.config, exports: exportsBody(built.written, this.exports.pending) };
       isSent = true;
       const { config, outcome } = await postConfig(body);
@@ -181,6 +187,7 @@ export default class ConfiguratorStore {
           const given: ConfigDevice = config.devices[index];
           device.did = given.did;
           device.lastPid = given.last_pid;
+          delete device.isCreated;
           rows.forEach((row, partIndex) => {
             row.pid = given.parts[partIndex].pid;
           });
@@ -193,7 +200,7 @@ export default class ConfiguratorStore {
         this.exports.take(outcome);
         this._keepSelection();
       });
-      return { ...built, refused: await this.exports.refusedAfter(body, built.written, outcome) };
+      return { ...built, refused: [...unasked, ...await this.exports.refusedAfter(body, built.written, outcome)] };
     } catch (error) {
       if (isSent) {
         await this.exports.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
@@ -248,6 +255,7 @@ export default class ConfiguratorStore {
     this._newCount += 1;
     const device: Device = {
       id: `new:${this._newCount}`,
+      isCreated: true,
       name: freeName,
       zoneId: '',
       rows: rows.map((row) => ({ ...row, ...(rows.length === 1 ? { name: '' } : {}) })),
