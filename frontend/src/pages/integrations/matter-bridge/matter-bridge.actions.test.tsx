@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { configuratorStore } from '@/stores/device-configurator';
 import {
   type MatterBridgeAdvice, changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus,
   matterBridgeStore, openMatterWindow, resetMatterBridge, setLocalFabricLabel,
@@ -256,12 +255,11 @@ describe('MatterBridgePage', () => {
     });
   });
 
-  it('selects the device in the configurator and opens it from the device name', async () => {
+  it('links the device name to its device in the configurator', async () => {
     await renderMatterBridgePage(makeStatus({ parts: HALL_SOCKET }));
-    fireEvent.click(screen.getByRole('button', { name: 'Hall socket' }));
 
-    expect(configuratorStore.selection).toEqual({ id: `did:${didOf(10)}` });
-    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/integrations/device-configurator');
+    expect(screen.getByRole('link', { name: 'Hall socket' }))
+      .toHaveAttribute('href', `/integrations/device-configurator?did=${encodeURIComponent(didOf(10))}`);
   });
 
   describe('an advice to reconnect a fabric', () => {

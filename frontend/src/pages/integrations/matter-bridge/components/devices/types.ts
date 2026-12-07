@@ -4,7 +4,6 @@ import type {
 
 export interface DevicesCardProps {
   parts: MatterBridgeParts;
-  onOpenInConfigurator: (_part: MatterBridgePart) => void;
   fabrics?: MatterBridgeFabric[];
   /** The config could not be read: an empty list is then not "nothing is configured". */
   isUnread?: boolean;
@@ -15,7 +14,6 @@ export interface PartProps {
 }
 
 export interface DeviceNameProps extends PartProps {
-  onOpenInConfigurator: () => void;
   /** One line, the zone beside the name: the way it stands over a part on a phone. */
   isLine?: boolean;
 }
@@ -28,6 +26,4 @@ export interface PartAppsProps extends PartProps {
   fabrics: MatterBridgeFabric[];
 }
 
-export interface PartDetailsProps extends PartAppsProps {
-  onOpenInConfigurator: () => void;
-}
+export type PartDetailsProps = PartAppsProps;

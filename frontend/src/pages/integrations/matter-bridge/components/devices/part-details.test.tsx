@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
 const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [makeFabric(1, 'Yandex')]) => render(
-  <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={vi.fn()} />,
+  <PartDetails part={part} fabrics={fabrics} />,
 );
 
 const DIMMABLE = { variant: 'dimmable_light', device_type: { id: 0x0101, name: 'DimmableLight' } };

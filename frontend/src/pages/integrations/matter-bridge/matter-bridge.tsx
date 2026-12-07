@@ -1,11 +1,9 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
-import { configuratorStore } from '@/stores/device-configurator';
-import { type MatterBridgePart, matterBridgeStore } from '@/stores/matter-bridge';
+import { matterBridgeStore } from '@/stores/matter-bridge';
 import { uiStore } from '@/stores/ui';
 import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
@@ -14,12 +12,11 @@ import { SettingsCard } from './components/settings';
 import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
-import { configuratorSelection, DEVICE_METADATA_UNREAD, timeLeft } from './utils';
+import { DEVICE_METADATA_UNREAD, timeLeft } from './utils';
 import './styles.css';
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   // buildMenu fills both at once: an empty menu means /ui/menu has not answered, not a missing module.
   const isMenuLoaded = uiStore.menuItems.length > 0;
   const isInstalled = uiStore.modules.includes(MATTER_BRIDGE_MODULE_ID);
@@ -40,12 +37,6 @@ const MatterBridgePage = observer(() => {
     matterBridgeStore.startWatching();
     return () => matterBridgeStore.stopWatching();
   }, [isInstalled, isAdmin]);
-
-  // The store of the configurator keeps the selection through its own load.
-  const openInConfigurator = (part: MatterBridgePart) => {
-    configuratorStore.select(configuratorSelection(part));
-    navigate('/integrations/device-configurator');
-  };
 
   return (
     <PageLayout
@@ -90,7 +81,6 @@ const MatterBridgePage = observer(() => {
             fabrics={status.fabrics}
             // Until device-metadata.json is read the bridge has not gone over the config: an empty list says nothing.
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
-            onOpenInConfigurator={openInConfigurator}
           />
 
           <SettingsCard

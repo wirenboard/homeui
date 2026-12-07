@@ -1,8 +1,9 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
 import {
-  appLabel, deviceName, partReason, partName, reasonText, STATUS_OF_ANSWER,
+  appLabel, configuratorLink, deviceName, partReason, partName, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
@@ -12,7 +13,7 @@ import './styles.css';
 
 const TRANSLATED_READINGS = new Set(['on', 'off']);
 
-export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: DeviceNameProps) => {
+export const DeviceName = ({ part, isLine = false }: DeviceNameProps) => {
   const { t } = useTranslation();
   const { device } = part;
   // Said once, at the first part.
@@ -21,16 +22,15 @@ export const DeviceName = ({ part, onOpenInConfigurator, isLine = false }: Devic
   }
   const name = deviceName(device, t);
   const button = (
-    <button
-      type="button"
+    <Link
+      to={configuratorLink(part)}
       className={isLine
         ? 'matterBridge-rowDevice matterBridge-deviceLink'
         : 'matterBridge-deviceName matterBridge-deviceLink'}
       title={t('matter-bridge.labels.open-device', { name })}
-      onClick={onOpenInConfigurator}
     >
       {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
-    </button>
+    </Link>
   );
   if (isLine) {
     return <div className="matterBridge-rowDeviceLine">{button}</div>;
@@ -49,9 +49,14 @@ export const PartName = ({ part }: PartProps) => {
   return (
     <>
       {!part.as_device && (
-        <span className={classNames('matterBridge-rowName', { 'matterBridge-rowNameDerived': part.derived })}>
+        <Link
+          to={configuratorLink(part, true)}
+          className={classNames('matterBridge-rowName matterBridge-partLink', {
+            'matterBridge-rowNameDerived': part.derived,
+          })}
+        >
           {partName(part, t)}
-        </span>
+        </Link>
       )}
       <span className="matterBridge-rowLine">{type}</span>
     </>

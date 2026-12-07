@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 const showCard = (parts: MatterBridgeParts) => render(
-  <DevicesCard parts={parts} fabrics={[makeFabric(1, 'Yandex')]} onOpenInConfigurator={vi.fn()} />,
+  <DevicesCard parts={parts} fabrics={[makeFabric(1, 'Yandex')]} />,
 );
 
 describe('DevicesCard', () => {
@@ -53,7 +53,7 @@ describe('DevicesCard', () => {
         }),
         makePart(1, 2, { name: 'Socket 2', device: { name: 'Board' } }),
       ]));
-      const board = screen.getByRole('button', { name: 'Board · Hall' });
+      const board = screen.getByRole('link', { name: 'Board · Hall' });
 
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
       expect(partRowOf(board)).toHaveTextContent(/Socket 1.*12 W.*Yandex/);

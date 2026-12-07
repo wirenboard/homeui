@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => false }));
 
 const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
-  <DevicesCard parts={parts} onOpenInConfigurator={vi.fn()} {...props} />,
+  <DevicesCard parts={parts} {...props} />,
 );
 
 // A board of two parts, the first called as the board, and a sensor alone.
@@ -48,24 +48,23 @@ describe('DevicesCard', () => {
     ]);
   });
 
-  it('opens the configurator from the device name and from the button under the details', () => {
-    const onOpenInConfigurator = vi.fn();
-    showCard(makeParts([FIRST, SECOND, PROBE]), { onOpenInConfigurator });
-    const sensor = screen.getByRole('button', { name: 'Sensor' });
+  it('links the device name to the device in the configurator and the part name to the part', () => {
+    showCard(makeParts([FIRST, SECOND, PROBE]));
+    const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+    const page = '/integrations/device-configurator';
+    const deviceOf = ({ device }: typeof PROBE) => `${page}?did=${encodeURIComponent(device.did)}`;
+    const sensor = screen.getByRole('link', { name: 'Sensor' });
 
-    fireEvent.click(toggle('Socket 2'));
-    fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.open-configurator' }));
-    fireEvent.click(sensor);
-
-    expect(onOpenInConfigurator.mock.calls).toEqual([[SECOND], [PROBE]]);
+    expect(sensor).toHaveAttribute('href', deviceOf(PROBE));
     expect(sensor).toHaveAttribute('title', 'matter-bridge.labels.open-device(name=Sensor)');
+    expect(href('Socket 2')).toBe(`${deviceOf(SECOND)}&pid=2`);
   });
 
   it('opens and closes the details of a part by its own button alone', () => {
     showCard(makeParts([FIRST, SECOND, PROBE]));
 
     fireEvent.click(toggle('Socket 2'));
-    fireEvent.click(screen.getByRole('button', { name: 'Sensor' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Sensor' }));
 
     expect(['Board', 'Socket 2', 'Probe'].map((name) => toggle(name).getAttribute('aria-expanded')))
       .toEqual(['false', 'true', 'false']);

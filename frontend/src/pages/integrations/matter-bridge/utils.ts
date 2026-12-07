@@ -1,6 +1,5 @@
 import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
-import type { Selection } from '@/stores/device-configurator';
 import type {
   MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeDeviceType, MatterBridgeFabric,
   MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
@@ -44,7 +43,9 @@ export const groupManualCode = (code: string) => (
   code.length === 11 ? `${code.slice(0, 4)}-${code.slice(4, 7)}-${code.slice(7)}` : code
 );
 
-export const configuratorSelection = ({ device }: MatterBridgePart): Selection => ({ id: `did:${device.did}` });
+// The address of the device of a part in the configurator, or of the part itself.
+export const configuratorLink = (part: MatterBridgePart, isPart = false) => `/integrations/device-configurator?${
+  new URLSearchParams({ did: part.device.did, ...(isPart ? { pid: String(part.pid) } : {}) })}`;
 
 const NO_LABEL: MatterBridgeLabel = { source: 'none', text: null };
 

@@ -1790,7 +1790,6 @@
          "set-label": "Rename",
          "fabric-details": "Details of the fabric {{- label}}",
          "part-details": "Details of the part {{- name}}",
-         "open-configurator": "Open in the configurator",
          "check-link": "Check the link",
          "advice": "What to do",
          "cancel": "Cancel",

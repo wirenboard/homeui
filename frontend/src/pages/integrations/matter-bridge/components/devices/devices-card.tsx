@@ -18,7 +18,7 @@ import '../common/styles.css';
 import './styles.css';
 
 export const DevicesCard = ({
-  parts, onOpenInConfigurator, fabrics = [], isUnread = false,
+  parts, fabrics = [], isUnread = false,
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -42,12 +42,11 @@ export const DevicesCard = ({
     <DeviceName
       part={part}
       isLine={isLine}
-      onOpenInConfigurator={() => onOpenInConfigurator(part)}
     />
   );
 
   const detailsOf = (part: MatterBridgePart) => (
-    <PartDetails part={part} fabrics={fabrics} onOpenInConfigurator={() => onOpenInConfigurator(part)} />
+    <PartDetails part={part} fabrics={fabrics} />
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');

@@ -45,6 +45,8 @@
 }
 
 .matterBridge-deviceLink {
+    display: block;
+    text-decoration: none;
     border: 0;
     background: none;
     color: inherit;
@@ -52,6 +54,12 @@
     cursor: pointer;
 }
 
+.matterBridge-partLink {
+    color: inherit;
+    text-decoration: none;
+}
+
+.matterBridge-partLink:hover,
 .matterBridge-deviceLink:hover {
     text-decoration: underline;
 }

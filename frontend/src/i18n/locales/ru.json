@@ -1821,7 +1821,6 @@
          "set-label": "Переименовать",
          "fabric-details": "Подробности фабрики «{{- label}}»",
          "part-details": "Подробности части «{{- name}}»",
-         "open-configurator": "Открыть в конфигураторе",
          "check-link": "Проверить связь",
          "advice": "Что сделать",
          "cancel": "Отмена",

@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
 import {
   appLabel, deviceTypeText, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
@@ -9,7 +8,7 @@ import {
 import { ChannelReading } from './device-row';
 import type { PartDetailsProps } from './types';
 
-export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetailsProps) => {
+export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
   const { t } = useTranslation();
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
@@ -31,17 +30,7 @@ export const PartDetails = ({ part, fabrics, onOpenInConfigurator }: PartDetails
   ]);
 
   return (
-    <Details
-      title={partName(part, t)}
-      footer={(
-        <Button
-          size="small"
-          variant="secondary"
-          label={t('matter-bridge.buttons.open-configurator')}
-          onClick={onOpenInConfigurator}
-        />
-      )}
-    >
+    <Details title={partName(part, t)}>
       <div className="matterBridge-detailsSection">
         <Facts rows={[[label('short-id'), part.short_id]]} />
       </div>
