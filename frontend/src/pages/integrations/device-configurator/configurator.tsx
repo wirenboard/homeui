@@ -27,6 +27,7 @@ import { DiscardButton } from './components/discard-button';
 import { NewDevicesAlert } from './components/new-devices-alert';
 import { Overview } from './components/overview';
 import type { ImportFile, IncompleteChannel, PageStatus } from './types';
+import { useDeviceLink } from './use-device-link';
 import { incompleteChannels, liveControls, refusedText, roleLabel, UNESCAPED } from './utils';
 import './styles.css';
 
@@ -59,9 +60,10 @@ const ConfiguratorPage = observer(() => {
   const isOverLimit = isOverTotal || !!overDevices.size;
   // A single column shows either the device list or the selected device's panel.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
+  const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
 
   useEffect(() => {
-    configuratorStore.load().catch((error) => {
+    configuratorStore.load().then(openLink).catch((error) => {
       if (error instanceof ConfigParseError) {
         setLoadError(t('configurator.errors.parse', { ...UNESCAPED, path: error.path }));
       } else if (error instanceof ConverterVersionError) {

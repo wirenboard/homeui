@@ -30,6 +30,9 @@ import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
 import { ZoneField } from './zone-field';
 
+// How long the part of a link stays lit up, ms.
+const LIT_MS = 2500;
+
 export const DevicePanel = observer(({
   item, onAddRows,
 }: DevicePanelProps) => {
@@ -42,6 +45,22 @@ export const DevicePanel = observer(({
   const isAllCollapsed = item.rows.every((row) => collapsed.includes(rowKey(row)));
   const listRef = useRef<HTMLUListElement>(null);
   const knownKeys = useRef(item.rows.map(rowKey));
+  const linkedPid = configuratorStore.selection?.pid;
+  const [litKey, setLitKey] = useState<number | null>(null);
+
+  // The part of a link: unfolded, brought into view and lit up for a moment.
+  useEffect(() => {
+    const row = item.rows.find((one) => one.pid === linkedPid);
+    if (!row) {
+      return undefined;
+    }
+    const key = rowKey(row);
+    setCollapsed((keys) => keys.filter((one) => one !== key));
+    setLitKey(key);
+    listRef.current?.querySelector(`[data-row="${key}"]`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    const timer = setTimeout(() => setLitKey(null), LIT_MS);
+    return () => clearTimeout(timer);
+  }, [item.id, linkedPid]);
 
   // Scroll to a newly added channel at the end.
   useEffect(() => {
@@ -152,7 +171,11 @@ export const DevicePanel = observer(({
             const classTypes = primary ? CHANNEL_CLASSES[primary.cls].types : [];
             const types = !classTypes.length || classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
             return (
-              <li key={rowKey(row)} className="configurator-card" data-row={rowKey(row)}>
+              <li
+                key={rowKey(row)}
+                className={classNames('configurator-card', { 'configurator-cardLit': litKey === rowKey(row) })}
+                data-row={rowKey(row)}
+              >
                 <div className="configurator-channelHead configurator-cardHead">
                   <span className="configurator-channelTitle">
                     <button

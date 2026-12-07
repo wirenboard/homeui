@@ -243,7 +243,8 @@ export interface BuiltConfig {
   written: { device: Device; rows: DeviceRow[] }[];
 }
 
-export type Selection = { id: string } | null;
+// pid - the part a link points to, lit up in the panel of the device.
+export type Selection = { id: string; pid?: number } | null;
 
 export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
