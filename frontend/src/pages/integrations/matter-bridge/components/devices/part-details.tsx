@@ -29,6 +29,11 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
     channel.status,
   ]);
 
+  // A part of a compound device: the endpoint of the device it stands under, which an app knows the device by.
+  const compoundRows: DetailsFactsProps['rows'] = matter?.device_endpoint
+    ? [[label('compound'), t('matter-bridge.labels.compound-endpoint', { endpoint: matter.device_endpoint })]]
+    : [];
+
   return (
     <Details title={partName(part, t)}>
       <div className="matterBridge-detailsSection">
@@ -76,6 +81,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
               ],
               [label('power'), t(`matter-bridge.labels.power-${matter.power ?? 'none'}`)],
               [label('endpoint'), matter.endpoint ?? unknown],
+              ...compoundRows,
             ]}
           />
         </Section>

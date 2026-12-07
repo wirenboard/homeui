@@ -12,6 +12,17 @@ export interface NewCodeDialogProps {
   onClose: () => void;
 }
 
+export interface PartsApartDialogProps {
+  /** The value asked for; null while the dialog is closed. */
+  wanted: boolean | null;
+  /** The devices that become other devices to the apps, as the bridge counts them. */
+  devices: number;
+  onClose: () => void;
+}
+
+/** Why the form of the devices cannot be switched now: the bridge refuses it then. */
+export type FormLock = 'pairing' | 'offline';
+
 export interface SettingsCardProps {
   /** As the bridge holds them: the switch shows this and not what was clicked. */
   settings: MatterBridgeSettings;
@@ -23,4 +34,7 @@ export interface SettingsCardProps {
   canChangeCode?: boolean;
   isBridgeOffline?: boolean;
   isCodeBusy?: boolean;
+  /** The devices with a part in Matter, said in the dialog of parts_apart. */
+  exposedDevices?: number;
+  formLock?: FormLock | null;
 }

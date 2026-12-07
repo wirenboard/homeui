@@ -85,10 +85,27 @@ describe('PartDetails', () => {
     power, endpoint, zone, given,
   }) => {
     showDetails(makePart(1, 1, {
-      name: 'Kitchen lamp', matter: { form: DIMMABLE, model: 'Kitchen lamp', power, endpoint }, device: { zone },
+      name: 'Kitchen lamp',
+      matter: {
+        form: DIMMABLE, model: 'Kitchen lamp', power, endpoint, device_endpoint: null,
+      },
+      device: { zone },
     }));
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
+  });
+
+  it('shows the endpoint of the compound device a part stands under, last of what apps are given', () => {
+    showDetails(makePart(1, 1, {
+      matter: {
+        form: DIMMABLE, model: 'Strip', power: null, endpoint: 9, device_endpoint: 8,
+      },
+    }));
+
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-2)).toEqual([
+      ['matter-bridge.labels.fact-endpoint', '9'],
+      ['matter-bridge.labels.fact-compound', 'matter-bridge.labels.compound-endpoint(endpoint=8)'],
+    ]);
   });
 
   it('copies the name, number, reason and channels as text, the control in brackets', () => {

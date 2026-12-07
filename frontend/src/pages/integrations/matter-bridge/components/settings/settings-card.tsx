@@ -4,6 +4,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Switch } from '@/components/switch';
 import { NewCodeDialog } from './new-code-dialog';
+import { PartsApartDialog } from './parts-apart-dialog';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
 import '../common/styles.css';
 import './styles.css';
@@ -32,10 +33,13 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
 // The code is changed here, not beside the button that adds a fabric: it is rare, costly and not part of adding.
 export const SettingsCard = ({
   settings, isSaving, hasSettingsFailed, onChange, fixed, canChangeCode, isBridgeOffline, isCodeBusy,
+  exposedDevices = 0, formLock = null,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
   const isPartsFixed = fixed.includes('parts_apart');
   const [isCodeDialogOpened, setCodeDialogOpened] = useState(false);
+  // The form asked for, until the dialog is answered: every device of several parts becomes another one.
+  const [partsApartWanted, setPartsApartWanted] = useState<boolean | null>(null);
 
   return (
     <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
@@ -59,11 +63,12 @@ export const SettingsCard = ({
           <>
             {t('matter-bridge.labels.parts-apart-hint')}
             {isPartsFixed && ` ${t('matter-bridge.labels.setting-fixed')}`}
+            {!isPartsFixed && formLock && ` ${t(`matter-bridge.labels.parts-apart-${formLock}`)}`}
           </>
         )}
         value={settings.parts_apart}
-        isDisabled={isSaving || isPartsFixed}
-        onChange={(value) => onChange({ parts_apart: value })}
+        isDisabled={isSaving || isPartsFixed || Boolean(formLock)}
+        onChange={setPartsApartWanted}
       />
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}
@@ -94,6 +99,7 @@ export const SettingsCard = ({
       </div>
 
       <NewCodeDialog isOpened={isCodeDialogOpened} onClose={() => setCodeDialogOpened(false)} />
+      <PartsApartDialog wanted={partsApartWanted} devices={exposedDevices} onClose={() => setPartsApartWanted(null)} />
     </Card>
   );
 };

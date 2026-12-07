@@ -25,12 +25,13 @@ const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
 
 describe('SettingsCard', () => {
   describe('the switches', () => {
+    // parts_apart is asked in a dialog first: matter-bridge.form.test.tsx.
     const SWITCHES = [
       { setting: 'export_new_devices', name: 'matter-bridge.labels.export-new-devices' },
       { setting: 'name_in_model', name: 'matter-bridge.labels.name-in-model' },
       { setting: 'detailed_journal', name: 'matter-bridge.labels.detailed-journal' },
-      { setting: 'parts_apart', name: 'matter-bridge.labels.parts-apart' },
     ];
+    const EVERY_SWITCH = [...SWITCHES, { setting: 'parts_apart', name: 'matter-bridge.labels.parts-apart' }];
 
     it.each(SWITCHES)('shows $setting on with its hint and calls onChange with it alone off', ({ setting, name }) => {
       const onChange = vi.fn();
@@ -55,7 +56,7 @@ describe('SettingsCard', () => {
       expect(theSwitch(name)).not.toBeChecked();
     });
 
-    it.each(SWITCHES)('disables $setting while a change of any setting is on its way', ({ name }) => {
+    it.each(EVERY_SWITCH)('disables $setting while a change of any setting is on its way', ({ name }) => {
       showCard({ isSaving: true });
 
       expect(theSwitch(name)).toBeDisabled();

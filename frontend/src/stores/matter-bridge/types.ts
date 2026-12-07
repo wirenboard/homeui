@@ -137,6 +137,8 @@ export interface MatterBridgeEndpoint {
   model: string | null;
   power: 'wired' | 'battery' | null;
   endpoint: number | null;
+  /** The parent of the compound device the part stands under; null for a part that is a device of its own. */
+  device_endpoint: number | null;
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
@@ -244,6 +246,8 @@ export interface MatterBridgePart {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
+  /** Devices, not parts, with a part in Matter: what a switch of parts_apart makes anew. */
+  exposed_devices: number;
   /** Devices, not parts, not given to Matter - switched off or never switched on: they are not in the list. */
   not_given: number;
   skipped: number;
@@ -256,7 +260,7 @@ export interface MatterBridgeSettings {
   name_in_model: boolean;
   /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
   export_new_devices: boolean;
-  /** The one way so far, so named in settings_fixed. */
+  /** Every part a device of its own in Matter; off, every device one compound device. */
   parts_apart: boolean;
   detailed_journal: boolean;
 }

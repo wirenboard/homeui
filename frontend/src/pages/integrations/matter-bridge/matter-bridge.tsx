@@ -91,6 +91,8 @@ const MatterBridgePage = observer(() => {
             canChangeCode={!status.pairing}
             isBridgeOffline={isBridgeOffline}
             isCodeBusy={isAskingBridge}
+            exposedDevices={status.parts.exposed_devices}
+            formLock={isBridgeOffline ? 'offline' : status.pairing ? 'pairing' : null}
             onChange={matterBridgeStore.setSettings}
           />
 
