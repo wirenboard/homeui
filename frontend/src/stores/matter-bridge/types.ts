@@ -244,8 +244,8 @@ export interface MatterBridgePart {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
-  /** Devices, not parts, switched off for Matter Bridge in the configurator: they are not in the list. */
-  switched_off: number;
+  /** Devices, not parts, not given to Matter - switched off or never switched on: they are not in the list. */
+  not_given: number;
   skipped: number;
   /** A missing file is not said here: it is the code of network_error. */
   config_error: string | null;
@@ -254,6 +254,8 @@ export interface MatterBridgeParts {
 
 export interface MatterBridgeSettings {
   name_in_model: boolean;
+  /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
+  export_new_devices: boolean;
   /** The one way so far, so named in settings_fixed. */
   parts_apart: boolean;
   detailed_journal: boolean;

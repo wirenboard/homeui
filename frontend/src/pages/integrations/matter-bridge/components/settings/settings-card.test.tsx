@@ -5,7 +5,9 @@ import { buttonState } from '../../test-helpers';
 import { SettingsCard } from './settings-card';
 import type { SettingsCardProps } from './types';
 
-const ALL_OFF: MatterBridgeSettings = { name_in_model: false, parts_apart: false, detailed_journal: false };
+const ALL_OFF: MatterBridgeSettings = {
+  name_in_model: false, export_new_devices: false, parts_apart: false, detailed_journal: false,
+};
 
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
   <SettingsCard
@@ -24,6 +26,7 @@ const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
 describe('SettingsCard', () => {
   describe('the switches', () => {
     const SWITCHES = [
+      { setting: 'export_new_devices', name: 'matter-bridge.labels.export-new-devices' },
       { setting: 'name_in_model', name: 'matter-bridge.labels.name-in-model' },
       { setting: 'detailed_journal', name: 'matter-bridge.labels.detailed-journal' },
       { setting: 'parts_apart', name: 'matter-bridge.labels.parts-apart' },

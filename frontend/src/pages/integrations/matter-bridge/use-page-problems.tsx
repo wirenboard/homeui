@@ -11,7 +11,8 @@ const CONFIG_MISSING = 'config_missing';
 // Codes said in one sentence of the page; the others above have lines of their own.
 const NETWORK_CODES = new Set(['no_ipv6']);
 
-const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING]);
+// Said with a link to the configurator: what fixes them is done there.
+const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING, 'device_metadata_missing']);
 
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
   const { t } = useTranslation();

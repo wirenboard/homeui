@@ -51,8 +51,8 @@ export const DevicesCard = ({
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');
-  if (parts.switched_off > 0) {
-    emptyText = t('matter-bridge.labels.devices-all-off');
+  if (parts.not_given > 0) {
+    emptyText = t('matter-bridge.labels.devices-none-given');
   }
   if (parts.skipped > 0) {
     emptyText = t('matter-bridge.labels.devices-none-read');
@@ -126,7 +126,7 @@ export const DevicesCard = ({
       )}
       <p className="matterBridge-hint">
         {parts.skipped > 0 && `${t('matter-bridge.labels.devices-skipped', { count: parts.skipped })} `}
-        {parts.switched_off > 0 && `${t('matter-bridge.labels.devices-switched-off', { count: parts.switched_off })} `}
+        {parts.not_given > 0 && `${t('matter-bridge.labels.devices-not-given', { count: parts.not_given })} `}
         {t('matter-bridge.labels.devices-hint')}
         {' '}
         <Link to="/integrations/device-configurator">{t('matter-bridge.labels.devices-link')}</Link>

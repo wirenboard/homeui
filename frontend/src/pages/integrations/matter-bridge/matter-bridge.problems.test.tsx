@@ -73,6 +73,20 @@ describe('MatterBridgePage', () => {
         .toHaveAttribute('href', '/integrations/device-configurator');
     });
 
+    it('shows a paired bridge without its file of switches, with a link to the configurator', async () => {
+      await renderMatterBridgePage(makeStatus({
+        network_error: { code: 'device_metadata_missing', reason: 'off the network until a device is switched on' },
+      }));
+
+      expect(problems()).toEqual([{
+        variant: 'danger',
+        head: 'matter-bridge.labels.network-device_metadata_missing',
+        todo: 'matter-bridge.labels.network-device_metadata_missing-do',
+      }]);
+      expect(within(screen.getByTestId('page-error')).getByRole('link'))
+        .toHaveAttribute('href', '/integrations/device-configurator');
+    });
+
     it.each([
       { file: 'devices.json', over: { parts: BROKEN_CONFIG } },
       { file: 'device-metadata.json', over: { network_error: OFF_THE_NETWORK, device_metadata_error: AT_START } },

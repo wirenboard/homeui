@@ -40,6 +40,13 @@ export const SettingsCard = ({
   return (
     <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
       <SettingSwitch
+        label={t('matter-bridge.labels.export-new-devices')}
+        hint={t('matter-bridge.labels.export-new-devices-hint')}
+        value={settings.export_new_devices}
+        isDisabled={isSaving}
+        onChange={(value) => onChange({ export_new_devices: value })}
+      />
+      <SettingSwitch
         label={t('matter-bridge.labels.name-in-model')}
         hint={t('matter-bridge.labels.name-in-model-hint')}
         value={settings.name_in_model}
