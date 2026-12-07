@@ -6,38 +6,48 @@ import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
 import { makeFabric, makeOverview, YANDEX } from '../../fixtures';
 import { lineOf } from '../../test-helpers';
-import { FabricLines, FabricName } from './fabric-row';
+import { FabricName, FabricParts, FabricStatus } from './fabric-row';
 
-describe('FabricLines', () => {
-  it('shows a well fabric in three lines, two named, each with a sign place, no tick', () => {
-    render(<FabricLines fabric={makeFabric(2, 'Aqara')} now={NOW} />);
-
-    expect(screen.getByText('matter-bridge.labels.line-parts')).toBeInTheDocument();
-    expect(screen.getByText('matter-bridge.labels.line-commands')).toBeInTheDocument();
-    expect(screen.queryByText('matter-bridge.labels.line-link')).not.toBeInTheDocument();
-    expect([...document.querySelectorAll('.matterBridge-line')]
-      .map((line) => line.querySelectorAll(':scope > .matterBridge-sign').length)).toEqual([1, 1, 1]);
-    expect(document.querySelector('svg')).toBeNull();
-  });
-
+describe('FabricStatus', () => {
   const link = (status: MatterBridgeOutcome, word: MatterBridgeLinkWord) => (
     { link: { status, word, since: NOW - MINUTE } }
   );
+
+  it.each([
+    { over: {}, text: 'matter-bridge.labels.status-online', tag: 'tag-success' },
+    { over: link('error', 'left'), text: 'matter-bridge.labels.status-left', tag: 'tag-warn' },
+    { over: link('off', 'quiet'), text: 'matter-bridge.labels.status-quiet', tag: 'tag-gray' },
+  ] as const)('shows $text as a $tag chip', ({ over, text, tag }) => {
+    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
+
+    expect(screen.getByText(text)).toHaveClass(tag);
+  });
+
+  // "Ago" by the clock of the controller, `now`, not of the browser.
+  it('shows when the app was last active under the chip', () => {
+    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { heard_at: NOW - 5 * MINUTE })} now={NOW} />);
+
+    expect(screen.getByText('matter-bridge.labels.active-ago')).toBeInTheDocument();
+  });
+
+  it('says the activity is unknown when the bridge has not heard the app', () => {
+    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { heard_at: null })} now={NOW} />);
+
+    expect(screen.getByText('matter-bridge.labels.active-unknown')).toBeInTheDocument();
+  });
+});
+
+describe('FabricParts', () => {
   const parts = (status: MatterBridgeOutcome, kind: MatterBridgeFollowsKind) => (
     { parts: { status, kind, followed: 1, of: 2 } }
   );
 
   it.each([
-    { over: {}, text: 'matter-bridge.labels.status-online', drawn: 'plain' },
-    { over: link('error', 'left'), text: '— matter-bridge.labels.status-left', drawn: 'problem' },
-    { over: link('off', 'quiet'), text: 'matter-bridge.labels.status-quiet', drawn: 'quiet' },
-    { over: parts('error', 'some'), text: '— matter-bridge.labels.follows-some', drawn: 'problem' },
+    { over: {}, text: 'matter-bridge.labels.follows-all', drawn: 'plain' },
+    { over: parts('error', 'some'), text: 'matter-bridge.labels.follows-some', drawn: 'problem' },
     { over: parts('off', 'nothing'), text: 'matter-bridge.labels.follows-nothing', drawn: 'quiet' },
-    // "Ago" by the clock of the controller, `now`, not of the browser.
-    { over: { commands: { status: 'ok', last_at: NOW - 5 * MINUTE } }, text: '5 minutes ago', drawn: 'plain' },
-    { over: {}, text: 'matter-bridge.labels.commands-never', drawn: 'quiet' },
   ] as const)('shows $text as a $drawn line', ({ over, text, drawn }) => {
-    render(<FabricLines fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
+    render(<FabricParts fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
 
     expect(lineOf(text)).toBe(drawn);
   });
@@ -45,22 +55,19 @@ describe('FabricLines', () => {
   describe('with an advice', () => {
     const ADVICE: MatterBridgeAdvice = { code: 'reconnect', text: { ru: 'Переподключите', en: 'Reconnect it' } };
 
-    it('shows the advice button in the line the advice is about alone', () => {
-      render(<FabricLines fabric={makeFabric(2, 'Aqara', { advice: [{ ...ADVICE, line: 'parts' }] })} now={NOW} />);
+    it('shows the advice button next to the devices of the app', () => {
+      render(<FabricParts fabric={makeFabric(2, 'Aqara', { advice: [{ ...ADVICE, line: 'parts' }] })} now={NOW} />);
 
-      expect(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' }).closest('li'))
-        .toHaveTextContent('matter-bridge.labels.line-parts');
+      expect(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' })).toBeInTheDocument();
     });
 
-    it('shows no advice button while there is no advice', () => {
-      render(<FabricLines fabric={makeFabric(2, 'Aqara', { advice: [] })} now={NOW} />);
-
-      expect(screen.queryByRole('button', { name: 'matter-bridge.buttons.advice' })).not.toBeInTheDocument();
-    });
-
-    // An advice about no line belongs to the details alone.
-    it('shows no advice button for an advice about no line', () => {
-      render(<FabricLines fabric={makeFabric(2, 'Aqara', { advice: [ADVICE] })} now={NOW} />);
+    // An advice about another line, or about no line, belongs elsewhere.
+    it.each([
+      { advice: [] },
+      { advice: [{ ...ADVICE, line: 'link' as const }] },
+      { advice: [ADVICE] },
+    ])('shows no advice button for $advice', ({ advice }) => {
+      render(<FabricParts fabric={makeFabric(2, 'Aqara', { advice })} now={NOW} />);
 
       expect(screen.queryByRole('button', { name: 'matter-bridge.buttons.advice' })).not.toBeInTheDocument();
     });

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
@@ -107,11 +108,14 @@ export const FabricDetails = ({
             ]]}
           />
           {fabric.advice.map((one) => (
-            <span className="matterBridge-detailsAdvice" key={one.code}>
-              {one.line
-                ? <StatusLine status="error">{inPageLanguage(one.text, i18n.language)}</StatusLine>
-                : inPageLanguage(one.text, i18n.language)}
-            </span>
+            <Alert
+              className="matterBridge-detailsAdvice"
+              key={one.code}
+              size="small"
+              variant={one.line ? 'warn' : 'info'}
+            >
+              {inPageLanguage(one.text, i18n.language)}
+            </Alert>
           ))}
           <div className="matterBridge-detailsCheck" data-nocopy>
             {!isBridgeOffline && (

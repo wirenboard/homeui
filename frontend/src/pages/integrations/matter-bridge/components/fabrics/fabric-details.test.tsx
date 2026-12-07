@@ -6,7 +6,7 @@ import {
   keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, tailOf,
 } from '../../fixtures';
 import {
-  buttonState, factIn, factsIn, lineOf, sectionOf,
+  buttonState, factIn, factsIn, sectionOf,
 } from '../../test-helpers';
 import { FabricDetails } from './fabric-details';
 import type { FabricDetailsProps } from './types';
@@ -202,7 +202,7 @@ describe('FabricDetails', () => {
         .toBeUndefined();
     });
 
-    it('marks only an advice about a line of the row with the triangle', () => {
+    it('shows an advice about a line of the row as a small warning, any other as a small note', () => {
       showDetails(makeFabric(2, 'Aqara', {
         advice: [
           { code: 'forgot', line: 'link', text: { ru: 'Совет о связи', en: 'Advice on the link' } },
@@ -210,7 +210,8 @@ describe('FabricDetails', () => {
         ],
       }));
 
-      expect([lineOf('Advice on the link'), lineOf('Plain words')]).toEqual(['problem', 'plain']);
+      expect(screen.getByText('Advice on the link').closest('.alertMessage-s')).toHaveClass('alertMessage-warn');
+      expect(screen.getByText('Plain words').closest('.alertMessage-s')).toHaveClass('alertMessage-info');
     });
   });
 });

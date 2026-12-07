@@ -64,17 +64,18 @@ describe('FabricsCard', () => {
       expect(within(screen.getAllByRole('row')[1]).getByText(said)).toBeInTheDocument();
     });
 
-    it('shows a row in four columns with three lines of its status', () => {
+    it('shows a row in five columns: the status chip with the activity, and the devices apart', () => {
       showCard([makeFabric(2, 'Aqara')]);
 
       expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
         'matter-bridge.labels.column-fabric', 'matter-bridge.labels.column-paired',
-        'matter-bridge.labels.column-status', 'matter-bridge.labels.column-actions',
+        'matter-bridge.labels.column-status', 'matter-bridge.labels.column-parts',
+        'matter-bridge.labels.column-actions',
       ]);
       const row = within(screen.getAllByRole('row')[1]);
-      expect(row.getByText('matter-bridge.labels.status-online(ago=)')).toBeInTheDocument();
+      expect(row.getByText('matter-bridge.labels.status-online(ago=)')).toHaveClass('tag');
       expect(row.getByText('matter-bridge.labels.follows-all(count=2|of=2)')).toBeInTheDocument();
-      expect(row.getByText('matter-bridge.labels.commands-never')).toBeInTheDocument();
+      expect(row.queryByText('matter-bridge.labels.commands-never')).not.toBeInTheDocument();
     });
   });
 
