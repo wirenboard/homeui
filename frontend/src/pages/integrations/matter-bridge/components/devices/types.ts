@@ -1,6 +1,5 @@
 import type {
-  MatterBridgeChannel, MatterBridgeEndpoint, MatterBridgeFabric, MatterBridgePart, MatterBridgePartKey,
-  MatterBridgeParts,
+  MatterBridgeChannel, MatterBridgeFabric, MatterBridgePart, MatterBridgeParts,
 } from '@/stores/matter-bridge';
 
 export interface DevicesCardProps {
@@ -12,19 +11,6 @@ export interface DevicesCardProps {
   exportingDids: ReadonlySet<string>;
   failedExportDid?: string | null;
   onExport: (_did: string, _enabled: boolean) => void;
-  formingKeys?: ReadonlySet<MatterBridgePartKey>;
-  failedFormKey?: MatterBridgePartKey | null;
-  /** Without it the type of a part is shown and cannot be changed. */
-  onChooseForm?: (_part: MatterBridgePart, _variant: string | null) => void;
-}
-
-/** Null is the form the bridge takes itself. */
-export type ChooseForm = (_variant: string | null) => void;
-
-export interface PartFormsProps {
-  matter: MatterBridgeEndpoint;
-  isBusy: boolean;
-  onChoose: ChooseForm;
 }
 
 export interface PartProps {
@@ -50,7 +36,4 @@ export interface PartAppsProps extends PartProps {
 
 export interface PartDetailsProps extends PartAppsProps {
   onOpenInConfigurator: () => void;
-  isChoosingForm?: boolean;
-  hasFormFailed?: boolean;
-  onChooseForm?: ChooseForm;
 }

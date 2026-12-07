@@ -94,10 +94,6 @@ const wordsOf = (node: Node, isInside = false): string => {
   if (node.nodeType === Node.TEXT_NODE) {
     return node.textContent.trim();
   }
-  // A button beside a value is left out as well as a line is.
-  if ((node as Element).matches('[data-nocopy]')) {
-    return '';
-  }
   const words = [...node.childNodes].map((child) => wordsOf(child, true)).filter(Boolean).join(' ');
   return isInside && words && (node as Element).matches('.matterBridge-detailsNote') ? `(${words})` : words;
 };

@@ -92,11 +92,7 @@ const MatterBridgePage = observer(() => {
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
             exportingDids={matterBridgeStore.exportingDids}
             failedExportDid={matterBridgeStore.failedExportDid}
-            formingKeys={matterBridgeStore.formingKeys}
-            failedFormKey={matterBridgeStore.failedFormKey}
             onExport={matterBridgeStore.setExport}
-            // A form kept while the config is unread would be built unseen once it is mended: the bridge refuses it.
-            onChooseForm={status.parts.config_error ? undefined : matterBridgeStore.setForm}
             onOpenInConfigurator={openInConfigurator}
           />
 

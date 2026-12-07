@@ -1,21 +1,14 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
-  resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeForm, setMatterBridgeSettings,
-  unpairFabric,
+  resetMatterBridge, setLocalFabricLabel, setMatterBridgeExport, setMatterBridgeSettings, unpairFabric,
 } from './api';
-import type {
-  MatterBridgeFormAsked, MatterBridgePart, MatterBridgePartKey, MatterBridgeSettings, MatterBridgeStatus,
-} from './types';
+import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
 
 /** A silent bridge is taken to be starting this long: restarted or updated, it is back in 45 s. */
 export const STARTING_MS = 120_000;
 
 export const POLL_INTERVAL_MS = 5000;
-
-// A form chosen is kept at once and built a moment later: /status is read again until it shows it.
-export const FORM_RECHECK_MS = 1000;
-export const FORM_RECHECKS = 15;
 
 // How far before its time a window may end and still count as run out.
 const WINDOW_END_SLACK_MS = 2000;
@@ -52,8 +45,6 @@ export default class MatterBridgeStore {
   // Two switches thrown at once are each busy until answered; replaced, not changed, so a prop sees it.
   exportingDids: ReadonlySet<string> = new Set<string>();
   failedExportDid: string | null = null;
-  formingKeys: ReadonlySet<MatterBridgePartKey> = new Set<MatterBridgePartKey>();
-  failedFormKey: MatterBridgePartKey | null = null;
   // The controller's clock minus the browser's, in milliseconds.
   clockOffset = 0;
 
@@ -66,10 +57,6 @@ export default class MatterBridgeStore {
   // Nobody is on the page: a re-read after a request that ended late keeps all but the code.
   // False in a store never started, which takes the code as it comes.
   #isLeft = false;
-  // Counted at each start: a wait begun on an earlier visit says nothing to this one.
-  #visit = 0;
-  // The form asked for whose wait ran out: a bridge only slow shows it later, and the failure goes.
-  #lateForm: MatterBridgeFormAsked | null = null;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
   // A field, so that removeEventListener is given the same function.
@@ -98,10 +85,6 @@ export default class MatterBridgeStore {
         this.#noteWindowEnd(status);
         this.#openUntil = this.#isLeft ? null : status?.pairing?.closes_at ?? null;
         this.status = this.#isLeft && status?.pairing ? { ...status, pairing: null } : status;
-        if (this.#lateForm && this.#isFormShown(this.#lateForm.key, this.#lateForm.variant)) {
-          this.failedFormKey = this.failedFormKey === this.#lateForm.key ? null : this.failedFormKey;
-          this.#lateForm = null;
-        }
         this.isUnreachable = false;
         this.silentFor = 0;
         this.#silentSince = null;
@@ -194,28 +177,6 @@ export default class MatterBridgeStore {
     });
   }
 
-  /** Null gives the form back to the bridge. Busy until /status shows the part in it; a wait run out fails. */
-  async setForm(part: MatterBridgePart, variant: string | null) {
-    this.formingKeys = new Set([...this.formingKeys, part.key]);
-    this.failedFormKey = null;
-    const visit = this.#visit;
-    let isLate = false;
-    return this.#ask(async () => {
-      await setMatterBridgeForm({ did: part.device.did, pid: part.pid, variant });
-      if (!await this.#untilFormShown(part.key, variant, visit)) {
-        isLate = true;
-        this.#lateForm = { key: part.key, variant };
-        throw new Error('the part was not shown in the form chosen');
-      }
-    }, (ok) => {
-      this.formingKeys = new Set([...this.formingKeys].filter((busy) => busy !== part.key));
-      // A form shown by the re-read right after the wait is no failure; an earlier visit fails nothing here.
-      if (!ok && this.#visit === visit && (!isLate || this.#lateForm?.key === part.key)) {
-        this.failedFormKey = part.key;
-      }
-    });
-  }
-
   async openWindow() {
     this.isOpeningWindow = true;
     const ok = await this.#changeWindow(openMatterWindow);
@@ -250,9 +211,6 @@ export default class MatterBridgeStore {
     this.hasSettingsFailed = false;
     this.failedCheckIndex = null;
     this.failedExportDid = null;
-    this.failedFormKey = null;
-    this.#lateForm = null;
-    this.#visit += 1;
     this.#isLeft = false;
     void this.fetch();
     this.#timer = setInterval(() => {
@@ -288,34 +246,6 @@ export default class MatterBridgeStore {
     await this.fetch();
     runInAction(() => done(ok));
     return ok;
-  }
-
-  // False when the wait ran out; a page left, or left and opened again, is told nothing.
-  async #untilFormShown(key: MatterBridgePartKey, variant: string | null, visit: number) {
-    for (let recheck = 0; recheck < FORM_RECHECKS; recheck += 1) {
-      if (recheck > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, FORM_RECHECK_MS);
-        });
-      }
-      if (this.#isLeft || this.#visit !== visit) {
-        return true;
-      }
-      await this.fetch();
-      if (this.#isFormShown(key, variant)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // A part given shows the form of its built endpoint; one not given - a build failed, say - only what is kept.
-  #isFormShown(key: MatterBridgePartKey, variant: string | null) {
-    const part = this.status?.parts.list.find((one) => one.key === key);
-    if (part?.matter) {
-      return (part.matter.chosen?.variant ?? null) === variant;
-    }
-    return Boolean(part) && variant === null && (part.chosen_variant ?? null) === null;
   }
 
   // The slack is for a poll that lands a moment before the bridge closes a window that ran out.

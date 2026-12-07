@@ -129,40 +129,14 @@ export interface MatterBridgeForm {
   device_type: MatterBridgeDeviceType;
 }
 
-/** A form a part can take now; `auto` is the one the bridge takes itself, the others are poorer. */
-export interface MatterBridgeFormOffer extends MatterBridgeForm {
-  auto: boolean;
-  /** The roles `auto` carries and this form would not. */
-  uncarried: string[];
-}
-
-export type MatterBridgeChosenFormCode = 'form_unfit' | 'form_foreign';
-
-/** A form a person chose; one that does not fit is kept and not taken, and `code` says why. */
-export interface MatterBridgeChosenForm {
-  variant: string;
-  /** Absent only for an id that is no variant of the bridge at all. */
-  device_type?: MatterBridgeDeviceType;
-  fits: boolean;
-  code?: MatterBridgeChosenFormCode;
-}
-
-/** Optional where a bridge older than the page says nothing of them. */
+// TODO: when the Matter form of a part can be chosen again, the bridge adds the forms a part can take
+// (`forms`, each with `auto` and the roles it would not carry) and the form a person chose (`chosen`).
 export interface MatterBridgeEndpoint {
-  form?: MatterBridgeForm;
+  form: MatterBridgeForm;
   /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
   model: string | null;
   power: 'wired' | 'battery' | null;
   endpoint: number | null;
-  /** One form is nothing to choose. */
-  forms?: MatterBridgeFormOffer[];
-  chosen?: MatterBridgeChosenForm | null;
-}
-
-/** A form asked for and not shown in time: a later poll that shows it takes the failure back. */
-export interface MatterBridgeFormAsked {
-  key: MatterBridgePartKey;
-  variant: string | null;
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
@@ -247,7 +221,7 @@ export interface MatterBridgeConfigDevice {
 export interface MatterBridgePart {
   key: MatterBridgePartKey;
   short_id: string; // "<tail of its device>/<pid>", as the journal tells it
-  /** Its number in its device: what POST /forms names it by, beside the did. */
+  /** Its number in its device, beside the did. */
   pid: number;
   name: string;
   /** The first part, named as its device (its own name equal to it, or none): the page says no name. */
@@ -265,8 +239,6 @@ export interface MatterBridgePart {
   channels: MatterBridgeChannel[];
   /** Null for a part that is not exposed. */
   matter?: MatterBridgeEndpoint | null;
-  /** The form chosen for the part as the bridge keeps it, of a part not given too: then it can be given back. */
-  chosen_variant?: string | null;
   followed_by?: MatterBridgeFollowedBy | null;
 }
 
@@ -305,13 +277,6 @@ export interface MatterBridgeProblem {
 /** What POST /exports takes: only the devices given change, by did. */
 export interface MatterBridgeExportsChange {
   devices: Record<string, { enabled: boolean }>;
-}
-
-/** What POST /forms takes: null gives the form back to the bridge. */
-export interface MatterBridgeFormChange {
-  did: string;
-  pid: number;
-  variant: string | null;
 }
 
 export interface MatterBridgeAbout {
