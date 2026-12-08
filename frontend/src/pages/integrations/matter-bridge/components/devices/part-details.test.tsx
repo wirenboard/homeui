@@ -105,8 +105,8 @@ describe('PartDetails', () => {
           code: 'after_power_loss',
           what: { ru: 'Поведение после отключения питания', en: 'Power-on behaviour' },
           text: {
-            ru: 'эту настройку мост не передаёт в Алису и Aqara: выполнить её он не может',
-            en: 'the bridge does not pass this setting to Alice and Aqara: it cannot carry it out',
+            ru: 'мост этим не управляет, поэтому в приложениях такой настройки нет',
+            en: 'the bridge does not control this, so apps do not have this setting',
           },
         }],
         endpoint: 9,
@@ -116,7 +116,7 @@ describe('PartDetails', () => {
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-3)).toEqual([
       ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
-      ['Power-on behaviour', 'the bridge does not pass this setting to Alice and Aqara: it cannot carry it out'],
+      ['Power-on behaviour', 'the bridge does not control this, so apps do not have this setting'],
       ['matter-bridge.labels.fact-endpoint', '9'],
     ]);
   });
