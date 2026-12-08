@@ -265,7 +265,7 @@ export interface MatterBridgeSettings {
   detailed_journal: boolean;
 }
 
-/** device-metadata.json of the bridge, with the switches "give to Matter", cannot be read. */
+/** The file of device metadata of the bridge, with the switches "give to Matter", cannot be read. */
 export interface MatterBridgeDeviceMetadataError {
   code: string;
   path: string;

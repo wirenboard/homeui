@@ -19,7 +19,7 @@ const NO_IPV6 = { code: 'no_ipv6', reason: 'no network card has an IPv6 address'
 const CONFIG_UNREAD = { code: 'config_unread', reason: 'stays off the network until the config can be read' };
 const CANNOT_PARSE = 'cannot parse /var/lib/wb-converter-ext/devices.json: Unexpected end of JSON input';
 const BROKEN_CONFIG = makeParts([], { config_error: CANNOT_PARSE });
-const PATH = '/var/lib/wb-mqtt-matter-bridge/device-metadata.json';
+const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
 const REASON = 'Unexpected end of JSON input';
 // Broken on the way: the bridge holds its last good choice.
 const BROKEN = {
@@ -89,7 +89,7 @@ describe('MatterBridgePage', () => {
 
     it.each([
       { file: 'devices.json', over: { parts: BROKEN_CONFIG } },
-      { file: 'device-metadata.json', over: { network_error: OFF_THE_NETWORK, device_metadata_error: AT_START } },
+      { file: 'device metadata', over: { network_error: OFF_THE_NETWORK, device_metadata_error: AT_START } },
     ])('shows the list of the devices card as unread while $file is unread', async ({ over }) => {
       await renderMatterBridgePage(makeStatus(over));
 
