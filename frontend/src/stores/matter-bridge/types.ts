@@ -136,6 +136,8 @@ export interface MatterBridgeEndpoint {
   /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
   model: string | null;
   power: 'wired' | 'battery' | null;
+  /** What Matter has a place for and the apps do not get of this part: the bridge cannot carry it out. */
+  not_given: MatterBridgeNotGiven[];
   endpoint: number | null;
   /** The parent of the compound device the part stands under; null for a part that is a device of its own. */
   device_endpoint: number | null;
@@ -156,6 +158,13 @@ export interface MatterBridgeLink {
 }
 
 export type MatterBridgeWords = Record<'ru' | 'en', string>;
+
+/** One thing the apps do not get, in the bridge's words: what it is and why. */
+export interface MatterBridgeNotGiven {
+  code: string;
+  what: MatterBridgeWords;
+  why: MatterBridgeWords;
+}
 
 export enum MatterBridgeAdviceActionKind {
   Reconnect = 'reconnect',

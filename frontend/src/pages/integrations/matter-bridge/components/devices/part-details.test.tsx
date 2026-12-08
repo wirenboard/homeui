@@ -87,7 +87,7 @@ describe('PartDetails', () => {
     showDetails(makePart(1, 1, {
       name: 'Kitchen lamp',
       matter: {
-        form: DIMMABLE, model: 'Kitchen lamp', power, endpoint, device_endpoint: null,
+        form: DIMMABLE, model: 'Kitchen lamp', power, not_given: [], endpoint, device_endpoint: null,
       },
       device: { zone },
     }));
@@ -95,10 +95,33 @@ describe('PartDetails', () => {
     expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
   });
 
+  it('shows what apps do not get of a part in the words of the bridge, after its power', () => {
+    showDetails(makePart(1, 1, {
+      matter: {
+        form: DIMMABLE,
+        model: 'Kitchen lamp',
+        power: null,
+        not_given: [{
+          code: 'after_power_loss',
+          what: { ru: 'После подачи питания', en: 'After a power loss' },
+          why: { ru: 'решает само устройство', en: 'the device itself decides' },
+        }],
+        endpoint: 9,
+        device_endpoint: null,
+      },
+    }));
+
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-3)).toEqual([
+      ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
+      ['After a power loss', 'matter-bridge.labels.not-given(why=the device itself decides)'],
+      ['matter-bridge.labels.fact-endpoint', '9'],
+    ]);
+  });
+
   it('shows the endpoint of the compound device a part stands under, last of what apps are given', () => {
     showDetails(makePart(1, 1, {
       matter: {
-        form: DIMMABLE, model: 'Strip', power: null, endpoint: 9, device_endpoint: 8,
+        form: DIMMABLE, model: 'Strip', power: null, not_given: [], endpoint: 9, device_endpoint: 8,
       },
     }));
 

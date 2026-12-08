@@ -1766,6 +1766,7 @@
          "power-wired": "mains",
          "power-battery": "battery",
          "power-none": "not told",
+         "not-given": "not given: {{- why}}",
          "fact-endpoint": "Endpoint",
          "state-on": "On",
          "state-off": "Off",

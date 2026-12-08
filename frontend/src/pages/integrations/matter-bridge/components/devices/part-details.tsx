@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
-  appLabel, deviceTypeText, partName, partReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, deviceTypeText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -9,7 +9,7 @@ import { ChannelReading } from './device-row';
 import type { PartDetailsProps } from './types';
 
 export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
   const { matter, followed_by: followed, device: { zone } } = part;
@@ -27,6 +27,13 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
       {channel.control && <span className="matterBridge-detailsNote">{channel.control}</span>}
     </span>,
     channel.status,
+  ]);
+
+  // What the apps do not get of the part, said by the bridge: grey, there is nothing to fix.
+  const notGivenRows: DetailsFactsProps['rows'] = (matter?.not_given ?? []).map(({ what, why }) => [
+    inPageLanguage(what, i18n.language),
+    t('matter-bridge.labels.not-given', { why: inPageLanguage(why, i18n.language) }),
+    'off',
   ]);
 
   // A part of a compound device: the endpoint of the device it stands under, which an app knows the device by.
@@ -80,6 +87,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
                 zone ? t('matter-bridge.labels.zone-as-room', { zone: zone.name }) : t('matter-bridge.labels.none'),
               ],
               [label('power'), t(`matter-bridge.labels.power-${matter.power ?? 'none'}`)],
+              ...notGivenRows,
               [label('endpoint'), matter.endpoint ?? unknown],
               ...compoundRows,
             ]}

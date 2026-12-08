@@ -98,6 +98,7 @@ export const makePart = (
   matter: {
     form: { variant: 'switch', device_type: { id: 0x010a, name: 'OnOffPlugInUnit' } },
     model: 'Switch',
+    not_given: [],
     device_endpoint: null,
     power: 'wired',
     endpoint: n,
