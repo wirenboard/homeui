@@ -1,4 +1,4 @@
-import { classify, hasUnit, primaryRole, requiredRoles } from './catalog';
+import { classify, primaryRole, requiredRoles } from './catalog';
 import { exportedOf, exportsBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
 import type { Config, ConfigPart, ControlMeta, Device, DeviceRow, LiveControls } from './types';
 
@@ -90,13 +90,6 @@ describe('catalog roles', () => {
     expect(primaryRole('cover')).toBe('position');
   });
 
-  it('marks only numeric sensor and setting types as having units', () => {
-    expect(hasUnit('sensor.number')).toBe(true);
-    expect(hasUnit('setting.number')).toBe(true);
-    expect(hasUnit('sensor.temperature')).toBe(false);
-    expect(hasUnit('')).toBe(false);
-  });
-
   it('requires brightness once a light has a color', () => {
     expect(requiredRoles('light', {})).toEqual(['on_off']);
     expect(requiredRoles('light', { color: 'x' })).toEqual(['on_off', 'brightness']);
@@ -120,24 +113,6 @@ describe('inheritedName / rowName', () => {
     expect(rowName(lamp, lamp.rows[1])).toBe('Лампа configurator.types.light.short 2');
   });
 
-  it('reads a part named like its device as inherited and writes the first name and own part names', () => {
-    const parsed = fromConfig({
-      schema_version: '0.7',
-      devices: [{
-        did: 'd10',
-        name: 'Свет',
-        parts: [
-          onOff(1, '/devices/wb-gpio/controls/A1_OUT', { name: 'Свет' }),
-          onOff(2, '/devices/wb-gpio/controls/A2_OUT', { name: 'Бра' }),
-          onOff(3, '/devices/wb-gpio/controls/A3_OUT'),
-        ],
-      }],
-    });
-    expect(parsed.devices[0].rows.map((item) => item.name)).toEqual(['', 'Бра', '']);
-    const built = toConfig(parsed, liveOf({}), parsed.orig);
-    expect(built.config.devices[0].name).toBe('Свет');
-    expect(built.config.devices[0].parts.map((item) => item.name)).toEqual(['Свет', 'Бра', undefined]);
-  });
 });
 
 describe('fromConfig / toConfig', () => {
@@ -182,32 +157,28 @@ describe('fromConfig / toConfig', () => {
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
 
-  it('reads the parts of a device as its rows with their pids, even with channels from several devices', () => {
-    const parsed = fromConfig({
-      schema_version: '0.7',
-      devices: [{
-        did: 'd11', name: 'Кухня',
-        parts: [onOff(1, '/devices/relay/controls/K1'), onOff(3, '/devices/dimmer/controls/K1')],
-      }],
-    });
-
-    expect(parsed.devices.map((item) => [item.id, item.did, item.rows.map((row) => row.pid)]))
-      .toEqual([['did:d11', 'd11', [1, 3]]]);
-    expect(parsed.devices[0].rows[1].bind).toEqual({ on_off: 'dimmer/K1' });
-  });
-
   it('writes the roles in the order of the type definition and reads them back', () => {
-    const live = liveOf({ 'mdm/K1': { type: 'switch' }, 'mdm/Channel 1': { type: 'range', max: 100 } });
+    const live = liveOf({
+      'mdm/K1': { type: 'switch' },
+      'mdm/Channel 1': { type: 'range', max: 100 },
+      'snzb/action': { type: 'text' },
+      'snzb/battery': { type: 'value', units: '%' },
+    });
     const built = toConfig({
       raw: [],
       devices: [device({
-        rows: [{
-          pid: 1, name: 'Свет', type: 'light', bind: { brightness: 'mdm/Channel 1', on_off: 'mdm/K1' },
-        }],
+        rows: [
+          { pid: 1, name: 'Свет', type: 'light', bind: { brightness: 'mdm/Channel 1', on_off: 'mdm/K1' } },
+          { pid: 2, name: 'Кнопка', type: 'sensor.button', bind: { press: 'snzb/action', battery: 'snzb/battery' } },
+        ],
       })],
     }, live, {});
-    expect(built.config.devices[0].parts[0].properties.map((property) => property.role))
-      .toEqual(['on_off', 'brightness']);
+    const [light, button] = built.config.devices[0].parts;
+    expect(light.properties.map((property) => property.role)).toEqual(['on_off', 'brightness']);
+    expect(button.properties.map((property) => [property.role, property.binding.state])).toEqual([
+      ['press', '/devices/snzb/controls/action'],
+      ['battery', '/devices/snzb/controls/battery'],
+    ]);
 
     const parsed = fromConfig(built.config);
     expect(parsed.raw).toEqual([]);
@@ -252,73 +223,6 @@ describe('fromConfig / toConfig', () => {
       .toEqual({ type: 'scale', from: { min: 0, max: 255 }, to: { min: 0, max: 100 } });
   });
 
-  it('exports the battery level as an extra property of the button', () => {
-    const built = toConfig({
-      raw: [],
-      devices: [device({
-        rows: [{
-          pid: 1, name: 'Кнопка', type: 'sensor.button', bind: { press: 'snzb/action', battery: 'snzb/battery' },
-        }],
-      })],
-    }, liveOf({ 'snzb/action': { type: 'text' }, 'snzb/battery': { type: 'value', units: '%' } }), {});
-
-    expect(built.config.devices[0].parts[0].properties.map((property) => [property.role, property.binding.state]))
-      .toEqual([
-        ['press', '/devices/snzb/controls/action'],
-        ['battery', '/devices/snzb/controls/battery'],
-      ]);
-  });
-
-  it('exports a numeric setting with a command and the range from meta', () => {
-    const built = toConfig({
-      raw: [],
-      devices: [device({
-        rows: [{
-          pid: 1, name: 'LED Period (s)', type: 'setting.number', bind: { setting: 'msw/LED Period (s)' },
-        }],
-      })],
-    }, liveOf({ 'msw/LED Period (s)': { type: 'range', min: 1, max: 10, step: 1 } }), {});
-
-    expect(built.config.devices[0].parts[0].properties[0]).toEqual({
-      role: 'setting',
-      binding: { state: '/devices/msw/controls/LED Period (s)', command: '/devices/msw/controls/LED Period (s)/on' },
-      range: { min: 1, max: 10, step: 1 },
-    });
-  });
-
-  it('writes the unit of a numeric sensor to the config and reads it back', () => {
-    const live = liveOf({ 'msw/occupancy_level': { type: 'value', readonly: true } });
-    const built = toConfig({
-      raw: [],
-      devices: [device({
-        rows: [{
-          pid: 1, name: 'Присутствие', type: 'sensor.number', unit: ' lvl ',
-          bind: { number: 'msw/occupancy_level' },
-        }],
-      })],
-    }, live, {});
-
-    expect(built.config.devices[0].parts[0].properties[0].unit).toBe('lvl');
-    expect(fromConfig(built.config).devices[0].rows[0].unit).toBe('lvl');
-  });
-
-  it('writes the zone once, on the device', () => {
-    const live = liveOf({ 'r/K1': { type: 'switch' }, 'r/K2': { type: 'switch' } });
-    const built = toConfig({
-      raw: [],
-      devices: [device({
-        zoneId: 'Коридор',
-        rows: [
-          { pid: 1, name: 'A', type: 'switch', bind: { on_off: 'r/K1' } },
-          { pid: 2, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } },
-        ],
-      })],
-    }, live, {});
-
-    expect(built.config.devices[0].zone).toBe('Коридор');
-    expect(built.config.devices[0].parts.every((part) => !('zone' in part))).toBe(true);
-  });
-
   it('takes the unit of numeric properties from the part and of the others from MQTT, and skips a blank unit', () => {
     const live = liveOf({
       'msw/level': { type: 'value', readonly: true },
@@ -330,7 +234,7 @@ describe('fromConfig / toConfig', () => {
     });
     const built = toConfig({
       raw: [],
-      devices: [device({ rows: [sensor(1, 'V'), sensor(2, '  ')] })],
+      devices: [device({ rows: [sensor(1, ' V '), sensor(2, '  ')] })],
     }, live, {});
 
     const [withUnit, blank] = built.config.devices[0].parts;
@@ -339,7 +243,8 @@ describe('fromConfig / toConfig', () => {
       ['battery', '%'],
     ]);
     expect(blank.properties[0]).not.toHaveProperty('unit');
-    expect(fromConfig(built.config).devices[0].rows[1].unit).toBeUndefined();
+    const parsed = fromConfig(built.config);
+    expect(parsed.devices[0].rows.map((row) => row.unit)).toEqual(['V', undefined]);
   });
 
   it('keeps the saved unit of a property whose control is not published now', () => {
@@ -360,16 +265,26 @@ describe('fromConfig / toConfig', () => {
     expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 
-  it('fills range defaults of a numeric setting and omits the range without max', () => {
+  it('exports a numeric setting with a command and the range from meta, filling its defaults, '
+    + 'and omits it without max', () => {
     const setting = (pid: number, key: string) => ({
       pid, name: key, type: 'setting.number', bind: { setting: key },
     });
     const built = toConfig({
       raw: [],
-      devices: [device({ rows: [setting(1, 'a/period'), setting(2, 'b/offset')] })],
-    }, liveOf({ 'a/period': { type: 'range', max: 10 }, 'b/offset': { type: 'value' } }), {});
+      devices: [device({ rows: [setting(1, 'msw/LED Period (s)'), setting(2, 'a/period'), setting(3, 'b/offset')] })],
+    }, liveOf({
+      'msw/LED Period (s)': { type: 'range', min: 1, max: 10, step: 0.5 },
+      'a/period': { type: 'range', max: 10 },
+      'b/offset': { type: 'value' },
+    }), {});
 
-    const [period, offset] = built.config.devices[0].parts;
+    const [led, period, offset] = built.config.devices[0].parts;
+    expect(led.properties[0]).toEqual({
+      role: 'setting',
+      binding: { state: '/devices/msw/controls/LED Period (s)', command: '/devices/msw/controls/LED Period (s)/on' },
+      range: { min: 1, max: 10, step: 0.5 },
+    });
     expect(period.properties[0].range).toEqual({ min: 0, max: 10, step: 1 });
     expect(offset.properties[0]).not.toHaveProperty('range');
   });

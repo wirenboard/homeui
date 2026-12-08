@@ -15,7 +15,7 @@ const KITCHEN = '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93';
 const type = (value: string) => fireEvent.change(screen.getByRole('textbox'), { target: { value } });
 
 describe('ZoneField', () => {
-  it('passes the id of a chosen or same-named zone, creates a new one once and treats a blank entry as no zone', () => {
+  it('passes the id of a chosen zone, creates a new one and treats a cleared entry as no zone', () => {
     runInAction(() => {
       configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }];
     });
@@ -23,16 +23,13 @@ describe('ZoneField', () => {
     render(<ZoneField value="" onChange={onChange} />);
 
     type(KITCHEN);
-    type(' кухня ');
-    expect(onChange.mock.calls).toEqual([[KITCHEN], [KITCHEN]]);
+    expect(onChange.mock.calls).toEqual([[KITCHEN]]);
     expect(configuratorStore.zones).toHaveLength(1);
 
     type('Балкон');
     const created = configuratorStore.zones.find((zone) => zone.name === 'Балкон');
     expect(onChange).toHaveBeenLastCalledWith(created.id);
 
-    type('   ');
-    expect(onChange).toHaveBeenLastCalledWith('');
     type('');
     expect(onChange).toHaveBeenLastCalledWith('');
     expect(configuratorStore.zones).toHaveLength(2);

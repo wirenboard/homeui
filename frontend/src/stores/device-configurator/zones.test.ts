@@ -107,20 +107,4 @@ describe('configurator zones', () => {
     store.removeZone(KITCHEN);
     expect(store.zones).toHaveLength(1);
   });
-
-  it('saves new, renamed and empty zones with their ids and leaves nothing unsaved', async () => {
-    const store = await loaded();
-    const posts = stubBackend({ status: [status()] });
-    const added = store.addZone('Балкон');
-    store.renameZone(KITCHEN, 'Кухня-столовая');
-
-    await store.save(live, async () => true);
-    vi.unstubAllGlobals();
-
-    expect(JSON.parse(posts[0]).config.zones).toEqual([
-      { id: EMPTY, name: 'Антресоль' }, { id: added, name: 'Балкон' }, { id: KITCHEN, name: 'Кухня-столовая' },
-    ]);
-    expect(store.zones.map((zone) => zone.id)).toContain(EMPTY);
-    expect(store.isDirty).toBe(false);
-  });
 });

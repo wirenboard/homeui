@@ -37,23 +37,14 @@ beforeEach(() => {
 });
 
 describe('AddDialog channel selection', () => {
-  it('checks nothing in advance and checks all the channels of the device by the all box', () => {
-    render(<AddDialog isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
-    expect(checkedCount()).toBe(0);
-    expect(addButton('configurator.buttons.add-device').disabled).toBe(true);
-
-    fireEvent.click(allBox());
-
-    expect(checkedCount()).toBe(2);
-    expect(addButton('configurator.buttons.add-device').disabled).toBe(false);
-  });
-
-  it('preselects nothing when channels are added to an existing device', () => {
-    const target: Device = { id: 'd', name: 'd', zoneId: '', rows: [] };
-    render(<AddDialog target={target} isOpened onClose={vi.fn()} />);
+  it.each<[string, Device | undefined, string]>([
+    ['a new device', undefined, 'configurator.buttons.add-device'],
+    ['an existing device', { id: 'd', name: 'd', zoneId: '', rows: [] }, 'configurator.buttons.add-channels'],
+  ])('checks nothing in advance and keeps the add button off for %s', (_title, target, button) => {
+    render(<AddDialog target={target} isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
 
     expect(checkedCount()).toBe(0);
-    expect(addButton('configurator.buttons.add-channels').disabled).toBe(true);
+    expect(addButton(button).disabled).toBe(true);
   });
 
   it('keeps the checked channels across controller devices and makes one device of them all', () => {
@@ -94,8 +85,10 @@ describe('AddDialog channel selection', () => {
     expect(pressed()).toEqual(['false', 'true']);
   });
 
-  it('checks and clears all the channels of the current device only, keeping the picks of the other devices', () => {
+  it('checks and clears all the channels of the current device only, keeping the picks of the other devices, '
+    + 'and unpicks a channel by its cross', () => {
     render(<AddDialog isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByRole('list', { name: 'configurator.labels.picked-channels' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Dimmer/ }));
     fireEvent.click(channelBoxes()[0]);
     fireEvent.click(screen.getByRole('button', { name: /Relay/ }));
@@ -111,17 +104,11 @@ describe('AddDialog channel selection', () => {
     fireEvent.click(allBox());
     expect(checkedCount()).toBe(0);
     expect(pickedList().textContent).toBe('Level · Dimmer');
-  });
 
-  it('lists the picked channels with their devices and removes one by its cross', () => {
-    render(<AddDialog isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.labels.unpick' }));
+    fireEvent.click(screen.getByRole('button', { name: /Dimmer/ }));
+    expect(checkedCount()).toBe(0);
     expect(screen.queryByRole('list', { name: 'configurator.labels.picked-channels' })).toBeNull();
-
-    fireEvent.click(allBox());
-    fireEvent.click(screen.getAllByRole('button', { name: 'configurator.labels.unpick' })[0]);
-
-    expect(pickedList().textContent).toBe('K2 · Relay');
-    expect(channelBoxes().map((input) => input.checked)).toEqual([false, true]);
   });
 
   it('finds devices by name and channels by name or MQTT topic, opening the first device found', () => {

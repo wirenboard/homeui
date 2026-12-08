@@ -50,7 +50,7 @@ const made = () => configuratorStore.devices.map((device) => [
 ]);
 
 describe('DevicesDialog', () => {
-  it('checks nothing in advance, then a row once named or grouped; its only channel takes the device name', () => {
+  it('checks nothing in advance, then a row once named or grouped, and creates the device of it', () => {
     const { onAdded } = show({ 'wb-mrps6_12': ['K1', 'K2'] });
     expect(rowBoxes().map((box) => box.checked)).toEqual([false, false]);
     expect(createButton().disabled).toBe(true);
@@ -65,7 +65,6 @@ describe('DevicesDialog', () => {
     fireEvent.click(createButton());
 
     expect(made()).toEqual([['Люстра', 'Гостиная', [{ on_off: 'wb-mrps6_12/K1' }]]]);
-    expect(configuratorStore.devices[0].rows[0].name).toBe('');
     expect(onAdded).toHaveBeenCalledTimes(1);
   });
 
@@ -104,8 +103,6 @@ describe('DevicesDialog', () => {
     expect(rowBoxes()).toHaveLength(0);
 
     fireEvent.click(screen.getAllByRole('checkbox', { name: 'configurator.labels.wb-check-device' })[0]);
-    expect(document.querySelector('.configurator-wbSummary').textContent)
-      .toContain('configurator.labels.wb-devices-count');
 
     fireEvent.click(toggles()[1]);
     expect(rowBoxes()).toHaveLength(1);

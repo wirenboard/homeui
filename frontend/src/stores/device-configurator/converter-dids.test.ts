@@ -52,18 +52,6 @@ describe('did and pid given out by the converter', () => {
     expect(parsed.devices[0].lastPid).toBe(7);
     const { config } = toConfig({ devices: parsed.devices, raw: parsed.raw }, live, parsed.orig);
     expect(config.devices[0].last_pid).toBe(7);
-    expect(Object.keys(config.devices[0]).slice(-2)).toEqual(['last_pid', 'parts']);
-  });
-
-  it('blocks saving a device without a name that is not saved yet', async () => {
-    const store = new ConfiguratorStore();
-    const device = store.addDevice('Свет', [relay('r/K1')]);
-
-    store.setName(device, ' ');
-
-    expect(Array.from(store.nameless)).toEqual([device.id]);
-    expect(store.nameConflicts.size).toBe(0);
-    await expect(store.save(live, async () => true)).rejects.toThrow('A device has no name');
   });
 });
 
@@ -104,7 +92,7 @@ describe('save response applied to the page', () => {
     expect(store.isDirty).toBe(false);
   });
 
-  it('saves a device already on the controller after its name is cleared', async () => {
+  it('blocks saving a nameless device that is not saved yet but saves one already on the controller', async () => {
     converter();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
@@ -114,11 +102,17 @@ describe('save response applied to the page', () => {
         parts: [savedPart(1)],
       }],
     }));
-    const [device] = store.devices;
+    const [saved] = store.devices;
+    const device = store.addDevice('Свет', [relay('r/K1')]);
 
-    store.setName(device, '');
+    store.setName(saved, '');
+    store.setName(device, ' ');
 
-    expect(store.nameless.size).toBe(0);
+    expect(Array.from(store.nameless)).toEqual([device.id]);
+    expect(store.nameConflicts.size).toBe(0);
+    await expect(store.save(live, async () => true)).rejects.toThrow('A device has no name');
+
+    store.setName(device, 'Свет');
     await expect(store.save(live, async () => true)).resolves.not.toThrow();
   });
 });

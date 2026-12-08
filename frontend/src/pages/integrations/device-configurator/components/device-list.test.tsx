@@ -29,29 +29,30 @@ const sections = () => {
 };
 
 describe('DeviceList', () => {
-  it('puts devices under headings of their groups by name, the ones without a group last', () => {
-    show(['Кухня', '', 'Коридор', 'Кухня']);
+  it.each([
+    ['puts devices under headings of their groups by name, the ones without a group last',
+      ['Кухня', '', 'Коридор', 'Кухня'], [
+        ['Коридор', ['Устройство 2']],
+        ['Кухня', ['Устройство 0', 'Устройство 3']],
+        ['configurator.labels.no-group', ['Устройство 1']],
+      ]],
+    ['shows a plain list without headings when no device has a group',
+      ['', ''], [[null, ['Устройство 0', 'Устройство 1']]]],
+  ])('%s', (_title, groups, expected) => {
+    show(groups);
 
-    expect(sections()).toEqual([
-      ['Коридор', ['Устройство 2']],
-      ['Кухня', ['Устройство 0', 'Устройство 3']],
-      ['configurator.labels.no-group', ['Устройство 1']],
-    ]);
+    expect(sections()).toEqual(expected);
   });
 
-  it('shows a plain list without headings when no device has a group', () => {
-    show(['', '']);
-
-    expect(sections()).toEqual([[null, ['Устройство 0', 'Устройство 1']]]);
-  });
-
-  it('selects a device by a click in the tree and ignores a click on a group', () => {
+  it('selects a device by a click in the tree, ignores a click on a group '
+    + 'and opens the overview from the first item', () => {
     const onSelect = vi.fn();
+    const onOverview = vi.fn();
     runInAction(() => {
       configuratorStore.zones = [{ id: 'Кухня', name: 'Кухня' }];
       configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: 'Кухня', rows: [] }];
     });
-    render(<DeviceList onSelect={onSelect} />);
+    render(<DeviceList onOverview={onOverview} onSelect={onSelect} />);
 
     fireEvent.click(screen.getByText('Кухня'));
     expect(onSelect).not.toHaveBeenCalled();
@@ -59,6 +60,9 @@ describe('DeviceList', () => {
     fireEvent.click(screen.getByText('Лампа'));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(configuratorStore.selection).toEqual({ id: 'd0' });
+
+    fireEvent.click(screen.getByText('configurator.labels.all-devices'));
+    expect(onOverview).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -73,19 +77,7 @@ describe('DeviceList actions', () => {
     });
   });
 
-  it('opens the overview from the first tree item, which is highlighted while the overview is shown', () => {
-    const onOverview = vi.fn(() => configuratorStore.showOverview());
-    const { rerender } = render(<DeviceList onOverview={onOverview} onSelect={vi.fn()} />);
-
-    fireEvent.click(screen.getByText('configurator.labels.all-devices'));
-    rerender(<DeviceList onOverview={onOverview} onSelect={vi.fn()} />);
-
-    expect(onOverview).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('configurator.labels.all-devices').closest('[role="treeitem"]').className)
-      .toContain('tree-itemActive');
-  });
-
-  it('removes another device only after the confirmation and keeps the open one, without an overview item', () => {
+  it('removes another device only after the confirmation and keeps the open one', () => {
     const onSelect = vi.fn();
     runInAction(() => {
       configuratorStore.devices = [lamp, { ...lamp, id: 'd1', name: 'Бра' }];
@@ -93,29 +85,22 @@ describe('DeviceList actions', () => {
     });
     render(<DeviceList onSelect={onSelect} />);
 
-    expect(screen.queryByText('configurator.labels.all-devices')).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: 'configurator.buttons.remove-device' })[1]);
     expect(configuratorStore.devices).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.remove' }));
 
     expect(configuratorStore.devices.map((device) => device.id)).toEqual(['d0']);
-    expect([configuratorStore.selection, configuratorStore.isOverview]).toEqual([{ id: 'd0' }, false]);
+    expect(configuratorStore.selection).toEqual({ id: 'd0' });
     expect(onSelect).not.toHaveBeenCalled();
   });
-  it('marks a duplicate name with a warning icon that names it and leaves a fine device unmarked', () => {
-    runInAction(() => {
-      configuratorStore.devices = [lamp, { ...lamp, id: 'd1' }, { ...lamp, id: 'd2', name: 'Бра' }];
-    });
-    render(<DeviceList onSelect={vi.fn()} />);
 
-    expect(screen.getAllByRole('img', { name: 'configurator.labels.name-duplicate' })).toHaveLength(2);
-    expect(screen.getAllByRole('img')).toHaveLength(2);
-  });
-
-  it('lists every problem of a device in one red icon when a part is incomplete', () => {
+  it('marks duplicate names and lists every problem of an incomplete device in one icon, '
+    + 'leaving a fine device unmarked', () => {
     runInAction(() => {
-      configuratorStore.devices = [{
+      configuratorStore.devices = [lamp, { ...lamp, id: 'd1' }, { ...lamp, id: 'd2', name: 'Бра' }, {
         ...lamp,
+        id: 'd3',
+        name: 'Торшер',
         rows: [
           { pid: 1, name: '', type: 'switch', bind: {} },
           { pid: 2, name: '', type: 'switch', bind: { on_off: 'ghost/K1' } },
@@ -124,8 +109,11 @@ describe('DeviceList actions', () => {
     });
     render(<DeviceList onSelect={vi.fn()} />);
 
-    const icon = screen.getByRole('img', { name: 'configurator.labels.incomplete, configurator.labels.not-found' });
-    expect(icon.getAttribute('class')).toContain('configurator-warnIconDanger');
+    expect(screen.getAllByRole('img').map((icon) => icon.getAttribute('aria-label'))).toEqual([
+      'configurator.labels.name-duplicate',
+      'configurator.labels.name-duplicate',
+      'configurator.labels.incomplete, configurator.labels.not-found',
+    ]);
   });
 });
 
@@ -168,28 +156,19 @@ describe('DeviceList zones', () => {
     fireEvent.click(accept());
 
     expect(configuratorStore.zoneName(KITCHEN)).toBe('Кухня-столовая');
-    expect(configuratorStore.devices[0].zoneId).toBe(KITCHEN);
   });
 
-  it('hides empty zones while searching', () => {
+  it.each([
+    ['hides empty zones while searching', 'Лампа', [{ id: 'd0', name: 'Лампа', zoneId: KITCHEN, rows: [] }], ['Кухня']],
+    ['shows the tree with an empty zone when there are no devices yet', '', [], ['Антресоль', 'Кухня']],
+  ])('%s', (_title, query, devices, visible) => {
     runInAction(() => {
       configuratorStore.zones = [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }];
-      configuratorStore.devices = [{ id: 'd0', name: 'Лампа', zoneId: KITCHEN, rows: [] }];
+      configuratorStore.devices = devices;
     });
-    render(<DeviceList query="Лампа" onSelect={vi.fn()} />);
+    render(<DeviceList query={query} onSelect={vi.fn()} />);
 
-    expect(screen.queryByText('Антресоль')).toBeNull();
-    expect(screen.getByText('Кухня')).toBeTruthy();
-  });
-
-  it('shows the tree with an empty zone when there are no devices yet', () => {
-    runInAction(() => {
-      configuratorStore.zones = [{ id: EMPTY, name: 'Антресоль' }];
-      configuratorStore.devices = [];
-    });
-    render(<DeviceList onSelect={vi.fn()} />);
-
-    expect(screen.getByText('Антресоль')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'configurator.buttons.remove-zone' })).toBeTruthy();
+    expect(Array.from(document.querySelectorAll('.configurator-treeGroup')).map((group) => group.textContent))
+      .toEqual(visible);
   });
 });

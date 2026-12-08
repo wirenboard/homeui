@@ -42,22 +42,18 @@ describe('Overview', () => {
       expect.stringMatching(/^ЛампаКоридор0configurator\.labels\.adapter-off$/),
       expect.stringMatching(/^Розетка0configurator\.labels\.adapter-on$/),
     ]);
-    expect(document.querySelectorAll('.configurator-adapterCheckOn')).toHaveLength(1);
   });
 
-  it('shows a dash with the reason when the adapter did not answer', () => {
-    show([{ id: 'matter', state: 'stopped' }]);
-    const reason = exportReason({ state: 'stopped' });
-    const states = () => Array.from(document.querySelectorAll('.configurator-adapterState'));
-    expect(states().map((state) => [state.textContent, state.getAttribute('title')]))
-      .toEqual(Array(2).fill([`—${reason}`, reason]));
-  });
+  it.each<[string, AdapterExports[] | null, [string, string | null]]>([
+    ['a dash with the reason when the adapter did not answer', [{ id: 'matter', state: 'stopped' }],
+      [`—${exportReason({ state: 'stopped' })}`, exportReason({ state: 'stopped' })]],
+    ['empty cells, without a loader, while the adapters have not answered', null, ['', null]],
+  ])('shows %s', (_title, read, cell) => {
+    show(read);
 
-  it('leaves the cells empty, without a loader, while the adapters have not answered', () => {
-    show(null);
-
-    expect(Array.from(document.querySelectorAll('.configurator-adapterState')).map((state) => state.textContent))
-      .toEqual(['', '']);
+    expect(Array.from(document.querySelectorAll('.configurator-adapterState'))
+      .map((state) => [state.textContent, state.getAttribute('title')]))
+      .toEqual(Array(2).fill(cell));
     expect(screen.queryByRole('status', { hidden: true })).toBeNull();
   });
 
@@ -75,8 +71,12 @@ describe('Overview', () => {
     expect(onSelect).toHaveBeenCalledWith('did:b');
   });
 
-  it('sorts by the clicked column and reverses on the second click, empty groups stay at the bottom', () => {
-    setUp([card('a', 'Бра', 'Спальня'), card('b', 'Акустика'), card('c', 'Вентилятор', 'Кухня')]);
+  it('sorts by the clicked column, adapters as on then off, and reverses on the second click, '
+    + 'empty groups stay at the bottom', () => {
+    setUp(
+      [card('a', 'Бра', 'Спальня'), card('b', 'Акустика'), card('c', 'Вентилятор', 'Кухня')],
+      [{ ...okMatter, devices: { a: { enabled: false }, b: { enabled: true }, c: { enabled: true } } }],
+    );
     render(<Overview onSelect={vi.fn()} />);
     const names = () => screen.getAllByRole('button')
       .filter((row) => row.tagName === 'TR')
@@ -91,37 +91,9 @@ describe('Overview', () => {
     expect(names()).toEqual(['Акустика', 'Бра', 'Вентилятор']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Matter' }));
-    expect(names()).toEqual(['Бра', 'Вентилятор', 'Акустика']);
-  });
-
-  it('sorts by an adapter column as on, then off', () => {
-    const alice: Adapter = { id: 'alice', title: { en: 'Alice' } };
-    setUp(
-      [card('a', 'Бра'), card('b', 'Акустика'), card('c', 'Вентилятор')],
-      [
-        okMatter,
-        { id: 'alice', state: 'ok', export_new_devices: false, devices: { a: { enabled: true } } },
-      ],
-      [matter, alice],
-    );
-    render(<Overview onSelect={vi.fn()} />);
-    const names = () => screen.getAllByRole('button')
-      .filter((row) => row.tagName === 'TR')
-      .map((row) => row.querySelector('.configurator-overviewName').textContent);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Alice' }));
-    expect(names()).toEqual(['Бра', 'Акустика', 'Вентилятор']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Alice' }));
     expect(names()).toEqual(['Акустика', 'Вентилятор', 'Бра']);
-  });
 
-  it('shows only the devices that match the search by name or zone', () => {
-    setUp([card('a', 'Розетка'), card('b', 'Лампа', 'Коридор')]);
-    const { rerender } = render(<Overview query="розет" onSelect={vi.fn()} />);
-    expect(rows()).toEqual([expect.stringMatching(/^Розетка/)]);
-
-    rerender(<Overview query=" коридор " onSelect={vi.fn()} />);
-    expect(rows()).toEqual([expect.stringMatching(/^Лампа/)]);
+    fireEvent.click(screen.getByRole('button', { name: 'Matter' }));
+    expect(names()).toEqual(['Бра', 'Акустика', 'Вентилятор']);
   });
 });

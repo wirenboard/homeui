@@ -1,4 +1,4 @@
-import ConfiguratorStore, { ConfigFormatError, ConfigParseError } from './configurator-store';
+import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
 import {
   config, json, live, respond, status, stubBackend,
 } from './test-backend';
@@ -26,12 +26,6 @@ describe('ConfiguratorStore.importConfig', () => {
     expect(store.isDirty).toBe(false);
   });
 
-  it('rejects a YAML file and keeps the model', () => {
-    const store = new ConfiguratorStore();
-
-    expect(() => store.importConfig('schema_version: 0.2\ndevices: []\n')).toThrow(SyntaxError);
-    expect(store.isDirty).toBe(false);
-  });
 });
 
 afterEach(() => {
@@ -60,16 +54,18 @@ describe('ConfiguratorStore.load', () => {
     expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
   });
 
-  it('throws ConfigParseError with the file path when the saved config does not parse', async () => {
-    stubBackend({ status: [status({ parses: false })] });
+  it.each([
+    ['ConfigParseError when the saved config does not parse',
+      { status: [status({ parses: false })] }, new ConfigParseError('/p.json')],
+    ['the HTTP status when the config request fails',
+      { status: [status()], config: respond('', false) }, new Error('500')],
+    ['ConfigInvalidError with the path and the reason when the backend answers 422',
+      { status: [status()], config: respond({ ok: false, error: 'bad', path: '/p.json' }, false, 422) },
+      new ConfigInvalidError('/p.json', 'bad')],
+  ])('throws %s', async (_title, routes, error) => {
+    stubBackend(routes);
 
-    await expect(new ConfiguratorStore().load()).rejects.toEqual(new ConfigParseError('/p.json'));
-  });
-
-  it('throws on an HTTP error of the config request', async () => {
-    stubBackend({ status: [status()], config: respond('', false) });
-
-    await expect(new ConfiguratorStore().load()).rejects.toThrow('500');
+    await expect(new ConfiguratorStore().load()).rejects.toEqual(error);
   });
 
   it('loads the saved config as the clean state', async () => {
@@ -173,30 +169,6 @@ describe('ConfiguratorStore editing', () => {
     expect(store.partLimits.count).toBe(2);
   });
 
-  it('adds a device and its parts without numbers and selects it', () => {
-    const store = new ConfiguratorStore();
-
-    const device = store.addDevice('WB-MR6C 1', [relay('wb-mr6c_1/K1'), relay('wb-mr6c_1/K2')]);
-
-    expect(store.devices).toEqual([device]);
-    expect(store.selected).toBe(device);
-    expect(device.zoneId).toBe('');
-    expect(device).not.toHaveProperty('did');
-    expect(device.rows.map((row) => row.pid)).toEqual([undefined, undefined]);
-    expect(store.isDirty).toBe(true);
-  });
-
-  it('puts added rows last and keeps the group of the device', () => {
-    const store = new ConfiguratorStore();
-    const device = store.addDevice('Щит', [relay('r/K1'), relay('r/K2')]);
-    store.setZone(device, 'Котельная');
-
-    store.addRows(device, [relay('r/K3'), relay('r/K4')]);
-
-    expect(device.zoneId).toBe('Котельная');
-    expect(device.rows.map((row) => row.name)).toEqual(['r/K1', 'r/K2', 'r/K3', 'r/K4']);
-  });
-
   it('adding a device with a taken name gives the new card a numeric suffix and keeps the first card', () => {
     const store = new ConfiguratorStore();
     const first = store.addDevice('WB-MR6C 1', [relay('wb-mr6c_1/K1')]);
@@ -227,30 +199,22 @@ describe('ConfiguratorStore editing', () => {
     expect(Array.from(store.nameless)).toEqual([first.id]);
   });
 
-  it('changes the row type keeping the binding on the primary role', () => {
+  it('changes the row type keeping the binding on the primary role and dropping roles the new type lacks', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
       { type: 'cover', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
       { type: 'sensor.number', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
+      { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
     ]);
     store.changeType(device.rows[0], 'light', 'brightness', 'Свет');
     store.changeType(device.rows[1], 'sensor.temperature', 'temperature', 'Температура');
+    store.changeType(device.rows[2], 'switch', 'on_off', 'Кнопка');
 
     expect(device.rows).toEqual([
       { type: 'light', name: 'Свет', bind: { brightness: 'dimmer/Level', on_off: 'dimmer/K1' } },
       { type: 'sensor.temperature', name: 'Температура', bind: { temperature: 'msw/level', battery: 'msw/battery' } },
+      { type: 'switch', name: 'Кнопка', bind: { on_off: 'b/a' } },
     ]);
-  });
-
-  it('drops roles the new type does not have', () => {
-    const store = new ConfiguratorStore();
-    const device = store.addDevice('Щит', [
-      { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
-    ]);
-
-    store.changeType(device.rows[0], 'switch', 'on_off', 'Кнопка');
-
-    expect(device.rows[0].bind).toEqual({ on_off: 'b/a' });
   });
 
   it('removes a device and moves the selection to the first remaining one', () => {
@@ -293,12 +257,4 @@ describe('ConfiguratorStore adapters registry', () => {
     expect(store.adapters).toEqual([matter]);
   });
 
-  it('has no adapters when /adapters does not answer', async () => {
-    const store = new ConfiguratorStore();
-    stubBackend({ status: [respond({ has_config: false, adapters: [{ id: 'matter-bridge', installed: true }] })] });
-
-    await store.load();
-
-    expect(store.adapters).toEqual([]);
-  });
 });

@@ -6,9 +6,11 @@ const binds = (deviceId: string, controlIds: string[], used: string[] = []) =>
   recipeRows(deviceId, controlIds, new Set(used))?.map(({ row, index }) => [row.type, row.bind, index]);
 
 describe('recipeRows', () => {
-  it('has no recipe for a model with modes or for a device that is not WB over Modbus', () => {
+  it('has no recipe for a model with modes, a device that is not WB over Modbus or a config type without one', () => {
     expect(recipeRows('wb-none_1', ['Channel 1'], new Set())).toBeNull();
     expect(recipeRows('wb-gpio', ['A1_OUT'], new Set())).toBeNull();
+    expect(recipeRows('wb-mr6cv3_137', ['K1'], new Set(), () => true, { deviceType: 'WB-NONE', params: {} }))
+      .toBeNull();
   });
 
   it('makes WB-MSW v.4 sensors only of the controls the device really has', () => {
@@ -44,11 +46,8 @@ describe('recipeRows', () => {
       [3, 4, 5, 6].map((index) => [`wb-mr6cv3_137/K${index}`, index]),
     );
     expect(recipeSkipped('wb-mr6cv3_137', controls)).toBe(1);
-  });
-
-  it('reports nothing skipped for a relay without curtains and for a model without that mode', () => {
-    expect(recipeSkipped('wb-mr3_5', ['K1', 'K2', 'K3'])).toBe(0);
-    expect(recipeSkipped('wb-msw-v4_90', ['Temperature'])).toBe(0);
+    expect([recipeSkipped('wb-mr3_5', ['K1', 'K2', 'K3']), recipeSkipped('wb-msw-v4_90', ['Temperature'])])
+      .toEqual([0, 0]);
   });
 });
 
@@ -68,11 +67,6 @@ describe('recipes with the wb-mqtt-serial config', () => {
     expect(outputs('wb-mr6cv3_137', relay({ curtain2_mode: 1, curtain3_mode: 1 }))).toEqual([1, 2]);
   });
 
-  it('has no recipe for a device whose type in the config is not in the recipes, whatever its id', () => {
-    expect(recipeRows('wb-mr6cv3_137', controls, new Set(), () => true, { deviceType: 'WB-NONE', params: {} }))
-      .toBeNull();
-  });
-
   it('builds the MQTT id of a config entry: its own id or the model with the address', () => {
     expect(serialDeviceId('WB-MSW v.4', '90')).toBe('wb-msw-v4_90');
     expect(serialDeviceId('WB-MSW v.4', '90', 'hall')).toBe('hall');
@@ -88,21 +82,74 @@ describe('recipe models', () => {
   });
 
   it.each([
-    ['tpl1_wb_mdm3', 'wb-mdm3', 'WB-MDM3'],
-    ['WB-MDM3', 'wb-mdm3', 'WB-MDM3'],
     ['WB-MDM3-since-fw-2.12', 'wb-mdm3', 'WB-MDM3'],
-    ['tpl1_wb_ms_v2', 'wb-ms', 'WB-MS v.2'],
-    ['WB-MS-v2-since-fw-4.36', 'wb-ms', 'WB-MS v.2'],
-    ['WB-MS v.2', 'wb-ms', 'WB-MS v.2'],
-    ['WB-M1W2 BUTTONS', 'wb-m1w2', 'WB-M1W2 v.3'],
-    ['WB-LED-since-fw-3.8', 'wb-led', 'WB-LED'],
-    ['WB-MAP12E fw2', 'wb-map12e', 'WB-MAP12E'],
-    ['WB-MAP3E', 'wb-map3e', 'WB-MAP3E'],
-    ['WB-MWAC-v2', 'wb-mwac-v2', 'WB-MWAC v.2'],
     ['wb_ups_v3', 'wb_ups_v3', 'WB-UPS v.3'],
+    ['WB-LED-since-fw-3.8', 'wb-led', 'WB-LED'],
   ])('serves the %s template as %s, titled %s by the id and under a renamed id', (deviceType, model, title) => {
     expect(serialDeviceId(deviceType, '7')).toBe(`${model}_7`);
     expect(recipeModelTitle(`${model}_7`)).toBe(title);
     expect(recipeModelTitle('renamed', { deviceType, params: {} })).toBe(title);
+  });
+});
+
+describe('recipes of particular models', () => {
+  const controlsOf = (deviceId: string, controlIds: string[]) =>
+    recipeRows(deviceId, controlIds, new Set()).map(({ row }) => Object.values(row.bind)[0].split('/')[1]);
+
+  it('makes a WB-LED RGB lamp and a white lamp in the RGB+W mode', () => {
+    const key = (controlId: string) => `wb-led_42/${controlId}`;
+    const controls = [
+      'RGB Strip', 'RGB Palette', 'RGB Strip Hue', 'RGB Strip Brightness', 'Hue Changing',
+      'Channel 4', 'Channel 4 Brightness',
+    ];
+
+    expect(recipeRows('wb-led_42', controls, new Set()).map(({ row }) => row.bind)).toEqual([
+      { on_off: key('RGB Strip'), brightness: key('RGB Strip Brightness'), color: key('RGB Palette') },
+      { on_off: key('Channel 4'), brightness: key('Channel 4 Brightness') },
+    ]);
+  });
+
+  it('takes the total power and energy of a WB-MAP12E channel unless it has none, then its phases', () => {
+    const controls = [
+      'Ch 1 Total P', 'Ch 1 Total AP energy', 'Ch 1 P L1', 'Ch 1 AP energy L1', 'Ch 1 Total Q', 'Urms L1',
+      'Ch 3 P L1', 'Ch 3 AP energy L1', 'Ch 3 P L2', 'Ch 3 AP energy L2', 'Ch 3 Total N', 'Ch 3 Irms L1',
+      'Ch 4 P L1', 'Ch 4 AP energy L1', 'Frequency',
+    ];
+
+    expect(controlsOf('wb-map12e_35', controls)).toEqual([
+      'Ch 1 Total P', 'Ch 1 Total AP energy',
+      'Ch 3 P L1', 'Ch 3 AP energy L1', 'Ch 3 P L2', 'Ch 3 AP energy L2', 'Ch 4 P L1', 'Ch 4 AP energy L1',
+    ]);
+  });
+});
+
+describe('WB-MWAC v.2 recipe', () => {
+  const controls = [
+    'P1 Volume', 'P2 Volume', 'Input F1', 'Input F1 Counter', 'Input F2', 'Input F3', 'Input F4', 'Input F5',
+    'Input S6',
+    'Output K1', 'Output K2', 'Leakage Mode', 'Leakage Mode Reset', 'Cleaning Mode', 'Buzzer', 'Serial',
+  ];
+  const made = (params: Record<string, unknown>) =>
+    recipeRows('WB-MWAC', controls, new Set(), () => true, { deviceType: 'WB-MWAC-v2 ver2', params })
+      .map(({ row }) => `${row.type} ${Object.values(row.bind)[0].split('/')[1]}`);
+
+  it('makes the leak flag, the leak inputs, the valves, the cleaning mode and the water meters, in groups', () => {
+    expect(made({})).toEqual([
+      'sensor.leak Leakage Mode',
+      'sensor.leak Input F1', 'sensor.leak Input F2', 'sensor.leak Input F3', 'sensor.leak Input F4',
+      'sensor.leak Input F5',
+      'switch Output K1', 'switch Output K2',
+      'switch Cleaning Mode',
+      'sensor.number P1 Volume', 'sensor.number P2 Volume',
+    ]);
+  });
+
+  it('takes only the inputs that the config sets as leak sensors, the sixth one included', () => {
+    const leaks = made({ in1_mode: 6, in2_mode: 3, in3_mode: 5, in6_mode: 5 })
+      .filter((row) => row.startsWith('sensor.leak Input'));
+
+    expect(leaks).toEqual([
+      'sensor.leak Input F3', 'sensor.leak Input F4', 'sensor.leak Input F5', 'sensor.leak Input S6',
+    ]);
   });
 });

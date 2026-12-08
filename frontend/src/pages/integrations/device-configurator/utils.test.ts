@@ -14,38 +14,27 @@ beforeAll(async () => {
 });
 
 describe('defaultName', () => {
-  it('uses the channel name without a type and for numeric classes', () => {
-    expect(defaultName('', cell({ name: 'K1' }), 'bin_rw')).toBe('K1');
-    expect(defaultName('setting.number', cell({ name: 'LED Period' }), 'setting')).toBe('LED Period');
-  });
-
-  it('uses the role for a class with a single type', () => {
-    expect(defaultName('sensor.temperature', cell({ name: 'Temp 1' }), 'temp')).toBe('Temperature');
-  });
-
-  it('prefixes the channel name with the type for an ambiguous class', () => {
-    expect(defaultName('light', cell({ name: 'K1' }), 'bin_rw')).toBe('Light K1');
+  it('names a channel by the channel name, the role or both, depending on the type and the class', () => {
+    expect([
+      defaultName('', cell({ name: 'K1' }), 'bin_rw'),
+      defaultName('setting.number', cell({ name: 'LED Period' }), 'setting'),
+      defaultName('sensor.temperature', cell({ name: 'Temp 1' }), 'temp'),
+      defaultName('light', cell({ name: 'K1' }), 'bin_rw'),
+    ]).toEqual(['K1', 'LED Period', 'Temperature', 'Light K1']);
   });
 });
 
 describe('formatValue', () => {
-  it('shows a dash for a missing cell or an empty value', () => {
-    expect(formatValue(undefined)).toBe('—');
-    expect(formatValue(cell({ type: 'value', value: '-' }))).toBe('—');
-  });
-
-  it('shows pushbuttons and booleans as words', () => {
-    expect(formatValue(cell({ type: 'pushbutton' }))).toBe('button');
-    expect(formatValue(cell({ type: 'switch', valueType: 'boolean', value: true }))).toBe('on');
-  });
-
-  it('appends translated units', () => {
-    expect(formatValue(cell({ type: 'value', valueType: 'number', value: 21.5, units: 'deg C' }))).toBe('21.5 °C');
-  });
-
-  it('shows the translated name of an enum value instead of its key', () => {
+  it('shows a dash for no value, words for buttons and booleans, translated units and enum names', () => {
     const getEnumName = (value: string) => ({ 2: 'Auto' })[value] ?? value;
-    expect(formatValue(cell({ type: 'value', valueType: 'number', value: 2, isEnum: true, getEnumName }))).toBe('Auto');
+    expect([
+      formatValue(undefined),
+      formatValue(cell({ type: 'value', value: '-' })),
+      formatValue(cell({ type: 'pushbutton' })),
+      formatValue(cell({ type: 'switch', valueType: 'boolean', value: true })),
+      formatValue(cell({ type: 'value', valueType: 'number', value: 21.5, units: 'deg C' })),
+      formatValue(cell({ type: 'value', valueType: 'number', value: 2, isEnum: true, getEnumName })),
+    ]).toEqual(['—', '—', 'button', 'on', '21.5 °C', 'Auto']);
   });
 });
 
@@ -74,12 +63,14 @@ describe('exportReason / refusedText', () => {
       exportReason({ state: 'stopped' }),
       exportReason({ state: 'timeout' }),
       exportReason({ state: 'error', error: 'disk full' }),
+      exportReason({ state: 'error', error: 'HTTP 503: device_metadata_unread' }),
       exportReason({ state: 'unsupported' }),
       exportReason({ state: 'unreachable', isConverterSilent: true }),
     ]).toEqual([
       'the service is not running',
       'starting or not answering',
       'the adapter refused: disk full',
+      'the device metadata file cannot be read — open the adapter page',
       'this adapter version is not supported',
       'the configurator did not answer',
     ]);
@@ -100,13 +91,17 @@ describe('exportReason / refusedText', () => {
 });
 
 describe('matchesQuery', () => {
-  it('finds a device by a part name or a bound control, ignoring case and spaces, and misses an unrelated text', () => {
+  it('finds a device by a part name, a bound control or its zone, ignoring case and spaces, '
+    + 'and misses an unrelated text', () => {
+    runInAction(() => {
+      configuratorStore.zones = [{ id: 'z', name: 'Коридор' }];
+    });
     const device = {
-      id: 'd', name: 'Щит', zoneId: '',
+      id: 'd', name: 'Щит', zoneId: 'z',
       rows: [{ pid: 1, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
     } as Device;
 
-    expect([' насос ', 'MR6C_1/k1', '', 'лампа'].map((query) => matchesQuery(device, query)))
-      .toEqual([true, true, true, false]);
+    expect([' насос ', 'MR6C_1/k1', ' коридор ', '', 'лампа'].map((query) => matchesQuery(device, query)))
+      .toEqual([true, true, true, true, false]);
   });
 });

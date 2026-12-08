@@ -15,14 +15,9 @@ describe('NewDevicesAlert', () => {
     localStorage.clear();
   });
 
-  it('reports the controller devices that are not set up', () => {
-    render(<NewDevicesAlert />);
-
-    expect(screen.getByText('configurator.labels.new-devices-count')).toBeTruthy();
-  });
-
-  it('disappears for good after it is closed', () => {
+  it('reports the controller devices that are not set up and disappears for good after it is closed', () => {
     const { unmount } = render(<NewDevicesAlert />);
+    expect(screen.getByText('configurator.labels.new-devices-count')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button').at(-1));
     unmount();
 

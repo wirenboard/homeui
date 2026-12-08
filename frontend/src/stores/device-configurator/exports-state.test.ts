@@ -264,31 +264,25 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(false);
   });
 
-  it('drops an adapter that timed out but holds every sent switch on the reread', async () => {
+  it.each([
+    ['drops the adapter when it holds every sent switch', { n2: { enabled: true } }, [], false],
+    ['keeps the adapter with only the new devices switched on it does not hold', {},
+      [{ id: MATTER, state: 'timeout', newOn: ['Фен'] }], true],
+  ])('after a timeout of an adapter and a reread %s', async (_title, held, refused, isDirty) => {
     const { store } = await opened({
-      exports: [exportsOf(okMatter()), exportsOf(okMatter({ d10: { enabled: false }, n1: { enabled: false } }))],
+      exports: [
+        exportsOf(okMatter()), exportsOf(okMatter({ d10: { enabled: false }, n1: { enabled: true }, ...held })),
+      ],
       saved: [{ id: MATTER, state: 'timeout' }],
     });
     store.setAdapters(store.devices[0], { [MATTER]: false });
-    store.setAdapters(store.addDevice('Лампа', [relay('r/K9')]), { [MATTER]: false });
-
-    const saved = await store.save(live, async () => true);
-
-    expect(saved.refused).toEqual([]);
-    expect(store.isDirty).toBe(false);
-  });
-
-  it('keeps an adapter that timed out with only the new devices switched on it still does not hold', async () => {
-    const { store } = await opened({
-      exports: [exportsOf(okMatter()), exportsOf(okMatter({ d10: { enabled: true }, n1: { enabled: true } }))],
-      saved: [{ id: MATTER, state: 'timeout' }],
-    });
     store.addDevice('Лампа', [relay('r/K9')]);
     store.addDevice('Фен', [relay('r/K8')]);
 
     const saved = await store.save(live, async () => true);
 
-    expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Фен'] }]);
+    expect(saved.refused).toEqual(refused);
+    expect(store.isDirty).toBe(isDirty);
   });
 });
 

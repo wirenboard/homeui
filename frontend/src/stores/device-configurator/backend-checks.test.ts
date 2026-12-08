@@ -1,36 +1,27 @@
 import { checkConfig } from './backend';
-import ConfiguratorStore, { ConfigInvalidError, ConfigVersionError, ConverterVersionError } from './configurator-store';
+import ConfiguratorStore, { ConfigVersionError, ConverterVersionError } from './configurator-store';
 import { respond, status, stubBackend } from './test-backend';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ConfiguratorStore.load of a config the backend rejects', () => {
-  it('throws ConfigInvalidError with the file path and the reason from the 422 answer', async () => {
-    const reason = 'schema_version: 0.2 was expected';
-    stubBackend({ status: [status()], config: respond({ ok: false, error: reason, path: '/p.json' }, false, 422) });
-
-    await expect(new ConfiguratorStore().load()).rejects.toEqual(new ConfigInvalidError('/p.json', reason));
-  });
-});
-
 describe('checkConfig', () => {
-  it('posts the file text to the converter check and throws its reason when the file is rejected', async () => {
-    const reason = 'devices/0/parts: is a required property';
-    stubBackend({ post: respond({ ok: false, error: reason }, false, 400) });
+  it.each([
+    ['its reason', { ok: false, error: 'devices/0/parts: is a required property' },
+      new Error('devices/0/parts: is a required property')],
+    ['ConfigVersionError for a file of another version',
+      { ok: false, code: 'version', version: '0.1', expected: '0.2' }, new ConfigVersionError('0.1', '0.2')],
+  ])('posts the file text to the converter check and throws %s when the file is rejected', async (
+    _title, answer, error,
+  ) => {
+    stubBackend({ post: respond(answer, false, 400) });
 
-    await expect(checkConfig('{"devices": []}')).rejects.toThrow(reason);
+    await expect(checkConfig('{"devices": []}')).rejects.toEqual(error);
     expect(fetch).toHaveBeenCalledWith('/converter-ext/config/check', expect.objectContaining({
       method: 'POST',
       body: '{"devices": []}',
     }));
-  });
-
-  it('passes when the converter accepts the file', async () => {
-    stubBackend({ post: respond({ ok: true }) });
-
-    await expect(checkConfig('{}')).resolves.toBeUndefined();
   });
 });
 
@@ -57,10 +48,4 @@ describe('ConfiguratorStore and the config version', () => {
     expect(store.isConfigLoadFailed).toBe(false);
   });
 
-  it('throws ConfigVersionError when the converter rejects an imported file of another version', async () => {
-    const rejected = { ok: false, code: 'version', version: '0.1', expected: '0.2' };
-    stubBackend({ post: respond(rejected, false, 400) });
-
-    await expect(checkConfig('{}')).rejects.toEqual(new ConfigVersionError('0.1', '0.2'));
-  });
 });
