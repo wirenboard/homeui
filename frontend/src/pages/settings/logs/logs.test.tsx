@@ -8,6 +8,7 @@ const { storeMock, downloadFileMock } = vi.hoisted(() => ({
     services: [] as string[],
     boots: [] as any[],
     isLoading: false,
+    searchedUntil: null as number | null,
     loadServicesAndBoots: vi.fn().mockResolvedValue(undefined),
     loadLogs: vi.fn().mockResolvedValue(true),
     clearLogs: vi.fn(),
@@ -52,8 +53,12 @@ vi.mock('@/components/tooltip', () => ({
   Tooltip: ({ children }: any) => <>{children}</>,
 }));
 vi.mock('react-infinite-scroll-component', () => ({
-  default: ({ children, endMessage, hasMore }: any) => (
-    <div data-testid="infinite-scroll">{children}{!hasMore && endMessage}</div>
+  default: ({ children, endMessage, hasMore, next }: any) => (
+    <div data-testid="infinite-scroll">
+      {children}
+      {!hasMore && endMessage}
+      <button data-testid="load-more" onClick={() => next()} />
+    </div>
   ),
 }));
 vi.mock('./componentns/filters', () => ({
@@ -76,6 +81,7 @@ describe('LogsPage', () => {
     vi.clearAllMocks();
     storeMock.logs = [];
     storeMock.isLoading = false;
+    storeMock.searchedUntil = null;
     storeMock.loadServicesAndBoots.mockResolvedValue(undefined);
     storeMock.loadLogs.mockResolvedValue(true);
   });
@@ -241,6 +247,48 @@ describe('LogsPage', () => {
       expect(screen.getByText('First')).toBeInTheDocument();
       expect(screen.getByText('Second')).toBeInTheDocument();
       expect(screen.getByText('Third')).toBeInTheDocument();
+    });
+  });
+
+  describe('search progress', () => {
+    test('a load longer than a second shows the loader with the loading caption', async () => {
+      storeMock.isLoading = true;
+      storeMock.loadLogs.mockReturnValue(new Promise(() => {}));
+      render(<LogsPage />);
+      expect(await screen.findByText('common.labels.loading', { selector: 'span' }, { timeout: 2000 }))
+        .toBeInTheDocument();
+      expect(screen.getByRole('status', { hidden: true })).toBeInTheDocument();
+    });
+
+    test('once the search reports progress the loader shows how far it has got', async () => {
+      storeMock.isLoading = true;
+      storeMock.searchedUntil = 1700000000000;
+      storeMock.loadLogs.mockReturnValue(new Promise(() => {}));
+      render(<LogsPage />);
+      expect(await screen.findByText('logs.labels.searching', undefined, { timeout: 2000 })).toBeInTheDocument();
+    });
+
+    test('a quick load shows no loader', async () => {
+      render(<LogsPage />);
+      await waitFor(() => expect(storeMock.loadLogs).toHaveBeenCalled());
+      expect(screen.queryByRole('status', { hidden: true })).not.toBeInTheDocument();
+    });
+
+    test('infinite scroll loads older logs when nothing is loading', async () => {
+      render(<LogsPage />);
+      await waitFor(() => expect(storeMock.loadLogs).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByTestId('load-more'));
+      await waitFor(() => expect(storeMock.loadLogs).toHaveBeenCalledTimes(2));
+      expect(storeMock.loadLogs.mock.calls[1][0].cursor).toEqual({ direction: 'backward' });
+    });
+
+    test('infinite scroll does not interrupt a running load', async () => {
+      storeMock.isLoading = true;
+      storeMock.loadLogs.mockReturnValue(new Promise(() => {}));
+      render(<LogsPage />);
+      await waitFor(() => expect(storeMock.loadLogs).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByTestId('load-more'));
+      expect(storeMock.loadLogs).toHaveBeenCalledTimes(1);
     });
   });
 

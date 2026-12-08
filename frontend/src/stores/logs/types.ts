@@ -5,7 +5,7 @@ export interface Boot {
 }
 
 export interface Cursor {
-  id: string;
+  id?: string;
   direction: 'backward' | 'forward';
 }
 
@@ -37,5 +37,14 @@ export interface LoadLogsParams {
   regex?: boolean;
   'case-sensitive'?: boolean;
   limit?: number;
+  time?: number;
+  timeout?: number;
+}
+
+export interface LoadLogsResult {
+  logs: Log[];
+  complete: boolean;
+  start?: string;
+  end?: string;
   time?: number;
 }

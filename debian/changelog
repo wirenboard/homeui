@@ -1,3 +1,11 @@
+wb-mqtt-homeui (2.296.0) stable; urgency=medium
+
+  * System log: a text search goes in short steps and shows the found records
+    and its progress as it goes, so a search in a large log no longer fails
+    with "wb-mqtt-logs service is unavailable"
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Tue, 08 Dec 2026 13:50:49 +0300
+
 wb-mqtt-homeui (2.295.8) stable; urgency=medium
 
   * Fix the UI getting stuck on "Checking the connection" when the automatic HTTPS

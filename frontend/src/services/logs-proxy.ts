@@ -1,4 +1,4 @@
-import { type Boot, type LoadLogsParams } from '@/stores/logs';
+import { type Boot, type LoadLogsParams, type LoadLogsResult } from '@/stores/logs';
 import { createRpcProxy } from './rpc';
 
 interface LogsListResult {
@@ -7,7 +7,7 @@ interface LogsListResult {
 }
 
 interface LogsProxyMethods {
-  Load: (params: LoadLogsParams) => Promise<any[]>;
+  Load: (params: LoadLogsParams) => Promise<LoadLogsResult>;
   List: () => Promise<LogsListResult>;
   CancelLoad: () => Promise<void>;
 }
