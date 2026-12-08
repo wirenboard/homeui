@@ -1552,7 +1552,7 @@
    "matter-bridge": {
       "title": "Matter Bridge",
       "labels": {
-         "subtitle": "Shows the devices of the controller in smart home apps: Aqara, Apple Home, Google Home and others.",
+         "subtitle": "The controller's devices in Aqara, Apple Home and other apps that support Matter",
          "unavailable": "The wb-mqtt-matter-bridge service is not installed on the controller",
          "unreachable": "The wb-mqtt-matter-bridge service does not answer. Check whether it is running.",
          "starting": "Matter Bridge is starting. After a restart or an update this takes about a minute - the page will update by itself.",
