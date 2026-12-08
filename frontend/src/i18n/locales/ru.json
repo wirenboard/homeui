@@ -1797,7 +1797,6 @@
          "power-wired": "от сети",
          "power-battery": "от батареи",
          "power-none": "не сообщается",
-         "not-given": "не передаётся: {{- why}}",
          "fact-endpoint": "Эндпоинт",
          "state-on": "Включено",
          "state-off": "Выключено",

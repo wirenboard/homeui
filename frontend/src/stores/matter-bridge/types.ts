@@ -159,11 +159,11 @@ export interface MatterBridgeLink {
 
 export type MatterBridgeWords = Record<'ru' | 'en', string>;
 
-/** One thing the apps do not get, in the bridge's words: what it is and why. */
+/** One thing the apps do not get, in the bridge's words: the setting, and what to say beside it. */
 export interface MatterBridgeNotGiven {
   code: string;
   what: MatterBridgeWords;
-  why: MatterBridgeWords;
+  text: MatterBridgeWords;
 }
 
 export enum MatterBridgeAdviceActionKind {

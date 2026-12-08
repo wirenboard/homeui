@@ -103,8 +103,11 @@ describe('PartDetails', () => {
         power: null,
         not_given: [{
           code: 'after_power_loss',
-          what: { ru: 'После подачи питания', en: 'After a power loss' },
-          why: { ru: 'решает само устройство', en: 'the device itself decides' },
+          what: { ru: 'Поведение после отключения питания', en: 'Power-on behaviour' },
+          text: {
+            ru: 'эту настройку мост не передаёт в Алису и Aqara: выполнить её он не может',
+            en: 'the bridge does not pass this setting to Alice and Aqara: it cannot carry it out',
+          },
         }],
         endpoint: 9,
         device_endpoint: null,
@@ -113,7 +116,7 @@ describe('PartDetails', () => {
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-3)).toEqual([
       ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
-      ['After a power loss', 'matter-bridge.labels.not-given(why=the device itself decides)'],
+      ['Power-on behaviour', 'the bridge does not pass this setting to Alice and Aqara: it cannot carry it out'],
       ['matter-bridge.labels.fact-endpoint', '9'],
     ]);
   });

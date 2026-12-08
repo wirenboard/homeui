@@ -30,9 +30,9 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
   ]);
 
   // What the apps do not get of the part, said by the bridge: grey, there is nothing to fix.
-  const notGivenRows: DetailsFactsProps['rows'] = (matter?.not_given ?? []).map(({ what, why }) => [
+  const notGivenRows: DetailsFactsProps['rows'] = (matter?.not_given ?? []).map(({ what, text }) => [
     inPageLanguage(what, i18n.language),
-    t('matter-bridge.labels.not-given', { why: inPageLanguage(why, i18n.language) }),
+    inPageLanguage(text, i18n.language),
     'off',
   ]);
 
