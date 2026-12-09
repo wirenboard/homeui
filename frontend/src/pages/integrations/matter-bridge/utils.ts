@@ -43,6 +43,17 @@ export const groupManualCode = (code: string) => (
   code.length === 11 ? `${code.slice(0, 4)}-${code.slice(4, 7)}-${code.slice(7)}` : code
 );
 
+/** Parts in the bridge's order, gathered by device: the bridge keeps the parts of one device together. */
+export const partsByDevice = (parts: MatterBridgePart[]) => parts.reduce<MatterBridgePart[][]>((devices, part) => {
+  const last = devices.at(-1);
+  if (last && last[0].device.did === part.device.did) {
+    last.push(part);
+  } else {
+    devices.push([part]);
+  }
+  return devices;
+}, []);
+
 // The address of the device of a part in the configurator, or of the part itself.
 export const configuratorLink = (part: MatterBridgePart, isPart = false) => `/integrations/device-configurator?${
   new URLSearchParams({ did: part.device.did, ...(isPart ? { pid: String(part.pid) } : {}) })}`;

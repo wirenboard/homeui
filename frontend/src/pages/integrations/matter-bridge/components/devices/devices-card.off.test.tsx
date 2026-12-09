@@ -42,7 +42,7 @@ describe('DevicesCard', () => {
   });
 
   describe('on a phone', () => {
-    it('lists parts under the device button with its zone, channels and apps below', () => {
+    it('lists parts under a band of their device with its zone, each with channels and labelled apps', () => {
       mobile.is = true;
       showCard(makeParts([
         makePart(1, 1, {
@@ -53,11 +53,14 @@ describe('DevicesCard', () => {
         }),
         makePart(1, 2, { name: 'Socket 2', device: { name: 'Board' } }),
       ]));
-      const board = screen.getByRole('link', { name: 'Board · Hall' });
+      const band = screen.getByRole('link', { name: 'Board' }).parentElement;
 
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
-      expect(partRowOf(board)).toHaveTextContent(/Socket 1.*12 W.*Yandex/);
-      expect(within(partRowOf(screen.getByText('Socket 2'))).queryByRole('button', { name: /Board/ }))
+      expect(band).toHaveTextContent('Hall');
+      expect(partRowOf(band)).toBeNull();
+      expect(partRowOf(screen.getByText('Socket 1')))
+        .toHaveTextContent(/Socket 1.*12 W.*matter-bridge\.labels\.column-apps.*Yandex/);
+      expect(within(partRowOf(screen.getByText('Socket 2'))).queryByRole('link', { name: 'Board' }))
         .not.toBeInTheDocument();
     });
   });

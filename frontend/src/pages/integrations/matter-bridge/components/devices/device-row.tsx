@@ -7,38 +7,43 @@ import {
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
-  ChannelProps, DeviceNameProps, PartAppsProps, PartProps,
+  ChannelProps, PartAppsProps, PartProps,
 } from './types';
 import './styles.css';
 
 const TRANSLATED_READINGS = new Set(['on', 'off']);
 
-export const DeviceName = ({ part, isLine = false }: DeviceNameProps) => {
+const DeviceLink = ({ part }: PartProps) => {
   const { t } = useTranslation();
-  const { device } = part;
-  // Said once, at the first part.
-  if (!device.first) {
-    return null;
-  }
-  const name = deviceName(device, t);
-  const button = (
+  const name = deviceName(part.device, t);
+  return (
     <Link
       to={configuratorLink(part)}
-      className={isLine
-        ? 'matterBridge-rowDevice matterBridge-deviceLink'
-        : 'matterBridge-deviceName matterBridge-deviceLink'}
+      className="matterBridge-deviceName matterBridge-deviceLink"
       title={t('matter-bridge.labels.open-device', { name })}
     >
-      {isLine && device.zone ? `${name} · ${device.zone.name}` : name}
+      {name}
     </Link>
   );
-  if (isLine) {
-    return <div className="matterBridge-rowDeviceLine">{button}</div>;
+};
+
+/** On a phone: the device on a band over its parts, its zone at the right. */
+export const DeviceBand = ({ part }: PartProps) => (
+  <div className="matterBridge-deviceBand">
+    <DeviceLink part={part} />
+    {part.device.zone && <span className="matterBridge-deviceAbout">{part.device.zone.name}</span>}
+  </div>
+);
+
+/** In the table: the device in its own column, said once, at the first part. */
+export const DeviceName = ({ part }: PartProps) => {
+  if (!part.device.first) {
+    return null;
   }
   return (
     <>
-      {button}
-      {device.zone && <span className="matterBridge-rowLine">{device.zone.name}</span>}
+      <DeviceLink part={part} />
+      {part.device.zone && <span className="matterBridge-rowLine">{part.device.zone.name}</span>}
     </>
   );
 };
@@ -109,7 +114,7 @@ export const PartChannels = ({ part }: PartProps) => {
   );
 };
 
-export const PartApps = ({ part, fabrics }: PartAppsProps) => {
+export const PartApps = ({ part, fabrics, isLabeled = false }: PartAppsProps) => {
   const { t } = useTranslation();
   const followed = part.followed_by;
   if (!followed || followed.of === 0) {
@@ -124,6 +129,7 @@ export const PartApps = ({ part, fabrics }: PartAppsProps) => {
 
   return (
     <StatusLine status={STATUS_OF_ANSWER[followed.answer]}>
+      {isLabeled && <span className="matterBridge-lineName">{t('matter-bridge.labels.column-apps')}</span>}
       <span className={followed.answer === 'no' ? 'matterBridge-lineWhat' : undefined}>
         {followed.answer === 'yes' ? everyApp : t(`matter-bridge.labels.apps-${followed.answer}`, { names })}
       </span>

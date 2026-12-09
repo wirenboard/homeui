@@ -4,7 +4,8 @@ import {
   YANDEX, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
 import {
-  fabricDisplayLabel, groupManualCode, inPageLanguage, partName, partNameByKey, partReason, replacedLabelText, timeLeft,
+  fabricDisplayLabel, groupManualCode, inPageLanguage, partName, partNameByKey, partReason, partsByDevice,
+  replacedLabelText, timeLeft,
 } from './utils';
 
 // A real i18next: a key with no words falls back to its default value, as it does on the page.
@@ -116,5 +117,15 @@ describe('partReason', () => {
     { code: null, reason: null, text: '' },
   ])('returns "$text" for the code $code and the reason $reason', ({ code, reason, text }) => {
     expect(partReason(makeNotGivenPart(20, code, 'off', { reason }), t)).toBe(text);
+  });
+});
+
+describe('partsByDevice', () => {
+  it('gathers the parts of each device in the order the bridge gave them', () => {
+    const parts = [makePart(1, 1), makePart(1, 2), makePart(2, 1), makePart(3, 1), makePart(3, 4)];
+
+    expect(partsByDevice(parts).map((device) => device.map(({ key }) => key))).toEqual([
+      [keyOf(1, 1), keyOf(1, 2)], [keyOf(2, 1)], [keyOf(3, 1), keyOf(3, 4)],
+    ]);
   });
 });

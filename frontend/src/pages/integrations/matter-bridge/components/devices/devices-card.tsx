@@ -7,10 +7,10 @@ import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
 import type { MatterBridgePart, MatterBridgePartKey } from '@/stores/matter-bridge';
 import { useOpened } from '../../hooks';
-import { partName } from '../../utils';
+import { partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
-  DeviceName, PartApps, PartChannels, PartName,
+  DeviceBand, DeviceName, PartApps, PartChannels, PartName,
 } from './device-row';
 import { PartDetails } from './part-details';
 import type { DevicesCardProps } from './types';
@@ -24,6 +24,7 @@ export const DevicesCard = ({
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
   const hasApps = fabrics.length > 0;
+  const devices = partsByDevice(parts.list);
 
   const toggleOf = (part: MatterBridgePart) => (
     <DetailsToggle
@@ -33,16 +34,10 @@ export const DevicesCard = ({
     />
   );
 
-  const rowClass = (part: MatterBridgePart) => (
-    // No rule between the parts of one device, so they read as one.
-    classNames({ 'matterBridge-rowOff': !part.exposed, 'matterBridge-rowInDevice': !part.device.last })
-  );
-
-  const deviceOf = (part: MatterBridgePart, isLine = false) => (
-    <DeviceName
-      part={part}
-      isLine={isLine}
-    />
+  const rowClass = (part: MatterBridgePart) => classNames({ 'matterBridge-rowOff': !part.exposed });
+  // In the table no rule between the parts of one device, so they read as one.
+  const tableRowClass = (part: MatterBridgePart) => (
+    classNames(rowClass(part), { 'matterBridge-rowInDevice': !part.device.last })
   );
 
   const detailsOf = (part: MatterBridgePart) => (
@@ -61,20 +56,26 @@ export const DevicesCard = ({
   }
 
   const partRows = (
-    <ul className="matterBridge-rows">
-      {parts.list.map((part) => (
-        <li className={classNames('matterBridge-row', rowClass(part))} key={part.key}>
-          <div className="matterBridge-rowMain">
-            {deviceOf(part, true)}
-            <PartName part={part} />
-            <div className="matterBridge-rowBlock"><PartChannels part={part} /></div>
-            <div className="matterBridge-rowBlock"><PartApps part={part} fabrics={fabrics} /></div>
-          </div>
-          <div className="matterBridge-rowAction">{toggleOf(part)}</div>
-          {isOpened(part.key) && detailsOf(part)}
-        </li>
+    <div className="matterBridge-deviceList">
+      {devices.map((list) => (
+        <div className="matterBridge-device" key={list[0].device.did}>
+          <DeviceBand part={list[0]} />
+          <ul className="matterBridge-rows">
+            {list.map((part) => (
+              <li className={classNames('matterBridge-row', rowClass(part))} key={part.key}>
+                <div className="matterBridge-rowMain">
+                  <PartName part={part} />
+                  <div className="matterBridge-rowBlock"><PartChannels part={part} /></div>
+                  <div className="matterBridge-rowBlock"><PartApps part={part} fabrics={fabrics} isLabeled /></div>
+                </div>
+                <div className="matterBridge-rowAction">{toggleOf(part)}</div>
+                {isOpened(part.key) && detailsOf(part)}
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 
   return (
@@ -100,9 +101,9 @@ export const DevicesCard = ({
           </TableRow>
 
           {parts.list.flatMap((part) => [
-            <TableRow key={part.key} className={rowClass(part)}>
+            <TableRow key={part.key} className={tableRowClass(part)}>
               <TableCell className="matterBridge-deviceCell" verticalAlign="top">
-                {deviceOf(part)}
+                <DeviceName part={part} />
               </TableCell>
               <TableCell verticalAlign="top"><PartName part={part} /></TableCell>
               <TableCell className="matterBridge-linesCell" verticalAlign="top">

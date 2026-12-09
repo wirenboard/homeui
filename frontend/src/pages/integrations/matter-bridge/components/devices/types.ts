@@ -13,17 +13,14 @@ export interface PartProps {
   part: MatterBridgePart;
 }
 
-export interface DeviceNameProps extends PartProps {
-  /** One line, the zone beside the name: the way it stands over a part on a phone. */
-  isLine?: boolean;
-}
-
 export interface ChannelProps {
   channel: MatterBridgeChannel;
 }
 
 export interface PartAppsProps extends PartProps {
   fabrics: MatterBridgeFabric[];
+  /** On a phone there is no column heading to say what the line is about. */
+  isLabeled?: boolean;
 }
 
-export type PartDetailsProps = PartAppsProps;
+export type PartDetailsProps = Omit<PartAppsProps, 'isLabeled'>;
