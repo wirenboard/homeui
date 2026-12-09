@@ -3,6 +3,7 @@ import { toConfig, unnamedRows } from './model';
 import type { Device, DeviceRow, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 const live: LiveControls = { meta: () => ({ type: 'switch' }) };
 

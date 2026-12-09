@@ -1,7 +1,10 @@
-import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
 import {
   config, json, live, respond, status, stubBackend,
-} from './test-backend';
+} from '@/test/converter-backend';
+import { request } from '@/test/mocks/request';
+import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
+
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 describe('ConfiguratorStore.importConfig', () => {
   it('replaces the model with the file as unsaved changes and revert restores everything', () => {
@@ -29,7 +32,7 @@ describe('ConfiguratorStore.importConfig', () => {
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.resetAllMocks();
 });
 
 describe('ConfiguratorStore.load', () => {
@@ -51,7 +54,7 @@ describe('ConfiguratorStore.load', () => {
     await store.load();
 
     expect(store.backendState).toBe('available');
-    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
+    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
   });
 
   it.each([
@@ -96,8 +99,8 @@ describe('ConfiguratorStore.save', () => {
     const built = await store.save(live, confirm);
 
     expect(confirm).not.toHaveBeenCalled();
-    expect(JSON.parse(posts[0]).config.devices[0].parts[0].name).toBe('Насос');
-    expect(JSON.parse(posts[0]).exports).toEqual({});
+    expect(posts[0].config.devices[0].parts[0].name).toBe('Насос');
+    expect(posts[0].exports).toEqual({});
     expect(built.config.devices).toHaveLength(2);
     expect(built.refused).toEqual([]);
     expect(store.isDirty).toBe(false);

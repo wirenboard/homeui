@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './api';
+import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
 import { hasUnit, typeRoles } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,
@@ -132,17 +132,7 @@ export default class ConfiguratorStore {
         if (status.parses === false) {
           throw new ConfigParseError(status.path);
         }
-        const response = await fetch(CONFIG_URL, { cache: 'no-store' });
-        if (response.status === 422) {
-          const answer = await response.json();
-          throw answer.code === 'version'
-            ? new ConfigVersionError(answer.version, answer.expected, answer.path)
-            : new ConfigInvalidError(answer.path, answer.error);
-        }
-        if (!response.ok) {
-          throw new Error(String(response.status));
-        }
-        this._apply(fromConfig((await response.json()) as Config), status.modified_at ?? null);
+        this._apply(fromConfig(await fetchConfig()), status.modified_at ?? null);
       } catch (error) {
         runInAction(() => {
           this.isConfigLoadFailed = true;

@@ -1,12 +1,16 @@
+import { AxiosError } from 'axios';
 import { runInAction } from 'mobx';
-import ConfiguratorStore from './configurator-store';
-import ExportsState from './exports-state';
 import {
   config, json, live, respond, status, stubBackend,
-} from './test-backend';
+} from '@/test/converter-backend';
+import { request } from '@/test/mocks/request';
+import ConfiguratorStore from './configurator-store';
+import ExportsState from './exports-state';
+
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.resetAllMocks();
 });
 
 describe('ConfiguratorStore adapter switches', () => {
@@ -27,7 +31,7 @@ describe('ConfiguratorStore adapter switches', () => {
   };
 
   // Number of /exports reads, including the initial one.
-  const exportsReads = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/exports')).length;
+  const exportsReads = () => request.get.mock.calls.filter(([url]) => String(url).endsWith('/exports')).length;
 
   it('waits for the switches, then takes the record of the adapter, and its setting for a created device', async () => {
     let answer: (_value: unknown) => void;
@@ -76,7 +80,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: isNewOn } } } });
+    expect(posts[0].exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: isNewOn } } } });
     expect(store.isDirty).toBe(false);
   });
 
@@ -89,7 +93,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({});
+    expect(posts[0].exports).toEqual({});
     expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'] }]);
   });
 
@@ -110,7 +114,7 @@ describe('ConfiguratorStore adapter switches', () => {
     answer(exportsOf(okMatter()));
     await saving;
 
-    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
   });
 
   it('takes an adapter that answers ok without the setting for new devices as unsupported', async () => {
@@ -166,7 +170,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: { d10: { enabled: false } }, new: {} } });
+    expect(posts[0].exports).toEqual({ [MATTER]: { devices: { d10: { enabled: false } }, new: {} } });
     expect(saved.refused).toEqual([]);
     expect(store.isDirty).toBe(false);
     expect(store.exports.switchOf(device, MATTER)).toBe(false);
@@ -182,7 +186,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].exports).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
     expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Лампа'] }]);
     expect(exportsReads()).toBe(2);
     expect(lamp.did).toBe('n1');
@@ -190,7 +194,7 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(true);
 
     await store.save(live, async () => true);
-    expect(JSON.parse(posts[1]).exports).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new: {} } });
+    expect(posts[1].exports).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new: {} } });
   });
 
   it('reports an adapter that refused with its reason and an adapter missing from the answer', async () => {
@@ -228,7 +232,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     await store.save(live, async () => true);
 
-    expect(JSON.parse(posts[0]).exports).toEqual({});
+    expect(posts[0].exports).toEqual({});
   });
 
   it('takes the adapters of a 500 answer that failed to write the file, rereads and throws the reason', async () => {
@@ -252,12 +256,10 @@ describe('ConfiguratorStore adapter switches', () => {
     const { store, device } = await opened({
       exports: [exportsOf(okMatter()), exportsOf(okMatter({ d10: { enabled: false } }))],
     });
-    const answer = vi.mocked(fetch).getMockImplementation();
-    vi.mocked(fetch).mockImplementation(async (url, init) => (
-      init?.method === 'POST' ? Promise.reject(new TypeError('Failed to fetch')) : answer(url, init)));
+    request.post.mockRejectedValue(new AxiosError('Network Error', AxiosError.ERR_NETWORK));
     store.setAdapters(device, { [MATTER]: false });
 
-    await expect(store.save(live, async () => true)).rejects.toThrow('Failed to fetch');
+    await expect(store.save(live, async () => true)).rejects.toThrow('Network Error');
 
     expect(exportsReads()).toBe(2);
     expect(store.exports.pending).toEqual({});
@@ -293,9 +295,11 @@ describe('ExportsState reading against a saving answer', () => {
   // /exports answers once, when the test resolves it.
   const deferredExports = () => {
     let answer: (_adapters: unknown[]) => void;
-    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => {
-      answer = (adapters) => resolve(respond({ adapters }));
-    })));
+    stubBackend({
+      exports: [new Promise((resolve) => {
+        answer = (adapters) => resolve(respond({ adapters }));
+      })],
+    });
     return (adapters: unknown[]) => answer(adapters);
   };
 

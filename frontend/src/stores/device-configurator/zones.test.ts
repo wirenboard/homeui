@@ -1,10 +1,11 @@
+import { respond, status, stubBackend } from '@/test/converter-backend';
 import ConfiguratorStore from './configurator-store';
 import { toConfig } from './model';
-import { respond, status, stubBackend } from './test-backend';
 import type { LiveControls } from './types';
 import { newZoneId, zoneNameError } from './zones';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 const live: LiveControls = { meta: () => ({ type: 'switch' }) };
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -24,7 +25,7 @@ const loaded = async () => {
   stubBackend({ status: [status()], config: respond(JSON.parse(fileWithZones())) });
   const store = new ConfiguratorStore();
   await store.load();
-  vi.unstubAllGlobals();
+  vi.resetAllMocks();
   return store;
 };
 

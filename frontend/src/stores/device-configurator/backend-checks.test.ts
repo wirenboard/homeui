@@ -1,9 +1,12 @@
+import { respond, status, stubBackend } from '@/test/converter-backend';
+import { request } from '@/test/mocks/request';
 import { checkConfig } from './api';
 import ConfiguratorStore, { ConfigVersionError, ConverterVersionError } from './configurator-store';
-import { respond, status, stubBackend } from './test-backend';
+
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.resetAllMocks();
 });
 
 describe('checkConfig', () => {
@@ -18,10 +21,18 @@ describe('checkConfig', () => {
     stubBackend({ post: respond(answer, false, 400) });
 
     await expect(checkConfig('{"devices": []}')).rejects.toEqual(error);
-    expect(fetch).toHaveBeenCalledWith('/converter-ext/config/check', expect.objectContaining({
-      method: 'POST',
-      body: '{"devices": []}',
-    }));
+    expect(request.post).toHaveBeenCalledWith('/converter-ext/config/check', '{"devices": []}', expect.anything());
+  });
+
+  it('sends the text of a broken file as is, for the converter to tell what is wrong in it', async () => {
+    stubBackend({ post: respond({ ok: true }) });
+    const text = ' {"devices": [} \n';
+
+    await checkConfig(text);
+
+    const [, body, { transformRequest }] = request.post.mock.calls[0];
+    expect(transformRequest.reduce((data: unknown, transform: (data: unknown) => unknown) => transform(data), body))
+      .toBe(text);
   });
 });
 
@@ -32,7 +43,7 @@ describe('ConfiguratorStore and the config version', () => {
 
     await expect(store.load()).rejects.toEqual(new ConverterVersionError('9.9'));
     expect(store.backendState).toBe('incompatible');
-    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
+    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
   });
 
   it('throws ConfigVersionError for a stored file of another version and marks the load as failed '

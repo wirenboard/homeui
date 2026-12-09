@@ -1,5 +1,6 @@
-import { vi } from 'vitest';
-import type { ConfigDevice } from './types';
+import { AxiosError, type AxiosResponse } from 'axios';
+import type { ConfigDevice, SaveBody } from '@/stores/device-configurator/types';
+import { request } from '@/test/mocks/request';
 
 export const config = {
   schema_version: '0.7',
@@ -21,20 +22,32 @@ export const json = JSON.stringify(config);
 
 export const live = { meta: () => null };
 
-export const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({
-  ok,
-  status,
-  json: async () => body,
-  text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
-});
+// A converter answer; stubBackend resolves it as axios does for 2xx and rejects it otherwise.
+export const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({ ok, status, data: body });
+
+// Axios-like settling of an answer or a promise of it; an Error rejects as a network failure.
+const settle = async (answer: unknown) => {
+  const settled = await answer;
+  if (settled instanceof Error) {
+    throw settled;
+  }
+  const { ok, status, data } = settled as ReturnType<typeof respond>;
+  if (!ok) {
+    throw new AxiosError(
+      `Request failed with status code ${status}`, AxiosError.ERR_BAD_RESPONSE, undefined, undefined,
+      { status, data } as AxiosResponse,
+    );
+  }
+  return { data, status, headers: {} };
+};
 
 export const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
 // The converter assigns did and pid to new items and answers with the adapters from exports.
-export const converted = (body: string, exports: unknown[], {
+export const converted = (body: SaveBody, exports: unknown[], {
   didOf = (index: number) => `n${index}`, firstPid = 1, hasLastPid = false,
 } = {}) => {
-  const sent = JSON.parse(body).config;
+  const sent = body.config;
   return respond({
     ok: true,
     config: {
@@ -58,23 +71,22 @@ export const stubBackend = (routes: {
 }) => {
   const statuses = [...(routes.status ?? [])];
   const exports = [...(routes.exports ?? [respond(null, false, 404)])];
-  const posts: string[] = [];
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: unknown }) => {
+  const posts: SaveBody[] = [];
+  request.get.mockReset().mockImplementation(async (url: string) => {
     if (url.endsWith('/adapters')) {
-      return routes.adapters ?? respond(null, false);
+      return settle(routes.adapters ?? respond(null, false));
     }
     if (url.endsWith('/exports')) {
-      return exports.length > 1 ? exports.shift() : exports[0];
+      return settle(exports.length > 1 ? exports.shift() : exports[0]);
     }
     if (url.endsWith('/status')) {
-      const next = statuses.length > 1 ? statuses.shift() : statuses[0];
-      return next instanceof Error ? Promise.reject(next) : next;
+      return settle(statuses.length > 1 ? statuses.shift() : statuses[0]);
     }
-    if (init?.method === 'POST') {
-      posts.push(String(init.body));
-      return routes.post ?? converted(String(init.body), routes.saved ?? [], routes.ids);
-    }
-    return routes.config;
-  }));
+    return settle(routes.config);
+  });
+  request.post.mockReset().mockImplementation(async (_url: string, body: SaveBody) => {
+    posts.push(body);
+    return settle(routes.post ?? converted(body, routes.saved ?? [], routes.ids));
+  });
   return posts;
 };

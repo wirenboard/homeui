@@ -1,16 +1,17 @@
+import { respond, stubBackend } from '@/test/converter-backend';
 import ConfiguratorStore from './configurator-store';
 import { fromConfig, toConfig } from './model';
-import { respond, stubBackend } from './test-backend';
 import type { LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
+vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 const live: LiveControls = { meta: () => ({ type: 'switch' }) };
 const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
 const noConfig = respond({ has_config: false });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.resetAllMocks();
 });
 
 describe('did and pid given out by the converter', () => {
