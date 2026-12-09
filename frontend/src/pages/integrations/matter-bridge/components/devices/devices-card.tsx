@@ -10,7 +10,7 @@ import { useOpened } from '../../hooks';
 import { partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
-  DeviceBand, DeviceName, PartApps, PartChannels, PartName,
+  DeviceBand, DeviceName, PartSeenBy, PartChannels, PartName,
 } from './device-row';
 import { PartDetails } from './part-details';
 import type { DevicesCardProps } from './types';
@@ -66,7 +66,7 @@ export const DevicesCard = ({
                 <div className="matterBridge-rowMain">
                   <PartName part={part} />
                   <div className="matterBridge-rowBlock"><PartChannels part={part} /></div>
-                  <div className="matterBridge-rowBlock"><PartApps part={part} fabrics={fabrics} isLabeled /></div>
+                  <div className="matterBridge-rowBlock"><PartSeenBy part={part} fabrics={fabrics} isLabeled /></div>
                 </div>
                 <div className="matterBridge-rowAction">{toggleOf(part)}</div>
                 {isOpened(part.key) && detailsOf(part)}
@@ -111,7 +111,7 @@ export const DevicesCard = ({
               </TableCell>
               {hasApps && (
                 <TableCell className="matterBridge-linesCell" verticalAlign="top">
-                  <PartApps part={part} fabrics={fabrics} />
+                  <PartSeenBy part={part} fabrics={fabrics} />
                 </TableCell>
               )}
               <TableCell verticalAlign="top">{toggleOf(part)}</TableCell>

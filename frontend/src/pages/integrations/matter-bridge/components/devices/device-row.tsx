@@ -7,7 +7,7 @@ import {
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
-  ChannelProps, PartAppsProps, PartProps,
+  ChannelProps, PartSeenByProps, PartProps,
 } from './types';
 import './styles.css';
 
@@ -114,7 +114,7 @@ export const PartChannels = ({ part }: PartProps) => {
   );
 };
 
-export const PartApps = ({ part, fabrics, isLabeled = false }: PartAppsProps) => {
+export const PartSeenBy = ({ part, fabrics, isLabeled = false }: PartSeenByProps) => {
   const { t } = useTranslation();
   const followed = part.followed_by;
   if (!followed || followed.of === 0) {

@@ -17,10 +17,10 @@ export interface ChannelProps {
   channel: MatterBridgeChannel;
 }
 
-export interface PartAppsProps extends PartProps {
+export interface PartSeenByProps extends PartProps {
   fabrics: MatterBridgeFabric[];
   /** On a phone there is no column heading to say what the line is about. */
   isLabeled?: boolean;
 }
 
-export type PartDetailsProps = Omit<PartAppsProps, 'isLabeled'>;
+export type PartDetailsProps = Omit<PartSeenByProps, 'isLabeled'>;
