@@ -1320,8 +1320,6 @@
          "devices-title": "Add from controller devices",
          "devices-hint": "Check the rows that become devices. The name, type and zone can be set right away.",
          "devices-none": "The controller has no devices left to set up.",
-         "filter-models": "Filter by model",
-         "filter-all": "All",
          "filter-no-system": "All but system",
          "this-device": "this device",
          "role-mismatch": "The channel does not fit the role \"{{role}}\"",

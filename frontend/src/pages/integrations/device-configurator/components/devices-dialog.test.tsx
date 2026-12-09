@@ -68,19 +68,6 @@ describe('DevicesDialog', () => {
     expect(onAdded).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the devices of one model by its filter and resets the model once the device type changes', () => {
-    show({ 'wb-mrps6_12': ['K1'], gpio: ['K1', 'Temperature'] });
-    const titles = () => screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
-    expect(titles()).toEqual(['WB-MRPS6_12', 'GPIO']);
-
-    fireEvent.click(screen.getByRole('button', { name: /^WB-MRPS6/ }));
-    expect(titles()).toEqual(['WB-MRPS6_12']);
-    fireEvent.change(screen.getByRole('textbox', { name: 'devices.labels.filter-type' }), {
-      target: { value: 'all' },
-    });
-    expect(titles()).toEqual(['WB-MRPS6_12', 'GPIO']);
-  });
-
   it('rebinds a channel, names an untouched row after the controller device and hands over to composing', () => {
     const { onCompose } = show({ 'wb-mrps6_12': ['K1', 'K2'] });
     fireEvent.click(screen.getAllByRole('button', { name: 'configurator.buttons.channels' })[0]);

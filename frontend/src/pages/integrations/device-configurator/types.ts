@@ -123,13 +123,6 @@ export interface BoundChannel {
 // Row channel overrides: role -> channel key, null clears the role.
 export type RoleBinds = Partial<Record<RoleId, string | null>>;
 
-export interface ModelChipProps {
-  label: string;
-  count: number;
-  isActive: boolean;
-  onClick: () => void;
-}
-
 export interface DeviceFoldProps {
   title: string;
   types: string[];

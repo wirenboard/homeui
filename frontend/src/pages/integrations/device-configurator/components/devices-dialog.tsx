@@ -19,7 +19,6 @@ import {
   deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, UNESCAPED,
 } from '../utils';
 import { DeviceFold } from './device-fold';
-import { ModelChip } from './model-chip';
 import { TypeChoice } from './type-choice';
 import { UnitRoles } from './unit-roles';
 
@@ -39,7 +38,6 @@ export const DevicesDialog = observer(({
   isOpened, onClose, onAdded, onCompose,
 }: DevicesDialogProps) => {
   const { t } = useTranslation();
-  const [model, setModel] = useState<string | null>(null);
   const [checked, setChecked] = useState<string[]>([]);
   const [types, setTypes] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
@@ -86,11 +84,8 @@ export const DevicesDialog = observer(({
   ];
   const devices = all.filter(({ id }) => isKind(id, kind));
 
-  const models = Array.from(new Set(devices.map((device) => device.model).filter((title) => title !== OTHER)))
-    .sort((a, b) => a.localeCompare(b));
   const needle = query.trim().toLowerCase();
-  const shown = devices.filter((device) => (model === null || device.model === model)
-    && `${deviceTitle(device.id)} ${device.id}`.toLowerCase().includes(needle));
+  const shown = devices.filter((device) => `${deviceTitle(device.id)} ${device.id}`.toLowerCase().includes(needle));
   const isFolded = (id: string) => folded[id] ?? shown.length > 1;
   const isAllFolded = shown.every(({ id }) => isFolded(id));
   const units = all.flatMap((device) => device.units);
@@ -204,25 +199,9 @@ export const DevicesDialog = observer(({
             value={kind}
             options={kinds}
             ariaLabel={t('devices.labels.filter-type')}
-            onChange={(option: Option<string>) => {
-              setKind(option?.value ?? NO_SYSTEM);
-              setModel(null);
-            }}
+            onChange={(option: Option<string>) => setKind(option?.value ?? NO_SYSTEM)}
           />
         </div>
-        {!!models.length && (
-          <div className="configurator-wbFilters" role="group" aria-label={t('configurator.labels.filter-models')}>
-            {[null, ...models].map((title) => (
-              <ModelChip
-                key={title ?? ''}
-                label={title ?? t('configurator.labels.filter-all')}
-                count={devices.filter((device) => title === null || device.model === title).length}
-                isActive={model === title}
-                onClick={() => setModel(title)}
-              />
-            ))}
-          </div>
-        )}
         {!!shown.length && (
           <div className="configurator-wbListHead">
             {groupBox(
