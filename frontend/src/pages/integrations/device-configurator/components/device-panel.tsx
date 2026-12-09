@@ -13,7 +13,7 @@ import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
-  primaryRole, rowKey, rowName, splitKey, typeRoles,
+  primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -108,6 +108,7 @@ export const DevicePanel = observer(({
 
   const isPartsFull = item.rows.length >= MAX_PARTS;
   const isConfigFull = configuratorStore.partLimits.count >= MAX_PARTS_TOTAL;
+  const unnamed = unnamedRows([item]);
 
   return (
     <div className="configurator-panel">
@@ -166,7 +167,9 @@ export const DevicePanel = observer(({
               .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role));
             const isCollapsed = collapsed.includes(rowKey(row));
             const title = rowName(item, row) || typeName(row.type);
-            const hint = isUnnamed(item, row) ? t('configurator.labels.channel-name-hint') : '';
+            const isNameMissing = unnamed.has(row);
+            const hint = (isNameMissing && t('configurator.labels.part-name-required'))
+              || (isUnnamed(item, row) && t('configurator.labels.channel-name-hint')) || '';
             const primary = primaryChannel(row);
             const classTypes = primary ? CHANNEL_CLASSES[primary.cls].types : [];
             const types = !classTypes.length || classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
@@ -195,6 +198,7 @@ export const DevicePanel = observer(({
                         value={row.name}
                         placeholder={hint || inheritedName(item, row)}
                         ariaLabel={t('configurator.labels.name-in-apps')}
+                        isInvalid={isNameMissing}
                         autoFocus
                         onChange={(name) => configuratorStore.updateRow(row, { name: String(name) })}
                         onEnter={() => setEditedName(null)}
@@ -203,7 +207,10 @@ export const DevicePanel = observer(({
                     ) : (
                       <>
                         <span
-                          className={classNames('configurator-channelText', { 'configurator-channelHint': hint })}
+                          className={classNames('configurator-channelText', {
+                            'configurator-channelHint': hint && !isNameMissing,
+                            'configurator-channelError': isNameMissing,
+                          })}
                         >
                           {hint || title}
                         </span>

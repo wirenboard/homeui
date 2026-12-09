@@ -1,5 +1,5 @@
 import ConfiguratorStore from './configurator-store';
-import { toConfig } from './model';
+import { toConfig, unnamedRows } from './model';
 import type { Device, DeviceRow, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
@@ -20,26 +20,39 @@ describe('unnamed channel', () => {
     expect(names(lamp([row(1, 'Над столом')]))).toEqual(['Над столом']);
   });
 
-  it('always writes the name of the first written of several parts and of the others only an own one, '
-    + 'even the device name', () => {
-    expect(names(lamp([row(1), row(2)]))).toEqual(['Лампа', undefined]);
+  it('writes every name of several parts as it is, even the device name', () => {
     expect(names(lamp([row(1, 'Лампа'), row(2, 'Бра')]))).toEqual(['Лампа', 'Бра']);
-    expect(names(lamp([row(1, 'Торшер'), row(2)]))).toEqual(['Торшер', undefined]);
-    expect(names(lamp([{ pid: 1, type: 'light', name: '', bind: {} }, row(2), row(3)]))).toEqual(['Лампа', undefined]);
-    expect(names(lamp([row(1), row(2, 'Лампа')]))).toEqual(['Лампа', 'Лампа']);
-    expect(names(lamp([row(1), row(2, 'Лампа configurator.types.light.short 2')]))).toEqual(['Лампа', undefined]);
+    expect(names(lamp([row(1), row(2, 'Лампа')]))).toEqual([undefined, 'Лампа']);
+    expect(names(lamp([{ pid: 1, type: 'light', name: 'Торшер', bind: {} }, row(2, 'Бра')]))).toEqual(['Бра']);
   });
 
-  it('saves the first part named after its device, with or without a name key, and reads it back as inherited', () => {
+  it('fills blank names of several parts on reading and on adding a part, and blocks a blank one', () => {
     const store = new ConfiguratorStore();
     const text = (rows: DeviceRow[]) => store.toJson(toConfig({ devices: [lamp(rows)], raw: [] }, live, {}).config);
-    const single = text([row(1)]);
-    expect(JSON.parse(single).devices[0].name).toBe('Лампа');
-    expect(JSON.parse(single).devices[0].parts[0]).not.toHaveProperty('name');
+    store.importConfig(text([row(1)]));
+    expect(store.devices[0].rows.map((item) => item.name)).toEqual(['']);
 
-    store.importConfig(single);
-    expect(store.devices.map((device) => [device.name, device.rows[0].name])).toEqual([['Лампа', '']]);
     store.importConfig(text([row(1), row(2)]));
-    expect(store.devices[0].rows.map((item) => item.name)).toEqual(['', '']);
+    expect(store.devices[0].rows.map((item) => item.name))
+      .toEqual(['Лампа', 'Лампа configurator.types.light.short 2']);
+
+    store.importConfig(text([row(1)]));
+    const [device] = store.devices;
+    store.addRows(device, [row(2)]);
+    expect(device.rows.map((item) => item.name)).toEqual(['Лампа', 'Лампа configurator.types.light.short 2']);
+    expect(unnamedRows(store.devices).size).toBe(0);
+
+    store.updateRow(device.rows[1], { name: ' ' });
+    expect([...unnamedRows(store.devices)]).toEqual([device.rows[1]]);
+  });
+
+  it('renames the part names made of the device name with it and keeps own ones', () => {
+    const store = new ConfiguratorStore();
+    store.importConfig(store.toJson(toConfig({ devices: [lamp([row(1), row(2), row(3, 'Бра')])], raw: [] }, live, {})
+      .config));
+    const [device] = store.devices;
+    store.setName(device, 'Свет');
+    expect(device.rows.map((item) => item.name))
+      .toEqual(['Свет', 'Свет configurator.types.light.short 2', 'Бра']);
   });
 });

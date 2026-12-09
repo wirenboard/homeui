@@ -14,7 +14,7 @@ export {
 } from './catalog';
 export { checkConfig } from './backend';
 export { MAX_PARTS, MAX_PARTS_TOTAL } from './model';
-export { inheritedName, isUnnamed, rowKey, rowName, rowServices, splitKey, topicOf } from './model';
+export { inheritedName, isUnnamed, rowKey, rowName, rowServices, splitKey, topicOf, unnamedRows } from './model';
 export { sortZones, zoneNameError } from './zones';
 export {
   recipeModelTitle, recipeRows, recipeSkipped, recipeSplit

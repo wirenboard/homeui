@@ -12,7 +12,7 @@ import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
   checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
-  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL,
+  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, unnamedRows,
   type Device,
 } from '@/stores/device-configurator';
 import { downloadFile } from '@/utils/download';
@@ -56,6 +56,7 @@ const ConfiguratorPage = observer(() => {
   const hasDevices = !!configuratorStore.devices.length;
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
   const hasNameless = !!configuratorStore.nameless.size;
+  const hasUnnamedParts = !!unnamedRows(configuratorStore.devices).size;
   const { isOverTotal, overDevices } = configuratorStore.partLimits;
   const isOverLimit = isOverTotal || !!overDevices.size;
   // A single column shows either the device list or the selected device's panel.
@@ -177,10 +178,12 @@ const ConfiguratorPage = observer(() => {
     <Button
       size={buttonSize}
       label={t('configurator.buttons.save')}
-      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || isOverLimit
+      disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || hasUnnamedParts
+        || isOverLimit
         || isConfigLoadFailed}
       title={(hasNameConflicts && t('configurator.labels.names-duplicate'))
         || (hasNameless && t('configurator.labels.names-missing'))
+        || (hasUnnamedParts && t('configurator.labels.part-names-missing'))
         || (isOverTotal && t('configurator.labels.too-many-parts-total', { max: MAX_PARTS_TOTAL }))
         || (isOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
         || undefined}

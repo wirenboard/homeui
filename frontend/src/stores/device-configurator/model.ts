@@ -107,6 +107,30 @@ export const rowName = (device: Pick<Device, 'name' | 'rows'>, row: DeviceRow) =
 export const isUnnamed = (device: Pick<Device, 'rows'>, row: DeviceRow) =>
   device.rows.length === 1 && !row.name.trim();
 
+// With several parts every one needs a name: a blank one gets the name shown for it.
+export const fillNames = <T extends Pick<Device, 'name' | 'rows'>>(device: T): T => {
+  const names = device.rows.map((row) => rowName(device, row));
+  device.rows.forEach((row, index) => {
+    row.name = device.rows.length > 1 ? names[index] : row.name;
+  });
+  return device;
+};
+
+// Renames a device; the part names made of its name follow it.
+export const renameDevice = (device: Pick<Device, 'name' | 'rows'>, name: string) => {
+  const before = device.rows.map((row) => inheritedName(device, row));
+  device.name = name;
+  device.rows.forEach((row, index) => {
+    if (device.rows.length > 1 && (!row.name.trim() || row.name === before[index])) {
+      row.name = inheritedName(device, row);
+    }
+  });
+};
+
+// Parts left without a name in devices of several parts.
+export const unnamedRows = (devices: Pick<Device, 'rows'>[]) =>
+  new Set(devices.flatMap((device) => (device.rows.length > 1 ? device.rows.filter((row) => !row.name.trim()) : [])));
+
 const isRole = (role: unknown): role is RoleId => typeof role === 'string' && role in ROLES;
 
 const isPart = (part: ConfigPart) => part && typeof part === 'object' && findType(part.type)
@@ -154,11 +178,10 @@ export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
       zoneId: String(device.zone || ''),
       rows: device.parts.map(toRow),
     };
-    target.rows.forEach((row) => {
-      if (row.name.trim() === inheritedName(target, row)) {
-        row.name = '';
-      }
-    });
+    if (target.rows.length === 1 && target.rows[0].name.trim() === deviceName(target)) {
+      target.rows[0].name = '';
+    }
+    fillNames(target);
     devices.push(target);
   });
 
@@ -217,7 +240,7 @@ const buildProperty = (
 };
 
 // Model -> config: parts missing a required role's channel go to drafts.
-// With several parts the first one's name is always written, otherwise only an own name.
+// With several parts every name is written, a single part's only when it differs from the device.
 export const toConfig = (
   model: EditorModel & Pick<ParsedConfig, 'raw'> & Partial<Pick<ParsedConfig, 'zones'>>, live: LiveControls,
   orig: ParsedConfig['orig'],
@@ -233,7 +256,7 @@ export const toConfig = (
     return {
       ...(row.pid === undefined ? {} : { pid: row.pid }),
       type: row.type,
-      ...(name && name !== inheritedName(device, row) ? { name } : {}),
+      ...(name && (device.rows.length > 1 || name !== deviceName(device)) ? { name } : {}),
       properties: list.map(({ role, key }) => {
         const property = buildProperty(role, ...splitKey(key), live, own?.[role]);
         return unit && ROLES[role].unit ? { ...property, unit } : property;
@@ -255,11 +278,6 @@ export const toConfig = (
     });
     if (!parts.length) {
       return;
-    }
-    const firstName = rows[0].name.trim() || deviceName(device);
-    if (parts.length > 1 && !parts[0].name && firstName) {
-      const { pid, type, ...rest } = parts[0];
-      parts[0] = { ...(pid === undefined ? {} : { pid }), type, name: firstName, ...rest };
     }
     written.push({ device, rows });
     devices.push({

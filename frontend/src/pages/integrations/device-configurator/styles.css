@@ -544,7 +544,12 @@
     color: var(--gray-color);
 }
 
+.configurator-channelError {
+    color: var(--danger-color);
+}
+
 .configurator-channelHint,
+.configurator-channelError,
 .configurator-channelName::placeholder {
     font-style: italic;
 }

@@ -5,7 +5,10 @@ import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,
 } from './errors';
 import ExportsState from './exports-state';
-import { deviceName, exportsBody, fromConfig, partLimits, SCHEMA_VERSION, stable, toConfig } from './model';
+import {
+  deviceName, exportsBody, fillNames, fromConfig, partLimits, renameDevice, SCHEMA_VERSION, stable, toConfig,
+  unnamedRows,
+} from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
   Adapter,
@@ -161,8 +164,8 @@ export default class ConfiguratorStore {
     if (this.nameless.size) {
       throw new Error('A device has no name');
     }
-    if (this.partLimits.isOverTotal || this.partLimits.overDevices.size) {
-      throw new Error('Too many devices or parts');
+    if (this.partLimits.isOverTotal || this.partLimits.overDevices.size || unnamedRows(this.devices).size) {
+      throw new Error('Too many parts or a part without a name');
     }
     this.isSaving = true;
     let isSent = false;
@@ -253,13 +256,13 @@ export default class ConfiguratorStore {
       freeName = `${name.trim()} ${index}`;
     }
     this._newCount += 1;
-    const device: Device = {
+    const device = fillNames<Device>({
       id: `new:${this._newCount}`,
       isCreated: true,
       name: freeName,
       zoneId: '',
       rows: rows.map((row) => ({ ...row, ...(rows.length === 1 ? { name: '' } : {}) })),
-    };
+    });
     this.devices.push(device);
     this.selection = { id: device.id };
     this.isOverview = false;
@@ -267,7 +270,7 @@ export default class ConfiguratorStore {
   }
 
   addRows(device: Device, rows: NewDeviceRow[]) {
-    device.rows.push(...rows.map((row) => ({ ...row })));
+    device.rows = fillNames({ ...device, rows: [...device.rows, ...rows.map((row) => ({ ...row }))] }).rows;
   }
 
   removeRow(device: Device, row: DeviceRow) {
@@ -291,7 +294,7 @@ export default class ConfiguratorStore {
   }
 
   setName(device: Device, name: string) {
-    device.name = name;
+    renameDevice(device, name);
   }
 
   setZone(device: Device, zoneId: string) {

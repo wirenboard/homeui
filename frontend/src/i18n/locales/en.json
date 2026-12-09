@@ -1343,6 +1343,8 @@
          "name-taken": "This name is taken, choose another one",
          "name-required": "Name the device",
          "names-missing": "Some devices have no name",
+         "part-name-required": "Name the part",
+         "part-names-missing": "Every part of a device of several parts needs a name",
          "name-duplicate": "Duplicate name",
          "names-duplicate": "Duplicate device names",
          "too-many-parts-total": "More than {{max}} parts in the config, remove the extra ones",
