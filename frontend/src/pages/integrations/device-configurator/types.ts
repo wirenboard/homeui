@@ -130,10 +130,6 @@ export interface ModelChipProps {
   onClick: () => void;
 }
 
-export interface TypeIconsProps {
-  types: string[];
-}
-
 export interface DeviceFoldProps {
   title: string;
   types: string[];

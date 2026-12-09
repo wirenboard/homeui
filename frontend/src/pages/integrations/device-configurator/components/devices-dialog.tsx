@@ -21,7 +21,6 @@ import {
 import { DeviceFold } from './device-fold';
 import { ModelChip } from './model-chip';
 import { TypeChoice } from './type-choice';
-import { TypeIcons } from './type-icons';
 import { UnitRoles } from './unit-roles';
 
 // Model for devices without a recipe.
@@ -264,7 +263,6 @@ export const DevicesDialog = observer(({
               <ul className="configurator-channels configurator-cardBody">
                 {deviceUnits.map((unit) => {
                   const isExpanded = expanded.includes(unit.key);
-                  const unitRows = rowsOf(unit);
                   return (
                     <li key={unit.key} className="configurator-channel">
                       <div className="configurator-channelHead">
@@ -284,7 +282,6 @@ export const DevicesDialog = observer(({
                             check([unit.key], true);
                           }}
                         />
-                        <TypeIcons types={unitRows.map((row) => row.type)} />
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
                         <p className="configurator-wbNameError">{nameError(unit)}</p>
@@ -316,7 +313,7 @@ export const DevicesDialog = observer(({
                       </div>
                       <div className="configurator-wbControls">
                         <ul className="configurator-adapterNote configurator-wbBinds">
-                          {unitRows.flatMap(boundOf)
+                          {rowsOf(unit).flatMap(boundOf)
                             .filter((bound, at, all) => all.findIndex(({ role, topic }) => role === bound.role
                             && topic === bound.topic) === at)
                             .map((bound) => (
