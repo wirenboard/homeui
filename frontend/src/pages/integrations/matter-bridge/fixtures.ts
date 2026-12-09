@@ -127,7 +127,6 @@ export const makeNotGivenPart = (
 export const makeParts = (list: MatterBridgePart[], over: Partial<MatterBridgeParts> = {}): MatterBridgeParts => ({
   configured: list.length,
   exposed: list.filter((part) => part.exposed).length,
-  exposed_devices: new Set(list.filter((part) => part.exposed).map((part) => part.device.did)).size,
   not_given: 0,
   skipped: 0,
   config_error: null,

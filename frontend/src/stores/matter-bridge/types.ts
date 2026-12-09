@@ -255,8 +255,6 @@ export interface MatterBridgePart {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
-  /** Devices, not parts, with a part in Matter: what a switch of parts_apart makes anew. */
-  exposed_devices: number;
   /** Devices, not parts, not given to Matter - switched off or never switched on: they are not in the list. */
   not_given: number;
   skipped: number;
@@ -265,12 +263,18 @@ export interface MatterBridgeParts {
   list: MatterBridgePart[];
 }
 
+/** How the devices go to Matter: every part on its own, flat or under a parent of its own, or every device whole. */
+export type MatterBridgeExportForm = 'parts_flat' | 'parts_nested' | 'devices_compound';
+
+/** Why the bridge would refuse a change of a setting this second. */
+export type MatterBridgeSettingLock = 'fixed' | 'paired' | 'pairing' | 'remaking';
+
 export interface MatterBridgeSettings {
   name_in_model: boolean;
   /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
   export_new_devices: boolean;
-  /** Every part a device of its own in Matter; off, every device one compound device. */
-  parts_apart: boolean;
+  /** A bridge older than the page has no such setting. */
+  export_form?: MatterBridgeExportForm;
   detailed_journal: boolean;
 }
 
@@ -315,6 +319,6 @@ export interface MatterBridgeStatus {
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;
   settings: MatterBridgeSettings;
-  /** The settings that are shown and cannot be changed yet, by name. */
-  settings_fixed: string[];
+  /** The settings that cannot be changed this second, and why: the bridge says, the page shows. */
+  settings_locked?: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLock>>;
 }

@@ -36,9 +36,9 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
     'off',
   ]);
 
-  // A part of a compound device: the endpoint of the device it stands under, which an app knows the device by.
-  const compoundRows: DetailsFactsProps['rows'] = matter?.device_endpoint
-    ? [[label('compound'), t('matter-bridge.labels.compound-endpoint', { endpoint: matter.device_endpoint })]]
+  // A part under a parent: the endpoint of the bridged device it stands in, which an app knows the device by.
+  const parentRows: DetailsFactsProps['rows'] = matter?.device_endpoint
+    ? [[label('parent'), t('matter-bridge.labels.parent-endpoint', { endpoint: matter.device_endpoint })]]
     : [];
 
   return (
@@ -89,7 +89,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
               [label('power'), t(`matter-bridge.labels.power-${matter.power ?? 'none'}`)],
               ...notGivenRows,
               [label('endpoint'), matter.endpoint ?? unknown],
-              ...compoundRows,
+              ...parentRows,
             ]}
           />
         </Section>

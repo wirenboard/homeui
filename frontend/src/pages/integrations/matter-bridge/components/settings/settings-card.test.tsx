@@ -6,7 +6,7 @@ import { SettingsCard } from './settings-card';
 import type { SettingsCardProps } from './types';
 
 const ALL_OFF: MatterBridgeSettings = {
-  name_in_model: false, export_new_devices: false, parts_apart: false, detailed_journal: false,
+  name_in_model: false, export_new_devices: false, export_form: 'parts_flat', detailed_journal: false,
 };
 
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
@@ -14,7 +14,7 @@ const showCard = (over: Partial<SettingsCardProps> = {}) => render(
     settings={ALL_OFF}
     isSaving={false}
     hasSettingsFailed={false}
-    fixed={[]}
+    locked={{}}
     canChangeCode
     onChange={vi.fn()}
     {...over}
@@ -25,13 +25,11 @@ const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
 
 describe('SettingsCard', () => {
   describe('the switches', () => {
-    // parts_apart is asked in a dialog first: matter-bridge.form.test.tsx.
     const SWITCHES = [
       { setting: 'export_new_devices', name: 'matter-bridge.labels.export-new-devices' },
       { setting: 'name_in_model', name: 'matter-bridge.labels.name-in-model' },
       { setting: 'detailed_journal', name: 'matter-bridge.labels.detailed-journal' },
     ];
-    const EVERY_SWITCH = [...SWITCHES, { setting: 'parts_apart', name: 'matter-bridge.labels.parts-apart' }];
 
     it.each(SWITCHES)('shows $setting on with its hint and calls onChange with it alone off', ({ setting, name }) => {
       const onChange = vi.fn();
@@ -56,21 +54,34 @@ describe('SettingsCard', () => {
       expect(theSwitch(name)).not.toBeChecked();
     });
 
-    it.each(EVERY_SWITCH)('disables $setting while a change of any setting is on its way', ({ name }) => {
+    it.each(SWITCHES)('disables $setting while a change of any setting is on its way', ({ name }) => {
       showCard({ isSaving: true });
 
       expect(theSwitch(name)).toBeDisabled();
     });
 
-    it('shows a fixed setting on and disabled with the reason, the others enabled', () => {
-      showCard({ settings: { ...ALL_OFF, parts_apart: true }, fixed: ['parts_apart'] });
+    it('shows a setting the bridge holds fixed disabled with the reason, the others enabled', () => {
+      showCard({ settings: { ...ALL_OFF, name_in_model: true }, locked: { name_in_model: 'fixed' } });
 
-      expect(theSwitch('matter-bridge.labels.parts-apart')).toBeChecked();
-      expect(theSwitch('matter-bridge.labels.parts-apart')).toBeDisabled();
-      expect(theSwitch('matter-bridge.labels.parts-apart'))
-        .toHaveAccessibleDescription('matter-bridge.labels.parts-apart-hint matter-bridge.labels.setting-fixed');
-      expect(theSwitch('matter-bridge.labels.name-in-model')).toBeEnabled();
+      expect(theSwitch('matter-bridge.labels.name-in-model')).toBeChecked();
+      expect(theSwitch('matter-bridge.labels.name-in-model')).toBeDisabled();
+      expect(theSwitch('matter-bridge.labels.name-in-model'))
+        .toHaveAccessibleDescription(
+          'matter-bridge.labels.name-in-model-hint matter-bridge.labels.setting-locked-fixed',
+        );
       expect(theSwitch('matter-bridge.labels.detailed-journal')).toBeEnabled();
+    });
+  });
+
+  describe('the form of the devices', () => {
+    it('shows no form and no lock, and keeps the choice free, for a bridge older than the page', () => {
+      const { export_form: _form, ...older } = ALL_OFF;
+      showCard({ settings: older, locked: undefined });
+
+      const choice = screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' });
+      expect(choice).toBeEnabled();
+      expect(screen.getByText('matter-bridge.labels.export-form-hint')).toBeInTheDocument();
+      expect(screen.queryByText(/export-form-undefined|setting-locked/)).not.toBeInTheDocument();
     });
   });
 

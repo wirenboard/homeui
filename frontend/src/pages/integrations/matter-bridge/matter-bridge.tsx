@@ -85,14 +85,12 @@ const MatterBridgePage = observer(() => {
 
           <SettingsCard
             settings={status.settings}
-            fixed={status.settings_fixed}
+            locked={status.settings_locked}
             isSaving={matterBridgeStore.isSavingSettings}
             hasSettingsFailed={matterBridgeStore.hasSettingsFailed}
             canChangeCode={!status.pairing}
             isBridgeOffline={isBridgeOffline}
             isCodeBusy={isAskingBridge}
-            exposedDevices={status.parts.exposed_devices}
-            formLock={isBridgeOffline ? 'offline' : status.pairing ? 'pairing' : null}
             onChange={matterBridgeStore.setSettings}
           />
 

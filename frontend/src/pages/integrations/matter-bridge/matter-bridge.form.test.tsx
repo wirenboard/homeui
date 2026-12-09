@@ -1,13 +1,12 @@
 // @vitest-environment happy-dom
 import { setMatterBridgeSettings } from '@/stores/matter-bridge';
+import type { MatterBridgeExportForm, MatterBridgeSettingLock, MatterBridgeStatus } from '@/stores/matter-bridge';
 import { makePairing, makeStatus } from '@/stores/matter-bridge/fixtures';
 import {
   fireEvent, screen, waitFor, within,
 } from '@/test/render';
-import { makePart, makeParts } from './fixtures';
-import {
-  cardOf, closeMatterBridgePage, dialogSays, renderMatterBridgePage, resetMatterBridgePage,
-} from './page-helpers';
+import { makeFabric } from './fixtures';
+import { cardOf, closeMatterBridgePage, renderMatterBridgePage, resetMatterBridgePage } from './page-helpers';
 import { useFloatingRoot } from './test-helpers';
 
 vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
@@ -20,84 +19,44 @@ useFloatingRoot();
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
 
-// Two devices, the first of two parts: the bridge counts devices, not parts.
-const TWO_DEVICES = makeParts([makePart(10, 1), makePart(10, 2), makePart(11, 1)]);
-const withForm = (partsApart: boolean, over = {}) => makeStatus({
-  parts: TWO_DEVICES,
+const withForm = (form: MatterBridgeExportForm, over: Partial<MatterBridgeStatus> = {}) => makeStatus({
   settings: {
-    name_in_model: true, export_new_devices: true, parts_apart: partsApart, detailed_journal: true,
+    name_in_model: true, export_new_devices: true, export_form: form, detailed_journal: true,
   },
   ...over,
 });
-const theSwitch = () => within(cardOf('matter-bridge.labels.settings'))
-  .getByRole('checkbox', { name: 'matter-bridge.labels.parts-apart' });
-const pressIn = (name: string) => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
+const settingsCard = () => cardOf('matter-bridge.labels.settings');
+const theChoice = () => within(settingsCard()).getByRole('combobox', { name: 'matter-bridge.labels.export-form' });
+const hintOfForm = () => within(settingsCard())
+  .getByText('matter-bridge.labels.export-form-hint', { exact: false });
 
 describe('MatterBridgePage', () => {
   describe('the form of the devices', () => {
-    it.each([
-      { from: true, heading: 'form-heading-compound' },
-      { from: false, heading: 'form-heading-apart' },
-    ])('asks before every device changes its form from parts apart = $from, and switches only on confirm', async ({
-      from, heading,
-    }) => {
-      await renderMatterBridgePage(withForm(from));
+    it('shows the form the bridge holds with its hint, and asks the bridge for another one picked', async () => {
+      await renderMatterBridgePage(withForm('parts_flat'));
 
-      fireEvent.click(theSwitch());
-
-      expect(dialogSays()).toEqual({
-        heading: `matter-bridge.labels.${heading}`,
-        lines: ['matter-bridge.labels.form-count(count=2)', 'matter-bridge.labels.form-cost'],
-      });
-      expect(setMatterBridgeSettings).not.toHaveBeenCalled();
-
-      pressIn('matter-bridge.buttons.form-confirm');
-
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(setMatterBridgeSettings).toHaveBeenCalledExactlyOnceWith({ parts_apart: !from });
-    });
-
-    it('keeps the form when the dialog is cancelled', async () => {
-      await renderMatterBridgePage(withForm(true));
-      fireEvent.click(theSwitch());
-
-      pressIn('matter-bridge.buttons.form-cancel');
-
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(setMatterBridgeSettings).not.toHaveBeenCalled();
-      expect(theSwitch()).toBeChecked();
-    });
-
-    it('shows the refusal of the bridge in the dialog, keeps it open, and not once it is opened again', async () => {
-      vi.mocked(setMatterBridgeSettings).mockRejectedValue(new Error('409'));
-      await renderMatterBridgePage(withForm(true));
-      fireEvent.click(theSwitch());
-
-      pressIn('matter-bridge.buttons.form-confirm');
-
-      const dialog = screen.getByRole('dialog');
-      expect(await within(dialog).findByText('matter-bridge.labels.form-failed')).toBeInTheDocument();
-
-      pressIn('matter-bridge.buttons.form-cancel');
-      fireEvent.click(theSwitch());
-      expect(within(screen.getByRole('dialog')).queryByText('matter-bridge.labels.form-failed'))
-        .not.toBeInTheDocument();
-    });
-
-    it.each([
-      { when: 'the bridge waits to be paired', over: { pairing: makePairing() }, lock: 'pairing' },
-      {
-        when: 'the bridge is off the network',
-        over: { network_error: { code: 'no_ipv6', reason: 'no IPv6' } },
-        lock: 'offline',
-      },
-    ])('disables the switch and says why while $when', async ({ over, lock }) => {
-      await renderMatterBridgePage(withForm(true, over));
-
-      expect(theSwitch()).toBeDisabled();
-      expect(theSwitch()).toHaveAccessibleDescription(
-        `matter-bridge.labels.parts-apart-hint matter-bridge.labels.parts-apart-${lock}`,
+      expect(within(settingsCard()).getByText('matter-bridge.labels.export-form-parts_flat')).toBeInTheDocument();
+      expect(hintOfForm()).toHaveTextContent(
+        'matter-bridge.labels.export-form-parts_flat-hint matter-bridge.labels.export-form-hint',
       );
+
+      fireEvent.mouseDown(settingsCard().querySelector('.dropdown__control'));
+      fireEvent.click(await screen.findByText('matter-bridge.labels.export-form-parts_nested'));
+
+      await waitFor(() => expect(setMatterBridgeSettings)
+        .toHaveBeenCalledExactlyOnceWith({ export_form: 'parts_nested' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it.each<{ when: string; lock: MatterBridgeSettingLock; over: Partial<MatterBridgeStatus> }>([
+      { when: 'apps are paired', lock: 'paired', over: { fabrics: [makeFabric(1, 'Yandex')] } },
+      { when: 'the bridge waits to be paired', lock: 'pairing', over: { pairing: makePairing() } },
+      { when: 'the bridge builds its devices anew', lock: 'remaking', over: {} },
+    ])('locks the choice and says why while $when, as the bridge says', async ({ lock, over }) => {
+      await renderMatterBridgePage(withForm('devices_compound', { ...over, settings_locked: { export_form: lock } }));
+
+      expect(theChoice()).toBeDisabled();
+      expect(hintOfForm()).toHaveTextContent(`matter-bridge.labels.setting-locked-${lock}`);
     });
   });
 });

@@ -2,9 +2,10 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { Dropdown } from '@/components/dropdown';
 import { Switch } from '@/components/switch';
+import type { MatterBridgeExportForm, MatterBridgeSettings } from '@/stores/matter-bridge';
 import { NewCodeDialog } from './new-code-dialog';
-import { PartsApartDialog } from './parts-apart-dialog';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
 import '../common/styles.css';
 import './styles.css';
@@ -31,50 +32,62 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
 };
 
 // The code is changed here, not beside the button that adds a fabric: it is rare, costly and not part of adding.
+const FORMS: MatterBridgeExportForm[] = ['parts_flat', 'parts_nested', 'devices_compound'];
+
 export const SettingsCard = ({
-  settings, isSaving, hasSettingsFailed, onChange, fixed, canChangeCode, isBridgeOffline, isCodeBusy,
-  exposedDevices = 0, formLock = null,
+  settings, isSaving, hasSettingsFailed, onChange, locked = {}, canChangeCode, isBridgeOffline, isCodeBusy,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
-  const isPartsFixed = fixed.includes('parts_apart');
   const [isCodeDialogOpened, setCodeDialogOpened] = useState(false);
-  // The form asked for, until the dialog is answered: every device of several parts becomes another one.
-  const [partsApartWanted, setPartsApartWanted] = useState<boolean | null>(null);
+  // Said after the hint of a setting the bridge would not change now: why.
+  const lockOf = (name: keyof MatterBridgeSettings) => (
+    locked[name] && ` ${t(`matter-bridge.labels.setting-locked-${locked[name]}`)}`
+  );
 
   return (
     <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
       <SettingSwitch
         label={t('matter-bridge.labels.export-new-devices')}
-        hint={t('matter-bridge.labels.export-new-devices-hint')}
+        hint={<>{t('matter-bridge.labels.export-new-devices-hint')}{lockOf('export_new_devices')}</>}
         value={settings.export_new_devices}
-        isDisabled={isSaving}
+        isDisabled={isSaving || Boolean(locked.export_new_devices)}
         onChange={(value) => onChange({ export_new_devices: value })}
       />
       <SettingSwitch
         label={t('matter-bridge.labels.name-in-model')}
-        hint={t('matter-bridge.labels.name-in-model-hint')}
+        hint={<>{t('matter-bridge.labels.name-in-model-hint')}{lockOf('name_in_model')}</>}
         value={settings.name_in_model}
-        isDisabled={isSaving}
+        isDisabled={isSaving || Boolean(locked.name_in_model)}
         onChange={(value) => onChange({ name_in_model: value })}
       />
-      <SettingSwitch
-        label={t('matter-bridge.labels.parts-apart')}
-        hint={(
-          <>
-            {t('matter-bridge.labels.parts-apart-hint')}
-            {isPartsFixed && ` ${t('matter-bridge.labels.setting-fixed')}`}
-            {!isPartsFixed && formLock && ` ${t(`matter-bridge.labels.parts-apart-${formLock}`)}`}
-          </>
-        )}
-        value={settings.parts_apart}
-        isDisabled={isSaving || isPartsFixed || Boolean(formLock)}
-        onChange={setPartsApartWanted}
-      />
+      <div className="matterBridge-setting matterBridge-settingChoice">
+        <div className="matterBridge-settingText">
+          <span className="matterBridge-settingLabel">{t('matter-bridge.labels.export-form')}</span>
+          <p className="matterBridge-settingHint">
+            {settings.export_form && `${t(`matter-bridge.labels.export-form-${settings.export_form}-hint`)} `}
+            {t('matter-bridge.labels.export-form-hint')}
+            {lockOf('export_form')}
+          </p>
+        </div>
+        <Dropdown
+          className="matterBridge-settingDropdown"
+          ariaLabel={t('matter-bridge.labels.export-form')}
+          options={FORMS.map((form) => ({ value: form, label: t(`matter-bridge.labels.export-form-${form}`) }))}
+          value={settings.export_form}
+          isDisabled={isSaving || Boolean(locked.export_form)}
+          onChange={(option) => {
+            const form = !Array.isArray(option) && FORMS.find((known) => known === option.value);
+            if (form && form !== settings.export_form) {
+              onChange({ export_form: form });
+            }
+          }}
+        />
+      </div>
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}
-        hint={t('matter-bridge.labels.detailed-journal-hint')}
+        hint={<>{t('matter-bridge.labels.detailed-journal-hint')}{lockOf('detailed_journal')}</>}
         value={settings.detailed_journal}
-        isDisabled={isSaving}
+        isDisabled={isSaving || Boolean(locked.detailed_journal)}
         onChange={(value) => onChange({ detailed_journal: value })}
       />
       {hasSettingsFailed && <p className="matterBridge-dialogError">{t('matter-bridge.labels.settings-failed')}</p>}
@@ -99,7 +112,6 @@ export const SettingsCard = ({
       </div>
 
       <NewCodeDialog isOpened={isCodeDialogOpened} onClose={() => setCodeDialogOpened(false)} />
-      <PartsApartDialog wanted={partsApartWanted} devices={exposedDevices} onClose={() => setPartsApartWanted(null)} />
     </Card>
   );
 };

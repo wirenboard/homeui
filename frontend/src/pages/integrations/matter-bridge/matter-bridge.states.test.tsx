@@ -131,7 +131,7 @@ describe('MatterBridgePage', () => {
   it('shows the four cards in order with the settings and the name the bridge holds', async () => {
     await renderMatterBridgePage(makeStatus({
       settings: {
-        name_in_model: true, export_new_devices: true, parts_apart: true, detailed_journal: false,
+        name_in_model: true, export_new_devices: true, export_form: 'parts_flat', detailed_journal: false,
       },
       bridge: { name: 'WB-8.5-A1B2C3D4', matter_version: '1.6.0', identity_since: NOW },
     }));

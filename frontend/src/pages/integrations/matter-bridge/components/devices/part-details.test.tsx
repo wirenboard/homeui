@@ -121,7 +121,7 @@ describe('PartDetails', () => {
     ]);
   });
 
-  it('shows the endpoint of the compound device a part stands under, last of what apps are given', () => {
+  it('shows the endpoint of the bridged device a part stands under, last of what apps are given', () => {
     showDetails(makePart(1, 1, {
       matter: {
         form: DIMMABLE, model: 'Strip', power: null, not_given: [], endpoint: 9, device_endpoint: 8,
@@ -130,7 +130,7 @@ describe('PartDetails', () => {
 
     expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-2)).toEqual([
       ['matter-bridge.labels.fact-endpoint', '9'],
-      ['matter-bridge.labels.fact-compound', 'matter-bridge.labels.compound-endpoint(endpoint=8)'],
+      ['matter-bridge.labels.fact-parent', 'matter-bridge.labels.parent-endpoint(endpoint=8)'],
     ]);
   });
 
