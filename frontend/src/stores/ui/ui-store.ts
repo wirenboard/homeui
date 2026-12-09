@@ -8,6 +8,7 @@ import { type CustomMenuItem, HttpsSetupPhase, type MenuItemInstance, Theme } fr
 
 export default class UiStore {
   public isConnected = false;
+  public isReconnecting = false;
   public httpsSetupPhase: HttpsSetupPhase = HttpsSetupPhase.Checking;
   public menuItems: MenuItemInstance[] = [];
   public theme: Theme = Object.values(Theme).includes(localStorage.getItem('theme') as Theme)
@@ -32,6 +33,12 @@ export default class UiStore {
   setIsConnected(isConnected: boolean) {
     runInAction(() => {
       this.isConnected = isConnected;
+    });
+  }
+
+  setIsReconnecting(isReconnecting: boolean) {
+    runInAction(() => {
+      this.isReconnecting = isReconnecting;
     });
   }
 

@@ -39,4 +39,20 @@ describe('DescriptionStatus', () => {
     const { container } = render(<DescriptionStatus isConnected={true} isCompact={false} description="" />);
     expect(container.querySelector('.descriptionStatus-statusConnected')).toBeTruthy();
   });
+
+  test('shows reconnecting text and class, taking priority over disconnected', () => {
+    const { container } = render(
+      <DescriptionStatus isConnected={false} isReconnecting={true} isCompact={false} description="" />,
+    );
+    expect(screen.getByText('navigation.connection.reconnecting')).toBeDefined();
+    expect(container.querySelector('.descriptionStatus-statusReconnecting')).toBeTruthy();
+    expect(container.querySelector('.descriptionStatus-statusDisconnected')).toBeFalsy();
+  });
+
+  test('reconnecting badge class in compact mode', () => {
+    const { container } = render(
+      <DescriptionStatus isConnected={false} isReconnecting={true} isCompact={true} description="" />,
+    );
+    expect(container.querySelector('.descriptionStatus-statusReconnectingBadge')).toBeTruthy();
+  });
 });

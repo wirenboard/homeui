@@ -47,6 +47,15 @@ describe('UiStore', () => {
     });
   });
 
+  describe('setIsReconnecting', () => {
+    test('sets reconnecting state', () => {
+      store.setIsReconnecting(true);
+      expect(store.isReconnecting).toBe(true);
+      store.setIsReconnecting(false);
+      expect(store.isReconnecting).toBe(false);
+    });
+  });
+
   describe('setTheme', () => {
     test('sets theme and persists', () => {
       store.setTheme(Theme.Dark);

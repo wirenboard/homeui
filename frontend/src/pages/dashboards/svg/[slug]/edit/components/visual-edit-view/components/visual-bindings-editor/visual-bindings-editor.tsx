@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { Card } from '@/components/card';
 import { BooleanField, OptionsField, StringField } from '@/components/form';
 import { RadioGroup } from '@/components/radio';
+import { isValidExpression } from '@/utils/safe-expression';
 import { withSelectedValue } from '@/utils/selected-option';
 import type {
   ClickBindingFormProps,
@@ -93,9 +94,7 @@ const ClickBindingForm = observer(({
     if (!value && typeof value !== 'number') {
       return t('validator.errors.empty');
     }
-    try {
-      new Function('val', `return ${value}`);
-    } catch (err) {
+    if (!isValidExpression(String(value))) {
       return t('validator.errors.syntax');
     }
     return null;

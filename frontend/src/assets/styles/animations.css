@@ -38,6 +38,15 @@
     }
 }
 
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
 /* Used in Style bindings of old SVG dashboards */
 @keyframes rotate {
     to {
