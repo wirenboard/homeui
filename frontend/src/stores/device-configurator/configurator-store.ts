@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './backend';
+import { CONFIG_URL, fetchRegistry, fetchStatus, postConfig } from './api';
 import { hasUnit, typeRoles } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,

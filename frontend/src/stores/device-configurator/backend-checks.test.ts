@@ -1,4 +1,4 @@
-import { checkConfig } from './backend';
+import { checkConfig } from './api';
 import ConfiguratorStore, { ConfigVersionError, ConverterVersionError } from './configurator-store';
 import { respond, status, stubBackend } from './test-backend';
 

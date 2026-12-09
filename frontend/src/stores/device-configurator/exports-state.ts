@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { fetchExports } from './backend';
+import { fetchExports } from './api';
 import { deviceName, exportedOf } from './model';
 import type {
   AdapterExports, BuiltConfig, Device, ExportEdits, ExportsReading, RefusedExports, SaveBody,

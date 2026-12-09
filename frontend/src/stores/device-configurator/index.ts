@@ -12,7 +12,7 @@ export {
   CHANNEL_CLASSES, classify, DEVICE_TYPES, findType, hasUnit, primaryRole, typeRoles, ROLES,
   TYPE_CATEGORIES
 } from './catalog';
-export { checkConfig } from './backend';
+export { checkConfig } from './api';
 export { MAX_PARTS, MAX_PARTS_TOTAL } from './model';
 export { inheritedName, isUnnamed, rowKey, rowName, rowServices, splitKey, topicOf, unnamedRows } from './model';
 export { sortZones, zoneNameError } from './zones';
