@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { useLocation } from 'react-router-dom';
 import type * as ConfiguratorModule from '@/stores/device-configurator';
+import { authStoreMock } from '@/test/mocks/auth-store';
 import { render, screen, waitFor } from '@/test/render';
 import ConfiguratorPage from './configurator';
 
@@ -48,6 +49,17 @@ const show = (url: string) => render(<><ConfiguratorPage /><Address /></>, { ini
 beforeEach(() => {
   Object.assign(storeMock, { devices: [LAMP], isOverview: true, selected: undefined, selection: null });
   storeMock.select.mockClear();
+  storeMock.load.mockClear();
+  authStoreMock.hasRights.mockImplementation((role: string) => role === 'admin');
+});
+
+describe('ConfiguratorPage rights', () => {
+  it('loads nothing for a role below admin, as nginx refuses it', () => {
+    authStoreMock.hasRights.mockImplementation((role: string) => role !== 'admin');
+    show('/');
+
+    expect(storeMock.load).not.toHaveBeenCalled();
+  });
 });
 
 describe('ConfiguratorPage link to a device', () => {

@@ -62,8 +62,13 @@ const ConfiguratorPage = observer(() => {
   // A single column shows either the device list or the selected device's panel.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
+  // Admin only, as the /converter-ext/ location of nginx.
+  const isAdmin = authStore.hasRights(UserRole.Admin);
 
   useEffect(() => {
+    if (!isAdmin) {
+      return;
+    }
     configuratorStore.load().then(openLink).catch((error) => {
       if (error instanceof ConfigParseError) {
         setLoadError(t('configurator.errors.parse', { ...UNESCAPED, path: error.path }));
@@ -78,7 +83,7 @@ const ConfiguratorPage = observer(() => {
         setLoadError(t('configurator.errors.load', { ...UNESCAPED, error: error.message }));
       }
     });
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     setIsDirty(isDirty);
@@ -205,7 +210,7 @@ const ConfiguratorPage = observer(() => {
     <PageLayout
       title={t('configurator.title')}
       titleArea={isMobile && !isPanelMode ? searchBar : undefined}
-      hasRights={authStore.hasRights(UserRole.Operator)}
+      hasRights={isAdmin}
       isLoading={isLoading}
       errors={loadError ? [{ variant: 'danger', text: loadError, onClose: () => setLoadError(null) }] : []}
       actions={isPanelMode ? (
