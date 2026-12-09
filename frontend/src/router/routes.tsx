@@ -86,7 +86,7 @@ export const routes: RouteObject[] = [
             element: <AlicePage />,
           },
           {
-            path: 'device-configurator',
+            path: 'device-configurator/:did?',
             element: <ConfiguratorPage />,
           },
         ],

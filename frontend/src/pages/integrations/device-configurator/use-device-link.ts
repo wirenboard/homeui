@@ -1,24 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { configuratorStore } from '@/stores/device-configurator';
+import { deviceLink } from './device-link';
 
-// The device and its part in the address, ?did=<did>&pid=<pid>: a link from another page opens them.
+// The device in the address path and its part in ?pid=<pid>: a link from another page opens them.
 // Read once the config is loaded; after that the address follows the selection, so it can be copied.
 export const useDeviceLink = (onMissing: () => void) => {
-  const [params, setParams] = useSearchParams();
-  const link = useRef({ did: params.get('did'), pid: Number(params.get('pid')) || undefined });
+  const { did: linkedDid } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const link = useRef({ did: linkedDid, pid: Number(params.get('pid')) || undefined });
   const [isRead, setIsRead] = useState(false);
   const { isOverview, selection } = configuratorStore;
   const did = isOverview ? undefined : configuratorStore.selected?.did;
   const pid = did ? selection?.pid : undefined;
 
   useEffect(() => {
-    const nextPid = pid ? String(pid) : null;
-    if (!isRead || (params.get('did') === (did ?? null) && params.get('pid') === nextPid)) {
+    if (!isRead || (linkedDid === did && (Number(params.get('pid')) || undefined) === pid)) {
       return;
     }
     // Replaced, not pushed: Back leaves the page instead of walking every click in the list.
-    setParams(did ? { did, ...(nextPid ? { pid: nextPid } : {}) } : {}, { replace: true });
+    navigate(deviceLink(did, pid), { replace: true });
   }, [isRead, did, pid]);
 
   return () => {
