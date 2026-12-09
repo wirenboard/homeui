@@ -52,12 +52,12 @@ describe('DevicesCard', () => {
     showCard(makeParts([FIRST, SECOND, PROBE]));
     const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     const page = '/integrations/device-configurator';
-    const deviceOf = ({ device }: typeof PROBE) => `${page}?did=${encodeURIComponent(device.did)}`;
+    const deviceOf = ({ device }: typeof PROBE) => `${page}/${encodeURIComponent(device.did)}`;
     const sensor = screen.getByRole('link', { name: 'Sensor' });
 
     expect(sensor).toHaveAttribute('href', deviceOf(PROBE));
     expect(sensor).toHaveAttribute('title', 'matter-bridge.labels.open-device(name=Sensor)');
-    expect(href('Socket 2')).toBe(`${deviceOf(SECOND)}&pid=2`);
+    expect(href('Socket 2')).toBe(`${deviceOf(SECOND)}?pid=2`);
   });
 
   it('opens and closes the details of a part by its own button alone', () => {

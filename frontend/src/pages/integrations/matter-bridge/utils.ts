@@ -1,5 +1,6 @@
 import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
+import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
 import type {
   MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeDeviceType, MatterBridgeFabric,
   MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
@@ -55,8 +56,8 @@ export const partsByDevice = (parts: MatterBridgePart[]) => parts.reduce<MatterB
 }, []);
 
 // The address of the device of a part in the configurator, or of the part itself.
-export const configuratorLink = (part: MatterBridgePart, isPart = false) => `/integrations/device-configurator?${
-  new URLSearchParams({ did: part.device.did, ...(isPart ? { pid: String(part.pid) } : {}) })}`;
+export const configuratorLink = (part: MatterBridgePart, isPart = false) =>
+  deviceLink(part.device.did, isPart ? part.pid : undefined);
 
 const NO_LABEL: MatterBridgeLabel = { source: 'none', text: null };
 

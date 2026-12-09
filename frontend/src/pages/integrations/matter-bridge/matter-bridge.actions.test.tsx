@@ -259,7 +259,7 @@ describe('MatterBridgePage', () => {
     await renderMatterBridgePage(makeStatus({ parts: HALL_SOCKET }));
 
     expect(screen.getByRole('link', { name: 'Hall socket' }))
-      .toHaveAttribute('href', `/integrations/device-configurator?did=${encodeURIComponent(didOf(10))}`);
+      .toHaveAttribute('href', `/integrations/device-configurator/${encodeURIComponent(didOf(10))}`);
   });
 
   describe('an advice to reconnect a fabric', () => {
