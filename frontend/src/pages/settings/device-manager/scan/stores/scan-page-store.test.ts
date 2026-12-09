@@ -135,3 +135,45 @@ describe('DevicesStore.setDevices classification', () => {
     });
   });
 });
+
+describe('CommonScanStore bus scan in wb-mqtt-serial', () => {
+  const makeBusScanProxy = (hasStart: boolean) => ({
+    hasMethod: vi.fn(async () => hasStart),
+    Start: vi.fn(async () => {}),
+    Stop: vi.fn(async () => {}),
+  });
+
+  it('starts the extended scan of the searched port with the addresses to check first and accepts ' +
+    'the scan state updates', async () => {
+    const deviceTypesStore = makeDeviceTypesStore();
+    const busScanProxy = makeBusScanProxy(true);
+    const store = new CommonScanStore(busScanProxy as any, deviceTypesStore);
+
+    store.startScanning(SelectionPolicy.Single, makeConfiguredDevices(deviceTypesStore), {
+      portPath: '/dev/ttyRS485-1',
+      useModbusTcp: false,
+      outOfOrderSlaveIds: [42] as any,
+    });
+
+    await vi.waitFor(() => expect(store.acceptUpdates).toBe(true));
+    expect(busScanProxy.Start).toHaveBeenCalledWith({
+      scan_type: 'extended',
+      preserve_old_results: false,
+      port: { path: '/dev/ttyRS485-1', protocol: 'modbus' },
+      out_of_order_slave_ids: [42],
+    });
+  });
+
+  it('reports wb-mqtt-serial unavailable and does not start the scan when it has no bus-scan/Start ' +
+    'method (wb-mqtt-serial before the bus scan was moved into it)', async () => {
+    const busScanProxy = makeBusScanProxy(false);
+    const store = new CommonScanStore(busScanProxy as any, makeDeviceTypesStore());
+
+    await store.startExtendedScanning();
+
+    expect(busScanProxy.Start).not.toHaveBeenCalled();
+    expect(store.acceptUpdates).toBe(false);
+    expect(store.mqttStore.busScanIsAvailable).toBe(false);
+    expect(store.globalError.error).toContain('wb-mqtt-serial');
+  });
+});

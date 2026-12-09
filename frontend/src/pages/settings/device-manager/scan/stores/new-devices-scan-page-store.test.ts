@@ -125,3 +125,16 @@ describe('NewDevicesScanPageStore.onOk re-scan idempotency (Scenario 1)', () => 
     expect(added.some((d) => d.sn === '111')).toBe(false);
   });
 });
+
+describe('NewDevicesScanPageStore.update', () => {
+  it('reports wb-mqtt-serial unavailable when it clears the scan state topic on its stop', () => {
+    const deviceTypesStore = makeDeviceTypesStore();
+    const { store } = makeStore(makeConfiguredDevices(deviceTypesStore), deviceTypesStore);
+
+    store.update('');
+
+    expect(store.commonScanStore.mqttStore.waitStartup).toBe(false);
+    expect(store.commonScanStore.mqttStore.busScanIsAvailable).toBe(false);
+    expect(store.commonScanStore.globalError.error).toContain('wb-mqtt-serial');
+  });
+});
