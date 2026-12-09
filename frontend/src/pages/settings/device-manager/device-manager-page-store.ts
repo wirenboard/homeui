@@ -4,7 +4,7 @@ import type {
   fwUpdateProxy as FwUpdateProxyInstance,
   serialDeviceProxy as SerialDeviceProxyInstance,
   serialPortProxy as SerialPortProxyInstance,
-  deviceManagerProxy as DeviceManagerProxyInstance,
+  busScanProxy as BusScanProxyInstance,
 } from '@/services';
 import { type DeviceTabStore, DeviceTypesStore } from '@/stores/device-manager';
 import type { PortTabConfig } from '@/stores/device-manager/port-tab/types';
@@ -28,7 +28,7 @@ export class DeviceManagerPageStore {
     saveConfigFn: (_cfg: ConfigJson) => Promise<void>,
     stateTransitions: StateTransitions,
     loadDeviceTypeFn: (_deviceType: string) => Promise<JsonSchema>,
-    deviceManagerProxy: typeof DeviceManagerProxyInstance,
+    busScanProxy: typeof BusScanProxyInstance,
     fwUpdateProxy: typeof FwUpdateProxyInstance,
     serialDeviceProxy: typeof SerialDeviceProxyInstance,
     serialPortProxy: typeof SerialPortProxyInstance,
@@ -45,12 +45,12 @@ export class DeviceManagerPageStore {
       serialPortProxy,
     );
     this.newDevicesScanPageStore = new NewDevicesScanPageStore(
-      deviceManagerProxy,
+      busScanProxy,
       this.deviceTypesStore,
       stateTransitions.onLeaveScan,
     );
     this.searchDisconnectedScanPageStore = new SearchDisconnectedScanPageStore(
-      deviceManagerProxy,
+      busScanProxy,
       this.deviceTypesStore,
       stateTransitions.onLeaveSearchDisconnectedDevice,
     );

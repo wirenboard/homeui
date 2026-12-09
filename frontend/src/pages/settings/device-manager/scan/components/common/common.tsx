@@ -11,7 +11,7 @@ export const ErrorCheck = ({ errors, errorId, children }) => {
   if (error) {
     return (
       <Alert variant="danger" size="small" withIcon={false}>
-        <div>{t('com.wb.device_manager.error')}</div>
+        <div>{t('com.wb.serial_driver.error')}</div>
         <div>{t(errorId) || error.message}</div>
       </Alert>
     );

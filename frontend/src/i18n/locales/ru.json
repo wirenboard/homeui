@@ -196,11 +196,8 @@
    },
    "com": {
       "wb": {
-         "device_manager": {
-            "error": "Ошибка"
-         },
          "serial_driver": {
-            "error": "Error",
+            "error": "Ошибка",
             "failed_to_scan_error": "Произошла ошибка во время сканирования портов: {{ failed_ports }}. Более детальную информацию можно посмотреть в системном журнале",
             "device": {
               "read_device_signature_error": "Не удалось прочитать сигнатуру устройства",

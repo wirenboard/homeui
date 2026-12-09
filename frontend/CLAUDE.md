@@ -68,7 +68,7 @@ The app is a thin reactive layer over MQTT. Data flows: **MQTT ↔ services ↔ 
   - `rpc.ts` implements MQTT-RPC over topics (`/rpc/v1/<target>/<method>/...`). Use
     `createRpcProxy<T>(target, methodNames)` to build a typed proxy; each entry becomes an async
     method returning the RPC result. `*-proxy.ts` files (`dali-proxy`, `editor-proxy`,
-    `history-proxy`, `device-manager-proxy`, …) are these proxies. Re-exported from `services/index.ts`.
+    `history-proxy`, `bus-scan-proxy`, …) are these proxies. Re-exported from `services/index.ts`.
 - **`src/stores/`** — MobX stores, the source of truth. Most are exported as **singletons** from the
   store's `index.ts` (e.g. `devicesStore`, `authStore`, `dashboardsStore`, `uiStore`). Stores own
   domain state and call the service proxies. Components observe stores via `mobx-react-lite`

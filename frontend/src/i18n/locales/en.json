@@ -196,9 +196,6 @@
    },
    "com": {
       "wb": {
-         "device_manager": {
-            "error": "Error"
-         },
          "serial_driver": {
             "error": "Error",
             "failed_to_scan_error": "Scan failed for ports: {{ failed_ports }}. Check logs for more information",

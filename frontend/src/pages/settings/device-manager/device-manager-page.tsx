@@ -5,8 +5,8 @@ import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { serialConfiPath } from '@/common/paths';
 import i18n from '@/i18n/config';
 import {
+  busScanProxy,
   configEditorProxy,
-  deviceManagerProxy,
   fwUpdateProxy,
   mqttClient,
   serialDeviceProxy,
@@ -72,7 +72,7 @@ const DeviceManagerPage = observer(() => {
       saveConfig,
       stateTransitions,
       loadDeviceTypeSchema,
-      deviceManagerProxy,
+      busScanProxy,
       fwUpdateProxy,
       serialDeviceProxy,
       serialPortProxy,

@@ -1,7 +1,7 @@
 import { action, makeAutoObservable, makeObservable, observable, reaction, computed } from 'mobx';
 import { CollapseButtonState } from '@/components/collapse-button';
 import i18n from '@/i18n/config';
-import { type deviceManagerProxy as deviceManagerProxyInstance } from '@/services';
+import { type busScanProxy as busScanProxyInstance } from '@/services';
 import type { DeviceTypesStore } from '@/stores/device-manager';
 import { type ScannedDevice } from '@/stores/device-manager/types';
 import { type ConfiguredDevices } from '../../config-editor/stores/configured-devices';
@@ -160,19 +160,19 @@ class DevicesStore {
 
 class MqttStateStore {
   waitStartup = true;
-  deviceManagerIsAvailable = false;
+  busScanIsAvailable = false;
 
   constructor() {
     makeAutoObservable(this);
   }
 
-  setDeviceManagerUnavailable() {
+  setBusScanUnavailable() {
     this.setStartupComplete();
-    this.deviceManagerIsAvailable = false;
+    this.busScanIsAvailable = false;
   }
 
-  setDeviceManagerAvailable() {
-    this.deviceManagerIsAvailable = true;
+  setBusScanAvailable() {
+    this.busScanIsAvailable = true;
   }
 
   setStartupComplete() {
@@ -181,7 +181,7 @@ class MqttStateStore {
 }
 
 export class CommonScanStore {
-  public deviceManagerProxy: typeof deviceManagerProxyInstance;
+  public busScanProxy: typeof busScanProxyInstance;
   public mqttStore: MqttStateStore;
   public scanStore: ScanningProgressStore;
   public devicesStore: DevicesStore;
@@ -192,8 +192,8 @@ export class CommonScanStore {
   public outOfOrderSlaveIds: string[];
   public alreadyConfiguredDevicesCollapseButtonState: CollapseButtonState;
 
-  constructor(deviceManagerProxy: typeof deviceManagerProxyInstance, deviceTypesStore: DeviceTypesStore) {
-    this.deviceManagerProxy = deviceManagerProxy;
+  constructor(busScanProxy: typeof busScanProxyInstance, deviceTypesStore: DeviceTypesStore) {
+    this.busScanProxy = busScanProxy;
     this.mqttStore = new MqttStateStore();
     this.scanStore = new ScanningProgressStore();
     this.devicesStore = new DevicesStore(deviceTypesStore);
@@ -207,21 +207,21 @@ export class CommonScanStore {
     makeObservable(this, { hasSelectedItems: computed });
   }
 
-  setDeviceManagerUnavailable() {
+  setBusScanUnavailable() {
     this.acceptUpdates = false;
-    this.mqttStore.setDeviceManagerUnavailable();
+    this.mqttStore.setBusScanUnavailable();
     this.globalError.setError(i18n.t('scan.errors.unavailable'));
   }
 
-  setDeviceManagerAvailable() {
-    this.mqttStore.setDeviceManagerAvailable();
+  setBusScanAvailable() {
+    this.mqttStore.setBusScanAvailable();
   }
 
   setScanFailed(err: any) {
     this.acceptUpdates = false;
     this.scanStore.scanStopped();
     if ('MqttTimeoutError'.localeCompare(err.data) === 0) {
-      this.setDeviceManagerUnavailable();
+      this.setBusScanUnavailable();
     } else {
       this.globalError.setError(err.message);
     }
@@ -234,7 +234,7 @@ export class CommonScanStore {
       this.globalError.clearError();
     }
     try {
-      if (await this.deviceManagerProxy.hasMethod('Start')) {
+      if (await this.busScanProxy.hasMethod('Start')) {
         let params: any = {
           scan_type: type,
           preserve_old_results: preserveOldResults,
@@ -245,10 +245,10 @@ export class CommonScanStore {
         if (this.outOfOrderSlaveIds) {
           params.out_of_order_slave_ids = this.outOfOrderSlaveIds;
         }
-        await this.deviceManagerProxy.Start(params);
+        await this.busScanProxy.Start(params);
         this.acceptUpdates = true;
       } else {
-        this.setDeviceManagerUnavailable();
+        this.setBusScanUnavailable();
       }
     } catch (err) {
       this.setScanFailed(err);
@@ -270,7 +270,7 @@ export class CommonScanStore {
   stopScanning() {
     this.scanStore.scanStopped();
     this.acceptUpdates = false;
-    this.deviceManagerProxy.Stop();
+    this.busScanProxy.Stop();
   }
 
   // Expected props structure

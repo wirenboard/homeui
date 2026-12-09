@@ -4,7 +4,7 @@ import { createHashRouter } from 'react-router-dom';
 import { APP_NAME, APP_SHORT_NAME } from '@/common/constants';
 import { registerTerminalTab } from '@/components/terminal';
 import { App } from '@/layouts/app';
-import { deviceManagerProxy, mqttClient } from '@/services';
+import { busScanProxy, mqttClient } from '@/services';
 import { authStore, UserRole } from '@/stores/auth';
 import { daliGlobalStore } from '@/stores/dali';
 import { dashboardsStore } from '@/stores/dashboards';
@@ -112,6 +112,6 @@ autorun(() => {
 
 mqttClient.whenConnected().then(async () => {
   if (authStore.hasRights(UserRole.Admin)) {
-    return deviceManagerProxy.Stop().catch(() => {});
+    return busScanProxy.Stop().catch(() => {});
   }
 });

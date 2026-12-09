@@ -1,18 +1,18 @@
 import { createRpcProxy } from './rpc';
 
-interface DeviceManagerStartParams {
+interface BusScanStartParams {
   scan_type: 'extended' | 'standard' | 'bootloader';
   preserve_old_results: boolean;
   port?: { path: string; protocol: 'modbus' | 'modbus-tcp' };
   out_of_order_slave_ids?: string[];
 }
 
-interface DeviceManagerProxyMethods {
-  Start: (params: DeviceManagerStartParams) => Promise<void>;
+interface BusScanProxyMethods {
+  Start: (params: BusScanStartParams) => Promise<void>;
   Stop: () => Promise<void>;
 }
 
-export const deviceManagerProxy = createRpcProxy<DeviceManagerProxyMethods>(
+export const busScanProxy = createRpcProxy<BusScanProxyMethods>(
   'wb-mqtt-serial/bus-scan',
   ['Start', 'Stop'],
 );

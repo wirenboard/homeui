@@ -1,5 +1,9 @@
 import type { Mock } from 'vitest';
 
+export const busScanProxyMock = {
+  Stop: vi.fn() as Mock,
+};
+
 export const configEditorProxyMock = {
   List: vi.fn() as Mock,
   Load: vi.fn() as Mock,
@@ -26,10 +30,6 @@ export const daliProxyMock = {
 export const daliBusProxyMock = {
   SendCommand: vi.fn() as Mock,
   ListCommands: vi.fn() as Mock,
-};
-
-export const deviceManagerProxyMock = {
-  Stop: vi.fn() as Mock,
 };
 
 export const diagnosticProxyMock = {};
@@ -76,10 +76,10 @@ export const mqttClientMock = {
 export const createRpcProxy: Mock = vi.fn();
 
 export {
+  busScanProxyMock as busScanProxy,
   configEditorProxyMock as configEditorProxy,
   daliProxyMock as daliProxy,
   daliBusProxyMock as daliBusProxy,
-  deviceManagerProxyMock as deviceManagerProxy,
   diagnosticProxyMock as diagnosticProxy,
   editorProxyMock as editorProxy,
   fwUpdateProxyMock as fwUpdateProxy,

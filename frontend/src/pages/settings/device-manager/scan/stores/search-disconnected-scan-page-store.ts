@@ -1,5 +1,5 @@
 import { makeObservable, observable, action } from 'mobx';
-import { type deviceManagerProxy as deviceManagerProxyInstance } from '@/services';
+import { type busScanProxy as busScanProxyInstance } from '@/services';
 import { type DeviceTypesStore } from '@/stores/device-manager';
 import type { ScannedDevice } from '@/stores/device-manager/types';
 import { CommonScanStore } from './scan-page-store';
@@ -13,11 +13,11 @@ export class SearchDisconnectedScanPageStore {
   public onLeave: (_selectedDevice: Partial<ScannedDevice>) => void;
 
   constructor(
-    deviceManagerProxy: typeof deviceManagerProxyInstance,
+    busScanProxy: typeof busScanProxyInstance,
     deviceTypesStore: DeviceTypesStore,
     onLeave: (_selectedDevice: Partial<ScannedDevice>) => void,
   ) {
-    this.commonScanStore = new CommonScanStore(deviceManagerProxy, deviceTypesStore);
+    this.commonScanStore = new CommonScanStore(busScanProxy, deviceTypesStore);
     this.active = false;
     this.deviceTypesStore = deviceTypesStore;
     this.onLeave = onLeave;
@@ -35,7 +35,7 @@ export class SearchDisconnectedScanPageStore {
   update(stringDataToRender: string) {
     // wb-mqtt-serial could be stopped, so it will clear state topic and send empty string
     if (stringDataToRender === '') {
-      this.commonScanStore.setDeviceManagerUnavailable();
+      this.commonScanStore.setBusScanUnavailable();
       return;
     }
 

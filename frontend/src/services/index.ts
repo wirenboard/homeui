@@ -3,7 +3,7 @@ export type { RpcProxy } from './rpc';
 export { configEditorProxy } from './config-editor-proxy';
 export { daliProxy } from './dali-proxy';
 export { daliBusProxy } from './dali-bus-proxy';
-export { deviceManagerProxy } from './device-manager-proxy';
+export { busScanProxy } from './bus-scan-proxy';
 export { diagnosticProxy } from './diagnostic-proxy';
 export { editorProxy } from './editor-proxy';
 export { fwUpdateProxy } from './fw-update-proxy';
