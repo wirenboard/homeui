@@ -274,7 +274,7 @@ export class CommonScanStore {
   }
 
   // Expected props structure
-  // https://github.com/wirenboard/wb-device-manager/blob/main/README.md
+  // https://github.com/wirenboard/wb-mqtt-serial/blob/master/docs/private_rpc.md
   update(data) {
     if (data.error) {
       this.globalError.setError(data.error);

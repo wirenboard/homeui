@@ -25,7 +25,7 @@ export class GlobalErrorStore {
     }
 
     if (
-      error.id === 'com.wb.device_manager.failed_to_scan_error' &&
+      error.id === 'com.wb.serial_driver.failed_to_scan_error' &&
       error.metadata &&
       error.metadata.failed_ports
     ) {

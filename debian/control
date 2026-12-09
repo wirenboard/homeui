@@ -30,12 +30,11 @@ Depends: ${shlibs:Depends},
          ${misc:Depends},
          wb-homeui-backend (= ${binary:Version})
 Recommends: wb-mqtt-logs (>= 1.7.0~~),
-            wb-device-manager,
             wb-rules (>= 2.47.1~~)
 Suggests: wb-mqtt-confed (>= 1.4.0),
 Breaks: wb-mqtt-confed (<< 1.0.3),
         wb-mqtt-db (<< 1.5),
-        wb-mqtt-serial (<< 2.232.1~~),
+        wb-mqtt-serial (<< 2.302.0~~),
         wb-device-manager (<< 1.4.0~~),
         wb-nm-helper (<< 1.21.0~~),
         wb-configs (<< 3.14.0~~),
@@ -67,6 +66,6 @@ Depends: ${shlibs:Depends},
 Breaks: wb-configs (<< 3.38.0~~),
         wb-mqtt-homeui (<< 2.140.0~~)
 Replaces: wb-mqtt-homeui (<< 2.140.0~~)
-Recommends: wb-mqtt-logs, wb-device-manager
+Recommends: wb-mqtt-logs
 Description: Wiren Board Web UI web interface
  The package contains backend files

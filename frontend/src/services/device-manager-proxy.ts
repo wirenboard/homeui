@@ -13,6 +13,6 @@ interface DeviceManagerProxyMethods {
 }
 
 export const deviceManagerProxy = createRpcProxy<DeviceManagerProxyMethods>(
-  'wb-device-manager/bus-scan',
+  'wb-mqtt-serial/bus-scan',
   ['Start', 'Stop'],
 );

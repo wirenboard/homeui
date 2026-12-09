@@ -30,9 +30,9 @@ export class NewDevicesScanPageStore {
   }
 
   // Expected props structure
-  // https://github.com/wirenboard/wb-device-manager/blob/main/README.md
+  // https://github.com/wirenboard/wb-mqtt-serial/blob/master/docs/private_rpc.md
   update(stringDataToRender: string) {
-    // wb-device-manager could be stopped, so it will clear state topic and send empty string
+    // wb-mqtt-serial could be stopped, so it will clear state topic and send empty string
     if (stringDataToRender === '') {
       this.commonScanStore.setDeviceManagerUnavailable();
       return;

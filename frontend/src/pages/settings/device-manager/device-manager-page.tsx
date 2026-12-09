@@ -103,7 +103,7 @@ const DeviceManagerPage = observer(() => {
         mqttClient.addStickySubscription('/devices/+/meta/error', (msg: any) => {
           store.setDeviceDisconnected(msg.topic, msg.payload);
         });
-        mqttClient.addStickySubscription('/wb-device-manager/state', (msg: any) =>
+        mqttClient.addStickySubscription('/wb-mqtt-serial/bus_scan/state', (msg: any) =>
           store.updateScanState(msg.payload),
         );
         mqttClient.addStickySubscription('/wb-mqtt-serial/firmware_update/state', (msg: any) =>

@@ -158,7 +158,7 @@
       "errors": {
          "scan": "Start scan failed",
          "common": "Error",
-         "unavailable": "wb-device-manager service is unavailable or outdated"
+         "unavailable": "wb-mqtt-serial service is unavailable or outdated"
       },
       "buttons": {
          "scan": "Start slow scan",
@@ -197,11 +197,11 @@
    "com": {
       "wb": {
          "device_manager": {
-            "failed_to_scan_error": "Scan failed for ports: {{ failed_ports }}. Check logs for more information",
             "error": "Error"
          },
          "serial_driver": {
             "error": "Error",
+            "failed_to_scan_error": "Scan failed for ports: {{ failed_ports }}. Check logs for more information",
             "device": {
               "read_device_signature_error": "Failed to read device signature",
               "read_serial_params_error": "Failed to read device port settings",

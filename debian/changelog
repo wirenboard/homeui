@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.296.0) stable; urgency=medium
+
+  * Use wb-mqtt-serial instead of wb-device-manager for devices search
+
+ -- Ilya Titov <ilya.titov@wirenboard.com>  Wed, 09 Dec 2026 15:06:50 +0300
+
 wb-mqtt-homeui (2.295.8) stable; urgency=medium
 
   * Fix the UI getting stuck on "Checking the connection" when the automatic HTTPS

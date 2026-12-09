@@ -89,7 +89,7 @@ export class DeviceManagerPageStore {
   }
 
   setEmbeddedSoftwareUpdateProgress(stringData: string) {
-    // wb-device-manager could be stopped, so it will clear state topic and send empty string
+    // wb-mqtt-serial could be stopped, so it will clear state topic and send empty string
     if (stringData === '') {
       return;
     }
