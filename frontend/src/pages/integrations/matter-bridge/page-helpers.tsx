@@ -1,6 +1,5 @@
-import { expect, type Mock, vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { authStore } from '@/stores/auth';
-import { configuratorStore } from '@/stores/device-configurator';
 import { getMatterBridgeStatus, type MatterBridgeStatus, matterBridgeStore } from '@/stores/matter-bridge';
 import { resetMatterBridgeStore } from '@/stores/matter-bridge/test-helpers';
 import { uiStore } from '@/stores/ui';
@@ -11,9 +10,6 @@ import {
 import MatterBridgePage from './matter-bridge';
 
 // For tests that mock the api, ui and auth stores and '@/layouts/page' with the mocks of src/test/mocks.
-
-/** Where the page sent the person: a test of it mocks useNavigate of react-router-dom with this. */
-export const navigateTo: Mock = vi.fn();
 
 /** Draws the page and waits for the first answer; with no status, the bridge is as resetMatterBridgeApi left it. */
 export const renderMatterBridgePage = async (status?: MatterBridgeStatus) => {
@@ -31,8 +27,6 @@ export const resetMatterBridgePage = () => {
   Object.assign(uiStore, { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] });
   resetMatterBridgeStore();
   resetMatterBridgeApi();
-  configuratorStore.select(null);
-  navigateTo.mockReset();
 };
 
 /** After each test. The page goes first, as in the browser: stopping the store drops the code. */

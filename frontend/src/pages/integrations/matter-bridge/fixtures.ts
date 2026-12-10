@@ -16,7 +16,7 @@ export const YANDEX = 0x132F;
 
 /** The row of a fabric that is well: on the line, following every part, no command yet. */
 export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): MatterBridgeFabricOverview => ({
-  link: { status: 'ok', word: 'online' },
+  link: { status: 'ok', kind: 'online' },
   parts: { status: 'ok', kind: 'all', followed: 2, of: 2 },
   commands: { status: 'off', last_at: null },
   ...over,
@@ -96,10 +96,11 @@ export const makePart = (
   reason_status: null,
   channels: [],
   matter: {
-    form: { variant: 'switch', device_type: { id: 0x010a, name: 'OnOffPlugInUnit' } },
+    variant: 'switch',
+    device_type: { id: 0x010a, name: 'OnOffPlugInUnit' },
     model: 'Switch',
-    not_given: [],
-    device_endpoint: null,
+    not_offered: [],
+    parent_endpoint: null,
     power: 'wired',
     endpoint: n,
   },

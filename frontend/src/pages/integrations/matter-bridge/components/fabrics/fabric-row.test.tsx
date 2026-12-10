@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type {
-  MatterBridgeAdvice, MatterBridgeFollowsKind, MatterBridgeLinkWord, MatterBridgeOutcome,
+  MatterBridgeAdvice, MatterBridgeFollowsKind, MatterBridgeLinkKind, MatterBridgeOutcome,
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
@@ -9,8 +9,8 @@ import { lineOf } from '../../test-helpers';
 import { FabricName, FabricParts, FabricStatus } from './fabric-row';
 
 describe('FabricStatus', () => {
-  const link = (status: MatterBridgeOutcome, word: MatterBridgeLinkWord) => (
-    { link: { status, word, since: NOW - MINUTE } }
+  const link = (status: MatterBridgeOutcome, kind: MatterBridgeLinkKind) => (
+    { link: { status, kind, since: NOW - MINUTE } }
   );
 
   it.each([

@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import type { Mock } from 'vitest';
-import { didOf } from '@/pages/integrations/matter-bridge/fixtures';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow, resetMatterBridge,
   setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
@@ -16,8 +15,6 @@ import type { MatterBridgeStatus } from './types';
 vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
 
 beforeEach(resetMatterBridgeApi);
-
-const DID = didOf(10);
 
 const ACTIONS = [
   {

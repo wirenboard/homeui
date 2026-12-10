@@ -30,15 +30,15 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
   ]);
 
   // What the apps do not get of the part, said by the bridge: grey, there is nothing to fix.
-  const notGivenRows: DetailsFactsProps['rows'] = (matter?.not_given ?? []).map(({ what, text }) => [
+  const notOfferedRows: DetailsFactsProps['rows'] = (matter?.not_offered ?? []).map(({ what, text }) => [
     inPageLanguage(what, i18n.language),
     inPageLanguage(text, i18n.language),
     'off',
   ]);
 
   // A part under a parent: the endpoint of the bridged device it stands in, which an app knows the device by.
-  const parentRows: DetailsFactsProps['rows'] = matter?.device_endpoint
-    ? [[label('parent'), t('matter-bridge.labels.parent-endpoint', { endpoint: matter.device_endpoint })]]
+  const parentRows: DetailsFactsProps['rows'] = matter?.parent_endpoint
+    ? [[label('parent'), t('matter-bridge.labels.parent-endpoint', { endpoint: matter.parent_endpoint })]]
     : [];
 
   return (
@@ -79,7 +79,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
           <Facts
             rows={[
               // TODO: a button "Change" beside the type and the forms the bridge offers, once it offers them again.
-              [label('matter-type'), deviceTypeText(matter.form.device_type)],
+              [label('matter-type'), deviceTypeText(matter.device_type)],
               [label('matter-model'), matter.model ?? unknown],
               [label('matter-name'), part.name],
               [
@@ -87,7 +87,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
                 zone ? t('matter-bridge.labels.zone-as-room', { zone: zone.name }) : t('matter-bridge.labels.none'),
               ],
               [label('power'), t(`matter-bridge.labels.power-${matter.power ?? 'none'}`)],
-              ...notGivenRows,
+              ...notOfferedRows,
               [label('endpoint'), matter.endpoint ?? unknown],
               ...parentRows,
             ]}

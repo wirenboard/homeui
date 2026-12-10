@@ -87,7 +87,7 @@ describe('PartDetails', () => {
     showDetails(makePart(1, 1, {
       name: 'Kitchen lamp',
       matter: {
-        form: DIMMABLE, model: 'Kitchen lamp', power, not_given: [], endpoint, device_endpoint: null,
+        ...DIMMABLE, model: 'Kitchen lamp', power, not_offered: [], endpoint, parent_endpoint: null,
       },
       device: { zone },
     }));
@@ -95,28 +95,36 @@ describe('PartDetails', () => {
     expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
   });
 
-  it('shows what apps do not get of a part in the words of the bridge, after its power', () => {
+  it('shows each thing apps do not get of a part on a line of its own, after its power', () => {
     showDetails(makePart(1, 1, {
       matter: {
-        form: DIMMABLE,
+        ...DIMMABLE,
         model: 'Kitchen lamp',
         power: null,
-        not_given: [{
+        not_offered: [{
           code: 'after_power_loss',
           what: { ru: 'Поведение после отключения питания', en: 'Power-on behaviour' },
           text: {
             ru: 'мост этим не управляет, поэтому в приложениях такой настройки нет',
             en: 'the bridge does not control this, so apps do not have this setting',
           },
+        }, {
+          code: 'on_level',
+          what: { ru: 'Уровень при включении', en: 'On level' },
+          text: {
+            ru: 'с какой яркостью включиться, решает сама лампа, поэтому в приложениях такой настройки нет',
+            en: 'the lamp decides the level it comes on at, so apps do not have this setting',
+          },
         }],
         endpoint: 9,
-        device_endpoint: null,
+        parent_endpoint: null,
       },
     }));
 
-    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-3)).toEqual([
+    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-4)).toEqual([
       ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
       ['Power-on behaviour', 'the bridge does not control this, so apps do not have this setting'],
+      ['On level', 'the lamp decides the level it comes on at, so apps do not have this setting'],
       ['matter-bridge.labels.fact-endpoint', '9'],
     ]);
   });
@@ -124,7 +132,7 @@ describe('PartDetails', () => {
   it('shows the endpoint of the bridged device a part stands under, last of what apps are given', () => {
     showDetails(makePart(1, 1, {
       matter: {
-        form: DIMMABLE, model: 'Strip', power: null, not_given: [], endpoint: 9, device_endpoint: 8,
+        ...DIMMABLE, model: 'Strip', power: null, not_offered: [], endpoint: 9, parent_endpoint: 8,
       },
     }));
 

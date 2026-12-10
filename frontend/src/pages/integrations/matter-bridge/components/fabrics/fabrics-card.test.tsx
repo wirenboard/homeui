@@ -75,7 +75,6 @@ describe('FabricsCard', () => {
       const row = within(screen.getAllByRole('row')[1]);
       expect(row.getByText('matter-bridge.labels.status-online(ago=)')).toHaveClass('tag');
       expect(row.getByText('matter-bridge.labels.follows-all(count=2|of=2)')).toBeInTheDocument();
-      expect(row.queryByText('matter-bridge.labels.commands-never')).not.toBeInTheDocument();
     });
   });
 

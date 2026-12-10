@@ -80,14 +80,14 @@ export type MatterBridgePairedKind = 'dated' | 'before' | 'unknown';
 export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 
 /** 'quiet' and 'away' are silent with and without the moment known; the rest is what a check found. */
-export type MatterBridgeLinkWord = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
+export type MatterBridgeLinkKind = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
 
 /** 'nothing': the bridge gives none; 'unknown': the fabric holds no subscription now and cannot be asked. */
 export type MatterBridgeFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
 
 export interface MatterBridgeFabricOverview {
   /** `since` goes with 'quiet': the moment it went silent. */
-  link: { status: MatterBridgeOutcome; word: MatterBridgeLinkWord; since?: number };
+  link: { status: MatterBridgeOutcome; kind: MatterBridgeLinkKind; since?: number };
   /** Both counts are absent for 'nothing' and 'unknown'. */
   parts: { status: MatterBridgeOutcome; kind: MatterBridgeFollowsKind; followed?: number; of?: number };
   commands: { status: MatterBridgeOutcome; last_at: number | null };
@@ -123,24 +123,23 @@ export interface MatterBridgeDeviceType {
   name: string;
 }
 
-export interface MatterBridgeForm {
-  /** The variant of the bridge: two of them may share a device type (a switch and an outlet). */
-  variant: string;
-  device_type: MatterBridgeDeviceType;
-}
-
 // TODO: when the Matter form of a part can be chosen again, the bridge adds the forms a part can take
 // (`forms`, each with `auto` and the roles it would not carry) and the form a person chose (`chosen`).
 export interface MatterBridgeEndpoint {
-  form: MatterBridgeForm;
-  /** What the apps show as the model: the name of the part while the setting "name in model" is on. */
+  /** The variant of the bridge: two of them may share a device type (a switch and an outlet). */
+  variant: string;
+  device_type: MatterBridgeDeviceType;
+  /**
+   * What the apps show as the model: the name of the bridged device the part is in - its own, or its
+   * device's when the device goes whole - while the setting "name in model" is on.
+   */
   model: string | null;
   power: 'wired' | 'battery' | null;
   /** What Matter has a place for and the apps do not get of this part: the bridge cannot carry it out. */
-  not_given: MatterBridgeNotGiven[];
+  not_offered: MatterBridgeNotOffered[];
   endpoint: number | null;
-  /** The parent of the compound device the part stands under; null for a part that is a device of its own. */
-  device_endpoint: number | null;
+  /** The bridged device node the part stands under; null for a part that is one itself. */
+  parent_endpoint: number | null;
 }
 
 /** A check as the three things a person asks; a key is absent while nothing asked can tell. */
@@ -160,7 +159,7 @@ export interface MatterBridgeLink {
 export type MatterBridgeWords = Record<'ru' | 'en', string>;
 
 /** One thing the apps do not get, in the bridge's words: the setting, and what to say beside it. */
-export interface MatterBridgeNotGiven {
+export interface MatterBridgeNotOffered {
   code: string;
   what: MatterBridgeWords;
   text: MatterBridgeWords;

@@ -12,7 +12,7 @@ import {
   didOf, makeFabric, makePart, makeParts,
 } from './fixtures';
 import {
-  askToChangeCode, cardOf, closeMatterBridgePage, dialogSays, navigateTo, renderMatterBridgePage,
+  askToChangeCode, cardOf, closeMatterBridgePage, dialogSays, renderMatterBridgePage,
   resetMatterBridgePage,
 } from './page-helpers';
 import { buttonState, useFloatingRoot } from './test-helpers';
@@ -22,9 +22,6 @@ vi.mock('@/stores/ui', () => import('@/test/mocks/matter-bridge-ui-store'));
 vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
 vi.mock('@/layouts/page', () => import('@/test/mocks/matter-bridge-page-layout'));
 vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
-vi.mock('react-router-dom', async (importOriginal) => ({
-  ...await importOriginal<object>(), useNavigate: () => navigateTo,
-}));
 
 useFloatingRoot();
 beforeEach(resetMatterBridgePage);

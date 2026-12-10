@@ -32,7 +32,7 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
     <div className="matterBridge-fabricStatus">
       <span className="matterBridge-lineRow">
         <Tag variant={TAG_OF[link.status]}>
-          {t(`matter-bridge.labels.status-${link.word}`, { ago: Number.isFinite(link.since) ? span(link.since) : '' })}
+          {t(`matter-bridge.labels.status-${link.kind}`, { ago: Number.isFinite(link.since) ? span(link.since) : '' })}
         </Tag>
         <Advice fabric={fabric} line="link" now={now} onAdviceAction={onAdviceAction} />
       </span>

@@ -13,8 +13,9 @@ const wordsOf = (bundle: Record<string, any>) => [
 
 describe('the reasons a part is not given to Matter', () => {
   // REASONS of src/matter/endpoints.js of the bridge, another repository: kept by hand, a new code goes here too.
+  // Not adapter_off and adapter_unset: a device switched off for Matter Bridge is left out of the list, only counted.
   const REASON_CODES = [
-    'adapter_off', 'adapter_unset', 'type_unsupported', 'type_held', 'role_missing', 'command_missing',
+    'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',
     'scale_broken', 'unit_unknown', 'build_failed', 'role_unused', 'role_needs_others', 'silent', 'control_gone',
     'tail_repeated',

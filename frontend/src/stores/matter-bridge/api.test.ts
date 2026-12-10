@@ -1,10 +1,7 @@
-import { didOf } from '@/pages/integrations/matter-bridge/fixtures';
 import { request } from '@/utils/request';
 import * as api from './api';
 
 vi.mock('@/utils/request', () => import('@/test/mocks/request'));
-
-const DID = didOf(10);
 
 describe('api', () => {
   beforeEach(() => {

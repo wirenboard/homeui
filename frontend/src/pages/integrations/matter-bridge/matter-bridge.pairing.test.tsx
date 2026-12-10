@@ -80,7 +80,7 @@ describe('MatterBridgePage', () => {
       // The browser is five hours behind the controller; the window closes in fifteen minutes by the controller.
       vi.setSystemTime(NOW - 300 * MINUTE);
       const quiet = makeFabric(1, 'Aqara', {
-        overview: makeOverview({ link: { status: 'off', word: 'quiet', since: NOW - 5 * MINUTE } }),
+        overview: makeOverview({ link: { status: 'off', kind: 'quiet', since: NOW - 5 * MINUTE } }),
       });
       await renderMatterBridgePage(makeStatus({ fabrics: [quiet], pairing: makePairing() }));
 
