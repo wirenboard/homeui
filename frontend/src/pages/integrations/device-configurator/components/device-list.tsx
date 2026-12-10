@@ -47,7 +47,7 @@ export const DeviceList = observer(({
         <span className="configurator-treeDevice">
           <span className="configurator-listText">
             <span className="configurator-listTitle">{deviceLabel(device)}</span>
-            {!device.rows.length && <span>{t('configurator.labels.channels-none')}</span>}
+            {!device.rows.length && <span>{t('configurator.labels.parts-none')}</span>}
           </span>
           {!!problems && (
             <Tooltip text={problems}>
@@ -185,7 +185,7 @@ export const DeviceList = observer(({
           <Input
             type="text"
             value={renamed?.name ?? ''}
-            ariaLabel={t('configurator.labels.group')}
+            ariaLabel={t('configurator.labels.zone')}
             isInvalid={!!renameError}
             isFullWidth
             autoFocus

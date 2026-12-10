@@ -140,7 +140,7 @@ export const DevicePanel = observer(({
       <section className="configurator-section">
         <div className="configurator-sectionHead">
           <h3 className="configurator-sectionTitle">
-            {t('configurator.labels.channels')}
+            {t('configurator.labels.parts')}
           </h3>
           <div className="configurator-listActions">
             {item.rows.length > 1 && (
@@ -155,7 +155,7 @@ export const DevicePanel = observer(({
               size="small"
               variant="secondary"
               icon={<PlusIcon />}
-              label={t('configurator.buttons.add-channel')}
+              label={t('configurator.buttons.add-part')}
               aria-haspopup="dialog"
               disabled={isPartsFull || isConfigFull}
               title={(isPartsFull && t('configurator.labels.parts-limit', { max: MAX_PARTS }))
@@ -170,7 +170,7 @@ export const DevicePanel = observer(({
             {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
           </Alert>
         )}
-        {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.channels-none')}</p>}
+        {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.parts-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {
             const roles = findType(row.type).roles
@@ -179,7 +179,7 @@ export const DevicePanel = observer(({
             const title = rowName(item, row) || typeName(row.type);
             const isNameMissing = unnamed.has(row);
             const hint = (isNameMissing && t('configurator.labels.part-name-required'))
-              || (isUnnamed(item, row) && t('configurator.labels.channel-name-hint')) || '';
+              || (isUnnamed(item, row) && t('configurator.labels.part-name-hint')) || '';
             const primary = primaryChannel(row);
             const classTypes = primary ? CHANNEL_CLASSES[primary.cls].types : [];
             const types = !classTypes.length || classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
@@ -195,7 +195,7 @@ export const DevicePanel = observer(({
                       type="button"
                       className="configurator-collapse"
                       aria-expanded={!isCollapsed}
-                      aria-label={t('configurator.labels.toggle-channel', { ...UNESCAPED, name: title })}
+                      aria-label={t('configurator.labels.toggle-part', { ...UNESCAPED, name: title })}
                       onClick={() => setCollapsed(isCollapsed
                         ? collapsed.filter((key) => key !== rowKey(row))
                         : [...collapsed, rowKey(row)])}
@@ -228,7 +228,7 @@ export const DevicePanel = observer(({
                           size="small"
                           variant="secondary"
                           icon={<EditSquareIcon />}
-                          aria-label={t('configurator.buttons.edit-channel-name', { ...UNESCAPED, name: title })}
+                          aria-label={t('configurator.buttons.edit-part-name', { ...UNESCAPED, name: title })}
                           isOutlined
                           onClick={() => setEditedName(rowKey(row))}
                         />
@@ -239,7 +239,7 @@ export const DevicePanel = observer(({
                     size="small"
                     variant="secondary"
                     icon={<TrashIcon />}
-                    aria-label={t('configurator.buttons.remove-channel', { ...UNESCAPED, name: title })}
+                    aria-label={t('configurator.buttons.remove-part', { ...UNESCAPED, name: title })}
                     onClick={() => configuratorStore.removeRow(item, row)}
                   />
                 </div>

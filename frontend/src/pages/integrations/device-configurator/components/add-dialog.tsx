@@ -151,7 +151,7 @@ export const AddDialog = observer(({
   return (
     <Confirm
       isOpened={isOpened}
-      heading={t(target ? 'configurator.labels.add-channels-title' : 'configurator.labels.add-title')}
+      heading={t(target ? 'configurator.labels.add-parts-title' : 'configurator.labels.add-title')}
       width={960}
       closeCallback={onClose}
       footerActions={(
@@ -169,12 +169,12 @@ export const AddDialog = observer(({
               {target && (
                 <Button
                   variant="secondary"
-                  label={t('configurator.buttons.empty-channel')}
+                  label={t('configurator.buttons.empty-part')}
                   onClick={() => setIsTilesShown(true)}
                 />
               )}
               <Button
-                label={t(target ? 'configurator.buttons.add-channels' : 'configurator.buttons.add-device')}
+                label={t(target ? 'configurator.buttons.add-parts' : 'configurator.buttons.add-device')}
                 disabled={!chosen.length || !chosen.every((channel) => channel.choice.type)}
                 onClick={addChosen}
               />

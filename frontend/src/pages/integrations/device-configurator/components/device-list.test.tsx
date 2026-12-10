@@ -145,7 +145,7 @@ describe('DeviceList zones', () => {
   it('renames a zone in the dialog and keeps the accept button off for a taken name', () => {
     showZones();
     fireEvent.click(screen.getAllByRole('button', { name: 'configurator.buttons.rename-zone' })[1]);
-    const input = screen.getByRole('textbox', { name: 'configurator.labels.group' });
+    const input = screen.getByRole('textbox', { name: 'configurator.labels.zone' });
     const accept = () => screen.getByRole('button', { name: 'configurator.buttons.rename' }) as HTMLButtonElement;
 
     fireEvent.change(input, { target: { value: 'антресоль' } });

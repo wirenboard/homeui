@@ -39,7 +39,7 @@ beforeEach(() => {
 describe('AddDialog channel selection', () => {
   it.each<[string, Device | undefined, string]>([
     ['a new device', undefined, 'configurator.buttons.add-device'],
-    ['an existing device', { id: 'd', name: 'd', zoneId: '', rows: [] }, 'configurator.buttons.add-channels'],
+    ['an existing device', { id: 'd', name: 'd', zoneId: '', rows: [] }, 'configurator.buttons.add-parts'],
   ])('checks nothing in advance and keeps the add button off for %s', (_title, target, button) => {
     render(<AddDialog target={target} isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
 

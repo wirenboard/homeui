@@ -96,8 +96,8 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
       <Table isFullWidth>
         <TableRow isHeading>
           {heading('name', t('configurator.labels.device'))}
-          {heading('group', t('configurator.labels.group'))}
-          {heading('channels', t('configurator.labels.channels'))}
+          {heading('group', t('configurator.labels.zone'))}
+          {heading('channels', t('configurator.labels.parts'))}
           {adapters.map((adapter) => heading(`adapter:${adapter.id}`, adapterLabel(adapter, i18n.language)))}
         </TableRow>
 

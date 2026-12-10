@@ -84,7 +84,7 @@ describe('Overview', () => {
 
     expect(names()).toEqual(['Вентилятор', 'Бра', 'Акустика']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.labels.group' }));
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.labels.zone' }));
     expect(names()).toEqual(['Бра', 'Вентилятор', 'Акустика']);
 
     fireEvent.click(screen.getByRole('button', { name: 'configurator.labels.device' }));

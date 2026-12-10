@@ -58,7 +58,7 @@ describe('DevicesDialog', () => {
     fireEvent.change(screen.getAllByRole('textbox', { name: 'configurator.labels.devices-name' })[0], {
       target: { value: 'Люстра' },
     });
-    fireEvent.change(screen.getAllByRole('textbox', { name: /^configurator.labels.group/ })[0], {
+    fireEvent.change(screen.getAllByRole('textbox', { name: /^configurator.labels.zone/ })[0], {
       target: { value: 'Гостиная' },
     });
     expect(rowBoxes().map((box) => box.checked)).toEqual([false, false]);

@@ -12,7 +12,7 @@ export const ZoneField = observer(({ value, onChange }: ZoneFieldProps) => {
 
   return (
     <DropdownField
-      title={t('configurator.labels.group')}
+      title={t('configurator.labels.zone')}
       options={options}
       value={value}
       placeholder={t('configurator.labels.no-group')}

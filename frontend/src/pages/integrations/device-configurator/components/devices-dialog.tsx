@@ -265,12 +265,12 @@ export const DevicesDialog = observer(({
                         />
                       )}
                       <div className="configurator-role configurator-devicesGroup">
-                        <span className="configurator-choiceLabel">{t('configurator.labels.group')}</span>
+                        <span className="configurator-choiceLabel">{t('configurator.labels.zone')}</span>
                         <Dropdown
                           options={groupOptions}
                           value={groups[unit.key] || null}
                           placeholder={t('configurator.labels.no-group')}
-                          ariaLabel={`${t('configurator.labels.group')}: ${unit.name}`}
+                          ariaLabel={`${t('configurator.labels.zone')}: ${unit.name}`}
                           isSearchable
                           isClearable
                           isCreatable
