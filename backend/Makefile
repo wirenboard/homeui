@@ -24,4 +24,7 @@ install:
 	install -Dm0644 completions/*.bash -t $(DESTDIR)$(PREFIX)/share/bash-completion/completions
 	install -Dm0644 completions/*.fish -t $(DESTDIR)$(PREFIX)/share/fish/completions
 	install -Dm0644 completions/_* -t $(DESTDIR)$(PREFIX)/share/zsh/vendor-completions
-	cp -a -R configs/* $(DESTDIR)
+	rsync -a --exclude='*.in' configs/ $(DESTDIR)/
+	node ../frontend/scripts/generate-nginx-csp-hashes.mjs \
+		configs/usr/share/wb-mqtt-homeui/nginx/default.conf.in \
+		$(DESTDIR)$(PREFIX)/share/wb-mqtt-homeui/nginx/default.conf
