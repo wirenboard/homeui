@@ -130,7 +130,12 @@ const ConfiguratorPage = observer(() => {
         setStatus({ variant: 'warn', text: refusedText(built.refused, i18n.language) });
       }
     } catch (error) {
-      setStatus({ variant: 'danger', text: t('configurator.errors.save', { ...UNESCAPED, error: error.message }) });
+      setStatus({
+        variant: 'danger',
+        text: error instanceof BackendVersionError
+          ? t('configurator.errors.backend-version', { ...UNESCAPED, expected: error.expected })
+          : t('configurator.errors.save', { ...UNESCAPED, error: error.message }),
+      });
     }
   };
 

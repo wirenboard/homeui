@@ -2,7 +2,9 @@ import {
   config, json, live, respond, status, stubBackend,
 } from '@/test/configurator-backend';
 import { request } from '@/test/mocks/request';
-import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
+import ConfiguratorStore, {
+  BackendVersionError, ConfigFormatError, ConfigInvalidError, ConfigParseError,
+} from './configurator-store';
 
 vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
@@ -118,6 +120,16 @@ describe('ConfiguratorStore.save', () => {
     const { store } = await loaded(1, { status: [status({ modified_at: 1 })], post: respond('bad schema', false) });
 
     await expect(store.save(live, async () => true)).rejects.toThrow('500 bad schema');
+  });
+
+  it.each([
+    ['the reason of any refusal', { ok: false, error: 'duplicate did d12' }, new Error('duplicate did d12')],
+    ['BackendVersionError when the backend works with another config version',
+      { ok: false, code: 'version', version: '0.7', expected: '0.8', error: 'x' }, new BackendVersionError('0.8')],
+  ])('throws %s from the JSON answer of the backend', async (_title, answer, error) => {
+    const { store } = await loaded(1, { status: [status({ modified_at: 1 })], post: respond(answer, false, 400) });
+
+    await expect(store.save(live, async () => true)).rejects.toEqual(error);
   });
 
   it('throws and posts nothing while device names conflict', async () => {

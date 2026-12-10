@@ -93,6 +93,17 @@ describe('ConfiguratorPage statuses', () => {
     await waitFor(() => expect(alertOf('configurator.errors.save').classList).toContain('alertMessage-danger'));
   });
 
+  it('tells to update the packages when the backend refuses the save for another config version', async () => {
+    const { BackendVersionError } = await vi.importActual<typeof ConfiguratorModule>('@/stores/device-configurator');
+    storeMock.save.mockRejectedValue(new BackendVersionError('0.8'));
+    render(<ConfiguratorPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+
+    await waitFor(() => expect(alertOf('configurator.errors.backend-version').classList)
+      .toContain('alertMessage-danger'));
+  });
+
   it('downloads the config file on export without an alert', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:devices');

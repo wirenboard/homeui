@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import { request } from '@/utils/request';
-import { ConfigInvalidError, ConfigSaveError, ConfigVersionError } from './errors';
+import { BackendVersionError, ConfigInvalidError, ConfigSaveError, ConfigVersionError } from './errors';
 import type { Adapter, AdapterExports, BackendStatus, Config, SaveBody } from './types';
 
 const CONFIG_URL = '/device-configurator/config';
@@ -38,12 +38,13 @@ export const fetchExports = async (): Promise<AdapterExports[] | null> => {
 const toOutcome = (exports: unknown): AdapterExports[] =>
   (Array.isArray(exports) ? exports.map(checked) : []);
 
-// Switch refusals and write failures after sending switches carry the backend's answer,
-// which tells what the adapters did.
+// A write failure after sending switches carries what the adapters did.
 const saveError = (status: number, answer: any) => {
-  const hasOutcome = Array.isArray(answer?.exports);
-  if ((answer?.code === 'exports' || hasOutcome) && typeof answer.error === 'string') {
-    return new ConfigSaveError(answer.error, hasOutcome ? toOutcome(answer.exports) : undefined);
+  if (answer?.code === 'version') {
+    return new BackendVersionError(answer.expected);
+  }
+  if (typeof answer?.error === 'string') {
+    return new ConfigSaveError(answer.error, Array.isArray(answer.exports) ? toOutcome(answer.exports) : undefined);
   }
   return new ConfigSaveError(`${status} ${typeof answer === 'string' ? answer : JSON.stringify(answer) ?? ''}`);
 };
