@@ -119,14 +119,8 @@ const ConfiguratorPage = observer(() => {
     setStatus(null);
     try {
       const built = await configuratorStore.save(liveControls, async () => !!(await confirmOverwrite()));
-      if (built) {
-        const count = built.config.devices.length;
-        const text = built.drafts.length
-          ? t('configurator.labels.saved-drafts', { ...UNESCAPED, count, drafts: built.drafts.length })
-          : t('configurator.labels.saved', { ...UNESCAPED, count });
-        setStatus(built.refused.length
-          ? { variant: 'warn', text: `${text} ${refusedText(built.refused, i18n.language)}` }
-          : { variant: 'success', text });
+      if (built?.refused.length) {
+        setStatus({ variant: 'warn', text: refusedText(built.refused, i18n.language) });
       }
     } catch (error) {
       setStatus({ variant: 'danger', text: t('configurator.errors.save', { ...UNESCAPED, error: error.message }) });

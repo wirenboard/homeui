@@ -1372,8 +1372,6 @@
          "no-controller-devices": "There are no devices on the controller to add.",
          "selected-count": "Channels selected: {{count}}",
          "empty-hint": "Choose the device type. Channels are bound to it afterwards, they can come from different controller devices.",
-         "saved": "Saved. Devices in config: {{count}}",
-         "saved-drafts": "Saved. Devices in config: {{count}}, incomplete and not saved: {{drafts}}",
          "conflict-title": "Config on the controller changed",
          "conflict-prompt": "The config on the controller was changed after this page was opened, for example in another window. Overwrite it?",
          "remove-title": "Remove device",

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type * as ConfiguratorModule from '@/stores/device-configurator';
-import { fireEvent, render, screen, waitFor } from '@/test/render';
+import { act, fireEvent, render, screen, waitFor } from '@/test/render';
 import ConfiguratorPage from './configurator';
 
 const { storeMock } = vi.hoisted(() => ({
@@ -62,13 +62,16 @@ beforeEach(() => {
 });
 
 describe('ConfiguratorPage statuses', () => {
-  it('reports a plain success when every adapter took its switches', async () => {
+  it('shows no alert after a save that every adapter took', async () => {
     storeMock.save.mockResolvedValue(saved([]));
     render(<ConfiguratorPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+    });
 
-    await waitFor(() => expect(alertOf('configurator.labels.saved').classList).toContain('alertMessage-success'));
+    expect(storeMock.save).toHaveBeenCalled();
+    expect(document.querySelector('.configurator-alert')).toBeNull();
   });
 
   it('warns after saving when an adapter did not take a switch, naming the adapter', async () => {
@@ -77,8 +80,8 @@ describe('ConfiguratorPage statuses', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
 
-    await waitFor(() => expect(alertOf('configurator.labels.saved').classList).toContain('alertMessage-warn'));
-    expect(alertOf('configurator.labels.saved').textContent).toContain('Matter Bridge');
+    await waitFor(() => expect(screen.getByRole('alert').classList).toContain('alertMessage-warn'));
+    expect(screen.getByRole('alert').textContent).toContain('Matter Bridge');
   });
 
   it('shows the reason of the converter as an error when it refuses the switches', async () => {
