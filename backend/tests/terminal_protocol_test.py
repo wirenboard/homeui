@@ -153,8 +153,12 @@ class WebSocketClientTest(unittest.TestCase):
         """Too deeply nested JSON is dropped and logged at DEBUG only, without its text.
 
         The connection then carries on with the next message.
+
+        The decoder is forced to fail: since Python 3.14 json recursion is limited by the
+        actual C stack, so the payload alone parses fine there.
         """
-        with self.assertLogs(level="DEBUG") as logs:
+        too_deep = patch.object(websocket.json, "loads", side_effect=RecursionError)
+        with too_deep, self.assertLogs(level="DEBUG") as logs:
             self.browser.send_text(unreadable_message())
             self.assertEqual(self.client.receive(), [])
             self.browser.send_text(unreadable_message())
