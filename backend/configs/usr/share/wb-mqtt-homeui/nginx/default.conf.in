@@ -63,6 +63,23 @@ server {
 		index index.html;
 		try_files $uri $uri/ /index.html;
 		add_header Cache-Control "no-store, no-cache, must-revalidate";
+
+		# Blocks injected <script>/inline handlers (XSS payload execution) and clickjacking via
+		# framing; the dashboards/controls that could carry an XSS payload are fixed in app code,
+		# this is a regression backstop. 'unsafe-eval' stays while device-settings conditions.ts
+		# evaluates condition expressions via new Function(); drop it once that moves to the
+		# safe-expression.ts parser. The hash list below the "script-src" keyword is filled in at
+		# package build time (see backend/Makefile's install target) by
+		# frontend/scripts/generate-nginx-csp-hashes.mjs, from @vitejs/plugin-legacy's own
+		# cspHashes export -- it's the sha256 hashes of that plugin's inline bootstrap scripts
+		# (Safari-10.1 nomodule fix, SystemJS init, dynamic-import fallback), so they always match
+		# whatever plugin version this build actually used. 'data:'
+		# in script-src is for that same plugin's modern-vs-legacy browser probe, which imports a
+		# literal data: module URL that hashes can't cover (they only match the <script> element
+		# itself, not a module it imports). Without either, the probe/scripts fail CSP in every
+		# browser, not just old Safari, and the legacy bundle loads unnecessarily alongside the
+		# modern one.
+		add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval' data: @CSP_LEGACY_SCRIPT_HASHES@; connect-src 'self' https://*.ip.wirenboard.com; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" always;
 	}
 
 	location ~* \.(js|jpg|jpeg|gif|png|svg|css|json)$ {

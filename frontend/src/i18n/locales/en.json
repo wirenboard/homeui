@@ -857,7 +857,8 @@
          "levels": "All log levels",
          "pattern": "Search",
          "help": "Regular expressions user guide",
-         "no-logs-with-filter": "There are no logs with current filters"
+         "no-logs-with-filter": "There are no logs with current filters",
+         "searching": "Searching, checked up to {{time}}"
       },
       "buttons": {
          "save": "Save loaded log to file",
