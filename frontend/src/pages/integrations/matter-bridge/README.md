@@ -31,6 +31,8 @@ store's `clockOffset`, `useTimes(now)` for "ago", `timeLeft` for the countdown.
 ## A silent bridge
 
 For `STARTING_MS` a bridge that does not answer is shown as starting (a restart or an update), not as broken.
+The store is one for the whole app, so every visit starts clean: a loader until the first answer, nothing of the
+last visit on screen, the two minutes counted from this visit.
 
 ## Hidden for now
 

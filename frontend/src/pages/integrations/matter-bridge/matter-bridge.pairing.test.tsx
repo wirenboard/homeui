@@ -6,9 +6,10 @@ import {
   MINUTE, NOW, held, makePairing, makeStatus,
 } from '@/stores/matter-bridge/fixtures';
 import {
-  act, fireEvent, screen, waitFor, within,
+  act, fireEvent, render, screen, waitFor, within,
 } from '@/test/render';
 import { makeFabric, makeOverview } from './fixtures';
+import MatterBridgePage from './matter-bridge';
 import {
   askToChangeCode, cardOf, closeMatterBridgePage, dialogSays, renderMatterBridgePage, resetMatterBridgePage,
 } from './page-helpers';
@@ -50,16 +51,16 @@ describe('MatterBridgePage', () => {
       expect(screen.getByText('Aqara')).toBeInTheDocument();
     });
 
-    it('shows no code to whoever opens the page after it was left', async () => {
+    it('shows no code, nor anything else of the last visit, to whoever opens the page after it was left', async () => {
       const page = await renderMatterBridgePage(WAITING);
       page.unmount();
       expect(matterBridgeStore.status.pairing).toBeNull();
 
-      // The bridge has not answered the new page yet: the last state is all it has.
       vi.mocked(getMatterBridgeStatus).mockReturnValue(held<MatterBridgeStatus>().promise);
-      await renderMatterBridgePage();
+      render(<MatterBridgePage />);
 
-      expect(screen.getByText('Aqara')).toBeInTheDocument();
+      expect(screen.getByTestId('loading')).toBeInTheDocument();
+      expect(screen.queryByText('Aqara')).not.toBeInTheDocument();
       expect(document.body.innerHTML).not.toContain(CODE);
     });
   });

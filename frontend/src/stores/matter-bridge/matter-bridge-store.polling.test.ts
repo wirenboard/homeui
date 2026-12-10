@@ -98,5 +98,35 @@ describe('MatterBridgeStore', () => {
 
       expect(getMatterBridgeStatus).not.toHaveBeenCalled();
     });
+
+    it('shows nothing of the last visit when the page is opened again, until the bridge answers', async () => {
+      setVisibility('visible');
+      const store = makeStore();
+      vi.mocked(getMatterBridgeStatus).mockResolvedValueOnce(makeStatus({ version: '0.0.9' }));
+      store.startWatching();
+      await vi.waitFor(() => expect(store.status).not.toBeNull());
+      store.stopWatching();
+      vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(held<MatterBridgeStatus>().promise);
+
+      store.startWatching();
+
+      expect(store).toMatchObject({ isLoading: true, isUnreachable: false, status: null });
+    });
+
+    it('counts the two minutes of a silent bridge from this visit, not from the last one', async () => {
+      vi.useFakeTimers();
+      setVisibility('visible');
+      const store = makeStore();
+      vi.mocked(getMatterBridgeStatus).mockRejectedValue(new Error('502'));
+      store.startWatching();
+      await vi.advanceTimersByTimeAsync(STARTING_MS);
+      expect(store.isStarting).toBe(false);
+      store.stopWatching();
+
+      store.startWatching();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(store).toMatchObject({ isUnreachable: true, isStarting: true });
+    });
   });
 });

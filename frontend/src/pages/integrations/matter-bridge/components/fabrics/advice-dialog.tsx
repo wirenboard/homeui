@@ -19,7 +19,7 @@ const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
 
 export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialogProps) => {
   const { t, i18n } = useTranslation();
-  // Busy with its own action only: a window opened from "Add a fabric" meanwhile is not this dialog's.
+  // Busy with its own action only: a window opened from "Pair an app or a hub" meanwhile is not this dialog's.
   const [isRunning, setRunning] = useState(false);
   const kind = adviceToConfirm?.advice.action.kind;
   const action = isKnownAdviceAction(kind) ? ADVICE_ACTIONS[kind] : undefined;
@@ -47,9 +47,7 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
       }}
     >
       <p className="matterBridge-dialogText">
-        {t('matter-bridge.labels.advice-fabric', {
-          label: adviceToConfirm ? fabricDisplayLabel(adviceToConfirm.fabric, t) : '',
-        })}
+        {adviceToConfirm ? fabricDisplayLabel(adviceToConfirm.fabric, t) : ''}
       </p>
       <p className="matterBridge-dialogText">
         {adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.confirm, i18n.language) : ''}

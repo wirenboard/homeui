@@ -202,6 +202,12 @@ export default class MatterBridgeStore {
     this.hasWindowFailed = false;
     this.hasSettingsFailed = false;
     this.failedCheckIndex = null;
+    // Nor is the state of the last visit shown, or its silence counted: the bridge may have changed since.
+    this.status = null;
+    this.isLoading = true;
+    this.isUnreachable = false;
+    this.silentFor = 0;
+    this.#silentSince = null;
     this.#isStopped = false;
     void this.fetch();
     this.#timer = setInterval(() => {

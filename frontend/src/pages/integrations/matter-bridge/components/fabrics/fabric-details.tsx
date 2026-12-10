@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, matterIdHex,
+  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, matterIdHex, roleName,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section, StatusLine,
@@ -48,7 +48,7 @@ export const FabricDetails = ({
 
   const commandText = ({ action, asked: writes }: MatterBridgeCommand) => (action
     ? t(`matter-bridge.labels.asked-${action}`)
-    : writes.map(({ role, value }) => `${role}: ${value}`).join(', '));
+    : writes.map(({ role, value }) => `${roleName(role, t)}: ${value}`).join(', '));
 
   const commandRows = (): DetailsFactsProps['rows'] => commands.recent.map((command) => [
     second(command.at),

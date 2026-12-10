@@ -59,12 +59,6 @@
     text-align: left;
 }
 
-.matterBridge-hint {
-    margin: var(--content-gap) 0 0;
-    font-size: var(--font-size-small);
-    color: var(--gray-color);
-}
-
 .matterBridge-devices .matterBridge-rowInDevice .wb-tableCell.matterBridge-deviceCell {
     border-bottom-color: transparent;
 }
@@ -107,18 +101,6 @@
 
 .matterBridge-rowOff .matterBridge-details {
     color: var(--text-color);
-}
-
-.wb-tableWrapper + .matterBridge-hint {
-    padding: 0 12px;
-}
-
-.matterBridge-hintLead {
-    margin: 0 0 var(--content-gap);
-}
-
-.matterBridge-hintLead:has(+ .wb-tableWrapper) {
-    padding: 0 12px;
 }
 
 .matterBridge-swatch {

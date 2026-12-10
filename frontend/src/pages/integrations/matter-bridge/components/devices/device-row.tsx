@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
 import {
-  appLabel, configuratorLink, deviceName, partReason, partName, reasonText,
+  appLabel, configuratorLink, deviceName, partReason, partName, reasonText, roleName,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
@@ -99,7 +99,7 @@ export const PartChannels = ({ part }: PartProps) => {
         <li key={channel.role}>
           <NamedLine
             status={channel.status}
-            name={t(`configurator.roles.${channel.role}`, { defaultValue: channel.role })}
+            name={roleName(channel.role, t)}
             // The first channel is what the part is read by: its name is the type above.
             isNameHidden={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}

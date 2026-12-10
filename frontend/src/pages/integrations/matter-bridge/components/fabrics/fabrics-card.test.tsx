@@ -37,6 +37,24 @@ describe('FabricsCard', () => {
     expect(screen.queryByRole(role)).not.toBeInTheDocument();
   });
 
+  it.each([
+    { isMobile: false, role: 'table' },
+    { isMobile: true, role: 'list' },
+  ] as const)('says what a fabric is over the $role of fabrics', ({ isMobile, role }) => {
+    mobile.is = isMobile;
+
+    showCard([makeFabric(2, 'Aqara')]);
+
+    expect(screen.getByText('matter-bridge.labels.fabrics-about').compareDocumentPosition(screen.getAllByRole(role)[0]))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('says what a fabric is while nothing is paired too', () => {
+    showCard([]);
+
+    expect(screen.getByText('matter-bridge.labels.fabrics-about')).toBeInTheDocument();
+  });
+
   it('renders the given block to add a fabric under the list', () => {
     render(
       <FabricsCard fabrics={[makeFabric(2, 'Aqara')]} now={NOW} onCheck={vi.fn()}>

@@ -107,6 +107,7 @@ export const FabricsCard = ({
 
   return (
     <Card className="matterBridge-card matterBridge-fabrics" heading={t('matter-bridge.labels.fabrics')}>
+      <p className="matterBridge-hint matterBridge-hintLead">{t('matter-bridge.labels.fabrics-about')}</p>
       {fabrics.length > 0 && isMobile && fabricRows}
       {fabrics.length > 0 && !isMobile && (
         <Table isFullWidth>

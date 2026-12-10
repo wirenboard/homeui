@@ -271,7 +271,7 @@ describe('MatterBridgePage', () => {
 
       expect(dialogSays()).toEqual({
         heading: 'Reconnect',
-        lines: ['matter-bridge.labels.advice-fabric(label=Yandex)', 'Removes it'],
+        lines: ['Yandex', 'Removes it'],
       });
       expect(unpairFabric).not.toHaveBeenCalled();
 

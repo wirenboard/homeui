@@ -103,6 +103,9 @@ export const appLabel = (fabrics: MatterBridgeFabric[], index: number, t: TFunct
   return fabric ? fabricDisplayLabel(fabric, t) : `#${index}`;
 };
 
+/** The configurator's word for a role; a role it has no word for is named by its code. */
+export const roleName = (role: string, t: TFunction) => t(`configurator.roles.${role}`, { defaultValue: role });
+
 /** A code this page has no words for is a newer bridge: then what the bridge said is better than nothing. */
 export const reasonText = (code: string, t: TFunction, fallback = code) => (
   t(`matter-bridge.labels.reason-${code}`, { defaultValue: fallback })

@@ -135,7 +135,7 @@ describe('FabricDetails', () => {
       expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-on)',
           'matter-bridge.labels.command-from(controller=hub.local)'],
-        ['matter-bridge.labels.command(part=Hall socket|asked=brightness: 40)',
+        ['matter-bridge.labels.command(part=Hall socket|asked=configurator.roles.brightness: 40)',
           'matter-bridge.labels.command-from(controller=fd00::7)'],
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-off)',
           'matter-bridge.labels.controller-nameless'],
