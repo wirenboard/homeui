@@ -267,7 +267,7 @@ export interface MatterBridgeParts {
 }
 
 /** How the devices go to Matter: every part on its own, flat or under a parent of its own, or every device whole. */
-export type MatterBridgeExportForm = 'parts_flat' | 'parts_nested' | 'devices_compound';
+export type MatterBridgeDeviceStructure = 'part_as_flat_device' | 'part_as_nested_device' | 'parts_as_composed_device';
 
 /** Why the bridge would refuse a change of a setting this second. */
 export type MatterBridgeSettingLock = 'fixed' | 'paired' | 'pairing' | 'remaking';
@@ -277,7 +277,7 @@ export interface MatterBridgeSettings {
   /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
   export_new_devices: boolean;
   /** A bridge older than the page has no such setting. */
-  export_form?: MatterBridgeExportForm;
+  matter_device_structure?: MatterBridgeDeviceStructure;
   detailed_journal: boolean;
 }
 

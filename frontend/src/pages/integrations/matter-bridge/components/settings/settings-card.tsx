@@ -61,9 +61,9 @@ export const SettingsCard = ({
         onChange={(value) => onChange({ name_in_model: value })}
       />
       {/*
-        TODO: the choice of the form goes back here once the forms are proven in the apps:
-        <ExportFormChoice form={shown.export_form} lock={locked.export_form} isHeld={isHeld('export_form')}
-          onChange={(form) => onChange({ export_form: form })} />
+        TODO: the choice of the structure goes back here once the structures are proven in the apps:
+        <DeviceStructureChoice structure={shown.matter_device_structure} lock={locked.matter_device_structure} isHeld={isHeld('matter_device_structure')}
+          onChange={(structure) => onChange({ matter_device_structure: structure })} />
       */}
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}

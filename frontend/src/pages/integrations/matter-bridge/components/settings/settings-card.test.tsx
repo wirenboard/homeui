@@ -6,7 +6,8 @@ import { SettingsCard } from './settings-card';
 import type { SettingsCardProps } from './types';
 
 const ALL_OFF: MatterBridgeSettings = {
-  name_in_model: false, export_new_devices: false, export_form: 'parts_flat', detailed_journal: false,
+  name_in_model: false, export_new_devices: false, matter_device_structure: 'part_as_flat_device',
+  detailed_journal: false,
 };
 
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
