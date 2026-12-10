@@ -157,6 +157,22 @@ describe('fromConfig / toConfig', () => {
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
 
+  it('puts a whole device into raw for a known role its part type lacks and writes it back as it was', () => {
+    const outlet = {
+      did: 'd13', name: 'Розетка',
+      parts: [{
+        pid: 1, type: 'outlet', properties: [
+          { role: 'on_off', binding: { state: '/devices/d/controls/K1' } },
+          { role: 'power', binding: { state: '/devices/d/controls/P' } },
+        ],
+      }],
+    };
+    const parsed = fromConfig({ schema_version: '0.7', devices: [outlet] as Config['devices'] });
+
+    expect(parsed.devices).toEqual([]);
+    expect(toConfig(parsed, liveOf({}), parsed.orig).config.devices).toEqual([outlet]);
+  });
+
   it('writes the roles in the order of the type definition and reads them back', () => {
     const live = liveOf({
       'mdm/K1': { type: 'switch' },

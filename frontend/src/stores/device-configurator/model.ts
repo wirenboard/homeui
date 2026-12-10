@@ -130,11 +130,10 @@ export const renameDevice = (device: Pick<Device, 'name' | 'rows'>, name: string
 export const unnamedRows = (devices: Pick<Device, 'rows'>[]) =>
   new Set(devices.flatMap((device) => (device.rows.length > 1 ? device.rows.filter((row) => !row.name.trim()) : [])));
 
-const isRole = (role: unknown): role is RoleId => typeof role === 'string' && role in ROLES;
-
 const isPart = (part: ConfigPart) => part && typeof part === 'object' && findType(part.type)
   && Array.isArray(part.properties) && part.properties.length
-  && part.properties.every((property) => parseTopic(property?.binding?.state) && isRole(property?.role));
+  && part.properties.every((property) => parseTopic(property?.binding?.state)
+    && typeRoles(part.type).includes(property?.role as RoleId));
 
 const toRow = (part: ConfigPart): DeviceRow => {
   const bind: DeviceRow['bind'] = {};
