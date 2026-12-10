@@ -296,6 +296,8 @@ export interface RefusedExports {
   state: AdapterState;
   error?: string;
   newOn: string[];
+  // the adapter did not answer before the save: it was not asked about newOn
+  isUnasked?: boolean;
 }
 
 export interface SavedConfig extends BuiltConfig {

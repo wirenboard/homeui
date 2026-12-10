@@ -1297,6 +1297,7 @@
          "exports-silent": "the configurator did not answer",
          "exports-no-api": "chosen on the adapter page",
          "exports-refused": "The \"Show in apps\" choice was not accepted: {{- list}}.",
+         "exports-unasked-new": "{{- title}} did not answer, the new devices were not passed to it: {{- names}}. Once {{- title}} is running, switch on \"Show in apps\" for them.",
          "exports-refused-new": "{{- title}} did not get the choice for new devices: {{- names}}. Without it, it does not pass them on - press Save again once {{- title}} is running.",
          "link-missing": "The device of the link is not there: it may have been deleted.",
          "channels": "Parts",

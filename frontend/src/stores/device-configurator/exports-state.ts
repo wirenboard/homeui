@@ -124,7 +124,7 @@ export default class ExportsState {
     }
     return adapterIds.map((id) => this.of(id))
       .filter((read) => read && !['ok', 'no_api', 'unsupported'].includes(read.state))
-      .map(({ id, state, error }) => ({ id, state, ...(error ? { error } : {}), newOn: created }));
+      .map(({ id, state, error }) => ({ id, state, ...(error ? { error } : {}), newOn: created, isUnasked: true }));
   }
 
   forget(deviceId: string) {

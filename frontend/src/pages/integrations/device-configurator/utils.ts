@@ -176,8 +176,8 @@ export const refusedText = (refused: RefusedExports[], language: string) => {
     t('configurator.labels.exports-refused', {
       list: titled.map(({ title, ...item }) => `${title} (${exportReason(item)})`).join(', '),
     }),
-    ...titled.filter(({ newOn }) => newOn.length).map(({ title, newOn }) =>
-      t('configurator.labels.exports-refused-new', { title, names: newOn.join(', ') })),
+    ...titled.filter(({ newOn }) => newOn.length).map(({ title, newOn, isUnasked }) =>
+      t(`configurator.labels.exports-${isUnasked ? 'unasked' : 'refused'}-new`, { title, names: newOn.join(', ') })),
   ].join(' ');
 };
 

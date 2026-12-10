@@ -88,6 +88,17 @@ describe('exportReason / refusedText', () => {
       + 'alice (the adapter refused: <b>). Matter Bridge did not get the choice for new devices: Lamp, Fan. '
       + 'Without it, it does not pass them on - press Save again once Matter Bridge is running.');
   });
+
+  it('tells to switch the new devices on by hand for an adapter that did not answer before the save', () => {
+    runInAction(() => {
+      configuratorStore.adapters = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
+    });
+
+    expect(refusedText([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'], isUnasked: true }], 'en'))
+      .toBe('The "Show in apps" choice was not accepted: Matter Bridge (the service is not running). '
+        + 'Matter Bridge did not answer, the new devices were not passed to it: Lamp. '
+        + 'Once Matter Bridge is running, switch on "Show in apps" for them.');
+  });
 });
 
 describe('matchesQuery', () => {

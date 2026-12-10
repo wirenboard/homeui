@@ -94,7 +94,7 @@ describe('ConfiguratorStore adapter switches', () => {
     const saved = await store.save(live, async () => true);
 
     expect(posts[0].exports).toEqual({});
-    expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'] }]);
+    expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'], isUnasked: true }]);
   });
 
   it('waits for the switches before saving a created device', async () => {
