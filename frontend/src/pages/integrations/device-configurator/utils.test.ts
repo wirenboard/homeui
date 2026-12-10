@@ -69,10 +69,10 @@ describe('exportReason / refusedText', () => {
     ]).toEqual([
       'the service is not running',
       'starting or not answering',
-      'the adapter refused: disk full',
-      'the device metadata file cannot be read — open the adapter page',
-      'this adapter version is not supported',
-      'the configurator did not answer',
+      'refused: disk full',
+      'the device metadata file cannot be read — open its page',
+      'this version is not supported',
+      'the configurator service did not answer',
     ]);
   });
 
@@ -85,7 +85,7 @@ describe('exportReason / refusedText', () => {
       { id: 'matter-bridge', state: 'stopped', newOn: ['Lamp', 'Fan'] },
       { id: 'alice', state: 'error', error: '<b>', newOn: [] },
     ], 'en')).toBe('The "Show in apps" choice was not accepted: Matter Bridge (the service is not running), '
-      + 'alice (the adapter refused: <b>). Matter Bridge did not get the choice for new devices: Lamp, Fan. '
+      + 'alice (refused: <b>). Matter Bridge did not get the choice for new devices: Lamp, Fan. '
       + 'Without it, it does not pass them on - press Save again once Matter Bridge is running.');
   });
 
