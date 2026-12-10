@@ -3,10 +3,10 @@ import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen, within } from '@/test/render';
 import {
-  keyOf, makeBareController, makeController, makeFabric,
+  keyOf, makeBareController, makeController, makeFabric, watchingExplicit,
 } from '../../fixtures';
 import {
-  factIn, factsIn, sectionOf,
+  factIn, factsIn, lineOf, sectionOf,
 } from '../../test-helpers';
 import { FabricDetails } from './fabric-details';
 
@@ -22,12 +22,12 @@ describe('FabricDetails', () => {
       {
         controller: makeController({ heard_at: NOW - 5 * MINUTE }),
         facts: [
+          ['matter-bridge.labels.fact-subscriptions', '1'],
+          ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.watching-wildcard'],
+          ['matter-bridge.labels.fact-heard', '5 minutes ago'],
           ['matter-bridge.labels.fact-controller-name', 'hub.local'],
           ['matter-bridge.labels.fact-controller-mac', '58:3b:d9:04:71:c2'],
           ['matter-bridge.labels.fact-controller-address', 'fd00::7'],
-          ['matter-bridge.labels.fact-subscriptions', '1'],
-          ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.watching-all(count=2)'],
-          ['matter-bridge.labels.fact-heard', '5 minutes ago'],
           ['matter-bridge.labels.fact-matter', '1.4.1'],
           ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.revision(revision=18)'],
           ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.revision(revision=12)'],
@@ -37,18 +37,18 @@ describe('FabricDetails', () => {
         // A phone the fabric was paired from: it told nothing and holds no session.
         controller: makeBareController({ address: null }),
         facts: [
+          ['matter-bridge.labels.fact-subscriptions', 'matter-bridge.labels.none'],
+          ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.watching-none'],
+          ['matter-bridge.labels.fact-heard', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-controller-name', 'matter-bridge.labels.controller-nameless'],
           ['matter-bridge.labels.fact-controller-mac', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-controller-address', 'matter-bridge.labels.unknown'],
-          ['matter-bridge.labels.fact-subscriptions', 'matter-bridge.labels.none'],
-          ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.none'],
-          ['matter-bridge.labels.fact-heard', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-matter', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.unknown'],
         ],
       },
-    ])('shows the same nine facts of a $controller.role_name, an unknown one in a word', ({ controller, facts }) => {
+    ])('shows the facts of a $controller.role_name, the changing ones first', ({ controller, facts }) => {
       showDetails(makeFabric(2, 'Aqara', { controllers: [controller] }));
 
       expect(factsIn(sectionOf('matter-bridge.labels.controller'))).toEqual(facts);
@@ -109,14 +109,34 @@ describe('FabricDetails', () => {
     });
   });
 
-  describe('the parts a controller misses', () => {
-    it('shows them and marks only the two facts about them', () => {
-      showDetails(makeFabric(2, 'Aqara', {
+  describe('the parts a controller sees', () => {
+    // A subscription with no endpoint named gets every part and says nothing of which the app shows.
+    it('says a controller subscribed to all of the bridge gets every part, in a grey line with no sign', () => {
+      showDetails(makeFabric(2, 'Aqara', { controllers: [makeController()] }));
+      const controller = sectionOf('matter-bridge.labels.controller');
+
+      expect(within(controller).getByText('matter-bridge.labels.watching-wildcard'))
+        .toHaveClass('matterBridge-lineQuiet');
+      expect(within(controller).queryByText('matter-bridge.labels.fact-not-watching')).not.toBeInTheDocument();
+      expect(controller.querySelector('svg.matterBridge-sign')).toBeNull();
+    });
+
+    it('says a controller subscribed by endpoint to every part sees them all, with no sign', () => {
+      showDetails(makeFabric(1, 'Yandex', {
+        controllers: [makeController({ watching: watchingExplicit([keyOf(10, 1), keyOf(11, 1)]) })],
+      }));
+      const controller = sectionOf('matter-bridge.labels.controller');
+
+      expect(factIn(controller, 'matter-bridge.labels.fact-watching')).toBe('matter-bridge.labels.watching-all(of=2)');
+      expect(lineOf('matter-bridge.labels.fact-watching', controller)).toBe('plain');
+      expect(within(controller).queryByText('matter-bridge.labels.fact-not-watching')).not.toBeInTheDocument();
+    });
+
+    it('shows the parts a controller subscribed by endpoint passes by and marks only the two facts about them', () => {
+      showDetails(makeFabric(1, 'Yandex', {
         controllers: [makeController({
           subscriptions: 3,
-          watching: {
-            kind: 'some', of: 2, followed: [keyOf(10, 1)], missing: [keyOf(11, 1)], missing_names: ['Hall socket'],
-          },
+          watching: watchingExplicit([keyOf(10, 1)], [keyOf(11, 1)], ['Hall socket']),
         })],
       }));
       const controller = sectionOf('matter-bridge.labels.controller');
@@ -134,13 +154,9 @@ describe('FabricDetails', () => {
       const missing = [20, 21, 22, 23, 24];
       showDetails(makeFabric(2, 'Aqara', {
         controllers: [makeController({
-          watching: {
-            kind: 'some',
-            of: 7,
-            followed: [keyOf(10, 1), keyOf(11, 1)],
-            missing: missing.map((n) => keyOf(n, 1)),
-            missing_names: missing.map((n) => `Relay ${n}`),
-          },
+          watching: watchingExplicit(
+            [keyOf(10, 1), keyOf(11, 1)], missing.map((n) => keyOf(n, 1)), missing.map((n) => `Relay ${n}`),
+          ),
         })],
       }));
 

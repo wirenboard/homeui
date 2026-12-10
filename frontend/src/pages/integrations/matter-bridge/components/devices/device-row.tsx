@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
 import {
-  appLabel, configuratorLink, deviceName, partReason, partName, reasonText, STATUS_OF_ANSWER,
+  appLabel, configuratorLink, deviceName, partReason, partName, reasonText,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
-  ChannelProps, PartSeenByProps, PartProps,
+  ChannelProps, PartMissedByProps, PartProps,
 } from './types';
 import './styles.css';
 
@@ -114,24 +114,16 @@ export const PartChannels = ({ part }: PartProps) => {
   );
 };
 
-export const PartSeenBy = ({ part, fabrics, isLabeled = false }: PartSeenByProps) => {
+export const PartMissedBy = ({ part, fabrics }: PartMissedByProps) => {
   const { t } = useTranslation();
-  const followed = part.followed_by;
-  if (!followed || followed.of === 0) {
+  const missedBy = part.followed_by?.missed_by ?? [];
+  if (missedBy.length === 0) {
     return null;
   }
-  const names = followed.answers
-    .filter((app) => app.answer === followed.answer)
-    .map((app) => appLabel(fabrics, app.index, t))
-    .join(', ');
-  // A single app is named: its name says more than "all 1".
-  const everyApp = followed.of === 1 ? names : t('matter-bridge.labels.apps-all', { count: followed.of });
-
   return (
-    <StatusLine status={STATUS_OF_ANSWER[followed.answer]}>
-      {isLabeled && <span className="matterBridge-lineName">{t('matter-bridge.labels.column-apps')}</span>}
-      <span className={followed.answer === 'no' ? 'matterBridge-lineWhat' : undefined}>
-        {followed.answer === 'yes' ? everyApp : t(`matter-bridge.labels.apps-${followed.answer}`, { names })}
+    <StatusLine status="error">
+      <span className="matterBridge-lineWhat">
+        {t('matter-bridge.labels.apps-no', { names: missedBy.map((index) => appLabel(fabrics, index, t)).join(', ') })}
       </span>
     </StatusLine>
   );

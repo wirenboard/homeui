@@ -10,7 +10,7 @@ import { useOpened } from '../../hooks';
 import { partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
-  DeviceBand, DeviceName, PartSeenBy, PartChannels, PartName,
+  DeviceBand, DeviceName, PartChannels, PartMissedBy, PartName,
 } from './device-row';
 import { PartDetails } from './part-details';
 import type { DevicesCardProps } from './types';
@@ -23,7 +23,6 @@ export const DevicesCard = ({
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
-  const hasApps = fabrics.length > 0;
   const devices = partsByDevice(parts.list);
   // Said only where it tells something: a device of several parts, given part by part.
   const saysPartsApart = structure !== 'parts_as_composed_device' && devices.some((device) => device.length > 1);
@@ -67,8 +66,10 @@ export const DevicesCard = ({
               <li className={classNames('matterBridge-row', rowClass(part))} key={part.key}>
                 <div className="matterBridge-rowMain">
                   <PartName part={part} />
-                  <div className="matterBridge-rowBlock"><PartChannels part={part} /></div>
-                  <div className="matterBridge-rowBlock"><PartSeenBy part={part} fabrics={fabrics} isLabeled /></div>
+                  <div className="matterBridge-rowBlock">
+                    <PartChannels part={part} />
+                    <PartMissedBy part={part} fabrics={fabrics} />
+                  </div>
                 </div>
                 <div className="matterBridge-rowAction">{toggleOf(part)}</div>
                 {isOpened(part.key) && detailsOf(part)}
@@ -95,11 +96,6 @@ export const DevicesCard = ({
             <TableCell width="20%">{t('matter-bridge.labels.column-name')}</TableCell>
             <TableCell width="20%">{t('matter-bridge.labels.column-part')}</TableCell>
             <TableCell className="matterBridge-linesCell">{t('matter-bridge.labels.column-passed')}</TableCell>
-            {hasApps && (
-              <TableCell className="matterBridge-linesCell" width="22%">
-                {t('matter-bridge.labels.column-apps')}
-              </TableCell>
-            )}
             <TableCell>
               <span className="sr-only">{t('matter-bridge.labels.column-actions')}</span>
             </TableCell>
@@ -113,17 +109,13 @@ export const DevicesCard = ({
               <TableCell verticalAlign="top"><PartName part={part} /></TableCell>
               <TableCell className="matterBridge-linesCell" verticalAlign="top">
                 <PartChannels part={part} />
+                <PartMissedBy part={part} fabrics={fabrics} />
               </TableCell>
-              {hasApps && (
-                <TableCell className="matterBridge-linesCell" verticalAlign="top">
-                  <PartSeenBy part={part} fabrics={fabrics} />
-                </TableCell>
-              )}
               <TableCell verticalAlign="top">{toggleOf(part)}</TableCell>
             </TableRow>,
             isOpened(part.key) && (
               <TableRow key={`${part.key}-details`} className="matterBridge-detailsRow">
-                <TableCell colSpan={hasApps ? 5 : 4}>{detailsOf(part)}</TableCell>
+                <TableCell colSpan={4}>{detailsOf(part)}</TableCell>
               </TableRow>
             ),
           ])}

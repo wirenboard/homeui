@@ -3,7 +3,7 @@ import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen, within } from '@/test/render';
 import {
-  keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, tailOf,
+  keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, tailOf, watchingExplicit,
 } from '../../fixtures';
 import {
   buttonState, factIn, factsIn, sectionOf,
@@ -151,7 +151,7 @@ describe('FabricDetails', () => {
       showDetails(makeFabric(2, 'Aqara', {
         commands: { count: 1, recent: [makeCommand({ part: part.key, name: part.name })] },
         controllers: [makeController({
-          watching: { kind: 'some', of: 2, followed: [keyOf(10, 1)], missing: [part.key], missing_names: [part.name] },
+          watching: watchingExplicit([keyOf(10, 1)], [part.key], [part.name]),
         })],
       }), { parts: [part] });
 

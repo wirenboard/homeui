@@ -42,13 +42,13 @@ describe('DevicesCard', () => {
   });
 
   describe('on a phone', () => {
-    it('lists parts under a band of their device with its zone, each with channels and labelled apps', () => {
+    it('lists parts under a band of their device with its zone, each with channels and the apps passing it by', () => {
       mobile.is = true;
       showCard(makeParts([
         makePart(1, 1, {
           name: 'Socket 1',
           channels: [{ role: 'power', control: 'wb-mr6c_1/Power', status: 'ok', text: '12 W' }],
-          followed_by: { answer: 'yes', of: 1, answers: [{ index: 1, answer: 'yes' }] },
+          followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }] },
           device: { name: 'Board', zone: { id: 'z1', name: 'Hall' }, last: false },
         }),
         makePart(1, 2, { name: 'Socket 2', device: { name: 'Board' } }),
@@ -59,7 +59,7 @@ describe('DevicesCard', () => {
       expect(band).toHaveTextContent('Hall');
       expect(partRowOf(band)).toBeNull();
       expect(partRowOf(screen.getByText('Socket 1')))
-        .toHaveTextContent(/Socket 1.*12 W.*matter-bridge\.labels\.column-apps.*Yandex/);
+        .toHaveTextContent(/Socket 1.*12 W.*matter-bridge\.labels\.apps-no\(names=Yandex\)/);
       expect(within(partRowOf(screen.getByText('Socket 2'))).queryByRole('link', { name: 'Board' }))
         .not.toBeInTheDocument();
     });

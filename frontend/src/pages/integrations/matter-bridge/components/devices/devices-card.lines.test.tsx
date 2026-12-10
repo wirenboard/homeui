@@ -48,20 +48,23 @@ describe('DevicesCard', () => {
     expect(screen.getByText(`— matter-bridge.labels.reason-${code}`)).toBeInTheDocument();
   });
 
-  it.each([
-    { answer: 'yes', of: 2, said: 'matter-bridge.labels.apps-all(count=2)', how: 'plain' },
-    { answer: 'yes', of: 1, said: 'Yandex', how: 'plain' },
-    { answer: 'no', of: 2, said: 'matter-bridge.labels.apps-no(names=Aqara)', how: 'problem' },
-    { answer: 'unknown', of: 2, said: 'matter-bridge.labels.apps-unknown(names=Aqara)', how: 'quiet' },
-  ] as const)('shows the worst answer $answer of $of apps in a $how line', ({
-    answer, of, said, how,
-  }) => {
-    // Yandex shows the part; Aqara, the second app, gives the answer of the row.
-    const answers = [{ index: 1, answer: 'yes' as const }, { index: 2, answer }].slice(0, of);
-    showCard(makeParts([makePart(1, 1, { followed_by: { answer, of, answers } })]), {
-      fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')],
-    });
+  // Yandex subscribes by endpoint and passes the part by; Aqara subscribes to all of the bridge.
+  it('shows the apps that pass a part by in a problem line under its channels, in the same cell', () => {
+    showCard(makeParts([makePart(1, 1, {
+      channels: [{ role: 'on_off', control: 'relay/K1', status: 'ok', text: 'on' }],
+      followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }, { index: 2, answer: 'wildcard' }] },
+    })]), { fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')] });
+    const said = 'matter-bridge.labels.apps-no(names=Yandex)';
 
-    expect(lineOf(said)).toBe(how);
+    expect(lineOf(said)).toBe('problem');
+    expect(screen.getByText(said).closest('td')).toBe(screen.getByText('matter-bridge.labels.state-on').closest('td'));
+  });
+
+  it('says nothing of the apps beside a part no app passes by', () => {
+    showCard(makeParts([makePart(1, 1, {
+      followed_by: { missed_by: [], answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'wildcard' }] },
+    })]), { fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')] });
+
+    expect(screen.queryByText(/apps-no/)).not.toBeInTheDocument();
   });
 });

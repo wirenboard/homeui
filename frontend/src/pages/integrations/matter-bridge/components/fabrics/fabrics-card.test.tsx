@@ -2,7 +2,7 @@
 import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { NOW } from '@/stores/matter-bridge/fixtures';
 import { fireEvent, render, screen, within } from '@/test/render';
-import { makeFabric } from '../../fixtures';
+import { makeFabric, makeOverview } from '../../fixtures';
 import { buttonState, useFloatingRoot } from '../../test-helpers';
 import { FabricsCard } from './fabrics-card';
 import type { FabricsCardProps } from './types';
@@ -64,17 +64,24 @@ describe('FabricsCard', () => {
       expect(within(screen.getAllByRole('row')[1]).getByText(said)).toBeInTheDocument();
     });
 
-    it('shows a row in five columns: the status chip with the activity, and the devices apart', () => {
+    it('shows a row in four columns, with no line about the parts for a fabric that passes none by', () => {
       showCard([makeFabric(2, 'Aqara')]);
 
       expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
         'matter-bridge.labels.column-fabric', 'matter-bridge.labels.column-paired',
-        'matter-bridge.labels.column-status', 'matter-bridge.labels.column-parts',
-        'matter-bridge.labels.column-actions',
+        'matter-bridge.labels.column-status', 'matter-bridge.labels.column-actions',
       ]);
       const row = within(screen.getAllByRole('row')[1]);
       expect(row.getByText('matter-bridge.labels.status-online(ago=)')).toHaveClass('tag');
-      expect(row.getByText('matter-bridge.labels.follows-all(count=2|of=2)')).toBeInTheDocument();
+      expect(row.queryByText(/parts-missing/)).not.toBeInTheDocument();
+    });
+
+    it('shows the parts a fabric passes by in its status cell, under the chip', () => {
+      const overview = makeOverview({ parts: { status: 'error', missing: 7, of: 43 } });
+      showCard([makeFabric(1, 'Yandex', { overview })]);
+
+      const status = screen.getByText('matter-bridge.labels.status-online(ago=)').closest('td');
+      expect(within(status).getByText('matter-bridge.labels.parts-missing(count=7|of=43)')).toBeInTheDocument();
     });
   });
 
@@ -127,12 +134,15 @@ describe('FabricsCard', () => {
     it('lists fabrics as stacked lines with the date named inline, the menu and details at hand', () => {
       mobile.is = true;
 
-      showCard([makeFabric(1, 'Yandex', { paired_kind: 'unknown' })]);
+      showCard([makeFabric(1, 'Yandex', {
+        paired_kind: 'unknown', overview: makeOverview({ parts: { status: 'error', missing: 7, of: 43 } }),
+      })]);
 
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
       expect(screen.getByText('Yandex')).toBeInTheDocument();
       expect(screen.getByText('matter-bridge.labels.status-online(ago=)')).toBeInTheDocument();
       expect(screen.getByText('matter-bridge.labels.column-paired: matter-bridge.labels.unknown')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.parts-missing(count=7|of=43)')).toBeInTheDocument();
       expect([
         buttonState('matter-bridge.buttons.fabric-actions(label=Yandex)'),
         buttonState('matter-bridge.buttons.fabric-details(label=Yandex)'),

@@ -4,17 +4,21 @@ export interface MatterBridgePairedVia {
   vendor_name?: string | null;
 }
 
-export type MatterBridgeWatchingKind = 'all' | 'some' | 'none';
 /** "<did>/<pid>", as the configurator keys a part. */
 export type MatterBridgePartKey = string;
 
-export interface MatterBridgeWatching {
-  kind: MatterBridgeWatchingKind;
-  of?: number;
-  followed: MatterBridgePartKey[];
-  missing: MatterBridgePartKey[];
-  missing_names?: string[]; // "#<short_id>" for one the bridge does not know
-}
+/** Why only 'explicit' knows the parts: the rule at watchingOf in src/matter/app-facts.js of the bridge. */
+export type MatterBridgeSubscribeWay = 'explicit' | 'wildcard' | 'none';
+
+export type MatterBridgeWatching =
+  | { way: Exclude<MatterBridgeSubscribeWay, 'explicit'> }
+  | {
+    way: 'explicit';
+    of: number;
+    followed: MatterBridgePartKey[];
+    missing: MatterBridgePartKey[];
+    missing_names?: string[]; // "#<short_id>" for one the bridge does not know
+  };
 
 export interface MatterBridgeCommand {
   at: number;
@@ -82,14 +86,11 @@ export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 /** 'quiet' and 'away' are silent with and without the moment known; the rest is what a check found. */
 export type MatterBridgeLinkKind = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
 
-/** 'nothing': the bridge gives none; 'unknown': the fabric holds no subscription now and cannot be asked. */
-export type MatterBridgeFollowsKind = 'all' | 'some' | 'none' | 'nothing' | 'unknown';
-
 export interface MatterBridgeFabricOverview {
   /** `since` goes with 'quiet': the moment it went silent. */
   link: { status: MatterBridgeOutcome; kind: MatterBridgeLinkKind; since?: number };
-  /** Both counts are absent for 'nothing' and 'unknown'. */
-  parts: { status: MatterBridgeOutcome; kind: MatterBridgeFollowsKind; followed?: number; of?: number };
+  /** Only when an app that names endpoints passes some parts by. */
+  parts: { status: 'error'; missing: number; of: number } | null;
   commands: { status: MatterBridgeOutcome; last_at: number | null };
 }
 
@@ -105,14 +106,12 @@ export interface MatterBridgeChannel {
   code?: string;
 }
 
-export type MatterBridgeAnswer = 'yes' | 'no' | 'unknown';
+/** An app on a part: 'yes' and 'no' only where it names endpoints; otherwise the way it subscribes. */
+export type MatterBridgeAnswer = 'yes' | 'no' | 'wildcard' | 'none';
 
-/** Which apps follow a part: one that follows others and not this one did not take it. */
 export interface MatterBridgeFollowedBy {
-  /** The worst of the answers: one app that did not take a part is the news about it. */
-  answer: MatterBridgeAnswer;
-  of: number;
-  /** By the index of the fabric; 'unknown' is an app with no subscription now. */
+  /** The apps that name endpoints and not this part, by the index of the fabric: all the row says. */
+  missed_by: number[];
   answers: { index: number; answer: MatterBridgeAnswer }[];
 }
 

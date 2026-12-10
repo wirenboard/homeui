@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type {
-  MatterBridgeAdvice, MatterBridgeFollowsKind, MatterBridgeLinkKind, MatterBridgeOutcome,
+  MatterBridgeAdvice, MatterBridgeLinkKind, MatterBridgeOutcome,
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
@@ -38,27 +38,37 @@ describe('FabricStatus', () => {
 });
 
 describe('FabricParts', () => {
-  const parts = (status: MatterBridgeOutcome, kind: MatterBridgeFollowsKind) => (
-    { parts: { status, kind, followed: 1, of: 2 } }
-  );
+  const PASSED_BY = { parts: { status: 'error', missing: 1, of: 2 } } as const;
 
-  it.each([
-    { over: {}, text: 'matter-bridge.labels.follows-all', drawn: 'plain' },
-    { over: parts('error', 'some'), text: 'matter-bridge.labels.follows-some', drawn: 'problem' },
-    { over: parts('off', 'nothing'), text: 'matter-bridge.labels.follows-nothing', drawn: 'quiet' },
-  ] as const)('shows $text as a $drawn line', ({ over, text, drawn }) => {
-    render(<FabricParts fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
+  it('shows the parts an app passes by as a problem line', () => {
+    render(<FabricParts fabric={makeFabric(2, 'Yandex', { overview: makeOverview(PASSED_BY) })} now={NOW} />);
 
-    expect(lineOf(text)).toBe(drawn);
+    expect(lineOf('matter-bridge.labels.parts-missing')).toBe('problem');
+  });
+
+  // An app that passes no part by, or subscribes with no endpoint named, says nothing of the parts.
+  it('shows nothing when the bridge has no warning about the parts', () => {
+    const { container } = render(<FabricParts fabric={makeFabric(2, 'Aqara')} now={NOW} />);
+
+    expect(container).toBeEmptyDOMElement();
   });
 
   describe('with an advice', () => {
     const ADVICE: MatterBridgeAdvice = { code: 'reconnect', text: { ru: 'Переподключите', en: 'Reconnect it' } };
+    const fabricWith = (advice: MatterBridgeAdvice[]) => makeFabric(2, 'Yandex', {
+      advice, overview: makeOverview(PASSED_BY),
+    });
 
-    it('shows the advice button next to the devices of the app', () => {
-      render(<FabricParts fabric={makeFabric(2, 'Aqara', { advice: [{ ...ADVICE, line: 'parts' }] })} now={NOW} />);
+    it('shows the advice button next to the warning about the parts', () => {
+      render(<FabricParts fabric={fabricWith([{ ...ADVICE, line: 'parts' }])} now={NOW} />);
 
       expect(screen.getByRole('button', { name: 'matter-bridge.buttons.advice' })).toBeInTheDocument();
+    });
+
+    it('shows no advice button where there is no warning about the parts', () => {
+      render(<FabricParts fabric={makeFabric(2, 'Aqara', { advice: [{ ...ADVICE, line: 'parts' }] })} now={NOW} />);
+
+      expect(screen.queryByRole('button', { name: 'matter-bridge.buttons.advice' })).not.toBeInTheDocument();
     });
 
     // An advice about another line, or about no line, belongs elsewhere.
@@ -67,7 +77,7 @@ describe('FabricParts', () => {
       { advice: [{ ...ADVICE, line: 'link' as const }] },
       { advice: [ADVICE] },
     ])('shows no advice button for $advice', ({ advice }) => {
-      render(<FabricParts fabric={makeFabric(2, 'Aqara', { advice })} now={NOW} />);
+      render(<FabricParts fabric={fabricWith(advice)} now={NOW} />);
 
       expect(screen.queryByRole('button', { name: 'matter-bridge.buttons.advice' })).not.toBeInTheDocument();
     });

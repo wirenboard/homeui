@@ -2,7 +2,7 @@
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import {
-  makePart, makeParts, shortIdOf, tailOf,
+  makeFabric, makePart, makeParts, shortIdOf, tailOf,
 } from '../../fixtures';
 import { factIn, partRows } from '../../test-helpers';
 import { DevicesCard } from './devices-card';
@@ -75,11 +75,13 @@ describe('DevicesCard', () => {
     expect(screen.queryByText('matter-bridge.labels.fact-short-id')).not.toBeInTheDocument();
   });
 
-  it('hides the column of apps while no app is paired', () => {
-    showCard(makeParts([makePart(1)]));
+  it('shows the parts in four columns with an app paired, the apps said only beside a part they pass by', () => {
+    showCard(makeParts([makePart(1)]), { fabrics: [makeFabric(1, 'Yandex')] });
 
-    expect(screen.getAllByRole('columnheader').map((column) => column.textContent))
-      .not.toContain('matter-bridge.labels.column-apps');
+    expect(screen.getAllByRole('columnheader').map((column) => column.textContent)).toEqual([
+      'matter-bridge.labels.column-name', 'matter-bridge.labels.column-part', 'matter-bridge.labels.column-passed',
+      'matter-bridge.labels.column-actions',
+    ]);
   });
 
   it.each([

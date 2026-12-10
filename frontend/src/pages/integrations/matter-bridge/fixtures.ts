@@ -1,6 +1,7 @@
 import type {
   MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeFabric, MatterBridgeFabricController,
-  MatterBridgeFabricOverview, MatterBridgeOutcome, MatterBridgePart, MatterBridgeParts,
+  MatterBridgeFabricOverview, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeParts,
+  MatterBridgeWatching,
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
@@ -14,10 +15,10 @@ export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
 /** The vendor id of Yandex: the one the page has a word of its own for (vendor-4911). */
 export const YANDEX = 0x132F;
 
-/** The row of a fabric that is well: on the line, following every part, no command yet. */
+/** The row of a fabric that is well: on the line, no part passed by, no command yet. */
 export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): MatterBridgeFabricOverview => ({
   link: { status: 'ok', kind: 'online' },
-  parts: { status: 'ok', kind: 'all', followed: 2, of: 2 },
+  parts: null,
   commands: { status: 'off', last_at: null },
   ...over,
 });
@@ -42,13 +43,24 @@ export const makeFabric = (
   ...over,
 });
 
-/** A hub that works with the bridge, follows both parts it is given and declared Matter 1.4.1. */
+/** Subscriptions by endpoint to the parts `followed` and not to `missing`, the names of which the bridge gives. */
+export const watchingExplicit = (
+  followed: MatterBridgePartKey[], missing: MatterBridgePartKey[] = [], missingNames?: string[],
+): MatterBridgeWatching => ({
+  way: 'explicit',
+  of: followed.length + missing.length,
+  followed,
+  missing,
+  ...(missingNames ? { missing_names: missingNames } : {}),
+});
+
+/** A hub that works with the bridge, subscribed to all of it with no endpoint named, and declared Matter 1.4.1. */
 export const makeController = (over: Partial<MatterBridgeFabricController> = {}): MatterBridgeFabricController => ({
   name: 'hub.local',
   mac: '58:3b:d9:04:71:c2',
   address: 'fd00::7',
   subscriptions: 1,
-  watching: { kind: 'all', of: 2, followed: [keyOf(10, 1), keyOf(11, 1)], missing: [] },
+  watching: { way: 'wildcard' },
   heard_at: NOW - 5000,
   matter: { version: '1.4.1', data_model_revision: 18, interaction_model_revision: 12 },
   role: 'works',

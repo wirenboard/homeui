@@ -6,9 +6,11 @@ const LANGUAGES = [{ language: 'ru', bundle: ru }, { language: 'en', bundle: en 
 // Not `typeof ru`: some other section of ru.json is short of keys en.json has, so the two are not one type.
 const labelsOf = (bundle: Record<string, any>) => bundle['matter-bridge'].labels as Record<string, string>;
 const buttonsOf = (bundle: Record<string, any>) => bundle['matter-bridge'].buttons as Record<string, string>;
+// Russian has three plural forms of a text and English two or one: they are one text of one key.
+const keyOf = (key: string) => key.replace(/_(zero|one|two|few|many|other)$/, '');
 const wordsOf = (bundle: Record<string, any>) => [
-  ...Object.entries(labelsOf(bundle)).map(([key, text]) => [`labels.${key}`, text]),
-  ...Object.entries(buttonsOf(bundle)).map(([key, text]) => [`buttons.${key}`, text]),
+  ...Object.entries(labelsOf(bundle)).map(([key, text]) => [`labels.${keyOf(key)}`, text]),
+  ...Object.entries(buttonsOf(bundle)).map(([key, text]) => [`buttons.${keyOf(key)}`, text]),
 ];
 
 describe('the reasons a part is not given to Matter', () => {
@@ -34,11 +36,12 @@ describe('the reasons a part is not given to Matter', () => {
 });
 
 describe('what the page puts into its words', () => {
-  // Each name put into a text as [section.key, dash, name]: `{{- name}}` goes in unescaped.
-  const placeholdersOf = (bundle: Record<string, any>) => wordsOf(bundle)
+  // Each name put into a text as [section.key, dash, name], once for all plural forms: `{{- name}}` goes in unescaped.
+  const placeholdersOf = (bundle: Record<string, any>) => [...new Set(wordsOf(bundle)
     .flatMap(([key, text]) => [...text.matchAll(/\{\{(-?)\s*(\w+)\s*\}\}/g)]
-      .map(([, dash, name]) => [key, dash, name]))
-    .sort();
+      .map(([, dash, name]) => [key, dash, name].join(' '))))]
+    .sort()
+    .map((joined) => joined.split(' '));
 
   // i18next escapes what it puts in and React escapes again: "/var/lib" came out as "&#x2F;var&#x2F;lib".
   it.each(LANGUAGES)('escapes nothing but its own numbers and carries no escaped entity in $language', ({ bundle }) => {
@@ -56,8 +59,8 @@ describe('what the page puts into its words', () => {
 describe('the words of the page', () => {
   it('keeps the same keys in ru and en', () => {
     const keysOf = (bundle: Record<string, any>) => [
-      Object.keys(bundle['matter-bridge']).sort(), Object.keys(labelsOf(bundle)).sort(),
-      Object.keys(buttonsOf(bundle)).sort(),
+      Object.keys(bundle['matter-bridge']).sort(), [...new Set(Object.keys(labelsOf(bundle)).map(keyOf))].sort(),
+      [...new Set(Object.keys(buttonsOf(bundle)).map(keyOf))].sort(),
     ];
 
     expect(keysOf(en)).toEqual(keysOf(ru));

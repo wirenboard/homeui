@@ -15,7 +15,7 @@ export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
 );
 
 export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> = {
-  yes: 'ok', no: 'error', unknown: 'off',
+  yes: 'ok', no: 'error', wildcard: 'off', none: 'off',
 };
 
 export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (

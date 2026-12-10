@@ -48,10 +48,14 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
 export const FabricParts = ({ fabric, now, onAdviceAction }: FabricLinesProps) => {
   const { t } = useTranslation();
   const { parts } = fabric.overview;
+  // A bridge older than the page sends this line in a shape of its own: nothing to warn of then.
+  if (parts?.status !== 'error' || !Number.isFinite(parts.missing)) {
+    return null;
+  }
   return (
     <span className="matterBridge-lineRow">
       <StatusLine status={parts.status}>
-        {t(`matter-bridge.labels.follows-${parts.kind}`, { count: parts.followed, of: parts.of })}
+        {t('matter-bridge.labels.parts-missing', { count: parts.missing, of: parts.of })}
       </StatusLine>
       <Advice fabric={fabric} line="parts" now={now} onAdviceAction={onAdviceAction} />
     </span>

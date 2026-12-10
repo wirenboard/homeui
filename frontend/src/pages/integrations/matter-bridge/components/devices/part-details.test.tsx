@@ -22,18 +22,33 @@ const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [ma
 const DIMMABLE = { variant: 'dimmable_light', device_type: { id: 0x0101, name: 'DimmableLight' } };
 
 describe('PartDetails', () => {
-  it('shows the answer of each app by name or fabric number and the reasons for no', () => {
+  it('shows the answer of each app by name or fabric number and the reasons for one that passes the part by', () => {
     showDetails(makePart(1, 1, {
-      followed_by: { answer: 'no', of: 2, answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'no' }] },
+      followed_by: {
+        missed_by: [2],
+        answers: [
+          { index: 1, answer: 'yes' }, { index: 2, answer: 'no' }, { index: 3, answer: 'wildcard' },
+          { index: 4, answer: 'none' },
+        ],
+      },
     }));
     const apps = sectionOf('matter-bridge.labels.section-apps');
 
     expect(factsIn(apps)).toEqual([
       ['Yandex', 'matter-bridge.labels.app-says-yes'], ['#2', 'matter-bridge.labels.app-says-no'],
+      ['#3', 'matter-bridge.labels.app-says-wildcard'], ['#4', 'matter-bridge.labels.app-says-none'],
     ]);
     expect(within(apps).getAllByRole('listitem').map((reason) => reason.textContent)).toEqual([
       'matter-bridge.labels.app-no-added-later', 'matter-bridge.labels.app-no-type',
     ]);
+  });
+
+  it('gives no reasons where no app passes the part by', () => {
+    showDetails(makePart(1, 1, {
+      followed_by: { missed_by: [], answers: [{ index: 1, answer: 'wildcard' }] },
+    }));
+
+    expect(within(sectionOf('matter-bridge.labels.section-apps')).queryByRole('listitem')).not.toBeInTheDocument();
   });
 
   it('shows every channel with its reading or reason and its control', () => {

@@ -222,6 +222,13 @@
     font-weight: 400;
 }
 
+.matterBridge-detailsControllerSubtitle {
+    margin: 4px 0 0;
+    font-size: var(--font-size-small);
+    font-weight: 400;
+    color: var(--gray-color);
+}
+
 .matterBridge-detailsCheck {
     display: flex;
     align-items: center;
@@ -288,4 +295,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+}
+
+.matterBridge-fabricStatus + .matterBridge-lineRow {
+  margin-top: 4px;
 }

@@ -9,7 +9,7 @@ import {
   act, fireEvent, screen, waitFor, within,
 } from '@/test/render';
 import {
-  didOf, makeFabric, makePart, makeParts,
+  didOf, makeFabric, makeOverview, makePart, makeParts,
 } from './fixtures';
 import {
   askToChangeCode, cardOf, closeMatterBridgePage, dialogSays, renderMatterBridgePage,
@@ -40,7 +40,12 @@ const RECONNECT: MatterBridgeAdvice = {
     confirm: { ru: 'Удалит', en: 'Removes it' },
   },
 };
-const ADVISED = makeStatus({ fabrics: [makeFabric(3, 'Yandex', { advice: [RECONNECT] })] });
+// The advice stands beside the warning of the parts the app passes by.
+const ADVISED = makeStatus({
+  fabrics: [makeFabric(3, 'Yandex', {
+    advice: [RECONNECT], overview: makeOverview({ parts: { status: 'error', missing: 1, of: 2 } }),
+  })],
+});
 
 const askToReset = () => fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.reset' }));
 const chooseInMenu = async (item: string, place = 0) => {

@@ -93,12 +93,10 @@ export const FabricsCard = ({
             <span className="matterBridge-rowLine">
               {`${t('matter-bridge.labels.column-paired')}: ${pairedText(fabric)}`}
             </span>
-            <div className="matterBridge-rowBlock">{statusOf(fabric)}</div>
-            <span className="matterBridge-rowLine">
-              {t('matter-bridge.labels.column-parts')}
-              {': '}
+            <div className="matterBridge-rowBlock">
+              {statusOf(fabric)}
               {partsOf(fabric)}
-            </span>
+            </div>
           </div>
           <div className="matterBridge-rowAction">{buttonsOf(fabric)}</div>
           {isOpened(fabric.index) && detailsOf(fabric)}
@@ -116,7 +114,6 @@ export const FabricsCard = ({
             <TableCell width="26%">{t('matter-bridge.labels.column-fabric')}</TableCell>
             <TableCell>{t('matter-bridge.labels.column-paired')}</TableCell>
             <TableCell>{t('matter-bridge.labels.column-status')}</TableCell>
-            <TableCell className="matterBridge-linesCell">{t('matter-bridge.labels.column-parts')}</TableCell>
             <TableCell>
               <span className="sr-only">{t('matter-bridge.labels.column-actions')}</span>
             </TableCell>
@@ -128,15 +125,17 @@ export const FabricsCard = ({
               <TableCell verticalAlign="top">
                 <span className="matterBridge-fabricWhen">{pairedText(fabric)}</span>
               </TableCell>
-              <TableCell verticalAlign="top">{statusOf(fabric)}</TableCell>
-              <TableCell className="matterBridge-linesCell" verticalAlign="top">{partsOf(fabric)}</TableCell>
+              <TableCell verticalAlign="top">
+                {statusOf(fabric)}
+                {partsOf(fabric)}
+              </TableCell>
               <TableCell verticalAlign="top">
                 <span className="matterBridge-rowButtons">{buttonsOf(fabric)}</span>
               </TableCell>
             </TableRow>,
             isOpened(fabric.index) && (
               <TableRow key={`${fabric.index}-details`} className="matterBridge-detailsRow">
-                <TableCell colSpan={5}>{detailsOf(fabric)}</TableCell>
+                <TableCell colSpan={4}>{detailsOf(fabric)}</TableCell>
               </TableRow>
             ),
           ])}
