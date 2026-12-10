@@ -6,8 +6,8 @@ import {
 } from './errors';
 import ExportsState from './exports-state';
 import {
-  deviceName, exportsBody, fillNames, fromConfig, partLimits, renameDevice, SCHEMA_VERSION, stable, toConfig,
-  unnamedRows,
+  deviceName, exportsBody, fillNames, fromConfig, partLimits, renameDevice, rowServices, SCHEMA_VERSION, stable,
+  toConfig, unnamedRows,
 } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
@@ -103,6 +103,14 @@ export default class ConfiguratorStore {
       .map(({ id }) => id));
   }
 
+  // Saved devices with only draft parts: the save would drop them from the controller.
+  get emptied(): Set<string> {
+    return new Set(this.devices
+      .filter((device) => device.did !== undefined && device.rows.length
+        && device.rows.every((row) => rowServices(row).missing.length))
+      .map(({ id }) => id));
+  }
+
   build(live: LiveControls): BuiltConfig {
     return toConfig({ devices: this.devices, zones: this.zones, raw: this.raw }, live, this.orig);
   }
@@ -164,6 +172,9 @@ export default class ConfiguratorStore {
     }
     if (this.partLimits.isOverTotal || this.partLimits.overDevices.size || unnamedRows(this.devices).size) {
       throw new Error('Too many parts or a part without a name');
+    }
+    if (this.emptied.size) {
+      throw new Error('A saved device has no complete part');
     }
     this.isSaving = true;
     let isSent = false;

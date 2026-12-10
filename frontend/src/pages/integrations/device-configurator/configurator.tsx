@@ -105,6 +105,9 @@ const ConfiguratorPage = observer(() => {
     }
   }, [selected?.id]);
 
+  const emptied = incomplete.find(({ device }) => configuratorStore.emptied.has(device.id))?.device;
+  const incompleteTarget = emptied ?? incomplete[0]?.device;
+
   const openAdd = (target: Device | null = null, isEmpty = false) => {
     setAddTarget(target);
     setIsAddEmpty(isEmpty);
@@ -332,14 +335,16 @@ const ConfiguratorPage = observer(() => {
         isOpened={!!incomplete.length}
         heading={t('configurator.labels.incomplete-title')}
         acceptLabel={t('configurator.buttons.save-without')}
-        cancelLabel={t('configurator.buttons.open-incomplete', { ...UNESCAPED, name: incomplete[0]?.device.name })}
+        cancelLabel={t('configurator.buttons.open-incomplete', { ...UNESCAPED, name: incompleteTarget?.name })}
+        isDisabled={!!emptied}
         closeCallback={() => {
-          configuratorStore.select({ id: incomplete[0].device.id });
+          configuratorStore.select({ id: incompleteTarget.id });
           setIsPanelShown(true);
           setIncomplete([]);
         }}
         confirmCallback={() => save(true)}
       >
+        {emptied && <p>{t('configurator.labels.incomplete-emptied', { ...UNESCAPED, name: emptied.name })}</p>}
         <p>{t('configurator.labels.incomplete-prompt')}</p>
         <ul className="configurator-incomplete">
           {incomplete.map(({ device, name, role }) => (

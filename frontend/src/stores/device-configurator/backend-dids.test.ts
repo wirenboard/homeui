@@ -116,6 +116,27 @@ describe('save response applied to the page', () => {
     store.setName(device, 'Свет');
     await expect(store.save(live, async () => true)).resolves.not.toThrow();
   });
+
+  it('blocks saving a saved device whose parts are all drafts, but not a new one, and saves once a part is complete',
+    async () => {
+      backend();
+      const store = new ConfiguratorStore();
+      store.importConfig(JSON.stringify({
+        schema_version: '0.7',
+        devices: [{ did: 'd12', name: 'Щит', parts: [savedPart(1)] }],
+      }));
+      const [saved] = store.devices;
+      store.addDevice('Свет', [{ type: 'switch', name: 'Свет', bind: {} }]);
+
+      store.bindRole(saved.rows[0], 'on_off', null);
+
+      expect(Array.from(store.emptied)).toEqual([saved.id]);
+      await expect(store.save(live, async () => true)).rejects.toThrow('A saved device has no complete part');
+
+      store.bindRole(saved.rows[0], 'on_off', 'r/K0');
+      expect(store.emptied.size).toBe(0);
+      await expect(store.save(live, async () => true)).resolves.not.toThrow();
+    });
 });
 
 describe('devices without did in the file', () => {

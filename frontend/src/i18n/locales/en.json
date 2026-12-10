@@ -1307,6 +1307,7 @@
          "none": "None",
          "incomplete": "Incomplete",
          "incomplete-title": "Some parts are incomplete",
+         "incomplete-emptied": "The device \"{{name}}\" is already saved on the controller, and without a complete part the save would delete it. Complete a part or delete the device yourself.",
          "incomplete-prompt": "These parts are not saved until a controller channel is chosen for them:",
          "incomplete-item": "{{name}} — {{role}}",
          "overview": "Overview",
