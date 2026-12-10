@@ -1,5 +1,5 @@
 import type {
-  MatterBridgeChannel, MatterBridgeDeviceStructure, MatterBridgeFabric, MatterBridgePart, MatterBridgeParts,
+  MatterBridgeDeviceStructure, MatterBridgeFabric, MatterBridgePart, MatterBridgeParts, MatterBridgePassedChannel,
 } from '@/stores/matter-bridge';
 
 export interface DevicesCardProps {
@@ -15,7 +15,7 @@ export interface PartProps {
 }
 
 export interface ChannelProps {
-  channel: MatterBridgeChannel;
+  channel: MatterBridgePassedChannel;
 }
 
 export interface PartMissedByProps extends PartProps {

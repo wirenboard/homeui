@@ -67,14 +67,14 @@ describe('FabricsCard', () => {
       expect(onCheck).toHaveBeenCalledWith(AQARA);
     });
 
-    it('shows a failed check in the details of its own fabric alone', () => {
-      showCard([AQARA, HUE], { failedCheckIndex: 3 });
+    it('shows a refused check in the details of its own fabric alone', () => {
+      showCard([AQARA, HUE], { checkRefusal: { index: 3, text: 'Could not check the link: no such fabric' } });
 
       fireEvent.click(toggleOf('Aqara'));
-      expect(screen.queryByText('matter-bridge.labels.check-failed')).not.toBeInTheDocument();
+      expect(screen.queryByText('Could not check the link: no such fabric')).not.toBeInTheDocument();
 
       fireEvent.click(toggleOf('Hue'));
-      expect(screen.getAllByText('matter-bridge.labels.check-failed')).toHaveLength(1);
+      expect(screen.getAllByText('Could not check the link: no such fabric')).toHaveLength(1);
     });
 
     it('copies the details as text with the advice, without the check hint', () => {

@@ -3,7 +3,7 @@ import {
   type MatterBridgeStatus, changeMatterCode, getMatterBridgeStatus, matterBridgeStore, openMatterWindow,
 } from '@/stores/matter-bridge';
 import {
-  MINUTE, NOW, held, makePairing, makeStatus,
+  MINUTE, NOW, held, makePairing, makeStatus, refusedWith,
 } from '@/stores/matter-bridge/fixtures';
 import {
   act, fireEvent, render, screen, waitFor, within,
@@ -67,14 +67,14 @@ describe('MatterBridgePage', () => {
 
   describe('the window', () => {
     it('shows a refused window under its button and not in the dialog of a new code', async () => {
-      vi.mocked(openMatterWindow).mockRejectedValue(new Error('409'));
+      vi.mocked(openMatterWindow).mockRejectedValue(refusedWith('pairing_now'));
       await renderMatterBridgePage(CLOSED);
       fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.open-window' }));
 
-      expect(await within(cardOf('matter-bridge.labels.fabrics')).findByText('matter-bridge.labels.window-failed'))
-        .toBeInTheDocument();
+      expect(await within(cardOf('matter-bridge.labels.fabrics'))
+        .findByText('matter-bridge.labels.refused-pair: matter-bridge.labels.refusal-pairing_now')).toBeInTheDocument();
       askToChangeCode();
-      expect(dialogSays().lines).not.toContain('matter-bridge.labels.new-code-failed');
+      expect(dialogSays().lines.filter((line) => line.includes('refus'))).toEqual([]);
     });
 
     it('counts the time left and the silence of a fabric by the clock of the controller', async () => {

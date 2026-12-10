@@ -19,7 +19,8 @@ export interface DeviceStructureChoiceProps {
 export interface SettingsCardProps {
   settings: MatterBridgeSettings;
   saving?: Partial<MatterBridgeSettings>;
-  hasSettingsFailed: boolean;
+  /** Why the last change was refused, in words. */
+  refusal?: string | null;
   onChange: (_settings: Partial<MatterBridgeSettings>) => void;
   locked: MatterBridgeStatus['settings_locked'];
 }

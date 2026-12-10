@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
 import { fabricDisplayLabel, inPageLanguage } from '../../utils';
-import { closeUnlessBusy, DialogError } from '../common';
+import { closeUnlessBusy, DialogRefusal } from '../common';
 import { isKnownAdviceAction } from './advice-actions';
 import type { AdviceAction, AdviceDialogProps } from './types';
 
@@ -12,8 +12,7 @@ const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
   // A window that failed to open is said at its button, not here.
   [MatterBridgeAdviceActionKind.Reconnect]: {
     run: (fabric) => matterBridgeStore.reconnect(fabric.index),
-    hasFailedInDialog: () => matterBridgeStore.hasUnpairFailed,
-    failureKey: 'matter-bridge.labels.unpair-failed',
+    refusedInDialog: 'unpair',
   },
 };
 
@@ -41,7 +40,7 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
         setRunning(true);
         // finally: a dialog left busy cannot be closed at all.
         const isDone = await action.run(adviceToConfirm.fabric).finally(() => setRunning(false));
-        if (isDone || !action.hasFailedInDialog()) {
+        if (isDone || !matterBridgeStore.refused[action.refusedInDialog]) {
           onClose();
         }
       }}
@@ -52,7 +51,7 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
       <p className="matterBridge-dialogText">
         {adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.confirm, i18n.language) : ''}
       </p>
-      {action?.hasFailedInDialog() && <DialogError>{t(action.failureKey)}</DialogError>}
+      {action && <DialogRefusal action={action.refusedInDialog} />}
     </Confirm>
   );
 });

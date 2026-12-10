@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen } from '@/test/render';
-import { makeFabric, makeNotGivenPart, makePart, makeParts } from '../../fixtures';
+import {
+  makeChannel, makeFabric, makeNotGivenPart, makePart, makeParts, makeReading,
+} from '../../fixtures';
 import { lineOf, partRows } from '../../test-helpers';
 import { DevicesCard } from './devices-card';
 import type { DevicesCardProps } from './types';
@@ -17,9 +19,9 @@ describe('DevicesCard', () => {
   it('shows the first channel by reading alone, others with role or reason, a colour by swatch', () => {
     showCard(makeParts([makePart(1, 1, {
       channels: [
-        { role: 'on_off', control: 'lamp/K1', status: 'ok', text: 'on' },
-        { role: 'brightness', control: 'lamp/level', status: 'ok', text: '50 %' },
-        { role: 'color', control: 'lamp/rgb', status: 'ok', text: '#FF0000', colour: '#FF0000' },
+        makeChannel('on_off', 'lamp/K1', makeReading('on')),
+        makeChannel('brightness', 'lamp/level', makeReading(null, '50', '%')),
+        makeChannel('color', 'lamp/rgb', makeReading(null, '#FF0000'), { colour: '#FF0000' }),
         { role: 'color_temperature', control: 'lamp/cct', status: 'error', code: 'unit_unknown' },
       ],
     })]));
@@ -28,9 +30,9 @@ describe('DevicesCard', () => {
     expect(screen.getAllByText(/^configurator\.roles\./).map((role) => role.textContent)).toEqual([
       'configurator.roles.brightness', 'configurator.roles.color', 'configurator.roles.color_temperature',
     ]);
-    expect(['matter-bridge.labels.state-on', '50 %', '— matter-bridge.labels.reason-unit_unknown']
+    expect(['matter-bridge.labels.reading-on', '50 units.%', '— matter-bridge.labels.reason-unit_unknown']
       .map((text) => lineOf(text))).toEqual(['plain', 'plain', 'problem']);
-    expect(screen.getByText('50 %').firstElementChild).toBeNull();
+    expect(screen.getByText('50 units.%').firstElementChild).toBeNull();
     expect(screen.getByText('#FF0000').firstElementChild).toHaveStyle({ background: '#FF0000' });
   });
 
@@ -51,13 +53,14 @@ describe('DevicesCard', () => {
   // Yandex subscribes by endpoint and passes the part by; Aqara subscribes to all of the bridge.
   it('shows the apps that pass a part by in a problem line under its channels, in the same cell', () => {
     showCard(makeParts([makePart(1, 1, {
-      channels: [{ role: 'on_off', control: 'relay/K1', status: 'ok', text: 'on' }],
+      channels: [makeChannel('on_off', 'relay/K1', makeReading('on'))],
       followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }, { index: 2, answer: 'wildcard' }] },
     })]), { fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')] });
     const said = 'matter-bridge.labels.apps-no(names=Yandex)';
 
     expect(lineOf(said)).toBe('problem');
-    expect(screen.getByText(said).closest('td')).toBe(screen.getByText('matter-bridge.labels.state-on').closest('td'));
+    expect(screen.getByText(said).closest('td'))
+      .toBe(screen.getByText('matter-bridge.labels.reading-on').closest('td'));
   });
 
   it('says nothing of the apps beside a part no app passes by', () => {

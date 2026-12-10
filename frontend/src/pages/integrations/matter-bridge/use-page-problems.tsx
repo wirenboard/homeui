@@ -87,5 +87,15 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
         : t('matter-bridge.labels.device-metadata-error-short', { path, reason }),
     });
   }
+  if (status?.settings_error) {
+    // The settings card shows the settings that hold; this says why they may not be the ones kept.
+    const { code, path, reason } = status.settings_error;
+    errors.push({
+      variant: 'warn',
+      text: t(`matter-bridge.labels.settings-error-${code}`, {
+        path, reason, defaultValue: t('matter-bridge.labels.settings-error', { path, reason }),
+      }),
+    });
+  }
   return errors;
 };

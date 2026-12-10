@@ -13,7 +13,7 @@ import { FabricDetails } from './fabric-details';
 vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const showDetails = (fabric: MatterBridgeFabric) => render(
-  <FabricDetails fabric={fabric} now={NOW} isChecking={false} hasCheckFailed={false} onCheck={vi.fn()} />,
+  <FabricDetails fabric={fabric} now={NOW} isChecking={false} onCheck={vi.fn()} />,
 );
 
 describe('FabricDetails', () => {

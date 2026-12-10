@@ -4,7 +4,9 @@ import {
   matterBridgeStore, openMatterWindow, resetMatterBridge, setLocalFabricLabel,
   setMatterBridgeSettings, unpairFabric,
 } from '@/stores/matter-bridge';
-import { held, makePairing, makeStatus } from '@/stores/matter-bridge/fixtures';
+import {
+  held, makePairing, makeStatus, refusedWith,
+} from '@/stores/matter-bridge/fixtures';
 import {
   act, fireEvent, screen, waitFor, within,
 } from '@/test/render';
@@ -122,36 +124,36 @@ describe('MatterBridgePage', () => {
     it.each([
       {
         dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here', close: 'common.buttons.close',
-        failed: 'unpair-failed',
+        refused: 'unpair',
       },
       {
         dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm', close: 'matter-bridge.buttons.cancel',
-        failed: 'reset-failed',
+        refused: 'reset',
       },
       {
         dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm',
-        close: 'matter-bridge.buttons.new-code-cancel', failed: 'new-code-failed',
+        close: 'matter-bridge.buttons.new-code-cancel', refused: 'new_code',
       },
       {
-        dialog: 'label', confirm: 'common.buttons.save', close: 'matter-bridge.buttons.cancel',
-        failed: 'fabric-label-failed',
+        dialog: 'label', confirm: 'common.buttons.save', close: 'matter-bridge.buttons.cancel', refused: 'label',
       },
-      { dialog: 'advice', confirm: 'Reconnect', close: 'matter-bridge.buttons.cancel', failed: 'unpair-failed' },
+      { dialog: 'advice', confirm: 'Reconnect', close: 'matter-bridge.buttons.cancel', refused: 'unpair' },
     ] as const)('shows the refusal in the $dialog dialog and not once the dialog is opened again', async ({
-      dialog, confirm, close, failed,
+      dialog, confirm, close, refused,
     }) => {
-      vi.mocked(DIALOGS[dialog].refused).mockRejectedValue(new Error('409'));
+      const said = `matter-bridge.labels.refused-${refused}: matter-bridge.labels.refusal-not_started`;
+      vi.mocked(DIALOGS[dialog].refused).mockRejectedValue(refusedWith('not_started'));
       await renderMatterBridgePage(DIALOGS[dialog].status);
       await DIALOGS[dialog].ask();
       confirmIn(confirm);
 
-      expect(await within(screen.getByRole('dialog')).findByText(`matter-bridge.labels.${failed}`)).toBeInTheDocument();
+      expect(await within(screen.getByRole('dialog')).findByText(said)).toBeInTheDocument();
       // A refusal of a dialog is not a refusal of the window.
-      expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
+      expect(screen.queryByText(/refused-pair/)).not.toBeInTheDocument();
 
       confirmIn(close);
       await DIALOGS[dialog].ask();
-      expect(within(screen.getByRole('dialog')).queryByText(`matter-bridge.labels.${failed}`)).not.toBeInTheDocument();
+      expect(within(screen.getByRole('dialog')).queryByText(said)).not.toBeInTheDocument();
     });
   });
 
@@ -247,12 +249,12 @@ describe('MatterBridgePage', () => {
     const nameInModel = () => screen.getByRole('checkbox', { name: 'matter-bridge.labels.name-in-model' });
 
     it('shows a refused setting in the card of settings and keeps the switch on', async () => {
-      vi.mocked(setMatterBridgeSettings).mockRejectedValue(new Error('500'));
+      vi.mocked(setMatterBridgeSettings).mockRejectedValue(refusedWith('failed', 500));
       await renderMatterBridgePage(PAIRED);
       fireEvent.click(nameInModel());
 
-      expect(await within(cardOf('matter-bridge.labels.settings')).findByText('matter-bridge.labels.settings-failed'))
-        .toBeInTheDocument();
+      expect(await within(cardOf('matter-bridge.labels.settings'))
+        .findByText('matter-bridge.labels.refused-settings: matter-bridge.labels.refusal-failed')).toBeInTheDocument();
       expect(nameInModel()).toBeChecked();
     });
   });
@@ -283,17 +285,17 @@ describe('MatterBridgePage', () => {
 
     // The dialog closes once the fabric is gone: a window that failed to open is said at its button.
     it.each([
-      { request: unpairFabric, failed: 'unpair-failed', inDialog: true },
-      { request: openMatterWindow, failed: 'window-failed', inDialog: false },
+      { request: unpairFabric, failed: 'refused-unpair', inDialog: true },
+      { request: openMatterWindow, failed: 'refused-pair', inDialog: false },
     ])('shows the refusal of $failed where it happened', async ({ request, failed, inDialog }) => {
-      vi.mocked(request).mockRejectedValue(new Error('409'));
+      vi.mocked(request).mockRejectedValue(refusedWith('pairing_now'));
       await renderMatterBridgePage(ADVISED);
       askToReconnect();
       confirmIn('Reconnect');
 
       await waitFor(() => expect(screen.queryByRole('dialog') !== null).toBe(inDialog));
       expect(await within(inDialog ? screen.getByRole('dialog') : cardOf('matter-bridge.labels.fabrics'))
-        .findByText(`matter-bridge.labels.${failed}`)).toBeInTheDocument();
+        .findByText(`matter-bridge.labels.${failed}: matter-bridge.labels.refusal-pairing_now`)).toBeInTheDocument();
     });
   });
 });

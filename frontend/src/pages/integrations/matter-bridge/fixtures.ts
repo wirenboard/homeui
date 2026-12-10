@@ -1,8 +1,8 @@
 import type {
   MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeExposedPart, MatterBridgeFabric,
   MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeNotGivenPart, MatterBridgeOutcome,
-  MatterBridgePart, MatterBridgePartFields, MatterBridgePartKey, MatterBridgeParts, MatterBridgeShortId,
-  MatterBridgeWatching,
+  MatterBridgePart, MatterBridgePartFields, MatterBridgePartKey, MatterBridgeParts, MatterBridgePassedChannel,
+  MatterBridgeReading, MatterBridgeShortId, MatterBridgeWatching,
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
@@ -79,11 +79,27 @@ export const makeBareController = (over: Partial<MatterBridgeFabricController> =
   ...over,
 });
 
+export const makeReading = (
+  word: string | null, value: string | null = null, unit: string | null = null,
+): MatterBridgeReading => ({ word, value, unit });
+
+/** A channel that passes its value, with the text the bridge makes of the reading. */
+export const makeChannel = (
+  role: string, control: string, reading: MatterBridgeReading, over: Partial<MatterBridgePassedChannel> = {},
+): MatterBridgePassedChannel => ({
+  role,
+  control,
+  status: 'ok',
+  reading,
+  text: [reading.word, reading.value, reading.unit].filter((part) => part !== null).join(' '),
+  ...over,
+});
+
 export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBridgeCommand => ({
   at: NOW - MINUTE,
   part: keyOf(11, 1),
   name: 'Hall socket',
-  asked: [{ role: 'on_off', value: '1' }],
+  asked: [{ role: 'on_off', value: '1', reading: makeReading('on') }],
   action: 'on',
   from: { name: 'hub.local', address: 'fd00::7' },
   ...over,

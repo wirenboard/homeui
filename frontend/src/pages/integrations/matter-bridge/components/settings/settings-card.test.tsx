@@ -12,7 +12,6 @@ const ALL_OFF: MatterBridgeSettings = {
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
   <SettingsCard
     settings={ALL_OFF}
-    hasSettingsFailed={false}
     locked={{}}
     onChange={vi.fn()}
     {...over}

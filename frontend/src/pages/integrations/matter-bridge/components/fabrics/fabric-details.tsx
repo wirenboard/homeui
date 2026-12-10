@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, matterIdHex, roleName,
+  fabricDisplayLabel, inPageLanguage, partNameByKey, readingText, replacedLabelText, matterIdHex, roleName,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section, StatusLine,
@@ -14,7 +14,7 @@ import type { FabricDetailsProps } from './types';
 import './styles.css';
 
 export const FabricDetails = ({
-  fabric, parts = [], now, isChecking, hasCheckFailed, isBridgeOffline, onCheck,
+  fabric, parts = [], now, isChecking, checkRefusal = null, isBridgeOffline, onCheck,
 }: FabricDetailsProps) => {
   const { t, i18n } = useTranslation();
   const { ago, day, second } = useTimes(now);
@@ -46,9 +46,11 @@ export const FabricDetails = ({
       date: day(fabric.certificate.valid_until),
     }));
 
+  // In the units of Matter, as the part shows its values.
   const commandText = ({ action, asked: writes }: MatterBridgeCommand) => (action
     ? t(`matter-bridge.labels.asked-${action}`)
-    : writes.map(({ role, value }) => `${roleName(role, t)}: ${value}`).join(', '));
+    : writes.map(({ role, value, reading }) => `${roleName(role, t)}: ${reading ? readingText(reading, t) : value}`)
+      .join(', '));
 
   const commandRows = (): DetailsFactsProps['rows'] => commands.recent.map((command) => [
     second(command.at),
@@ -63,6 +65,12 @@ export const FabricDetails = ({
         {command.from.name ?? command.from.address
           ? t('matter-bridge.labels.command-from', { controller: command.from.name ?? command.from.address })
           : t('matter-bridge.labels.controller-nameless')}
+      </span>
+      {/* What went to the controls, for whoever looks into why a device did not do as told. */}
+      <span className="matterBridge-detailsNote" hidden>
+        {t('matter-bridge.labels.command-written', {
+          values: command.asked.map(({ role, value }) => `${role}=${value}`).join(', '),
+        })}
       </span>
     </span>,
   ]);
@@ -134,10 +142,8 @@ export const FabricDetails = ({
                 : 'matter-bridge.labels.check-hint')}
             </span>
           </div>
-          {hasCheckFailed && (
-            <span className="matterBridge-detailsNote matterBridge-dialogError">
-              {t('matter-bridge.labels.check-failed')}
-            </span>
+          {checkRefusal && (
+            <span className="matterBridge-detailsNote matterBridge-dialogError" data-nocopy>{checkRefusal}</span>
           )}
           {Number.isFinite(link.checked_at) && (
             <Facts

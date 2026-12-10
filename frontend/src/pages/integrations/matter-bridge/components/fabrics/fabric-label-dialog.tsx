@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { closeUnlessBusy, DialogError } from '../common';
+import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { FabricLabelDialogProps } from './types';
 
 // The Matter limit of a fabric label.
@@ -48,7 +48,7 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
       />
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.fabric-label-local')}</p>
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.fabric-label-empty')}</p>
-      {matterBridgeStore.hasLabelFailed && <DialogError>{t('matter-bridge.labels.fabric-label-failed')}</DialogError>}
+      <DialogRefusal action="label" />
     </Confirm>
   );
 });

@@ -13,6 +13,15 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   triangle of `StatusLine`.
 - A code or an advice action the page has no words for comes from a newer bridge: say the bridge's own English
   sentence, show the action as words without a button.
+- Every answer of a request that is not 2xx is `{ error, code }`. The store keeps the refusal of each request
+  (`refused`), and the page says it as "<action> failed: <reason>" (`refusalText`): the reason by its code -
+  `refusal-*`, or the words the page already has for a code of `network_error` (`network-*`) and of a lock of the
+  structure (`setting-locked-*`); a fault of the bridge or no answer at all is `failed`, which sends the reader to
+  the system journal of `wb-mqtt-matter-bridge`.
+- A value of a part and a write of a command come as `reading { word, value, unit }`, in the units of Matter, and
+  are said by one function, `readingText`: a word by its key `reading-*`, a unit by the shared `units.*` of homeui
+  and the few they lack in `matter-bridge.units`. No rule names a role. The raw value a command wrote to its control
+  goes only into the text of "Copy".
 - `/status` is the truth, not the answer of a request: after every request the store reads `/status` again, and the
   answers are numbered so that a poll sent earlier cannot bring an older state back.
 
@@ -43,6 +52,7 @@ last visit on screen, the two minutes counted from this visit.
 
 - Page tests mock the stores, the api and the layout with `src/test/mocks/matter-bridge-*`; `page-helpers.tsx`
   draws the page on them, `fixtures.ts` here and in `stores/matter-bridge` make the data.
-- `t` is mocked there, so the words themselves are checked only by `matter-bridge.locales.test.ts`; it also keeps by
-  hand the list of reason codes of the bridge.
+- `t` is mocked there, so the words themselves are checked only by `matter-bridge.locales.test.ts` and, with the
+  real words, `utils.bridge-words.test.ts`; the first also keeps by hand the lists of reason codes, refusal codes
+  and reading words of the bridge.
 - Free text goes into a translation as `{{- name}}`: i18next escapes it, and React escapes it again.

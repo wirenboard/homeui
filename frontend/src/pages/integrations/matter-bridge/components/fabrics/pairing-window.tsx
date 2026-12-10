@@ -10,13 +10,11 @@ import './styles.css';
 
 export const PairingWindow = ({
   pairing, hasNoFabrics, exposedCount, configuredCount, skippedCount = 0, timeLeftText, openerName = null,
-  isAskingBridge, isOpening, hasFailed, hasExpired, isBridgeOffline, onAdd, onClose,
+  isAskingBridge, isOpening, refusal = null, hasExpired, isBridgeOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
-  const failure = hasFailed && (
-    <Alert variant="danger" size="small">{t('matter-bridge.labels.window-failed')}</Alert>
-  );
+  const failure = refusal && <Alert variant="danger" size="small">{refusal}</Alert>;
 
   if (pairing) {
     const byApp = pairing.opened_by === 'app';

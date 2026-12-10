@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
 import { fabricDisplayLabel } from '../../utils';
-import { closeUnlessBusy, DialogError } from '../common';
+import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { UnpairDialogProps } from './types';
 
 export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) => {
@@ -36,7 +36,7 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
       {matterBridgeStore.status?.network_error && (
         <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-offline')}</p>
       )}
-      {matterBridgeStore.hasUnpairFailed && <DialogError>{t('matter-bridge.labels.unpair-failed')}</DialogError>}
+      <DialogRefusal action="unpair" />
     </Confirm>
   );
 });

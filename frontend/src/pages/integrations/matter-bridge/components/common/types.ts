@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { MatterBridgeOutcome } from '@/stores/matter-bridge';
+import type { MatterBridgeAction, MatterBridgeOutcome } from '@/stores/matter-bridge';
 
 export interface StatusLineProps {
   status: MatterBridgeOutcome;
@@ -49,6 +49,6 @@ export interface CopiedStatusProps {
   isCopied: boolean;
 }
 
-export interface DialogErrorProps {
-  children: ReactNode;
+export interface DialogRefusalProps {
+  action: MatterBridgeAction;
 }

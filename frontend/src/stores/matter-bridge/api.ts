@@ -1,5 +1,7 @@
 import { request } from '@/utils/request';
-import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
+import type {
+  MatterBridgeRefusal, MatterBridgeRefusalBody, MatterBridgeSettings, MatterBridgeStatus,
+} from './types';
 
 export const getMatterBridgeStatus = async () => {
   const { data } = await request.get<MatterBridgeStatus>('/matter-bridge/status');
@@ -44,4 +46,13 @@ export const setLocalFabricLabel = async (index: number, localFabricLabel: strin
 
 export const setMatterBridgeSettings = async (settings: Partial<MatterBridgeSettings>) => {
   await request.post('/matter-bridge/settings', settings);
+};
+
+/** A refusal with no code of the bridge in it is a fault: a 5xx, or no answer at all. */
+export const refusalOf = (error: unknown): MatterBridgeRefusal => {
+  const body = (error as { response?: { data?: Partial<MatterBridgeRefusalBody> } } | null)?.response?.data;
+  if (typeof body?.code !== 'string') {
+    return { code: 'failed', error: null };
+  }
+  return { code: body.code, error: typeof body.error === 'string' ? body.error : null };
 };

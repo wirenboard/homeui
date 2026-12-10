@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type {
-  MatterBridgeAdvice, MatterBridgeFabric, MatterBridgeFabricController, MatterBridgePairing, MatterBridgePart,
+  MatterBridgeAction, MatterBridgeAdvice, MatterBridgeFabric, MatterBridgeFabricController, MatterBridgePairing,
+  MatterBridgePart,
 } from '@/stores/matter-bridge';
 
 export interface FabricDetailsProps {
@@ -8,7 +9,8 @@ export interface FabricDetailsProps {
   parts?: MatterBridgePart[];
   now: number;
   isChecking: boolean;
-  hasCheckFailed: boolean;
+  /** Why the last check of this fabric was refused, in words. */
+  checkRefusal?: string | null;
   isBridgeOffline?: boolean;
   onCheck: () => void;
 }
@@ -44,9 +46,8 @@ export interface AdviceToConfirm {
 
 export interface AdviceAction {
   run: (_fabric: MatterBridgeFabric) => Promise<boolean>;
-  /** The dialog then stays; a failure elsewhere is said where it happened. */
-  hasFailedInDialog: () => boolean;
-  failureKey: string;
+  /** Its refusal said in the dialog, which then stays; a refusal elsewhere is said where it happened. */
+  refusedInDialog: MatterBridgeAction;
 }
 
 export interface UnpairDialogProps {
@@ -74,7 +75,8 @@ export interface FabricsCardProps {
   fabricsSince?: number | null;
   now: number;
   checkingIndex?: number | null;
-  failedCheckIndex?: number | null;
+  /** The fabric whose check was refused, and why in words. */
+  checkRefusal?: { index: number; text: string } | null;
   isBridgeOffline?: boolean;
   onCheck: (_fabric: MatterBridgeFabric) => void;
 }
@@ -89,7 +91,8 @@ export interface PairingWindowProps {
   openerName?: string | null;
   isAskingBridge: boolean;
   isOpening?: boolean;
-  hasFailed: boolean;
+  /** Why pairing or cancelling it was refused, in words. */
+  refusal?: string | null;
   hasExpired: boolean;
   isBridgeOffline: boolean;
   onAdd: () => void;

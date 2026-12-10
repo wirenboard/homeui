@@ -21,7 +21,6 @@ const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
     configuredCount={7}
     timeLeftText=""
     isAskingBridge={false}
-    hasFailed={false}
     hasExpired={false}
     isBridgeOffline={false}
     onAdd={vi.fn()}
@@ -159,16 +158,16 @@ describe('PairingWindow', () => {
       expect(document.querySelector('[aria-live]')).not.toBeInTheDocument();
     });
 
-    it('shows the refusal under the code when the window failed', () => {
-      showWindow({ ...WAITING, hasFailed: true });
+    it('shows the refusal under the code when cancelling was refused', () => {
+      showWindow({ ...WAITING, refusal: 'Could not cancel pairing: try again' });
 
-      expect(screen.getByText('matter-bridge.labels.window-failed')).toBeInTheDocument();
+      expect(screen.getByText('Could not cancel pairing: try again')).toBeInTheDocument();
     });
 
-    it('shows no refusal while nothing failed', () => {
+    it('shows no refusal while nothing was refused', () => {
       showWindow(WAITING);
 
-      expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Could not/)).not.toBeInTheDocument();
     });
   });
 });

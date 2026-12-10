@@ -2,12 +2,12 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { closeUnlessBusy, DialogError } from '../common';
+import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { ResetDialogProps } from './types';
 
 export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) => {
   const { t } = useTranslation();
-  const { isResetting, hasResetFailed } = matterBridgeStore;
+  const { isResetting } = matterBridgeStore;
   const fabricsCount = matterBridgeStore.status?.fabrics.length ?? 0;
 
   return (
@@ -34,7 +34,7 @@ export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) =>
       {fabricsCount > 0 && <p className="matterBridge-dialogText">{t('matter-bridge.labels.reset-apps')}</p>}
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.reset-ids')}</p>
       <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.reset-keeps')}</p>
-      {hasResetFailed && <DialogError>{t('matter-bridge.labels.reset-failed')}</DialogError>}
+      <DialogRefusal action="reset" />
     </Confirm>
   );
 });

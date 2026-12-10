@@ -1,10 +1,13 @@
 import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
 import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
-import type {
-  MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeDeviceType, MatterBridgeFabric,
-  MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePairing, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
-} from '@/stores/matter-bridge';
+import {
+  type MatterBridgeAction, type MatterBridgeAnswer, type MatterBridgeConfigDevice, type MatterBridgeControllerRole,
+  type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, MatterBridgeNetworkErrorCode,
+  type MatterBridgeOutcome, type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
+  type MatterBridgeReading, type MatterBridgeRefusal, type MatterBridgeSettingLockReason, type MatterBridgeStatus,
+  type MatterBridgeWords,
+} from '@/stores/matter-bridge/types';
 
 // The bridge speaks Russian and English; any other language of the build gets English.
 export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
@@ -115,6 +118,48 @@ export const partReason = ({ reason_code: code, reason }: MatterBridgePart, t: T
   code ? reasonText(code, t, reason ?? code) : reason ?? ''
 );
 
+/** The shared units of homeui first; the few they lack are the page's own. */
+const unitText = (unit: string, t: TFunction) => t(`units.${unit}`, {
+  defaultValue: t(`matter-bridge.units.${unit}`, { defaultValue: unit }),
+});
+
+/**
+ * A word by its key, given the number and its unit if there is one; with no word, the number and its unit.
+ * A word this page has no key for is a newer bridge: said in its codes, as the bridge says it.
+ */
+export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunction) => {
+  const unitWords = unit === null ? '' : unitText(unit, t);
+  if (word === null) {
+    return [value, unitWords].filter(Boolean).join(' ');
+  }
+  const codes = [word, value, unit].filter((part) => part !== null).join(' ');
+  return t(`matter-bridge.labels.reading-${word}`, value === null
+    ? { defaultValue: codes }
+    : { value, unit: unitWords, defaultValue: codes });
+};
+
+const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
+
+// The codes of a lock of the structure: a request is refused for the same reasons a setting is locked.
+const LOCK_CODES = new Set<string>(['remaking', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
+
+/**
+ * "<action> failed: <reason>". A code of network_error or of a lock is said in the words the page has for it,
+ * a sentence each; a code with no words of the page, by the bridge's own phrase.
+ */
+export const refusalText = (
+  action: MatterBridgeAction, { code, error }: MatterBridgeRefusal, status: MatterBridgeStatus | null, t: TFunction,
+) => {
+  const head = t(`matter-bridge.labels.refused-${action}`);
+  if (NETWORK_CODES.has(code)) {
+    return `${head}. ${t(`matter-bridge.labels.network-${code}`, { path: status?.device_metadata_error?.path ?? '' })}`;
+  }
+  if (LOCK_CODES.has(code)) {
+    return `${head}. ${t(`matter-bridge.labels.setting-locked-${code}`)}`;
+  }
+  return `${head}: ${t(`matter-bridge.labels.refusal-${code}`, { defaultValue: error ?? code })}`;
+};
+
 const DETAILS_LINES = 'h4, h5, .matterBridge-fact, .matterBridge-detailsNote, .matterBridge-detailsAdvice';
 
 /** A remark inside stands under its value on the screen: in a line of text it goes into brackets. */
@@ -126,7 +171,10 @@ const wordsOf = (node: Node, isInside = false): string => {
   return isInside && words && (node as Element).matches('.matterBridge-detailsNote') ? `(${words})` : words;
 };
 
-/** Read from what is drawn, so the copy says what the page says; data-nocopy marks what is left out. */
+/**
+ * Read from what is drawn, so the copy says what the page says; data-nocopy marks what is left out, and a hidden
+ * element is what only the copy says.
+ */
 export const detailsText = (title: string, details: HTMLElement) => {
   const lines = [...details.querySelectorAll<HTMLElement>(DETAILS_LINES)]
     .filter((line) => !line.parentElement.closest(DETAILS_LINES) && !line.closest('[data-nocopy]'))

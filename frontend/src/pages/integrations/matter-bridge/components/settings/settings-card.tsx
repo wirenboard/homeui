@@ -29,7 +29,7 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
 };
 
 export const SettingsCard = ({
-  settings, saving = {}, hasSettingsFailed, onChange, locked,
+  settings, saving = {}, refusal = null, onChange, locked,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
   // A switch moves at the click, as a switch should; only the one on its way waits for the bridge.
@@ -63,7 +63,7 @@ export const SettingsCard = ({
         isDisabled={isHeld('detailed_journal')}
         onChange={(value) => onChange({ detailed_journal: value })}
       />
-      {hasSettingsFailed && <p className="matterBridge-dialogError">{t('matter-bridge.labels.settings-failed')}</p>}
+      {refusal && <p className="matterBridge-dialogError">{refusal}</p>}
     </Card>
   );
 };

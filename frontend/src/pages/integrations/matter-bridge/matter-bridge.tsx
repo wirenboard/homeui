@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
-import { MatterBridgeNetworkErrorCode, matterBridgeStore } from '@/stores/matter-bridge';
+import { type MatterBridgeAction, MatterBridgeNetworkErrorCode, matterBridgeStore } from '@/stores/matter-bridge';
 import { uiStore } from '@/stores/ui';
 import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
@@ -12,7 +12,7 @@ import { SettingsCard } from './components/settings';
 import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
-import { openerName, timeLeft } from './utils';
+import { openerName, refusalText, timeLeft } from './utils';
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
@@ -28,6 +28,12 @@ const MatterBridgePage = observer(() => {
   // Drawn anew every second while a window is open, and on every answer of the bridge.
   const controllerNow = Date.now() + matterBridgeStore.clockOffset;
   const isAskingBridge = matterBridgeStore.isChangingWindow || matterBridgeStore.isRenewingCode;
+  const { refused } = matterBridgeStore;
+  const refusalOf = (action: MatterBridgeAction) => (
+    refused[action] ? refusalText(action, refused[action], status, t) : null
+  );
+  // A refusal over a bridge gone quiet is old news: the warning of the page says the rest.
+  const windowRefusal = isUnreachable ? null : refusalOf('pair') ?? refusalOf('close');
 
   useEffect(() => {
     if (!isInstalled || !isAdmin) {
@@ -52,7 +58,7 @@ const MatterBridgePage = observer(() => {
             fabricsSince={status.fabrics_since}
             now={controllerNow}
             checkingIndex={matterBridgeStore.checkingIndex}
-            failedCheckIndex={matterBridgeStore.failedCheckIndex}
+            checkRefusal={refused.check ? { index: refused.check.index, text: refusalOf('check') } : null}
             isBridgeOffline={isBridgeOffline}
             onCheck={(fabric) => matterBridgeStore.checkLink(fabric.index)}
           >
@@ -66,7 +72,7 @@ const MatterBridgePage = observer(() => {
               openerName={openerName(pairing, status.fabrics, t)}
               isAskingBridge={isAskingBridge}
               isOpening={matterBridgeStore.isOpeningWindow}
-              hasFailed={matterBridgeStore.hasWindowFailed && !isUnreachable}
+              refusal={windowRefusal}
               hasExpired={matterBridgeStore.hasWindowExpired}
               isBridgeOffline={isBridgeOffline}
               onAdd={() => matterBridgeStore.openWindow()}
@@ -86,7 +92,7 @@ const MatterBridgePage = observer(() => {
             settings={status.settings}
             locked={status.settings_locked}
             saving={matterBridgeStore.savingSettings}
-            hasSettingsFailed={matterBridgeStore.hasSettingsFailed}
+            refusal={refusalOf('settings')}
             onChange={matterBridgeStore.setSettings}
           />
 

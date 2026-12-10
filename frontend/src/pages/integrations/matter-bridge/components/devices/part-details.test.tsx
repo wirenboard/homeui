@@ -5,7 +5,7 @@ import {
 } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
 import {
-  makeFabric, makeNotGivenPart, makePart, shortIdOf,
+  makeChannel, makeFabric, makeNotGivenPart, makePart, makeReading, shortIdOf,
 } from '../../fixtures';
 import {
   factIn, factsIn, sectionOf,
@@ -54,16 +54,16 @@ describe('PartDetails', () => {
   it('shows every channel with its reading or reason and its control', () => {
     showDetails(makePart(1, 1, {
       channels: [
-        { role: 'on_off', control: 'wb-led_150/K1', status: 'ok', text: 'off' },
-        { role: 'brightness', control: 'wb-led_150/Level', status: 'ok', text: '50 %' },
+        makeChannel('on_off', 'wb-led_150/K1', makeReading('off')),
+        makeChannel('brightness', 'wb-led_150/Level', makeReading(null, '50', '%')),
         { role: 'color_temperature', control: 'wb-led_150/CCT', status: 'error', code: 'unit_unknown' },
       ],
     }));
 
     expect(within(sectionOf('matter-bridge.labels.section-channels')).getAllByRole('definition')
       .map((value) => within(value).getAllByText(/./).map((line) => line.textContent))).toEqual([
-      ['matter-bridge.labels.state-off', 'wb-led_150/K1'],
-      ['50 %', 'wb-led_150/Level'],
+      ['matter-bridge.labels.reading-off', 'wb-led_150/K1'],
+      ['50 units.%', 'wb-led_150/Level'],
       ['matter-bridge.labels.reason-unit_unknown', 'wb-led_150/CCT'],
     ]);
   });
@@ -159,7 +159,7 @@ describe('PartDetails', () => {
 
   it('copies the name, number, reason and channels as text, the control in brackets', () => {
     showDetails(makeNotGivenPart(1, 'type_held', 'off', {
-      name: 'Smoke', channels: [{ role: 'smoke', control: 'wb-msw-v4_90/Smoke', status: 'ok', text: 'clear' }],
+      name: 'Smoke', channels: [makeChannel('smoke', 'wb-msw-v4_90/Smoke', makeReading('clear'))],
     }));
 
     fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
@@ -172,7 +172,7 @@ describe('PartDetails', () => {
       'matter-bridge.labels.fact-reason: matter-bridge.labels.reason-type_held',
       '',
       'matter-bridge.labels.section-channels',
-      'configurator.roles.smoke: clear (wb-msw-v4_90/Smoke)',
+      'configurator.roles.smoke: matter-bridge.labels.reading-clear (wb-msw-v4_90/Smoke)',
     ].join('\n'));
   });
 

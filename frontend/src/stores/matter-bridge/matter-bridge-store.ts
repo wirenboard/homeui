@@ -1,9 +1,11 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
-  resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
+  refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
 } from './api';
-import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
+import type {
+  MatterBridgeAction, MatterBridgeRefusal, MatterBridgeSettings, MatterBridgeStatus,
+} from './types';
 
 /** A restart or an update takes about a minute: a bridge silent for less than this is starting, not broken. */
 export const STARTING_MS = 120_000;
@@ -13,6 +15,9 @@ export const POLL_INTERVAL_MS = 5000;
 // How far before its time a window may end and still count as run out.
 const WINDOW_END_SLACK_MS = 2000;
 
+// Said in a dialog: forgotten when it closes, or a refusal would show in the next one.
+const DIALOG_ACTIONS: MatterBridgeAction[] = ['unpair', 'label', 'new_code', 'reset'];
+
 export default class MatterBridgeStore {
   status: MatterBridgeStatus | null = null;
   // Until the first answer; not the same as "no bridge".
@@ -21,28 +26,21 @@ export default class MatterBridgeStore {
   // As of the last request that failed.
   silentFor = 0;
   #silentSince: number | null = null;
+  // The last refusal of each request, kept apart: a refused label must not show in the unpair dialog, nor a
+  // refused code under the button that pairs.
+  refused: Partial<Record<MatterBridgeAction, MatterBridgeRefusal>> = {};
   unpairingIndex: number | null = null;
-  hasUnpairFailed = false;
   labellingIndex: number | null = null;
-  // Apart from hasUnpairFailed, or a failed label would show in the unpair dialog of the next fabric.
-  hasLabelFailed = false;
   checkingIndex: number | null = null;
-  failedCheckIndex: number | null = null;
   isChangingWindow = false;
   isRenewingCode = false;
-  // A 409 too: an app is pairing right now, or the bridge is remaking its Matter side.
-  hasWindowFailed = false;
-  // Apart from hasWindowFailed: said in the dialog of the code, not under the button that adds a fabric.
-  hasCodeFailed = false;
   // Opening after the last fabric left takes seconds: the page says so, a spinner alone looks hung.
   isOpeningWindow = false;
   isResetting = false;
-  hasResetFailed = false;
   // Kept until the next window opens, or a code that just vanished cannot be told from a fault.
   hasWindowExpired = false;
   // Asked of the bridge and not answered yet: the page shows it at once, and keeps only it from a second click.
   savingSettings: Partial<MatterBridgeSettings> = {};
-  hasSettingsFailed = false;
   // The controller's clock minus the browser's, in milliseconds.
   clockOffset = 0;
 
@@ -116,10 +114,10 @@ export default class MatterBridgeStore {
 
   async unpair(index: number) {
     this.unpairingIndex = index;
-    this.hasUnpairFailed = false;
-    return this.#askThenReread(() => unpairFabric(index), (ok) => {
+    this.#forget('unpair');
+    return this.#askThenReread(() => unpairFabric(index), (refusal) => {
       this.unpairingIndex = null;
-      this.hasUnpairFailed = !ok;
+      this.#note('unpair', refusal);
     });
   }
 
@@ -130,48 +128,54 @@ export default class MatterBridgeStore {
 
   async resetBridge() {
     this.isResetting = true;
-    this.hasResetFailed = false;
-    return this.#askThenReread(resetMatterBridge, (ok) => {
+    this.#forget('reset');
+    return this.#askThenReread(resetMatterBridge, (refusal) => {
       this.isResetting = false;
-      this.hasResetFailed = !ok;
+      this.#note('reset', refusal);
     });
   }
 
   async checkLink(index: number) {
     this.checkingIndex = index;
-    this.failedCheckIndex = null;
-    return this.#askThenReread(() => checkFabricLink(index), (ok) => {
+    this.#forget('check');
+    return this.#askThenReread(() => checkFabricLink(index), (refusal) => {
       this.checkingIndex = null;
-      this.failedCheckIndex = ok ? null : index;
+      this.#note('check', refusal && { ...refusal, index });
     });
   }
 
   /** An empty value clears the label. */
   async setLocalFabricLabel(index: number, value: string) {
     this.labellingIndex = index;
-    this.hasLabelFailed = false;
-    return this.#askThenReread(() => setLocalFabricLabel(index, value), (ok) => {
+    this.#forget('label');
+    return this.#askThenReread(() => setLocalFabricLabel(index, value), (refusal) => {
       this.labellingIndex = null;
-      this.hasLabelFailed = !ok;
+      this.#note('label', refusal);
     });
   }
 
   async setSettings(settings: Partial<MatterBridgeSettings>) {
     this.savingSettings = { ...this.savingSettings, ...settings };
-    this.hasSettingsFailed = false;
-    const asked = this.#settingsInLine.then(() => this.#askThenReread(() => setMatterBridgeSettings(settings), (ok) => {
-      // Dropped after the state is read again: a refused switch goes back to what the bridge holds.
-      this.savingSettings = Object.fromEntries(Object.entries(this.savingSettings)
-        .filter(([name]) => !Object.hasOwn(settings, name)));
-      this.hasSettingsFailed ||= !ok;
-    }));
+    this.#forget('settings');
+    const asked = this.#settingsInLine.then(() => this.#askThenReread(
+      () => setMatterBridgeSettings(settings),
+      (refusal) => {
+        // Dropped after the state is read again: a refused switch goes back to what the bridge holds.
+        this.savingSettings = Object.fromEntries(Object.entries(this.savingSettings)
+          .filter(([name]) => !Object.hasOwn(settings, name)));
+        // A change in line after a refused one does not hide that refusal.
+        if (refusal) {
+          this.#note('settings', refusal);
+        }
+      },
+    ));
     this.#settingsInLine = asked;
     return asked;
   }
 
   async openWindow() {
     this.isOpeningWindow = true;
-    const ok = await this.#changeWindow(openMatterWindow);
+    const ok = await this.#changeWindow(openMatterWindow, 'pair');
     runInAction(() => {
       this.isOpeningWindow = false;
     });
@@ -179,18 +183,15 @@ export default class MatterBridgeStore {
   }
 
   async closeWindow() {
-    return this.#changeWindow(closeMatterWindow);
+    return this.#changeWindow(closeMatterWindow, 'close');
   }
 
   async changeCode() {
-    return this.#changeWindow(changeMatterCode, 'isRenewingCode', 'hasCodeFailed');
+    return this.#changeWindow(changeMatterCode, 'new_code', 'isRenewingCode');
   }
 
   forgetDialogFailures() {
-    this.hasUnpairFailed = false;
-    this.hasLabelFailed = false;
-    this.hasCodeFailed = false;
-    this.hasResetFailed = false;
+    this.#forget(...DIALOG_ACTIONS);
   }
 
   startWatching() {
@@ -198,10 +199,7 @@ export default class MatterBridgeStore {
     this.stopWatching();
     // A page opened anew starts clean: a failure or "time is up" is said to whoever was here.
     this.hasWindowExpired = false;
-    this.forgetDialogFailures();
-    this.hasWindowFailed = false;
-    this.hasSettingsFailed = false;
-    this.failedCheckIndex = null;
+    this.refused = {};
     // Nor is the state of the last visit shown, or its silence counted: the bridge may have changed since.
     this.status = null;
     this.isLoading = true;
@@ -232,16 +230,28 @@ export default class MatterBridgeStore {
   }
 
   // /status is the truth, not this reply.
-  async #askThenReread(call: () => Promise<unknown>, done: (_ok: boolean) => void) {
-    let ok = true;
+  async #askThenReread(call: () => Promise<unknown>, done: (_refusal: MatterBridgeRefusal | null) => void) {
+    let refusal: MatterBridgeRefusal | null = null;
     try {
       await call();
-    } catch {
-      ok = false;
+    } catch (error) {
+      refusal = refusalOf(error);
     }
     await this.fetch();
-    runInAction(() => done(ok));
-    return ok;
+    runInAction(() => done(refusal));
+    return refusal === null;
+  }
+
+  #note(action: MatterBridgeAction, refusal: MatterBridgeRefusal | null) {
+    this.#forget(action);
+    if (refusal) {
+      this.refused = { ...this.refused, [action]: refusal };
+    }
+  }
+
+  #forget(...actions: MatterBridgeAction[]) {
+    this.refused = Object.fromEntries(Object.entries(this.refused)
+      .filter(([action]) => !actions.includes(action as MatterBridgeAction)));
   }
 
   #acceptAnswer(sentNo: number) {
@@ -282,16 +292,19 @@ export default class MatterBridgeStore {
     }
   }
 
+  // Pairing and cancelling are said in one place: a new try of either forgets the refusal of both.
   async #changeWindow(
     call: () => Promise<void>,
+    action: Extract<MatterBridgeAction, 'pair' | 'close' | 'new_code'>,
     busy: 'isChangingWindow' | 'isRenewingCode' = 'isChangingWindow',
-    failure: 'hasWindowFailed' | 'hasCodeFailed' = 'hasWindowFailed',
   ) {
     this[busy] = true;
-    this[failure] = false;
-    return this.#askThenReread(call, (ok) => {
+    const shared: MatterBridgeAction[] = action === 'new_code' ? [action] : ['pair', 'close'];
+    this.#forget(...shared);
+    return this.#askThenReread(call, (refusal) => {
       this[busy] = false;
-      this[failure] = !ok;
+      this.#forget(...shared);
+      this.#note(action, refusal);
     });
   }
 }

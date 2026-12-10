@@ -2,7 +2,7 @@
 import { authStore } from '@/stores/auth';
 import { getMatterBridgeStatus, matterBridgeStore, openMatterWindow } from '@/stores/matter-bridge';
 import {
-  MINUTE, NOW, makePairing, makeStatus,
+  MINUTE, NOW, makePairing, makeStatus, refusedWith,
 } from '@/stores/matter-bridge/fixtures';
 import { uiStore } from '@/stores/ui';
 import {
@@ -96,14 +96,14 @@ describe('MatterBridgePage', () => {
     });
 
     it('shows no refused window over a bridge that went quiet', async () => {
-      vi.mocked(openMatterWindow).mockRejectedValue(new Error('409'));
+      vi.mocked(openMatterWindow).mockRejectedValue(refusedWith('pairing_now'));
       await renderMatterBridgePage();
       fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.open-window' }));
-      await screen.findByText('matter-bridge.labels.window-failed');
+      await screen.findByText(/refused-pair/);
 
       await goQuiet();
 
-      expect(screen.queryByText('matter-bridge.labels.window-failed')).not.toBeInTheDocument();
+      expect(screen.queryByText(/refused-pair/)).not.toBeInTheDocument();
     });
   });
 

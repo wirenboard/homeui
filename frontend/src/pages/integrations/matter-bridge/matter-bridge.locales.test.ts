@@ -35,6 +35,54 @@ describe('the reasons a part is not given to Matter', () => {
   );
 });
 
+describe('the refusals of a request', () => {
+  // REFUSALS of src/refusals.js of the bridge, kept by hand, less those said otherwise: bad_request and
+  // another_site by the bridge's own phrase, remaking, paired and pairing by setting-locked-*, the codes of
+  // network_error by network-*.
+  const REFUSAL_CODES = [
+    'not_started', 'window_busy', 'pairing_now', 'window_open', 'no_app', 'no_stable_id', 'failed',
+  ];
+  // MatterBridgeAction: what the store keeps a refusal of.
+  const ACTIONS = ['unpair', 'label', 'check', 'pair', 'close', 'new_code', 'reset', 'settings'];
+
+  // A phrase follows "<action> failed:".
+  it.each(LANGUAGES)('keeps one small $language phrase per code of a refusal, with no dash or full stop', ({
+    bundle,
+  }) => {
+    const phrases = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('refusal-'));
+
+    expect(phrases.map(([key]) => key.slice('refusal-'.length)).sort()).toEqual([...REFUSAL_CODES].sort());
+    expect(phrases.filter(([, phrase]) => / [-–—] |\.$|^\p{Lu}/u.test(phrase))).toEqual([]);
+  });
+
+  it.each(LANGUAGES)('says in $language what failed for every request, with no full stop', ({ bundle }) => {
+    const heads = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('refused-'));
+
+    expect(heads.map(([key]) => key.slice('refused-'.length)).sort()).toEqual([...ACTIONS].sort());
+    expect(heads.filter(([, head]) => /[.:]$/.test(head))).toEqual([]);
+  });
+});
+
+describe('the readings of a part', () => {
+  // The words of a reading of the bridge (the contract of /status), kept by hand.
+  const WORDS = [
+    'on', 'off', 'closed', 'open', 'leak', 'dry', 'smoke', 'clear', 'motion', 'no_motion', 'occupied', 'empty',
+    'single', 'double', 'triple', 'long', 'not_pressed', 'open_by', 'below',
+    'air_good', 'air_moderate', 'air_poor', 'air_unknown',
+  ];
+  const WITH_NUMBER = ['open_by', 'below', 'air_good', 'air_moderate', 'air_poor', 'air_unknown'];
+
+  it.each(LANGUAGES)('keeps a $language word per word of the bridge, the number and its unit in those with one', ({
+    bundle,
+  }) => {
+    const words = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('reading-'));
+
+    expect(words.map(([key]) => key.slice('reading-'.length)).sort()).toEqual([...WORDS].sort());
+    expect(words.filter(([key]) => WITH_NUMBER.includes(key.slice('reading-'.length)))
+      .filter(([, word]) => !word.includes('{{- value}} {{- unit}}'))).toEqual([]);
+  });
+});
+
 describe('what the page puts into its words', () => {
   // Each name put into a text as [section.key, dash, name], once for all plural forms: `{{- name}}` goes in unescaped.
   const placeholdersOf = (bundle: Record<string, any>) => [...new Set(wordsOf(bundle)
@@ -76,6 +124,14 @@ describe('the words of the page', () => {
       .filter((key) => labels[key].includes('<link>'))).toEqual([]);
     expect(['network-device_metadata_unread-do', 'device-metadata-error', 'device-metadata-error-short']
       .filter((key) => labels[key].includes('.bad'))).toEqual([]);
+  });
+
+  // "The journal of the service" leaves the reader to guess which service.
+  it.each(LANGUAGES)('names the service wherever it sends to its journal in $language', ({ bundle }) => {
+    expect(wordsOf(bundle).filter(([, text]) => /журнал\S* сервиса|journal of the service|service journal/i.test(text)))
+      .toEqual([]);
+    expect(wordsOf(bundle).filter(([, text]) => /системн\S* журнал|system journal/i.test(text))
+      .filter(([, text]) => !text.includes('wb-mqtt-matter-bridge'))).toEqual([]);
   });
 
   // The page says "a new fabric", not "a window"; no one ecosystem is named beside the others that fit as well.

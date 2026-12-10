@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { setLocalFabricLabel } from '@/stores/matter-bridge/api';
+import { refusedWith } from '@/stores/matter-bridge/fixtures';
 import { resetMatterBridgeStore } from '@/stores/matter-bridge/test-helpers';
 import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
@@ -54,14 +55,14 @@ describe('FabricLabelDialog', () => {
   });
 
   it('shows that the label was not saved and stays open', async () => {
-    vi.mocked(setLocalFabricLabel).mockRejectedValueOnce(new Error('409'));
+    vi.mocked(setLocalFabricLabel).mockRejectedValueOnce(refusedWith('no_stable_id'));
     const onClose = vi.fn();
     render(<FabricLabelDialog fabric={makeFabric(2, 'Home')} onClose={onClose} />);
 
     save();
 
-    expect(await within(screen.getByRole('dialog')).findByText('matter-bridge.labels.fabric-label-failed'))
-      .toBeInTheDocument();
+    expect(await within(screen.getByRole('dialog'))
+      .findByText('matter-bridge.labels.refused-label: matter-bridge.labels.refusal-no_stable_id')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 });

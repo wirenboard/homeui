@@ -6,7 +6,7 @@ import {
 } from '@/stores/matter-bridge/api';
 import { callsBesides, refuseEveryRequest, resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
-  MINUTE, NOW, held, makePairing, makeStatus,
+  MINUTE, NOW, held, makePairing, makeStatus, refusedWith,
 } from './fixtures';
 import type MatterBridgeStore from './matter-bridge-store';
 import { makeStore, poll } from './test-helpers';
@@ -16,48 +16,28 @@ vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-a
 
 beforeEach(resetMatterBridgeApi);
 
+// `refused`: where the store keeps the refusal.
 const ACTIONS = [
-  {
-    action: 'unpair', args: [3], request: unpairFabric, busy: { unpairingIndex: 3 }, failed: { hasUnpairFailed: true },
-  },
+  { action: 'unpair', args: [3], request: unpairFabric, busy: { unpairingIndex: 3 }, refused: 'unpair' },
   {
     action: 'setLocalFabricLabel', args: [3, 'Hall'], request: setLocalFabricLabel, busy: { labellingIndex: 3 },
-    failed: { hasLabelFailed: true },
+    refused: 'label',
   },
-  {
-    action: 'checkLink', args: [3], request: checkFabricLink, busy: { checkingIndex: 3 },
-    failed: { failedCheckIndex: 3 },
-  },
-  {
-    action: 'openWindow', args: [], request: openMatterWindow, busy: { isChangingWindow: true },
-    failed: { hasWindowFailed: true },
-  },
-  {
-    action: 'closeWindow', args: [], request: closeMatterWindow, busy: { isChangingWindow: true },
-    failed: { hasWindowFailed: true },
-  },
-  {
-    action: 'changeCode', args: [], request: changeMatterCode, busy: { isRenewingCode: true },
-    failed: { hasCodeFailed: true },
-  },
+  { action: 'checkLink', args: [3], request: checkFabricLink, busy: { checkingIndex: 3 }, refused: 'check' },
+  { action: 'openWindow', args: [], request: openMatterWindow, busy: { isChangingWindow: true }, refused: 'pair' },
+  { action: 'closeWindow', args: [], request: closeMatterWindow, busy: { isChangingWindow: true }, refused: 'close' },
+  { action: 'changeCode', args: [], request: changeMatterCode, busy: { isRenewingCode: true }, refused: 'new_code' },
   {
     action: 'setSettings', args: [{ name_in_model: false }], request: setMatterBridgeSettings,
-    busy: { isSavingSettings: true }, failed: { hasSettingsFailed: true },
+    busy: { isSavingSettings: true }, refused: 'settings',
   },
-  {
-    action: 'resetBridge', args: [], request: resetMatterBridge, busy: { isResetting: true },
-    failed: { hasResetFailed: true },
-  },
+  { action: 'resetBridge', args: [], request: resetMatterBridge, busy: { isResetting: true }, refused: 'reset' },
 ];
 const IDLE = {
   unpairingIndex: null, labellingIndex: null, checkingIndex: null, isChangingWindow: false, isRenewingCode: false,
   isSavingSettings: false, isResetting: false,
 };
-const CLEAN = {
-  hasUnpairFailed: false, hasLabelFailed: false, hasCodeFailed: false, hasResetFailed: false,
-  hasWindowFailed: false, hasSettingsFailed: false, failedCheckIndex: null,
-  hasWindowExpired: false,
-};
+const CLEAN = { refused: {}, hasWindowExpired: false };
 
 const refuseEach = async (store: MatterBridgeStore) => {
   refuseEveryRequest();
@@ -84,15 +64,20 @@ describe('MatterBridgeStore', () => {
       expect(store).toMatchObject(IDLE);
     });
 
-    it.each(ACTIONS)('$action sets its failure, frees itself and clears the failure at the next try', async ({
-      action, args, request, failed,
+    it.each(ACTIONS)('$action keeps its refusal, frees itself and forgets the refusal at the next try', async ({
+      action, args, request, refused,
     }) => {
       const store = makeStore();
-      vi.mocked(request).mockRejectedValueOnce(new Error('409'));
+      vi.mocked(request).mockRejectedValueOnce(refusedWith('not_started', 409, 'the Matter node has not started'));
 
       expect(await store[action](...args)).toBe(false);
 
-      expect(store).toMatchObject({ ...failed, ...IDLE });
+      expect(store.refused).toEqual({
+        [refused]: {
+          code: 'not_started', error: 'the Matter node has not started', ...(refused === 'check' ? { index: 3 } : {}),
+        },
+      });
+      expect(store).toMatchObject(IDLE);
       // A refused request reads the state again too: /status is the truth, not the answer.
       expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
       expect(await store[action](...args)).toBe(true);
@@ -101,17 +86,15 @@ describe('MatterBridgeStore', () => {
   });
 
   describe('startWatching', () => {
-    const REFUSED = {
-      hasUnpairFailed: true, hasLabelFailed: true, hasCodeFailed: true, hasResetFailed: true,
-      hasWindowFailed: true, hasSettingsFailed: true, failedCheckIndex: 3, hasWindowExpired: true,
-    };
-
     it('forgets every refusal and window of the last visit when the page is opened again', async () => {
       const store = makeStore();
       await refuseEach(store);
       await poll(store, makeStatus({ pairing: makePairing({ closes_at: NOW }) }));
       await poll(store, makeStatus());
-      expect(store).toMatchObject(REFUSED);
+      // Pairing and cancelling share one place, and the later of the two stands.
+      expect(Object.keys(store.refused).sort())
+        .toEqual(['check', 'close', 'label', 'new_code', 'reset', 'settings', 'unpair']);
+      expect(store.hasWindowExpired).toBe(true);
 
       store.stopWatching();
       store.startWatching();
@@ -132,15 +115,25 @@ describe('MatterBridgeStore', () => {
 
   describe('openWindow and changeCode', () => {
     it.each([
-      { action: 'changeCode', request: changeMatterCode, failed: { code: true, window: false } },
-      { action: 'openWindow', request: openMatterWindow, failed: { code: false, window: true } },
-    ])('sets only its own failure when $action is refused', async ({ action, request, failed }) => {
+      { action: 'changeCode', request: changeMatterCode, refused: ['new_code'] },
+      { action: 'openWindow', request: openMatterWindow, refused: ['pair'] },
+    ])('keeps only its own refusal when $action is refused', async ({ action, request, refused }) => {
       const store = makeStore();
-      vi.mocked(request).mockRejectedValueOnce(new Error('409'));
+      vi.mocked(request).mockRejectedValueOnce(refusedWith('window_open'));
 
       await store[action]();
 
-      expect({ code: store.hasCodeFailed, window: store.hasWindowFailed }).toEqual(failed);
+      expect(Object.keys(store.refused)).toEqual(refused);
+    });
+
+    it('forgets a refused cancelling once pairing is tried again, and a refused pairing once cancelled', async () => {
+      const store = makeStore();
+      vi.mocked(closeMatterWindow).mockRejectedValueOnce(refusedWith('window_busy'));
+      await store.closeWindow();
+      expect(Object.keys(store.refused)).toEqual(['close']);
+
+      await store.openWindow();
+      expect(store.refused).toEqual({});
     });
 
     it.each([
@@ -188,10 +181,11 @@ describe('MatterBridgeStore', () => {
 
       store.stopWatching();
       store.startWatching();
-      call.refuse();
+      call.refuse(refusedWith('pairing_now'));
       await opening;
 
-      expect({ busy: store.isChangingWindow, failed: store.hasWindowFailed }).toEqual({ busy: false, failed: true });
+      expect({ busy: store.isChangingWindow, refused: store.refused.pair?.code })
+        .toEqual({ busy: false, refused: 'pairing_now' });
     });
   });
 
@@ -208,11 +202,11 @@ describe('MatterBridgeStore', () => {
 
     it('stops at a refused unpairing and opens no window', async () => {
       const store = makeStore();
-      vi.mocked(unpairFabric).mockRejectedValueOnce(new Error('409'));
+      vi.mocked(unpairFabric).mockRejectedValueOnce(refusedWith('failed', 500));
 
       expect(await store.reconnect(3)).toBe(false);
 
-      expect({ unpair: store.hasUnpairFailed, window: store.hasWindowFailed }).toEqual({ unpair: true, window: false });
+      expect(Object.keys(store.refused)).toEqual(['unpair']);
       expect(openMatterWindow).not.toHaveBeenCalled();
     });
 
@@ -249,21 +243,20 @@ describe('MatterBridgeStore', () => {
 
       await name;
       expect(setMatterBridgeSettings).toHaveBeenLastCalledWith({ name_in_model: false });
-      expect(store).toMatchObject({ savingSettings: {}, isSavingSettings: false, hasSettingsFailed: true });
+      expect(store).toMatchObject({
+        savingSettings: {}, isSavingSettings: false, refused: { settings: { code: 'failed' } },
+      });
     });
   });
 
   describe('forgetDialogFailures', () => {
-    it('forgets the failures of the four dialogs and keeps the failure of the window', async () => {
+    it('forgets the refusals of the four dialogs and keeps the others', async () => {
       const store = makeStore();
       await refuseEach(store);
 
       store.forgetDialogFailures();
 
-      expect(store).toMatchObject({
-        hasUnpairFailed: false, hasLabelFailed: false, hasCodeFailed: false, hasResetFailed: false,
-        hasWindowFailed: true,
-      });
+      expect(Object.keys(store.refused).sort()).toEqual(['check', 'close', 'settings']);
     });
   });
 });

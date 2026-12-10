@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen, within } from '@/test/render';
-import { makeFabric, makePart, makeParts } from '../../fixtures';
+import {
+  makeChannel, makeFabric, makePart, makeParts, makeReading,
+} from '../../fixtures';
 import { partRowOf } from '../../test-helpers';
 import { DevicesCard } from './devices-card';
 
@@ -47,7 +49,7 @@ describe('DevicesCard', () => {
       showCard(makeParts([
         makePart(1, 1, {
           name: 'Socket 1',
-          channels: [{ role: 'power', control: 'wb-mr6c_1/Power', status: 'ok', text: '12 W' }],
+          channels: [makeChannel('power', 'wb-mr6c_1/Power', makeReading(null, '12', 'W'))],
           followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }] },
           device: { name: 'Board', zone: { id: 'z1', name: 'Hall' }, last: false },
         }),
@@ -59,7 +61,7 @@ describe('DevicesCard', () => {
       expect(band).toHaveTextContent('Hall');
       expect(partRowOf(band)).toBeNull();
       expect(partRowOf(screen.getByText('Socket 1')))
-        .toHaveTextContent(/Socket 1.*12 W.*matter-bridge\.labels\.apps-no\(names=Yandex\)/);
+        .toHaveTextContent(/Socket 1.*12 units\.W.*matter-bridge\.labels\.apps-no\(names=Yandex\)/);
       expect(within(partRowOf(screen.getByText('Socket 2'))).queryByRole('link', { name: 'Board' }))
         .not.toBeInTheDocument();
     });

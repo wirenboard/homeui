@@ -1,10 +1,10 @@
 import type { Mock } from 'vitest';
-import { makeStatus } from '@/stores/matter-bridge/fixtures';
+import type * as MatterBridgeApi from '@/stores/matter-bridge/api';
+import { makeStatus, refusedWith } from '@/stores/matter-bridge/fixtures';
 
-// pairingQrUrl stays real: the picture test checks the function the page uses.
-const { pairingQrUrl } = await vi.importActual<{ pairingQrUrl: (_version: string) => string }>(
-  '@/stores/matter-bridge/api',
-);
+// pairingQrUrl stays real: the picture test checks the function the page uses; so does refusalOf, which reads
+// what the transport throws.
+const { pairingQrUrl, refusalOf } = await vi.importActual<typeof MatterBridgeApi>('@/stores/matter-bridge/api');
 
 export const getMatterBridgeStatus: Mock = vi.fn();
 export const openMatterWindow: Mock = vi.fn();
@@ -27,9 +27,9 @@ export const resetMatterBridgeApi = () => {
   Object.values(REQUESTS).forEach((request) => request.mockReset().mockResolvedValue({ ok: true }));
 };
 
-/** Every request refuses once, as a bridge answering 409 does. */
+/** Every request refuses once, as a bridge that has not started its Matter side yet does. */
 export const refuseEveryRequest = () => {
-  Object.values(REQUESTS).forEach((request) => request.mockRejectedValueOnce(new Error('409')));
+  Object.values(REQUESTS).forEach((request) => request.mockRejectedValueOnce(refusedWith('not_started')));
 };
 
 /** The names of the requests made other than this one. */
@@ -37,4 +37,4 @@ export const callsBesides = (one: unknown) => Object.entries(REQUESTS)
   .filter(([, request]) => request !== one && request.mock.calls.length > 0)
   .map(([name]) => name);
 
-export { pairingQrUrl };
+export { pairingQrUrl, refusalOf };

@@ -2,12 +2,12 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { closeUnlessBusy, DialogError } from '../common';
+import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { NewCodeDialogProps } from './types';
 
 export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps) => {
   const { t } = useTranslation();
-  const { isRenewingCode, hasCodeFailed } = matterBridgeStore;
+  const { isRenewingCode } = matterBridgeStore;
 
   return (
     <Confirm
@@ -27,7 +27,7 @@ export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps
     >
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.new-code-why')}</p>
       <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.new-code-cost')}</p>
-      {hasCodeFailed && <DialogError>{t('matter-bridge.labels.new-code-failed')}</DialogError>}
+      <DialogRefusal action="new_code" />
     </Confirm>
   );
 });

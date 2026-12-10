@@ -3,7 +3,8 @@ import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen, within } from '@/test/render';
 import {
-  keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, tailOf, watchingExplicit,
+  keyOf, makeBareController, makeCommand, makeController, makeFabric, makePart, makeReading, tailOf,
+  watchingExplicit,
 } from '../../fixtures';
 import {
   buttonState, factIn, factsIn, sectionOf,
@@ -14,12 +15,12 @@ import type { FabricDetailsProps } from './types';
 vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const showDetails = (fabric: MatterBridgeFabric, props: Partial<FabricDetailsProps> = {}) => render(
-  <FabricDetails fabric={fabric} now={NOW} isChecking={false} hasCheckFailed={false} onCheck={vi.fn()} {...props} />,
+  <FabricDetails fabric={fabric} now={NOW} isChecking={false} onCheck={vi.fn()} {...props} />,
 );
 const headings = () => screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
 
 const commandsIn = (scope: HTMLElement) => within(scope).getAllByRole('definition')
-  .map((command) => [...command.querySelectorAll('.matterBridge-detailsCommand > span')]
+  .map((command) => [...command.querySelectorAll('.matterBridge-detailsCommand > span:not([hidden])')]
     .map((line) => line.textContent));
 
 describe('FabricDetails', () => {
@@ -124,7 +125,9 @@ describe('FabricDetails', () => {
           recent: [
             makeCommand({ at: NOW }),
             makeCommand({
-              at: NOW, action: null, asked: [{ role: 'brightness', value: '40' }],
+              at: NOW,
+              action: null,
+              asked: [{ role: 'brightness', value: '102', reading: makeReading(null, '40', '%') }],
               from: { name: null, address: 'fd00::7' },
             }),
             makeCommand({ action: 'off', from: { name: null, address: null } }),
@@ -135,7 +138,7 @@ describe('FabricDetails', () => {
       expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-on)',
           'matter-bridge.labels.command-from(controller=hub.local)'],
-        ['matter-bridge.labels.command(part=Hall socket|asked=configurator.roles.brightness: 40)',
+        ['matter-bridge.labels.command(part=Hall socket|asked=configurator.roles.brightness: 40 units.%)',
           'matter-bridge.labels.command-from(controller=fd00::7)'],
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-off)',
           'matter-bridge.labels.controller-nameless'],

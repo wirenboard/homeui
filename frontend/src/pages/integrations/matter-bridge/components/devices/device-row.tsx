@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
 import {
-  appLabel, configuratorLink, deviceName, partReason, partName, reasonText, roleName,
+  appLabel, configuratorLink, deviceName, partReason, partName, readingText, reasonText, roleName,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import type {
@@ -11,7 +11,8 @@ import type {
 } from './types';
 import './styles.css';
 
-const TRANSLATED_READINGS = new Set(['on', 'off']);
+// A switch reads at a glance as a tag.
+const TAGS = new Map<string, 'success' | 'gray'>([['on', 'success'], ['off', 'gray']]);
 
 const DeviceLink = ({ part }: PartProps) => {
   const { t } = useTranslation();
@@ -66,17 +67,16 @@ export const PartName = ({ part }: PartProps) => {
   );
 };
 
-export const ChannelReading = ({ channel }: ChannelProps) => {
+export const ChannelReading = ({ channel: { reading, colour } }: ChannelProps) => {
   const { t } = useTranslation();
-  if (TRANSLATED_READINGS.has(channel.text)) {
-    return (
-      <Tag variant={channel.text === 'on' ? 'success' : 'gray'}>{t(`matter-bridge.labels.state-${channel.text}`)}</Tag>
-    );
+  const tag = TAGS.get(reading.word ?? '');
+  if (tag) {
+    return <Tag variant={tag}>{readingText(reading, t)}</Tag>;
   }
   return (
     <span className="matterBridge-reading">
-      {channel.colour && <i className="matterBridge-swatch" style={{ background: channel.colour }} />}
-      {channel.text}
+      {colour && <i className="matterBridge-swatch" style={{ background: colour }} />}
+      {readingText(reading, t)}
     </span>
   );
 };
@@ -104,7 +104,7 @@ export const PartChannels = ({ part }: PartProps) => {
             isNameHidden={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}
           >
-            <ChannelReading channel={channel} />
+            {channel.status === 'ok' && <ChannelReading channel={channel} />}
           </NamedLine>
         </li>
       ))}

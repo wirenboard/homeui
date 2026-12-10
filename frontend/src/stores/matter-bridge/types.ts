@@ -20,11 +20,28 @@ export type MatterBridgeWatching =
     missing_names?: string[];
   };
 
+/** A value in the units of Matter: a word to say, a number with its unit, or both. */
+export interface MatterBridgeReading {
+  /** A code: on, open_by, air_good, not_pressed... */
+  word: string | null;
+  /** As precise as it should be shown: '23.5', '#FF0000'. */
+  value: string | null;
+  /** A key of the shared units of homeui ('deg C', 'lx'), or '%', 'K', 'ppm'. */
+  unit: string | null;
+}
+
+/** One write to a control; `value` is the raw payload, `reading` the same in the units of Matter. */
+export interface MatterBridgeWrite {
+  role: string;
+  value: string;
+  reading: MatterBridgeReading | null;
+}
+
 export interface MatterBridgeCommand {
   at: number;
   part: MatterBridgePartKey;
   name?: string;
-  asked: { role: string; value: string }[];
+  asked: MatterBridgeWrite[];
   /** A plain switching in one word; null for anything else. */
   action?: 'on' | 'off' | null;
   from: { name: string | null; address: string | null };
@@ -93,17 +110,28 @@ export interface MatterBridgeFabricOverview {
   commands: MatterBridgeCommandsLine;
 }
 
-export interface MatterBridgeChannel {
+export interface MatterBridgeChannelFields {
   /** A role key of the configurator. */
   role: string;
   /** As a person names it: "wb-mdm3_11/K1". */
   control: string | null;
-  status: MatterBridgeOutcome;
-  /** As the bridge formatted it: "on", "50 %". Absent until the control says one. */
-  text?: string;
-  colour?: string;
-  code?: string;
 }
+
+export interface MatterBridgePassedChannel extends MatterBridgeChannelFields {
+  status: 'ok';
+  reading: MatterBridgeReading;
+  /** The reading in one English line: "open_by 30 %". */
+  text: string;
+  colour?: string;
+}
+
+export interface MatterBridgeStoppedChannel extends MatterBridgeChannelFields {
+  status: Exclude<MatterBridgeOutcome, 'ok'>;
+  /** A code of the reasons. */
+  code: string;
+}
+
+export type MatterBridgeChannel = MatterBridgePassedChannel | MatterBridgeStoppedChannel;
 
 export type MatterBridgeAnswer = 'yes' | 'no' | 'wildcard' | 'none';
 
@@ -311,6 +339,32 @@ export enum MatterBridgeNetworkErrorCode {
   NoIpv6 = 'no_ipv6',
 }
 
+export type MatterBridgeSettingsErrorCode = 'settings_unread' | 'settings_unwritten';
+
+/** The settings file cannot be read, since the start, or a change could not be written and holds until a restart. */
+export interface MatterBridgeSettingsError {
+  code: MatterBridgeSettingsErrorCode;
+  path: string;
+  reason: string;
+}
+
+/** The body of every answer of the bridge that is not 2xx: REFUSALS in src/refusals.js of the bridge. */
+export interface MatterBridgeRefusalBody {
+  /** In English: for the journal, and for a code this page has no words for. */
+  error: string;
+  code: string;
+}
+
+/** The requests whose refusal the store keeps, one each. */
+export type MatterBridgeAction = 'unpair' | 'label' | 'check' | 'pair' | 'close' | 'new_code' | 'reset' | 'settings';
+
+/** `failed` for a fault of the bridge or no answer at all; `index` is the fabric of a check. */
+export interface MatterBridgeRefusal {
+  code: string;
+  error: string | null;
+  index?: number;
+}
+
 /** Why the bridge is not doing its job: a code for the page, a sentence in English for support. */
 export interface MatterBridgeProblem {
   code: string;
@@ -331,6 +385,7 @@ export interface MatterBridgeStatus {
   /** Off the network: unpairing and the reset still work, but the apps do not hear them. */
   network_error: MatterBridgeProblem | null;
   device_metadata_error: MatterBridgeDeviceMetadataError | null;
+  settings_error: MatterBridgeSettingsError | null;
   /** The states shown are from before the outage, and a command cannot reach a device. */
   broker_error: MatterBridgeProblem | null;
   fabrics: MatterBridgeFabric[];
