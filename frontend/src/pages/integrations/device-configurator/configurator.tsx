@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH, MAX_TABLET_WIDTH } from '@/common/breakpoints';
+import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -48,7 +48,6 @@ const ConfiguratorPage = observer(() => {
   const layoutRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  const isSingleColumn = useMediaQuery({ maxWidth: MAX_TABLET_WIDTH });
   const buttonSize = isMobile ? 'small' : 'default';
   const [isPanelShown, setIsPanelShown] = useState(false);
   const [query, setQuery] = useState('');
@@ -61,7 +60,7 @@ const ConfiguratorPage = observer(() => {
   const hasUnnamedParts = !!unnamedRows(configuratorStore.devices).size;
   const { isOverTotal, overDevices } = configuratorStore.partLimits;
   const isOverLimit = isOverTotal || !!overDevices.size;
-  const isPanelMode = isSingleColumn && isPanelShown && !!selected;
+  const isPanelMode = isMobile && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
   // Admin only, as the /device-configurator/ location of nginx.
   const isAdmin = authStore.hasRights(UserRole.Admin);
@@ -273,12 +272,12 @@ const ConfiguratorPage = observer(() => {
         {!isPanelMode && (
           <DeviceList
             query={query}
-            onOverview={isSingleColumn ? undefined : configuratorStore.showOverview}
+            onOverview={isMobile ? undefined : configuratorStore.showOverview}
             onSelect={() => setIsPanelShown(true)}
           />
         )}
 
-        {(!isSingleColumn || isPanelMode || !hasDevices) && (
+        {(!isMobile || isPanelMode || !hasDevices) && (
           <div className="configurator-editor">
             {selected ? (
               <DevicePanel
