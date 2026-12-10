@@ -112,7 +112,7 @@ export interface ConfigPart {
   // absent for a new part in the save body; the backend assigns it
   pid?: number;
   type: string;
-  // only an own name, different from the device name
+  // with several parts every part's; a single part's only when it differs from the device name
   name?: string;
   properties: ConfigProperty[];
 }
