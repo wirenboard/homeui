@@ -54,7 +54,7 @@ describe('ConfiguratorStore.load', () => {
     await store.load();
 
     expect(store.backendState).toBe('available');
-    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
+    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/device-configurator/config');
   });
 
   it.each([

@@ -3,11 +3,11 @@ import { request } from '@/utils/request';
 import { ConfigInvalidError, ConfigSaveError, ConfigVersionError } from './errors';
 import type { Adapter, AdapterExports, BackendStatus, Config, SaveBody } from './types';
 
-const CONFIG_URL = '/converter-ext/config';
-const STATUS_URL = '/converter-ext/status';
-const ADAPTERS_URL = '/converter-ext/adapters';
-const EXPORTS_URL = '/converter-ext/exports';
-const CHECK_URL = '/converter-ext/config/check';
+const CONFIG_URL = '/device-configurator/config';
+const STATUS_URL = '/device-configurator/status';
+const ADAPTERS_URL = '/device-configurator/adapters';
+const EXPORTS_URL = '/device-configurator/exports';
+const CHECK_URL = '/device-configurator/config/check';
 
 // The status and the config must be fresh, not from the browser cache.
 const NO_CACHE = { headers: { 'Cache-Control': 'no-cache' } };

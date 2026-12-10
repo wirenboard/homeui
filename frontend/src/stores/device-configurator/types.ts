@@ -262,7 +262,7 @@ export interface ExportRecord {
   enabled?: boolean;
 }
 
-// Item of /converter-ext/exports and of exports in the save answer.
+// Item of /device-configurator/exports and of exports in the save answer.
 export interface AdapterExports {
   id: string;
   state: AdapterState;

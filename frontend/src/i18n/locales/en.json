@@ -1380,7 +1380,7 @@
          "value-on": "on",
          "value-off": "off",
          "value-button": "button",
-         "save-unavailable": "Saving to the controller is unavailable: the wb-converter-ext service is not installed.",
+         "save-unavailable": "Saving to the controller is unavailable: the wb-device-configurator service is not installed.",
          "import-title": "Import config",
          "import-prompt": "Devices from the file will replace the current list. The controller gets the changes after saving.",
          "imported": "Devices imported: {{count}}. Check the list and press \"Save\".",
@@ -1430,9 +1430,9 @@
          "save": "Failed to save the config: {{error}}",
          "import": "Failed to import {{name}}: {{error}}",
          "import-format": "the file has no devices list",
-         "import-version": "the file has version {{version}}, the converter works with version {{expected}}",
-         "version": "File {{path}} on the controller has version {{version}}, the converter works with version {{expected}}",
-         "converter-version": "The converter works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-converter-ext packages"
+         "import-version": "the file has version {{version}}, the configurator service works with version {{expected}}",
+         "version": "File {{path}} on the controller has version {{version}}, the configurator service works with version {{expected}}",
+         "converter-version": "The configurator service works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-device-configurator packages"
       },
       "roles": {
          "on_off": "On/off",

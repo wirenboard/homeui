@@ -21,7 +21,8 @@ describe('checkConfig', () => {
     stubBackend({ post: respond(answer, false, 400) });
 
     await expect(checkConfig('{"devices": []}')).rejects.toEqual(error);
-    expect(request.post).toHaveBeenCalledWith('/converter-ext/config/check', '{"devices": []}', expect.anything());
+    expect(request.post)
+      .toHaveBeenCalledWith('/device-configurator/config/check', '{"devices": []}', expect.anything());
   });
 
   it('sends the text of a broken file as is, for the converter to tell what is wrong in it', async () => {
@@ -43,7 +44,7 @@ describe('ConfiguratorStore and the config version', () => {
 
     await expect(store.load()).rejects.toEqual(new ConverterVersionError('9.9'));
     expect(store.backendState).toBe('incompatible');
-    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/converter-ext/config');
+    expect(request.get.mock.calls.map(([url]) => url)).not.toContain('/device-configurator/config');
   });
 
   it('throws ConfigVersionError for a stored file of another version and marks the load as failed '
