@@ -12,8 +12,8 @@ const wordsOf = (bundle: Record<string, any>) => [
 ];
 
 describe('the reasons a part is not given to Matter', () => {
-  // REASONS of src/matter/endpoints.js of the bridge, another repository: kept by hand, a new code goes here too.
-  // Not adapter_off and adapter_unset: a device switched off for Matter Bridge is left out of the list, only counted.
+  // REASONS of src/matter/endpoints.js of the bridge, another repository, kept by hand, less the two set only on a
+  // device not given, which never reaches the list: adapter_off and adapter_unset, a device only counted.
   const REASON_CODES = [
     'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',
@@ -22,14 +22,15 @@ describe('the reasons a part is not given to Matter', () => {
   ];
 
   // A phrase stands after the dash of its line and after a colon in the details: a dash of its own reads as a third piece.
-  it.each(LANGUAGES)('keeps one small $language phrase per reason of the bridge, with no dash or full stop', ({
-    bundle,
-  }) => {
-    const phrases = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('reason-'));
+  it.each(LANGUAGES)(
+    'keeps one small $language phrase per reason the bridge can put in the list, with no dash or full stop',
+    ({ bundle }) => {
+      const phrases = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('reason-'));
 
-    expect(phrases.map(([key]) => key.slice('reason-'.length)).sort()).toEqual([...REASON_CODES].sort());
-    expect(phrases.filter(([, phrase]) => / [-–—] |\.$|^\p{Lu}/u.test(phrase))).toEqual([]);
-  });
+      expect(phrases.map(([key]) => key.slice('reason-'.length)).sort()).toEqual([...REASON_CODES].sort());
+      expect(phrases.filter(([, phrase]) => / [-–—] |\.$|^\p{Lu}/u.test(phrase))).toEqual([]);
+    },
+  );
 });
 
 describe('what the page puts into its words', () => {
