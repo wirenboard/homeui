@@ -325,7 +325,7 @@ export const DevicesDialog = observer(({
           </section>
         ))}
         {!shown.length && !!all.length && (
-          <p className="configurator-empty">{t('configurator.labels.nothing-found')}</p>
+          <p className="configurator-empty">{t('common.labels.empty-search')}</p>
         )}
         <Button
           className="configurator-devicesCompose"

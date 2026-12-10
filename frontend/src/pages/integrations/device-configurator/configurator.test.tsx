@@ -67,7 +67,7 @@ describe('ConfiguratorPage statuses', () => {
     render(<ConfiguratorPage />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
     });
 
     expect(storeMock.save).toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe('ConfiguratorPage statuses', () => {
     storeMock.save.mockResolvedValue(saved([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'] }]));
     render(<ConfiguratorPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
 
     await waitFor(() => expect(screen.getByRole('alert').classList).toContain('alertMessage-warn'));
     expect(screen.getByRole('alert').textContent).toContain('Matter Bridge');
@@ -88,7 +88,7 @@ describe('ConfiguratorPage statuses', () => {
     storeMock.save.mockRejectedValue(new Error('unknown adapter alice'));
     render(<ConfiguratorPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
 
     await waitFor(() => expect(alertOf('configurator.errors.save').classList).toContain('alertMessage-danger'));
   });
@@ -98,7 +98,7 @@ describe('ConfiguratorPage statuses', () => {
     storeMock.save.mockRejectedValue(new BackendVersionError('0.8'));
     render(<ConfiguratorPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
 
     await waitFor(() => expect(alertOf('configurator.errors.backend-version').classList)
       .toContain('alertMessage-danger'));

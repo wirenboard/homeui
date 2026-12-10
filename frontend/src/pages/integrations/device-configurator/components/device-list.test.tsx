@@ -61,7 +61,7 @@ describe('DeviceList', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(configuratorStore.selection).toEqual({ id: 'd0' });
 
-    fireEvent.click(screen.getByText('configurator.labels.all-devices'));
+    fireEvent.click(screen.getByText('devices.labels.all-devices'));
     expect(onOverview).toHaveBeenCalledTimes(1);
   });
 });

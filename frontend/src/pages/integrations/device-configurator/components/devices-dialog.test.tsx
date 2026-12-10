@@ -114,7 +114,7 @@ describe('DevicesDialog', () => {
 
     search('nothing');
     expect(titles()).toEqual([]);
-    expect(screen.getByText('configurator.labels.nothing-found')).toBeTruthy();
+    expect(screen.getByText('common.labels.empty-search')).toBeTruthy();
   });
 
   it('explains under a checked row why its name does not fit: taken, repeated or empty', () => {

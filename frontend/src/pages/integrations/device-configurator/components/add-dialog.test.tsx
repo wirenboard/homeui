@@ -130,7 +130,7 @@ describe('AddDialog channel selection', () => {
     expect([screen.queryByText('K1'), screen.queryByText('K2')].map(Boolean)).toEqual([false, true]);
 
     search('nothing');
-    expect(screen.getAllByText('configurator.labels.nothing-found').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('common.labels.empty-search').length).toBeGreaterThan(0);
   });
 
   it('checks only the channels found by the all box and keeps them after the search is cleared', () => {

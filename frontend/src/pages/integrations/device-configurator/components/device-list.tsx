@@ -123,7 +123,7 @@ export const DeviceList = observer(({
     : shown.map(item);
   const overview: TreeItem[] = onOverview && devices.length ? [{
     id: OVERVIEW_ID,
-    label: t('configurator.labels.all-devices'),
+    label: t('devices.labels.all-devices'),
   }] : [];
 
   return (
@@ -147,7 +147,7 @@ export const DeviceList = observer(({
 
       {!shown.length && (
         <p className="configurator-empty">
-          {devices.length ? t('configurator.labels.nothing-found') : t('configurator.labels.no-devices')}
+          {devices.length ? t('common.labels.empty-search') : t('configurator.labels.no-devices')}
         </p>
       )}
 

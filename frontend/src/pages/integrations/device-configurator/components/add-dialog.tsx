@@ -230,7 +230,7 @@ export const AddDialog = observer(({
                 </ul>
                 {!devices.length && (
                   <p className="configurator-empty">
-                    {t(`configurator.labels.${needle ? 'nothing-found' : 'no-controller-devices'}`)}
+                    {needle ? t('common.labels.empty-search') : t('configurator.labels.no-controller-devices')}
                   </p>
                 )}
                 <Checkbox
@@ -309,7 +309,7 @@ export const AddDialog = observer(({
                     />
                   </>
                 ) : (
-                  <p>{t(`configurator.labels.${needle ? 'nothing-found' : 'no-controller-devices'}`)}</p>
+                  <p>{needle ? t('common.labels.empty-search') : t('configurator.labels.no-controller-devices')}</p>
                 )}
               </section>
             )}

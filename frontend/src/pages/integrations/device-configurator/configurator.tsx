@@ -186,7 +186,7 @@ const ConfiguratorPage = observer(() => {
   const saveButton = (
     <Button
       size={buttonSize}
-      label={t('configurator.buttons.save')}
+      label={t('common.buttons.save')}
       disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || hasUnnamedParts
         || isOverLimit
         || isConfigLoadFailed}

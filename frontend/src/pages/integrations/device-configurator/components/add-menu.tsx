@@ -15,8 +15,8 @@ export const AddMenu = ({ size, onAddEmpty, onAddFromController }: AddMenuProps)
       size={size}
       value={null}
       options={options}
-      placeholder={t('configurator.buttons.add')}
-      ariaLabel={t('configurator.buttons.add')}
+      placeholder={t('common.buttons.add')}
+      ariaLabel={t('common.buttons.add')}
       isButton
       onChange={(option: Option<AddMenuAction>) => {
         if (option?.value === 'empty') {
