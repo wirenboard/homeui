@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import type { MatterBridgeSettings } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
-import { buttonState } from '../../test-helpers';
 import { SettingsCard } from './settings-card';
 import type { SettingsCardProps } from './types';
 
@@ -15,7 +14,6 @@ const showCard = (over: Partial<SettingsCardProps> = {}) => render(
     settings={ALL_OFF}
     hasSettingsFailed={false}
     locked={{}}
-    canChangeCode
     onChange={vi.fn()}
     {...over}
   />,
@@ -73,26 +71,6 @@ describe('SettingsCard', () => {
           'matter-bridge.labels.name-in-model-hint matter-bridge.labels.setting-locked-fixed',
         );
       expect(theSwitch('matter-bridge.labels.detailed-journal')).toBeEnabled();
-    });
-  });
-
-  describe('the pairing code', () => {
-    it.each([
-      { when: 'the bridge may change it', props: {}, hint: 'hint', button: 'enabled' },
-      { when: 'a fabric is being added', props: { canChangeCode: false }, hint: 'busy', button: 'absent' },
-      { when: 'the bridge is off the network', props: { isBridgeOffline: true }, hint: 'offline', button: 'absent' },
-      {
-        when: 'a fabric is being added offline',
-        props: { isBridgeOffline: true, canChangeCode: false },
-        hint: 'offline',
-        button: 'absent',
-      },
-    ])('shows the code line as $hint, with the new-code button $button, when $when', ({ props, hint, button }) => {
-      showCard(props);
-
-      expect(screen.getByText('matter-bridge.labels.pairing-code')).toBeInTheDocument();
-      expect(screen.getByText(`matter-bridge.labels.pairing-code-${hint}`)).toBeInTheDocument();
-      expect(buttonState('matter-bridge.buttons.new-code')).toBe(button);
     });
   });
 });

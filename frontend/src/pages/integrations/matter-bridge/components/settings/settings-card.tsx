@@ -1,10 +1,8 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Switch } from '@/components/switch';
 import type { MatterBridgeSettings } from '@/stores/matter-bridge';
-import { NewCodeDialog } from './new-code-dialog';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
 import '../common/styles.css';
 import './styles.css';
@@ -30,12 +28,10 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
   );
 };
 
-// The code is changed here, not beside the button that adds a fabric: it is rare, costly and not part of adding.
 export const SettingsCard = ({
-  settings, saving = {}, hasSettingsFailed, onChange, locked = {}, canChangeCode, isBridgeOffline, isCodeBusy,
+  settings, saving = {}, hasSettingsFailed, onChange, locked = {},
 }: SettingsCardProps) => {
   const { t } = useTranslation();
-  const [isCodeDialogOpened, setCodeDialogOpened] = useState(false);
   // A switch moves at the click, as a switch should; only the one on its way waits for the bridge.
   const shown = { ...settings, ...saving };
   const isHeld = (name: keyof MatterBridgeSettings) => Object.hasOwn(saving, name) || Boolean(locked[name]);
@@ -73,27 +69,6 @@ export const SettingsCard = ({
         onChange={(value) => onChange({ detailed_journal: value })}
       />
       {hasSettingsFailed && <p className="matterBridge-dialogError">{t('matter-bridge.labels.settings-failed')}</p>}
-      <div className="matterBridge-setting">
-        <div className="matterBridge-settingText">
-          <span className="matterBridge-settingLabel">{t('matter-bridge.labels.pairing-code')}</span>
-          <p className="matterBridge-settingHint">
-            {t(isBridgeOffline
-              ? 'matter-bridge.labels.pairing-code-offline'
-              : canChangeCode ? 'matter-bridge.labels.pairing-code-hint' : 'matter-bridge.labels.pairing-code-busy')}
-          </p>
-        </div>
-        {canChangeCode && !isBridgeOffline && (
-          <Button
-            size="small"
-            variant="secondary"
-            label={t('matter-bridge.buttons.new-code')}
-            disabled={isCodeBusy}
-            onClick={() => setCodeDialogOpened(true)}
-          />
-        )}
-      </div>
-
-      <NewCodeDialog isOpened={isCodeDialogOpened} onClose={() => setCodeDialogOpened(false)} />
     </Card>
   );
 };

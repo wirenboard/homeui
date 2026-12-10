@@ -90,9 +90,6 @@ const MatterBridgePage = observer(() => {
             locked={status.settings_locked}
             saving={matterBridgeStore.savingSettings}
             hasSettingsFailed={matterBridgeStore.hasSettingsFailed}
-            canChangeCode={!status.pairing}
-            isBridgeOffline={isBridgeOffline}
-            isCodeBusy={isAskingBridge}
             onChange={matterBridgeStore.setSettings}
           />
 
@@ -100,6 +97,7 @@ const MatterBridgePage = observer(() => {
             about={status.bridge}
             version={status.version}
             isBusy={matterBridgeStore.isResetting || isAskingBridge || isUnreachable}
+            canChangeCode={!status.pairing && !isBridgeOffline}
           />
         </>
       )}

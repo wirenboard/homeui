@@ -58,5 +58,5 @@ export const dialogSays = () => {
 
 /** Opens the dialog of a new code from the card of settings. */
 export const askToChangeCode = () => fireEvent.click(
-  within(cardOf('matter-bridge.labels.settings')).getByRole('button', { name: 'matter-bridge.buttons.new-code' }),
+  within(cardOf('matter-bridge.labels.about')).getByRole('button', { name: 'matter-bridge.buttons.new-code' }),
 );

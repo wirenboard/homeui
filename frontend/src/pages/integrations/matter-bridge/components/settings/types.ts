@@ -18,11 +18,6 @@ export interface DeviceStructureChoiceProps {
   onChange: (_structure: MatterBridgeDeviceStructure) => void;
 }
 
-export interface NewCodeDialogProps {
-  isOpened: boolean;
-  onClose: () => void;
-}
-
 export interface SettingsCardProps {
   /** As the bridge holds them. */
   settings: MatterBridgeSettings;
@@ -32,8 +27,4 @@ export interface SettingsCardProps {
   onChange: (_settings: Partial<MatterBridgeSettings>) => void;
   /** The settings the bridge would not change this second, and why; a bridge older than the page says none. */
   locked?: MatterBridgeStatus['settings_locked'];
-  /** False while a fabric is being added: the bridge will not change the code then. */
-  canChangeCode?: boolean;
-  isBridgeOffline?: boolean;
-  isCodeBusy?: boolean;
 }
