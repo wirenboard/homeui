@@ -175,7 +175,6 @@ const ConfiguratorPage = observer(() => {
   const exportConfig = () => {
     const json = configuratorStore.toJson(configuratorStore.build(liveControls).config);
     downloadFile('devices.json', new Blob([json], { type: 'application/json' }));
-    setStatus({ variant: 'info', text: t('configurator.labels.exported-no-switches') });
   };
 
   const saveButton = (

@@ -90,7 +90,7 @@ describe('ConfiguratorPage statuses', () => {
     await waitFor(() => expect(alertOf('configurator.errors.save').classList).toContain('alertMessage-danger'));
   });
 
-  it('tells after exporting the file that the switches are not in it', async () => {
+  it('downloads the config file on export without an alert', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:devices');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
@@ -99,8 +99,7 @@ describe('ConfiguratorPage statuses', () => {
     fireEvent.click(screen.getByRole('button', { name: 'export' }));
 
     expect(click).toHaveBeenCalled();
-    await waitFor(() => expect(alertOf('configurator.labels.exported-no-switches').classList)
-      .toContain('alertMessage-info'));
+    expect(document.querySelector('.configurator-alert')).toBeNull();
     vi.restoreAllMocks();
   });
 });
