@@ -1381,7 +1381,7 @@
          "value-on": "on",
          "value-off": "off",
          "value-button": "button",
-         "save-unavailable": "Saving to the controller is unavailable: the wb-device-configurator service is not installed.",
+         "save-unavailable": "Saving to the controller is unavailable: the wb-device-configurator service is not installed or does not answer.",
          "import-title": "Import config",
          "import-prompt": "Devices from the file will replace the current list. The controller gets the changes after saving.",
          "imported": "Devices imported: {{count}}. Check the list and press \"Save\".",
