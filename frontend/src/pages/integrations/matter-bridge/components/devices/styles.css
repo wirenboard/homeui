@@ -117,21 +117,12 @@
     margin-top: 4px;
 }
 
-.matterBridge-named {
-    display: flex;
-    align-items: baseline;
-    min-width: 0;
-}
-
-.matterBridge-named > .matterBridge-deviceName,
-.matterBridge-named > .matterBridge-rowName {
-    min-width: 0;
+.matterBridge-named > * {
+    display: inline;
 }
 
 .matterBridge-nameCut {
-    padding: 0 2px;
-    border: 0;
-    background: none;
+    padding-left: 1px;
     color: var(--link-color);
     font: inherit;
     line-height: inherit;

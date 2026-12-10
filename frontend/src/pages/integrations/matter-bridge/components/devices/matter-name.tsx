@@ -5,6 +5,7 @@ import type { MatterNamedProps, NameCutProps } from './types';
 import './styles.css';
 
 // A touch screen has no hover: there the reason opens by a tap and stays until a tap elsewhere.
+// A span, not a button: a button is an atomic box, and a wrapped name would leave the mark alone on a line.
 const NameCut = ({ fullName }: NameCutProps) => {
   const { t } = useTranslation();
   const hasNoHover = useMediaQuery({ query: '(hover: none)' });
@@ -15,9 +16,14 @@ const NameCut = ({ fullName }: NameCutProps) => {
       autoClose={false}
       placement="top-start"
     >
-      <button type="button" className="matterBridge-nameCut" aria-label={t('matter-bridge.labels.name-cut-mark')}>
+      <span
+        role="button"
+        tabIndex={0}
+        className="matterBridge-nameCut"
+        aria-label={t('matter-bridge.labels.name-cut-mark')}
+      >
         …
-      </button>
+      </span>
     </Tooltip>
   );
 };
