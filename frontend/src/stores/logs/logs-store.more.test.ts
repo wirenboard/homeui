@@ -36,10 +36,10 @@ describe('LogsStore', () => {
   });
 
   test('loadLogs with filter change replaces logs', async () => {
-    (logsProxy.Load as any).mockResolvedValue([
-      { msg: 'log1' },
-      { msg: 'log2' },
-    ]);
+    (logsProxy.Load as any).mockResolvedValue({
+      logs: [{ msg: 'log1' }, { msg: 'log2' }],
+      complete: true,
+    });
     await store.loadLogs({ cursor: { direction: 'forward' } } as any, true);
     expect(store.logs).toHaveLength(2);
     expect(store.isLoading).toBe(false);
@@ -47,20 +47,20 @@ describe('LogsStore', () => {
 
   test('loadLogs forward appends logs', async () => {
     store.logs = [{ msg: 'existing' } as any];
-    (logsProxy.Load as any).mockResolvedValue([
-      { msg: 'new1' },
-      { msg: 'new2' },
-    ]);
+    (logsProxy.Load as any).mockResolvedValue({
+      logs: [{ msg: 'new1' }, { msg: 'new2' }],
+      complete: true,
+    });
     await store.loadLogs({ cursor: { direction: 'forward' } } as any);
     expect(store.logs.length).toBeGreaterThanOrEqual(2);
   });
 
   test('loadLogs backward prepends logs', async () => {
     store.logs = [{ msg: 'existing' } as any];
-    (logsProxy.Load as any).mockResolvedValue([
-      { msg: 'old1' },
-      { msg: 'old2' },
-    ]);
+    (logsProxy.Load as any).mockResolvedValue({
+      logs: [{ msg: 'old1' }, { msg: 'old2' }],
+      complete: true,
+    });
     const hasMore = await store.loadLogs({ cursor: { direction: 'backward' } } as any);
     expect(store.logs[0].msg).toBe('old2');
     expect(typeof hasMore).toBe('boolean');
@@ -75,7 +75,7 @@ describe('LogsStore', () => {
     const promise = store.loadLogs({ cursor: { direction: 'forward' } } as any, true);
     expect(store.isLoading).toBe(true);
 
-    resolveLoad([]);
+    resolveLoad({ logs: [], complete: true });
     await promise;
     expect(store.isLoading).toBe(false);
   });

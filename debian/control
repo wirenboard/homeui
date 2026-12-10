@@ -29,7 +29,7 @@ Conflicts: wb-homa-webinterface
 Depends: ${shlibs:Depends},
          ${misc:Depends},
          wb-homeui-backend (= ${binary:Version})
-Recommends: wb-mqtt-logs (>= 1.7.0~~),
+Recommends: wb-mqtt-logs (>= 1.8.0~~),
             wb-device-manager,
             wb-rules (>= 2.47.1~~)
 Suggests: wb-mqtt-confed (>= 1.4.0),
