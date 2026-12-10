@@ -34,10 +34,10 @@ export const AboutCard = ({
         ))}
         {canChangeCode && (
           <div className="matterBridge-aboutLine matterBridge-aboutNode">
-            <dt>{t('matter-bridge.labels.pairing-code')}</dt>
+            <dt>{t('matter-bridge.labels.new-code-label')}</dt>
             <dd className="matterBridge-setting">
               <div className="matterBridge-settingText">
-                <p className="matterBridge-settingHint">{t('matter-bridge.labels.pairing-code-hint')}</p>
+                <p className="matterBridge-settingHint">{t('matter-bridge.labels.new-code-hint')}</p>
               </div>
               <Button
                 size="small"

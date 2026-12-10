@@ -19,8 +19,8 @@ describe('AboutCard', () => {
     it('offers a new code above the reset while the bridge would change it', () => {
       showAbout({ canChangeCode: true });
 
-      expect(terms().slice(-2)).toEqual(['matter-bridge.labels.pairing-code', 'matter-bridge.labels.node-created']);
-      expect(screen.getByText('matter-bridge.labels.pairing-code-hint')).toBeInTheDocument();
+      expect(terms().slice(-2)).toEqual(['matter-bridge.labels.new-code-label', 'matter-bridge.labels.node-created']);
+      expect(screen.getByText('matter-bridge.labels.new-code-hint')).toBeInTheDocument();
       expect(buttonState('matter-bridge.buttons.new-code')).toBe('enabled');
     });
 
@@ -33,7 +33,7 @@ describe('AboutCard', () => {
     it('has no line for the code while the bridge would not change it', () => {
       showAbout({ canChangeCode: false });
 
-      expect(terms()).not.toContain('matter-bridge.labels.pairing-code');
+      expect(terms()).not.toContain('matter-bridge.labels.new-code-label');
       expect(buttonState('matter-bridge.buttons.new-code')).toBe('absent');
       expect(buttonState('matter-bridge.buttons.reset')).toBe('enabled');
     });
