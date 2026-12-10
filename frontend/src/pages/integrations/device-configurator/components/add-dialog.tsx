@@ -276,7 +276,7 @@ export const AddDialog = observer(({
                             <Checkbox
                               checked={choice.checked}
                               title={cell.name}
-                              ariaLabel={t('configurator.labels.show-channel', { ...UNESCAPED, name: cell.name })}
+                              ariaLabel={t('configurator.labels.pick-channel', { ...UNESCAPED, name: cell.name })}
                               isDisabled={isUsed}
                               onChange={(checked) => pick(
                                 cell.id,

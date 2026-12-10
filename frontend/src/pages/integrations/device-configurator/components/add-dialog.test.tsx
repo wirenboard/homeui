@@ -24,7 +24,7 @@ vi.mock('@/components/dialog', () => ({
   Dialog: ({ children, isOpened }: any) => (isOpened ? <div>{children}</div> : null),
 }));
 
-const channelBoxes = () => screen.getAllByRole('checkbox', { name: /show-channel/ }) as HTMLInputElement[];
+const channelBoxes = () => screen.getAllByRole('checkbox', { name: /pick-channel/ }) as HTMLInputElement[];
 const checkedCount = () => channelBoxes().filter((input) => input.checked).length;
 const allBox = () => screen.getByRole('checkbox', { name: 'configurator.labels.all-channels' }) as HTMLInputElement;
 const pickedList = () => screen.getByRole('list', { name: 'configurator.labels.picked-channels' });

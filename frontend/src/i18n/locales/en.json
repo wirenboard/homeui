@@ -1349,7 +1349,7 @@
          "choose-type": "Choose the part type",
          "choose-channel": "Choose a channel",
          "channel-for-role": "Channel for \"{{role}}\"",
-         "show-channel": "Show channel \"{{name}}\" in apps",
+         "pick-channel": "Select the channel \"{{name}}\"",
          "add-title": "Add a device",
          "add-parts-title": "Add parts",
          "controller-devices": "Devices on the controller",

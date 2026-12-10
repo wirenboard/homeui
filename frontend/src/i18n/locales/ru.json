@@ -1379,7 +1379,7 @@
          "choose-type": "Выберите тип части",
          "choose-channel": "Выберите канал",
          "channel-for-role": "Канал для роли «{{role}}»",
-         "show-channel": "Показывать канал «{{name}}» в приложениях",
+         "pick-channel": "Выбрать канал «{{name}}»",
          "add-title": "Добавление устройства",
          "add-parts-title": "Добавление частей",
          "controller-devices": "Устройства на контроллере",

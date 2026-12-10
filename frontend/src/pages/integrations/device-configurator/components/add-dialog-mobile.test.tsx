@@ -28,7 +28,7 @@ beforeEach(() => {
 describe('AddDialog on a phone', () => {
   it('shows the controller devices first, then the channels of the picked one, and goes back keeping the picks', () => {
     render(<AddDialog isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
-    const channelBoxes = () => screen.queryAllByRole('checkbox', { name: /show-channel/ });
+    const channelBoxes = () => screen.queryAllByRole('checkbox', { name: /pick-channel/ });
     expect(screen.getByRole('button', { name: /Dimmer/ })).toBeTruthy();
     expect(channelBoxes()).toHaveLength(0);
 
