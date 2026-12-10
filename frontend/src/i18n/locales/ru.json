@@ -1800,6 +1800,7 @@
          "devices-skipped": "Пропущено устройств и частей: {{count}}. Причины в журнале сервиса.",
          "devices-not-given": "Ещё устройств: {{count}} — для них в конфигураторе выключен Matter Bridge.",
          "devices-hint": "Устройства для Matter выбираются в",
+         "devices-parts-apart": "Каждая часть уходит в Matter отдельным устройством.",
          "devices-link": "конфигураторе устройств",
          "settings": "Настройки",
          "export-new-devices": "Отдавать новые устройства в Matter",

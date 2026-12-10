@@ -1769,6 +1769,7 @@
          "devices-skipped": "Devices and parts skipped: {{count}}. The journal of the service says why.",
          "devices-not-given": "More devices: {{count}} - Matter Bridge is switched off for them in the configurator.",
          "devices-hint": "Devices for Matter are picked in the",
+         "devices-parts-apart": "Each part goes to Matter as a device of its own.",
          "devices-link": "device configurator",
          "settings": "Settings",
          "export-new-devices": "Publish new devices over Matter",

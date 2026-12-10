@@ -82,6 +82,7 @@ const MatterBridgePage = observer(() => {
             fabrics={status.fabrics}
             // Until the file of device metadata is read the bridge has not gone over the config: an empty list says nothing.
             isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
+            structure={status.settings?.matter_device_structure}
           />
 
           <SettingsCard

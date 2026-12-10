@@ -113,6 +113,14 @@
     padding: 0 12px;
 }
 
+.matterBridge-hintLead {
+    margin: 0 0 var(--content-gap);
+}
+
+.matterBridge-hintLead:has(+ .wb-tableWrapper) {
+    padding: 0 12px;
+}
+
 .matterBridge-swatch {
     display: inline-block;
     width: 11px;

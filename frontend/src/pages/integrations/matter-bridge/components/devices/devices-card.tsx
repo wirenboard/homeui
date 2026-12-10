@@ -18,13 +18,15 @@ import '../common/styles.css';
 import './styles.css';
 
 export const DevicesCard = ({
-  parts, fabrics = [], isUnread = false,
+  parts, fabrics = [], isUnread = false, structure,
 }: DevicesCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
   const hasApps = fabrics.length > 0;
   const devices = partsByDevice(parts.list);
+  // Said only where it tells something: a device of several parts, given part by part.
+  const saysPartsApart = structure !== 'parts_as_composed_device' && devices.some((device) => device.length > 1);
 
   const toggleOf = (part: MatterBridgePart) => (
     <DetailsToggle
@@ -82,6 +84,9 @@ export const DevicesCard = ({
     <Card className="matterBridge-card matterBridge-devices" heading={t('matter-bridge.labels.devices')}>
       {parts.list.length === 0 && (
         <p>{emptyText}</p>
+      )}
+      {saysPartsApart && (
+        <p className="matterBridge-hint matterBridge-hintLead">{t('matter-bridge.labels.devices-parts-apart')}</p>
       )}
       {parts.list.length > 0 && isMobile && partRows}
       {parts.list.length > 0 && !isMobile && (
