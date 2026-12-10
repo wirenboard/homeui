@@ -188,7 +188,7 @@ describe('FabricDetails', () => {
 
     it.each([
       { props: {}, button: 'enabled', note: 'check-hint' },
-      { props: { isChecking: true }, button: 'disabled', note: 'check-running' },
+      { props: { isChecking: true }, button: 'disabled', note: 'check-hint' },
       { props: { isBridgeOffline: true }, button: 'absent', note: 'check-offline' },
     ])('shows the check button $button, the note $note and no time of a check', ({ props, button, note }) => {
       showDetails(makeFabric(2, 'Aqara'), props);

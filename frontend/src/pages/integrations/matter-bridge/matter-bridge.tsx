@@ -13,7 +13,6 @@ import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
 import { openerName, timeLeft } from './utils';
-import './styles.css';
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
@@ -47,8 +46,6 @@ const MatterBridgePage = observer(() => {
     >
       {isInstalled && status && (
         <>
-          <p className="matterBridge-subtitle">{t('matter-bridge.labels.subtitle')}</p>
-
           <FabricsCard
             fabrics={status.fabrics}
             parts={status.parts.list}

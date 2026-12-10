@@ -131,7 +131,7 @@ export const FabricDetails = ({
             <span className="matterBridge-detailsNote">
               {t(isBridgeOffline
                 ? 'matter-bridge.labels.check-offline'
-                : isChecking ? 'matter-bridge.labels.check-running' : 'matter-bridge.labels.check-hint')}
+                : 'matter-bridge.labels.check-hint')}
             </span>
           </div>
           {hasCheckFailed && (

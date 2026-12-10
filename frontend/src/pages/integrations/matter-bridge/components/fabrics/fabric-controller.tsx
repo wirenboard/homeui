@@ -28,7 +28,7 @@ export const FabricController = ({
         <span className="matterBridge-detailsRole">
           {t(`matter-bridge.labels.role-${roleName.replace(/_/g, '-')}`)}
         </span>
-        {` - ${t(
+        {` — ${t(
           `matter-bridge.labels.${roleSaysKey(role, isDated)}`,
           isDated ? { date: minute(fabricPairedAt) } : {},
         )}`}

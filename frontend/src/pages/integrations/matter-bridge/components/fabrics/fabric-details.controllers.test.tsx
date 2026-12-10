@@ -87,7 +87,7 @@ describe('FabricDetails', () => {
         paired_at: PAIRED_AT, controllers: [makeController({ role, role_name: roleName })],
       }));
 
-      expect(roleLine()).toBe(`matter-bridge.labels.role-${heading} - matter-bridge.labels.role-says-${line}${DATE}`);
+      expect(roleLine()).toBe(`matter-bridge.labels.role-${heading} — matter-bridge.labels.role-says-${line}${DATE}`);
     });
 
     // The bridge kept no date of the pairing.
@@ -104,7 +104,7 @@ describe('FabricDetails', () => {
         paired_at: undefined, controllers: [makeController({ role, role_name: roleName })],
       }));
 
-      expect(roleLine()).toBe(`matter-bridge.labels.role-${heading} - matter-bridge.labels.role-says-${line}`);
+      expect(roleLine()).toBe(`matter-bridge.labels.role-${heading} — matter-bridge.labels.role-says-${line}`);
     });
   });
 
