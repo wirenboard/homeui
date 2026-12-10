@@ -50,7 +50,7 @@ const made = () => configuratorStore.devices.map((device) => [
 ]);
 
 describe('DevicesDialog', () => {
-  it('checks nothing in advance, then a row once named or grouped, and creates the device of it', () => {
+  it('checks nothing in advance, nor on naming or grouping a row, and creates the device of the checked row', () => {
     const { onAdded } = show({ 'wb-mrps6_12': ['K1', 'K2'] });
     expect(rowBoxes().map((box) => box.checked)).toEqual([false, false]);
     expect(createButton().disabled).toBe(true);
@@ -61,7 +61,8 @@ describe('DevicesDialog', () => {
     fireEvent.change(screen.getAllByRole('textbox', { name: /^configurator.labels.group/ })[0], {
       target: { value: 'Гостиная' },
     });
-    expect(rowBoxes().map((box) => box.checked)).toEqual([true, false]);
+    expect(rowBoxes().map((box) => box.checked)).toEqual([false, false]);
+    fireEvent.click(rowBoxes()[0]);
     fireEvent.click(createButton());
 
     expect(made()).toEqual([['Люстра', 'Гостиная', [{ on_off: 'wb-mrps6_12/K1' }]]]);
@@ -121,6 +122,7 @@ describe('DevicesDialog', () => {
     act(() => runInAction(() => {
       configuratorStore.devices = [{ id: 'd0', name: 'Люстра', zoneId: '', rows: [] }];
     }));
+    rowBoxes().forEach((box) => fireEvent.click(box));
     const names = screen.getAllByRole('textbox', { name: 'configurator.labels.wb-name' });
     const errors = () => Array.from(document.querySelectorAll('.configurator-wbNameError'))
       .map((error) => error.textContent);

@@ -246,12 +246,6 @@
     align-self: flex-start;
 }
 
-.configurator-wbHint {
-    @media (--max-mobile-width) {
-        display: none;
-    }
-}
-
 .configurator-wbOptions {
     gap: 8px 12px;
 }

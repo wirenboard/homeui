@@ -1,4 +1,3 @@
-import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -179,9 +178,7 @@ export const DevicesDialog = observer(({
       isPreventSubmit
     >
       <div className="configurator-addNew configurator-wbSections">
-        <p className={classNames({ 'configurator-wbHint': all.length })}>
-          {t(all.length ? 'configurator.labels.devices-hint' : 'configurator.labels.devices-none')}
-        </p>
+        {!all.length && <p>{t('configurator.labels.devices-none')}</p>}
         <div className="configurator-wbOptions">
           <Input
             className="configurator-wbSearch"
@@ -253,10 +250,7 @@ export const DevicesDialog = observer(({
                           ariaLabel={t('configurator.labels.wb-name', { ...UNESCAPED, label: unit.name })}
                           isInvalid={checked.includes(unit.key) && isBadName(unit)}
                           isFullWidth
-                          onChange={(value) => {
-                            setNames({ ...names, [unit.key]: String(value) });
-                            check([unit.key], true);
-                          }}
+                          onChange={(value) => setNames({ ...names, [unit.key]: String(value) })}
                         />
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
@@ -281,10 +275,9 @@ export const DevicesDialog = observer(({
                           isClearable
                           isCreatable
                           menuPortal
-                          onChange={(option: Option<string>) => {
-                            setGroups({ ...groups, [unit.key]: option?.value.trim() ?? '' });
-                            check([unit.key], true);
-                          }}
+                          onChange={(option: Option<string>) => (
+                            setGroups({ ...groups, [unit.key]: option?.value.trim() ?? '' })
+                          )}
                         />
                       </div>
                       <div className="configurator-wbControls">
