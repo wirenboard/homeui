@@ -27,7 +27,8 @@ from wb.homeui_backend.terminal import login, registry
 
 SERVICE_CGROUP = "/system.slice/wb-terminal-server.service"
 SESSION_SCOPE = "/user.slice/user-0.slice/session-{}.scope"
-# Nesting depth at which the JSON scanner gives up.
+# Nesting depth at which the JSON scanner gives up before Python 3.14; newer versions limit
+# recursion by the C stack and parse it fine.
 UNREADABLE_DEPTH = 20_000
 # `list_sessions` orders sessions by socket st_ctime. Its resolution can be a timer tick (10 ms
 # at HZ=100), so fixtures wait for the clock to move between creations instead of sleeping a
