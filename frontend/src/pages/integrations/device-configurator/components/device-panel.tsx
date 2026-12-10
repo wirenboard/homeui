@@ -30,7 +30,6 @@ import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
 import { ZoneField } from './zone-field';
 
-// How long the part of a link stays lit up, ms.
 const LIT_MS = 2500;
 
 export const DevicePanel = observer(({
@@ -39,7 +38,6 @@ export const DevicePanel = observer(({
   const { t } = useTranslation();
   const devices = listDevices(true);
 
-  // Collapsed channels by row key.
   const [collapsed, setCollapsed] = useState<number[]>([]);
   const [editedName, setEditedName] = useState<number | null>(null);
   const isAllCollapsed = item.rows.every((row) => collapsed.includes(rowKey(row)));
@@ -48,7 +46,6 @@ export const DevicePanel = observer(({
   const linkedPid = configuratorStore.selection?.pid;
   const [litKey, setLitKey] = useState<number | null>(null);
 
-  // The part of a link: unfolded, brought into view and lit up for a moment.
   useEffect(() => {
     const row = item.rows.find((one) => one.pid === linkedPid);
     if (!row) {
@@ -62,7 +59,6 @@ export const DevicePanel = observer(({
     return () => clearTimeout(timer);
   }, [item.id, linkedPid]);
 
-  // Scroll to a newly added channel at the end.
   useEffect(() => {
     const added = item.rows.find((row) => !knownKeys.current.includes(rowKey(row)));
     knownKeys.current = item.rows.map(rowKey);

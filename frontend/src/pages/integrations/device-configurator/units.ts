@@ -12,7 +12,6 @@ export const fits = (cell: Cell, role: RoleId) => {
   return CHANNEL_CLASSES[cls].fits.includes(role) || (role === 'number' && cls === 'battery');
 };
 
-// New devices from the model recipe; null if there is no recipe.
 export const recipeUnits = (
   id: string,
   cells: Cell[],
@@ -29,7 +28,6 @@ export const recipeUnits = (
   const units: WbUnit[] = [];
   found.forEach((item, at) => {
     const cell = cells.find(({ id: cellId }) => cellId === item.row.bind[primaryRole(item.row.type)]);
-    // Numeric sensors take name and units from the control.
     const row: NewDeviceRow = {
       ...item.row,
       name: item.byControl || hasUnit(item.row.type) ? cell.name : recipeRowName(item),
@@ -46,7 +44,6 @@ export const recipeUnits = (
         key: split ? key : id,
         name: split ? (split === 'index' ? channelLabel(item.index) : row.name) : deviceTitle(id),
         rows: [row],
-        // Type is changeable only for a single-channel row with several fitting types.
         choices: split && choices.includes(row.type) ? choices : [],
         suggest: item.suggest,
       });
@@ -57,7 +54,6 @@ export const recipeUnits = (
   return units;
 };
 
-// Row for a channel with the given type, by default its first fitting one.
 export const plainRow = (cell: Cell, battery?: string, chosenType?: string): NewDeviceRow => {
   const { cls, units } = classifyCell(cell);
   const type = chosenType ?? CHANNEL_CLASSES[cls].types[0];
@@ -108,11 +104,9 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit
     const only = sensors.length === 1 && free.find((cell) => cell.id === Object.values(sensors[0].bind)[0]);
     unit(`${id}#sensors`, sensors, deviceTitle(id), only ? CHANNEL_CLASSES[classifyCell(only).cls].types : []);
   }
-  // A single new device is named after the controller device.
   return units.length === 1 ? [{ ...units[0], name: deviceTitle(id) }] : units;
 };
 
-// Row for the chosen type: extra roles are dropped, the main channel moves to the type's primary role.
 export const retype = (row: NewDeviceRow, type: string): NewDeviceRow => {
   const roles = typeRoles(type);
   const bind = Object.fromEntries(roles.filter((role) => row.bind[role]).map((role) => [role, row.bind[role]]));

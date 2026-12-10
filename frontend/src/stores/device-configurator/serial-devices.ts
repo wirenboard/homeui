@@ -1,7 +1,6 @@
 import { serialDeviceId } from './recipes';
 import type { SerialDevice } from './types';
 
-// wb-mqtt-serial config devices by MQTT id; empty if the config is unavailable.
 export const loadSerialDevices = async (): Promise<Record<string, SerialDevice>> => {
   try {
     // Imported lazily: services pull in the MQTT client.

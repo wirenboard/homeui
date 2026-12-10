@@ -44,7 +44,6 @@ export const AddDialog = observer(({
   // Phone layout: true when the channels step is open.
   const [isChannelsStep, setIsChannelsStep] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
-  // Picked channels of all controller devices, keyed by "device/control".
   const [picked, setPicked] = useState<Record<string, PickedChannel>>({});
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
@@ -83,12 +82,10 @@ export const AddDialog = observer(({
     .map((channel) => ({ ...channel, deviceId: id })));
   const pickedCount = (id: string) => chosen.filter((channel) => channel.deviceId === id).length;
 
-  // A checked channel gets its first fitting type.
   const check = (types: string[]): PickedChannel => ({ checked: true, type: types[0] });
 
   const pick = (key: string, choice: PickedChannel) => setPicked({ ...picked, [key]: choice });
 
-  // All free channels of the current device; already picked ones keep their type.
   const free = typed.filter(({ isUsed }) => !isUsed);
 
   const pickAll = () => setPicked({

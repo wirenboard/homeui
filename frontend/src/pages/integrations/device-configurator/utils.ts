@@ -83,7 +83,6 @@ export const liveControls: LiveControls = {
   },
 };
 
-// Devices with channels: regular first, then system, each sorted by name.
 export const listDevices = (withSystem: boolean): string[] =>
   Array.from(devicesStore.devices.keys())
     .filter((id) => (withSystem || !isSystemDevice(id)) && isLiveDevice(id))
@@ -94,7 +93,6 @@ export const deviceTitle = (deviceId: string) => devicesStore.devices.get(device
 
 export const deviceLabel = (device: Device | null) => device?.name || t('configurator.labels.new-device');
 
-// At least one bound control of the device is not published now.
 export const hasLostBinding = (device: Device) =>
   device.rows.some((row) => Object.values(row.bind).some((key) => !liveControls.meta(...splitKey(key))));
 
@@ -148,7 +146,6 @@ export const adapterLabel = (adapter: Adapter, language: string) =>
 
 export const isAdapterOn = (device: Device, adapter: Adapter) => configuratorStore.exports.switchOf(device, adapter.id);
 
-// Why the adapter's choice is unknown, for a non-ok state.
 export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterExports, 'id'>) => {
   if (isConverterSilent) {
     return t('configurator.labels.exports-silent');
@@ -170,7 +167,6 @@ export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterEx
   }
 };
 
-// Adapters that refused on save, with reasons, and new devices switched on that they do not give.
 export const refusedText = (refused: RefusedExports[], language: string) => {
   const titled = refused.map((item) => ({
     ...item,
@@ -185,12 +181,10 @@ export const refusedText = (refused: RefusedExports[], language: string) => {
   ].join(' ');
 };
 
-// Recipe channel name: "Channel N" for repeated ones, else the primary role title.
 export const recipeRowName = ({ row, index }: RecipeRow) => (index
   ? t('configurator.labels.recipe-channel', { index })
   : roleLabel(primaryRole(row.type)));
 
-// Whether the device matches the search: name, zone, part names and bindings.
 export const matchesQuery = (device: Device, query: string) => {
   const needle = query.trim().toLowerCase();
   return !needle || [

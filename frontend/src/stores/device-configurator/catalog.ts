@@ -89,7 +89,6 @@ const LEVEL_SCALES = new Set([100, 254, 255]);
 // zigbee2mqtt button action values (Sonoff, Aqara, Tuya).
 const PRESS_VALUES = new Set(['single', 'double', 'triple', 'long', 'hold']);
 
-// Service numbers: zigbee link quality, Modbus address, serial number.
 const SERVICE_IDS = /^(linkquality|modbus[ _]slave[ _]id|serial([ _]number)?)$/i;
 
 const UNITS_CLASS: Record<string, ChannelClass> = {
@@ -101,7 +100,6 @@ const TYPE_CLASS: Record<string, ChannelClass> = {
   power: 'power', power_consumption: 'energy',
 };
 
-// Channel class from its /meta: roles it covers, or why it fits none.
 export const classify = (meta: ControlMeta): Classification => {
   const type = meta.type || '';
   const units = meta.units || '';
@@ -153,10 +151,8 @@ export const findType = (id: string): DeviceTypeDef | undefined => DEVICE_TYPES.
 
 export const typeRoles = (typeId: string) => findType(typeId).roles.map(([role]) => role);
 
-// A type has units if its primary role has them.
 export const hasUnit = (typeId: string) => !!ROLES[findType(typeId)?.roles[0][0]]?.unit;
 
-// Role covered by the main channel of a device of the given type.
 export const primaryRole = (typeId: string, cls?: ChannelClass): RoleId => {
   const type = findType(typeId);
   const fits = cls ? CHANNEL_CLASSES[cls].fits : [];

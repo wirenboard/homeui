@@ -114,7 +114,6 @@ export const DeviceList = observer(({
     );
   };
 
-  // Zones are tree branches; without zones the list is flat.
   const tree: TreeItem[] = groups.some(Boolean)
     ? groups.map((group) => ({
       id: `group:${group}`,

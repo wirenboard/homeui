@@ -79,7 +79,6 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     setColumn(next);
   };
 
-  // Sortable header: clicking the label or the icon sorts.
   const heading = (key: OverviewColumn, label: string) => (
     <TableCell
       key={key}

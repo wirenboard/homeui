@@ -147,20 +147,16 @@ export interface DeviceRow {
   pid?: number;
   name: string;
   type: string;
-  // units of a numeric sensor or setting
   unit?: string;
   bind: Partial<Record<RoleId, string>>;
 }
 
-// Row being added: the converter assigns pid on save.
 export type NewDeviceRow = Omit<DeviceRow, 'pid'>;
 
-// Config device; has no did until saved on the controller.
 export interface Device {
   id: string;
   did?: string;
   name: string;
-  // zone id or ''
   zoneId: string;
   lastPid?: number;
   rows: DeviceRow[];
@@ -176,11 +172,9 @@ export interface WbRecipeChannel {
   condition?: string;
   // control whose presence makes the channel unneeded
   unless?: string;
-  // default type when the channel has a choice
   suggest?: string;
 }
 
-// wb-mqtt-serial config device: template type and the params that define its mode.
 export interface SerialDevice {
   deviceType: string;
   params: Record<string, unknown>;
@@ -208,9 +202,7 @@ export type RecipeFit = (_controlId: string, _role: RoleId) => boolean;
 export interface RecipeRow {
   row: NewDeviceRow;
   index: number | null;
-  // channel name comes from the control
   byControl?: boolean;
-  // type to suggest instead of the primary one
   suggest?: string;
 }
 
@@ -248,7 +240,6 @@ export type Selection = { id: string; pid?: number } | null;
 
 export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
-// An adapter file from /converter-ext/adapters.
 export interface Adapter {
   id: string;
   title?: { ru?: string; en?: string };
@@ -277,7 +268,6 @@ export interface AdapterExports {
   state: AdapterState;
   // the adapter's setting: where the switch of a device created on this page starts; only with ok
   export_new_devices?: boolean;
-  // records by did; only with ok
   devices?: Record<string, ExportRecord>;
   error?: string;
   // not an answer field: set when the converter itself did not answer

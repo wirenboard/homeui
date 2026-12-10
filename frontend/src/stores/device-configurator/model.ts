@@ -127,7 +127,6 @@ export const renameDevice = (device: Pick<Device, 'name' | 'rows'>, name: string
   });
 };
 
-// Parts left without a name in devices of several parts.
 export const unnamedRows = (devices: Pick<Device, 'rows'>[]) =>
   new Set(devices.flatMap((device) => (device.rows.length > 1 ? device.rows.filter((row) => !row.name.trim()) : [])));
 
@@ -310,7 +309,6 @@ export const exportedOf = (read: AdapterExports, device: Pick<Device, 'did' | 'i
   return read.devices?.[device.did]?.enabled === true;
 };
 
-// Saved devices go by did, new ones by index in config.devices.
 export const exportsBody = (
   written: BuiltConfig['written'], pending: ExportEdits,
 ): Record<string, ExportsChange> => {

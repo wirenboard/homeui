@@ -36,7 +36,6 @@ const refusedOf = (
 
 // Device switches: what adapters hold and what the user changed, kept apart from the device model.
 export default class ExportsState {
-  // by adapter id
   states: Record<string, AdapterExports> = {};
   reading: ExportsReading = 'loading';
 
@@ -72,7 +71,6 @@ export default class ExportsState {
     return pending;
   }
 
-  // null if there is no answer yet.
   of(adapterId: string): AdapterExports | null {
     const read = own(this.states, adapterId);
     if (read) {
@@ -155,7 +153,6 @@ export default class ExportsState {
         return;
       }
       if (!list) {
-        // Keep what was read before: nothing is fresher.
         this.reading = 'failed';
         return;
       }
@@ -173,8 +170,6 @@ export default class ExportsState {
     this._dropAccepted();
   }
 
-  // Adapters that refused their switches on save, judged after re-reading;
-  // refused switches stay unsaved.
   async refusedAfter(body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExports[]) {
     if (!refusedOf(body, written, outcome).length) {
       return [];
@@ -189,7 +184,6 @@ export default class ExportsState {
     await this.read();
   }
 
-  // Drops edits that an answering adapter already has.
   private _dropAccepted() {
     Object.entries(this._edits).forEach(([adapterId, edits]) => {
       const read = this.of(adapterId);

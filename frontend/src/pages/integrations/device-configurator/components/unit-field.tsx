@@ -8,7 +8,6 @@ import { DropdownField } from './dropdown-field';
 // Units missing from both cell types and units dictionaries.
 const EXTRA_UNITS = ['%', 'ppb', 'ms', 'K', 'kW', 'dBA'];
 
-// Unit codes from cell types and units dictionaries of all languages.
 const UNIT_CODES = Array.from(new Set([
   ...EXTRA_UNITS,
   ...Array.from(cellType.values()).map((entry) => entry.units).filter(Boolean),

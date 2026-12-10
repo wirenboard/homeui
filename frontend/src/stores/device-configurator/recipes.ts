@@ -4,7 +4,6 @@ import type {
   NewDeviceRow, RecipeFit, RecipeRow, RoleId, SerialDevice, WbRecipe, WbRecipeChannel,
 } from './types';
 
-// Meter power and energy: per-channel totals, else per phase.
 const meterChannels = (prefix: string): WbRecipeChannel[] => [
   { type: 'sensor.power', bind: { power: `${prefix}Total P` } },
   { type: 'sensor.energy', bind: { energy: `${prefix}Total AP energy` } },
@@ -117,7 +116,6 @@ const RECIPES: WbRecipe[] = [
     ],
   },
   {
-    // Leak protection: common leak flag, inputs in sensor mode, valves and water meters.
     models: { 'wb-mwac-v2': 'WB-MWAC-v2 ver2' },
     repeat: 5,
     controlNames: true,
@@ -137,7 +135,6 @@ const RECIPES: WbRecipe[] = [
     ],
   },
   {
-    // Metering relay: each output has its own power and energy.
     models: { 'wb-mrwm2': 'WB-MRWM2' },
     repeat: 2,
     split: 'index',
@@ -223,7 +220,6 @@ const TITLES: Record<string, string> = {
   'WB-MWAC-v2 ver2': 'WB-MWAC v.2',
 };
 
-// Recipe by the model from the port config, else from a "model_address" id.
 const findRecipe = (deviceId: string, serial?: SerialDevice) => {
   if (serial) {
     return RECIPES.find((recipe) => Object.values(recipe.models).includes(typeOf(serial)));
@@ -232,7 +228,6 @@ const findRecipe = (deviceId: string, serial?: SerialDevice) => {
   return RECIPES.find((recipe) => model in recipe.models);
 };
 
-// MQTT device id from a port config entry; null if the model has no recipe.
 export const serialDeviceId = (deviceType: string, slaveId: string | number, id?: string) => {
   const model = RECIPES.flatMap((recipe) => Object.entries(recipe.models))
     .find(([, type]) => type === (TYPE_ALIASES[deviceType] ?? deviceType))?.[0];
@@ -241,7 +236,6 @@ export const serialDeviceId = (deviceType: string, slaveId: string | number, id?
 
 const conditions = new Conditions();
 
-// Evaluates a wb-mqtt-serial template condition over device params from the port config.
 const holds = (condition: string, params: Record<string, unknown>) => {
   const names = Array.from(new Set(condition.match(/[A-Za-z_]\w*/g))).filter((name) => name !== 'isDefined');
   return !!conditions.getFunction(condition, names)?.(...names.map((name) => params[name]));
@@ -298,14 +292,12 @@ export const recipeRows = (
       }
     });
   }
-  // Channels go by number; with byChannel, grouped in recipe order.
   return recipe.byChannel
     ? rows.map((row, at) => ({ row, at })).sort((a, b) => places[a.at] - places[b.at])
       .map(({ row }) => row)
     : rows;
 };
 
-// How many device parts the recipe skips due to mode, e.g. relay curtain drives.
 export const recipeSkipped = (deviceId: string, controlIds: string[], serial?: SerialDevice) => {
   const { skipped, repeat = 1 } = findRecipe(deviceId, serial) ?? {};
   return skipped
@@ -314,12 +306,10 @@ export const recipeSkipped = (deviceId: string, controlIds: string[], serial?: S
     : 0;
 };
 
-// Device model title from recipes; null if there is no recipe.
 export const recipeModelTitle = (deviceId: string, serial?: SerialDevice) => {
   const recipe = findRecipe(deviceId, serial);
   const deviceType = serial ? typeOf(serial) : recipe?.models[/^(.+)_\d+$/.exec(deviceId)?.[1]];
   return recipe ? TITLES[deviceType] ?? deviceType : null;
 };
 
-// How the device splits into separate devices: per channel, per channel number or not (null).
 export const recipeSplit = (deviceId: string, serial?: SerialDevice) => findRecipe(deviceId, serial)?.split ?? null;

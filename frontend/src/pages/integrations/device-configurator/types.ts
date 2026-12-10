@@ -63,7 +63,6 @@ export interface AddDialogProps {
   onClose: () => void;
   // card that receives the rows; a new one is created without it
   target?: Device;
-  // open on the type tiles of an empty device
   isEmpty?: boolean;
   onAdded?: (_device: Device) => void;
 }
@@ -94,12 +93,10 @@ export interface UnitFieldProps {
   onChange: (_unit: string) => void;
 }
 
-// Second-step row: what becomes one device.
 export interface WbUnit {
   key: string;
   name: string;
   rows: NewDeviceRow[];
-  // types to choose from; empty means no choice
   choices: string[];
   suggest?: string;
 }
@@ -108,11 +105,9 @@ export interface DevicesDialogProps {
   isOpened: boolean;
   onClose: () => void;
   onAdded: () => void;
-  // switch to composing a device from channels of different devices
   onCompose: () => void;
 }
 
-// Channel bound to a role of the new device.
 export interface BoundChannel {
   role: RoleId;
   name: string;
@@ -139,7 +134,6 @@ export interface RoleSelectProps {
   onChange: (_key: string | null) => void;
 }
 
-// Labeled searchable dropdown that accepts a new value.
 export interface DropdownFieldProps {
   title: string;
   options: Option<string>[];
@@ -154,7 +148,6 @@ export interface UnitRolesProps {
   onBind: (_at: number, _role: RoleId, _key: string | null) => void;
 }
 
-// Overview sort column; adapters by id.
 export type OverviewColumn = 'name' | 'group' | 'channels' | `adapter:${string}`;
 
 export interface OverviewProps {

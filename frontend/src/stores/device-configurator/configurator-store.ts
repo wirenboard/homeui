@@ -65,7 +65,6 @@ export default class ConfiguratorStore {
     return this.selection ? this.devices.find((device) => device.id === this.selection.id) : undefined;
   }
 
-  // "device/control" keys of all bindings in the model.
   get usedKeys(): Set<string> {
     const used = new Set<string>();
     this.devices.forEach((device) => device.rows.forEach((row) => {
@@ -74,7 +73,6 @@ export default class ConfiguratorStore {
     return used;
   }
 
-  // ids of cards whose name duplicates another card's.
   get nameConflicts(): Set<string> {
     const byName = new Map<string, string[]>();
     this.devices.forEach((device) => {
@@ -90,7 +88,6 @@ export default class ConfiguratorStore {
     return partLimits(this.devices, this.raw);
   }
 
-  // ids of unnamed cards not yet saved on the controller.
   get nameless(): Set<string> {
     return new Set(this.devices
       .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
@@ -146,7 +143,6 @@ export default class ConfiguratorStore {
     }
   }
 
-  // Saves the config; asks confirmOverwrite if the controller file changed since loading.
   async save(live: LiveControls, confirmOverwrite: () => Promise<boolean>): Promise<SavedConfig | null> {
     if (this.nameConflicts.size) {
       throw new Error('Device names are not unique');
@@ -295,7 +291,6 @@ export default class ConfiguratorStore {
     return this.zones.find((zone) => zone.id === id)?.name ?? '';
   }
 
-  // Returns the id of the zone with this name, creating it if missing; '' for an empty name.
   addZone(name: string): string {
     if (!name.trim()) {
       return '';

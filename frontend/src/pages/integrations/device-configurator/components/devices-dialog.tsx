@@ -112,7 +112,6 @@ export const DevicesDialog = observer(({
   };
   const isBadName = (unit: WbUnit) => !!nameError(unit);
 
-  // Rows of the new device with the chosen type and overridden channels.
   const rowsOf = (unit: WbUnit): NewDeviceRow[] => (
     unit.choices.length ? [retype(unit.rows[0], typeOf(unit))] : unit.rows
   ).map((row, at) => {
@@ -128,7 +127,6 @@ export const DevicesDialog = observer(({
     ? Array.from(new Set([...checked, ...keys]))
     : checked.filter((key) => !keys.includes(key)));
 
-  // Checkbox for a set of rows: all, some or none checked.
   const groupBox = (keys: string[], label: string, title?: string) => {
     const count = keys.filter((key) => checked.includes(key)).length;
     return (
@@ -151,7 +149,6 @@ export const DevicesDialog = observer(({
   const create = () => {
     const created = chosen.map((unit) => {
       const rows = rowsOf(unit);
-      // A single-channel device names its channel after itself.
       const device = configuratorStore.addDevice(
         nameOf(unit),
         rows.length === 1 ? [{ ...rows[0], name: nameOf(unit) }] : rows,

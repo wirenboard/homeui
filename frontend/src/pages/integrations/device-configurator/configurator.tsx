@@ -59,7 +59,6 @@ const ConfiguratorPage = observer(() => {
   const hasUnnamedParts = !!unnamedRows(configuratorStore.devices).size;
   const { isOverTotal, overDevices } = configuratorStore.partLimits;
   const isOverLimit = isOverTotal || !!overDevices.size;
-  // A single column shows either the device list or the selected device's panel.
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
   // Admin only, as the /converter-ext/ location of nginx.
