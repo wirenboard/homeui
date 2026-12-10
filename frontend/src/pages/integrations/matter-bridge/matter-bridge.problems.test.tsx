@@ -17,7 +17,7 @@ afterEach(closeMatterBridgePage);
 
 const NO_IPV6 = { code: 'no_ipv6', reason: 'no network card has an IPv6 address' };
 const CONFIG_UNREAD = { code: 'config_unread', reason: 'stays off the network until the config can be read' };
-const CANNOT_PARSE = 'cannot parse /var/lib/wb-converter-ext/devices.json: Unexpected end of JSON input';
+const CANNOT_PARSE = 'cannot parse /etc/wb-device-configurator-devices.conf: Unexpected end of JSON input';
 const BROKEN_CONFIG = makeParts([], { config_error: CANNOT_PARSE });
 const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
 const REASON = 'Unexpected end of JSON input';
@@ -61,7 +61,7 @@ describe('MatterBridgePage', () => {
     it('shows a missing config once, with what to do and a link to the configurator', async () => {
       await renderMatterBridgePage(makeStatus({
         network_error: { code: 'config_missing', reason: 'stays off the network until the config is saved' },
-        parts: makeParts([], { config_error: 'no device config at /var/lib/wb-converter-ext/devices.json' }),
+        parts: makeParts([], { config_error: 'no device config at /etc/wb-device-configurator-devices.conf' }),
       }));
 
       expect(problems()).toEqual([{
