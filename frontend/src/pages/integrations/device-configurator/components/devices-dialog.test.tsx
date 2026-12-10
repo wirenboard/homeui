@@ -55,7 +55,7 @@ describe('DevicesDialog', () => {
     expect(rowBoxes().map((box) => box.checked)).toEqual([false, false]);
     expect(createButton().disabled).toBe(true);
 
-    fireEvent.change(screen.getAllByRole('textbox', { name: 'configurator.labels.wb-name' })[0], {
+    fireEvent.change(screen.getAllByRole('textbox', { name: 'configurator.labels.devices-name' })[0], {
       target: { value: 'Люстра' },
     });
     fireEvent.change(screen.getAllByRole('textbox', { name: /^configurator.labels.group/ })[0], {
@@ -90,7 +90,7 @@ describe('DevicesDialog', () => {
     expect(toggles().map((button) => button.getAttribute('aria-expanded'))).toEqual(['false', 'false']);
     expect(rowBoxes()).toHaveLength(0);
 
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'configurator.labels.wb-check-device' })[0]);
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'configurator.labels.devices-check-device' })[0]);
 
     fireEvent.click(toggles()[1]);
     expect(rowBoxes()).toHaveLength(1);
@@ -104,7 +104,7 @@ describe('DevicesDialog', () => {
     show({ 'wb-mrps6_12': ['K1'], gpio: ['K1'] });
     const titles = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
     const search = (text: string) => fireEvent.change(
-      screen.getByRole('searchbox', { name: 'configurator.labels.wb-search' }),
+      screen.getByRole('searchbox', { name: 'configurator.labels.devices-search' }),
       { target: { value: text } },
     );
 
@@ -123,17 +123,17 @@ describe('DevicesDialog', () => {
       configuratorStore.devices = [{ id: 'd0', name: 'Люстра', zoneId: '', rows: [] }];
     }));
     rowBoxes().forEach((box) => fireEvent.click(box));
-    const names = screen.getAllByRole('textbox', { name: 'configurator.labels.wb-name' });
-    const errors = () => Array.from(document.querySelectorAll('.configurator-wbNameError'))
+    const names = screen.getAllByRole('textbox', { name: 'configurator.labels.devices-name' });
+    const errors = () => Array.from(document.querySelectorAll('.configurator-devicesNameError'))
       .map((error) => error.textContent);
 
     fireEvent.change(names[0], { target: { value: 'Люстра' } });
-    expect(errors()).toEqual(['configurator.labels.wb-name-taken']);
+    expect(errors()).toEqual(['configurator.labels.devices-name-taken']);
     fireEvent.change(names[0], { target: { value: 'Бра' } });
     fireEvent.change(names[1], { target: { value: 'бра' } });
-    expect(errors()).toEqual(['configurator.labels.wb-name-repeat', 'configurator.labels.wb-name-repeat']);
+    expect(errors()).toEqual(['configurator.labels.devices-name-repeat', 'configurator.labels.devices-name-repeat']);
     fireEvent.change(names[1], { target: { value: ' ' } });
-    expect(errors()).toEqual(['configurator.labels.wb-name-empty']);
+    expect(errors()).toEqual(['configurator.labels.devices-name-empty']);
     expect(createButton().disabled).toBe(true);
   });
 });

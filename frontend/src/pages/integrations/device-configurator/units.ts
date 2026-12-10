@@ -3,7 +3,7 @@ import {
   type RoleId, type SerialDevice,
 } from '@/stores/device-configurator';
 import { devicesStore, type Cell } from '@/stores/devices';
-import type { WbUnit } from './types';
+import type { ControllerUnit } from './types';
 import { classifyCell, controlMeta, defaultName, deviceTitle, recipeRowName } from './utils';
 
 // Battery level also fits as a numeric reading, though the catalog maps it to the battery role.
@@ -18,14 +18,14 @@ export const recipeUnits = (
   used: Set<string>,
   serial: SerialDevice | undefined,
   channelLabel: (_index: number) => string,
-): WbUnit[] | null => {
+): ControllerUnit[] | null => {
   const isFit: RecipeFit = (controlId, role) => fits(cells.find((cell) => cell.controlId === controlId), role);
   const found = recipeRows(id, cells.map((cell) => cell.controlId), used, isFit, serial);
   if (!found) {
     return null;
   }
   const split = recipeSplit(id, serial);
-  const units: WbUnit[] = [];
+  const units: ControllerUnit[] = [];
   found.forEach((item, at) => {
     const cell = cells.find(({ id: cellId }) => cellId === item.row.bind[primaryRole(item.row.type)]);
     const row: NewDeviceRow = {
@@ -68,13 +68,13 @@ export const plainRow = (cell: Cell, battery?: string, chosenType?: string): New
 
 // Without a recipe: each output is a device, all sensors form one.
 // A switch with level channels counts as one lamp.
-export const plainUnits = (id: string, cells: Cell[], used: Set<string>): WbUnit[] => {
+export const plainUnits = (id: string, cells: Cell[], used: Set<string>): ControllerUnit[] => {
   const free = cells.filter((cell) => !used.has(cell.id));
   const ofClass = (cls: string) => free.filter((cell) => classifyCell(cell).cls === cls);
   const battery = ofClass('battery')[0]?.id;
   const switches = ofClass('bin_rw');
   const levels = ofClass('level');
-  const units: WbUnit[] = [];
+  const units: ControllerUnit[] = [];
   const unit = (key: string, rows: NewDeviceRow[], name: string, choices: string[] = []) => units.push({
     key, name, rows, choices,
   });

@@ -22,7 +22,7 @@ export const UnitRoles = observer(({ rows, deviceId, onBind }: UnitRolesProps) =
   ];
 
   return rows.map((row, at) => (
-    <div key={at} className="configurator-wbRoles">
+    <div key={at} className="configurator-devicesRoles">
       {rows.length > 1 && <span className="configurator-choiceLabel">{row.name}</span>}
       {findType(row.type).roles
         .filter(([role, isRequired]) => isRequired || row.bind[role])

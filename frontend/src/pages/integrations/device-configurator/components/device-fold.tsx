@@ -9,14 +9,14 @@ export const DeviceFold = ({
 }: DeviceFoldProps) => {
   const { t } = useTranslation();
   return (
-    <span className="configurator-wbSummary">
-      <span className="configurator-wbModelIcons" aria-hidden="true">
+    <span className="configurator-devicesSummary">
+      <span className="configurator-devicesModelIcons" aria-hidden="true">
         {Array.from(new Set(types)).map((type) => {
           const Icon = TYPE_ICONS[type];
           return <Icon key={type} className="configurator-typeIcon" />;
         })}
       </span>
-      {!!picked && t('configurator.labels.wb-devices-count', { count: picked })}
+      {!!picked && t('configurator.labels.devices-count', { count: picked })}
       <button
         type="button"
         className="configurator-collapse"

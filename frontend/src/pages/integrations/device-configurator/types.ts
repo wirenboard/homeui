@@ -94,7 +94,7 @@ export interface UnitFieldProps {
   onChange: (_unit: string) => void;
 }
 
-export interface WbUnit {
+export interface ControllerUnit {
   key: string;
   name: string;
   rows: NewDeviceRow[];

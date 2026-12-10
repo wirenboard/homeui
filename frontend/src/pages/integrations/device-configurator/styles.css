@@ -31,7 +31,7 @@
 
 .configurator-sectionHead,
 .configurator-channelHead,
-.configurator-wbOptions,
+.configurator-devicesOptions,
 .configurator-choice {
     display: flex;
     flex-wrap: wrap;
@@ -122,7 +122,7 @@
 .configurator-listItems,
 .configurator-channels,
 .configurator-pickedItems,
-.configurator-wbBinds {
+.configurator-devicesBinds {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -227,13 +227,13 @@
     height: 12px;
 }
 
-.configurator-wbSections {
+.configurator-devicesSections {
     display: flex;
     flex-direction: column;
     gap: var(--content-gap);
 }
 
-.configurator-wbKind {
+.configurator-devicesKind {
     min-width: 200px;
 
     @media (--max-mobile-width) {
@@ -242,20 +242,20 @@
     }
 }
 
-.configurator-wbCompose {
+.configurator-devicesCompose {
     align-self: flex-start;
 }
 
-.configurator-wbOptions {
+.configurator-devicesOptions {
     gap: 8px 12px;
 }
 
-.configurator-wbSearch {
+.configurator-devicesSearch {
     flex: 1 1 240px;
     min-width: 0;
 }
 
-.configurator-wbListHead {
+.configurator-devicesListHead {
     display: flex;
     align-items: center;
     gap: 8px 12px;
@@ -263,11 +263,11 @@
     padding: 0 13px;
 }
 
-.configurator-wbGroup {
+.configurator-devicesGroup {
     margin-top: 8px;
 }
 
-.configurator-wbControls {
+.configurator-devicesControls {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -280,20 +280,20 @@
 }
 
 .configurator-addDevices,
-.configurator-wbRoles {
+.configurator-devicesRoles {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.configurator-wbRoles {
+.configurator-devicesRoles {
     margin-top: 8px;
     padding: 8px 12px;
     background: var(--background-accent-color);
     border-radius: var(--container-border-radius);
 }
 
-.configurator-wbDeviceTitle {
+.configurator-devicesDeviceTitle {
     margin: 0;
 }
 
@@ -306,7 +306,7 @@
     padding-bottom: 0;
 }
 
-.configurator-wbCurtains {
+.configurator-devicesCurtains {
     padding: 0 12px 12px;
 }
 
@@ -318,7 +318,7 @@
     }
 }
 
-.configurator-wbSummary {
+.configurator-devicesSummary {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -329,22 +329,22 @@
     white-space: nowrap;
 }
 
-.configurator-wbFold {
+.configurator-devicesFold {
     margin-left: auto;
 }
 
-.configurator-wbNameError {
+.configurator-devicesNameError {
     margin: 4px 0 0;
     color: var(--danger-color);
     font-size: var(--font-size-small);
 }
 
-.configurator-wbName {
+.configurator-devicesName {
     flex: 1;
     min-width: 0;
 }
 
-.configurator-wbModelIcons {
+.configurator-devicesModelIcons {
     display: inline-flex;
     align-items: center;
     gap: 6px;

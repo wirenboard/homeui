@@ -12,7 +12,7 @@ import {
   configuratorStore, recipeModelTitle, recipeSkipped, splitKey, topicOf, typeRoles, type NewDeviceRow, type RoleId,
 } from '@/stores/device-configurator';
 import { DeviceType, devicesStore } from '@/stores/devices';
-import type { BoundChannel, DevicesDialogProps, RoleBinds, WbUnit } from '../types';
+import type { BoundChannel, DevicesDialogProps, RoleBinds, ControllerUnit } from '../types';
 import { plainUnits, recipeUnits, retype } from '../units';
 import {
   deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, UNESCAPED,
@@ -89,10 +89,10 @@ export const DevicesDialog = observer(({
   const isAllFolded = shown.every(({ id }) => isFolded(id));
   const units = all.flatMap((device) => device.units);
   const chosen = units.filter(({ key }) => checked.includes(key));
-  const typeOf = (unit: WbUnit) => types[unit.key] ?? unit.suggest ?? unit.rows[0].type;
+  const typeOf = (unit: ControllerUnit) => types[unit.key] ?? unit.suggest ?? unit.rows[0].type;
   const owners = new Map(all.flatMap((device) => device.units.map((unit) => [unit.key, device.id])));
   // The default name gets the controller device appended; a typed name is kept as is.
-  const nameOf = (unit: WbUnit) => {
+  const nameOf = (unit: ControllerUnit) => {
     const title = deviceTitle(owners.get(unit.key));
     if (names[unit.key] !== undefined) {
       return names[unit.key].trim();
@@ -100,18 +100,18 @@ export const DevicesDialog = observer(({
     return unit.name === title ? title : `${title} · ${unit.name}`;
   };
   const taken = new Set(configuratorStore.devices.map((device) => device.name.trim().toLowerCase()));
-  const nameError = (unit: WbUnit) => {
+  const nameError = (unit: ControllerUnit) => {
     const name = nameOf(unit);
     if (!name) {
-      return t('configurator.labels.wb-name-empty');
+      return t('configurator.labels.devices-name-empty');
     }
     const isTaken = taken.has(name.toLowerCase());
     const isBad = isTaken || chosen.some((item) => item !== unit && nameOf(item).toLowerCase() === name.toLowerCase());
-    return isBad ? t(`configurator.labels.wb-name-${isTaken ? 'taken' : 'repeat'}`, { ...UNESCAPED, name }) : null;
+    return isBad ? t(`configurator.labels.devices-name-${isTaken ? 'taken' : 'repeat'}`, { ...UNESCAPED, name }) : null;
   };
-  const isBadName = (unit: WbUnit) => !!nameError(unit);
+  const isBadName = (unit: ControllerUnit) => !!nameError(unit);
 
-  const rowsOf = (unit: WbUnit): NewDeviceRow[] => (
+  const rowsOf = (unit: ControllerUnit): NewDeviceRow[] => (
     unit.choices.length ? [retype(unit.rows[0], typeOf(unit))] : unit.rows
   ).map((row, at) => {
     const roles = typeRoles(row.type);
@@ -177,19 +177,19 @@ export const DevicesDialog = observer(({
       confirmCallback={create}
       isPreventSubmit
     >
-      <div className="configurator-addNew configurator-wbSections">
+      <div className="configurator-addNew configurator-devicesSections">
         {!all.length && <p>{t('configurator.labels.devices-none')}</p>}
-        <div className="configurator-wbOptions">
+        <div className="configurator-devicesOptions">
           <Input
-            className="configurator-wbSearch"
+            className="configurator-devicesSearch"
             type="search"
             value={query}
-            placeholder={t('configurator.labels.wb-search')}
-            ariaLabel={t('configurator.labels.wb-search')}
+            placeholder={t('configurator.labels.devices-search')}
+            ariaLabel={t('configurator.labels.devices-search')}
             onChange={(value) => setQuery(String(value))}
           />
           <Dropdown
-            className="configurator-wbKind"
+            className="configurator-devicesKind"
             value={kind}
             options={kinds}
             ariaLabel={t('devices.labels.filter-type')}
@@ -197,15 +197,15 @@ export const DevicesDialog = observer(({
           />
         </div>
         {!!shown.length && (
-          <div className="configurator-wbListHead">
+          <div className="configurator-devicesListHead">
             {groupBox(
               shown.flatMap((device) => device.units.map(({ key }) => key)),
-              t('configurator.labels.wb-check-all'),
-              t('configurator.labels.wb-check-all'),
+              t('configurator.labels.devices-check-all'),
+              t('configurator.labels.devices-check-all'),
             )}
             {shown.length > 1 && (
               <Button
-                className="configurator-wbFold"
+                className="configurator-devicesFold"
                 size="small"
                 variant="secondary"
                 label={t(`configurator.buttons.${isAllFolded ? 'expand-all' : 'collapse-all'}`)}
@@ -220,9 +220,9 @@ export const DevicesDialog = observer(({
               <span className="configurator-channelTitle">
                 {groupBox(
                   deviceUnits.map(({ key }) => key),
-                  t('configurator.labels.wb-check-device', { ...UNESCAPED, title: deviceTitle(id) }),
+                  t('configurator.labels.devices-check-device', { ...UNESCAPED, title: deviceTitle(id) }),
                 )}
-                <h3 className="configurator-sectionTitle configurator-wbDeviceTitle">{deviceTitle(id)}</h3>
+                <h3 className="configurator-sectionTitle configurator-devicesDeviceTitle">{deviceTitle(id)}</h3>
               </span>
               <DeviceFold
                 title={deviceTitle(id)}
@@ -245,16 +245,16 @@ export const DevicesDialog = observer(({
                           onChange={(isOn) => check([unit.key], isOn)}
                         />
                         <Input
-                          className="configurator-wbName"
+                          className="configurator-devicesName"
                           value={names[unit.key] ?? unit.name}
-                          ariaLabel={t('configurator.labels.wb-name', { ...UNESCAPED, label: unit.name })}
+                          ariaLabel={t('configurator.labels.devices-name', { ...UNESCAPED, label: unit.name })}
                           isInvalid={checked.includes(unit.key) && isBadName(unit)}
                           isFullWidth
                           onChange={(value) => setNames({ ...names, [unit.key]: String(value) })}
                         />
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
-                        <p className="configurator-wbNameError">{nameError(unit)}</p>
+                        <p className="configurator-devicesNameError">{nameError(unit)}</p>
                       )}
                       {unit.choices.length > 1 && (
                         <TypeChoice
@@ -264,7 +264,7 @@ export const DevicesDialog = observer(({
                           onChange={(typeId) => setTypes({ ...types, [unit.key]: typeId })}
                         />
                       )}
-                      <div className="configurator-role configurator-wbGroup">
+                      <div className="configurator-role configurator-devicesGroup">
                         <span className="configurator-choiceLabel">{t('configurator.labels.group')}</span>
                         <Dropdown
                           options={groupOptions}
@@ -280,8 +280,8 @@ export const DevicesDialog = observer(({
                           )}
                         />
                       </div>
-                      <div className="configurator-wbControls">
-                        <ul className="configurator-adapterNote configurator-wbBinds">
+                      <div className="configurator-devicesControls">
+                        <ul className="configurator-adapterNote configurator-devicesBinds">
                           {rowsOf(unit).flatMap(boundOf)
                             .filter((bound, at, all) => all.findIndex(({ role, topic }) => role === bound.role
                             && topic === bound.topic) === at)
@@ -318,8 +318,8 @@ export const DevicesDialog = observer(({
               </ul>
             )}
             {!isFolded(id) && !!curtains && (
-              <p className="configurator-adapterNote configurator-wbCurtains">
-                {t('configurator.labels.wb-curtains', { count: curtains })}
+              <p className="configurator-adapterNote configurator-devicesCurtains">
+                {t('configurator.labels.devices-curtains', { count: curtains })}
               </p>
             )}
           </section>
@@ -328,7 +328,7 @@ export const DevicesDialog = observer(({
           <p className="configurator-empty">{t('configurator.labels.nothing-found')}</p>
         )}
         <Button
-          className="configurator-wbCompose"
+          className="configurator-devicesCompose"
           size="small"
           variant="secondary"
           label={t('configurator.buttons.compose')}
