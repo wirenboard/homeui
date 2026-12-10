@@ -68,7 +68,7 @@ describe('FabricsCard', () => {
     });
 
     it('shows a refused check in the details of its own fabric alone', () => {
-      showCard([AQARA, HUE], { checkRefusal: { index: 3, text: 'Could not check the link: no such fabric' } });
+      showCard([AQARA, HUE], { checkRefusals: { 3: 'Could not check the link: no such fabric' } });
 
       fireEvent.click(toggleOf('Aqara'));
       expect(screen.queryByText('Could not check the link: no such fabric')).not.toBeInTheDocument();

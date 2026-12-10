@@ -19,8 +19,8 @@ import '../common/styles.css';
 import './styles.css';
 
 export const FabricsCard = ({
-  fabrics, parts = [], fabricsSince, now, checkingIndex = null,
-  checkRefusal = null, isBridgeOffline, onCheck, children,
+  fabrics, parts = [], fabricsSince, now, checking = [],
+  checkRefusals = {}, isBridgeOffline, onCheck, children,
 }: FabricsCardProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
@@ -77,8 +77,8 @@ export const FabricsCard = ({
       fabric={fabric}
       parts={parts}
       now={now}
-      isChecking={checkingIndex === fabric.index}
-      checkRefusal={checkRefusal?.index === fabric.index ? checkRefusal.text : null}
+      isChecking={checking.includes(fabric.index)}
+      checkRefusal={checkRefusals[fabric.index] ?? null}
       isBridgeOffline={isBridgeOffline}
       onCheck={() => onCheck(fabric)}
     />

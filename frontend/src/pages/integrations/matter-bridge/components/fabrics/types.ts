@@ -54,7 +54,7 @@ export interface AdviceToConfirm {
 export interface AdviceAction {
   run: (_fabric: MatterBridgeFabric) => Promise<boolean>;
   /** Its refusal said in the dialog, which then stays; a refusal elsewhere is said where it happened. */
-  refusedInDialog: MatterBridgeAction;
+  refusedInDialog: Exclude<MatterBridgeAction, 'check'>;
 }
 
 export interface UnpairDialogProps {
@@ -81,9 +81,10 @@ export interface FabricsCardProps {
   parts?: MatterBridgePart[];
   fabricsSince?: number | null;
   now: number;
-  checkingIndex?: number | null;
-  /** The fabric whose check was refused, and why in words. */
-  checkRefusal?: { index: number; text: string } | null;
+  /** The fabrics being checked, by index. */
+  checking?: number[];
+  /** Why the last check of a fabric was refused, in words, by its index. */
+  checkRefusals?: Partial<Record<number, string>>;
   isBridgeOffline?: boolean;
   onCheck: (_fabric: MatterBridgeFabric) => void;
 }
@@ -94,7 +95,8 @@ export interface PairingWindowProps {
   exposedCount: number;
   configuredCount: number;
   skippedCount?: number;
-  timeLeftText: string;
+  /** The controller's clock minus the browser's: the countdown runs on the controller's. */
+  clockOffset: number;
   openerName?: string | null;
   isAskingBridge: boolean;
   isOpening?: boolean;
@@ -104,6 +106,11 @@ export interface PairingWindowProps {
   isBridgeOffline: boolean;
   onAdd: () => void;
   onClose: () => void;
+}
+
+export interface CountdownProps {
+  closesAt: number;
+  clockOffset: number;
 }
 
 export interface FabricLabelDialogProps {

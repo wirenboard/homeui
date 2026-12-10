@@ -9,10 +9,9 @@ import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
 import { FabricsCard, PairingWindow } from './components/fabrics';
 import { SettingsCard } from './components/settings';
-import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
-import { openerName, refusalText, timeLeft } from './utils';
+import { openerName, refusalText } from './utils';
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
@@ -24,14 +23,15 @@ const MatterBridgePage = observer(() => {
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // The state of a bridge that does not answer is stale, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
-  useSecondTicks(Boolean(pairing));
-  // Drawn anew every second while a window is open, and on every answer of the bridge.
+  // Drawn anew on every answer of the bridge; the countdown of the window moves by itself.
   const controllerNow = Date.now() + matterBridgeStore.clockOffset;
   const isAskingBridge = matterBridgeStore.isChangingWindow || matterBridgeStore.isRenewingCode;
   const { refused } = matterBridgeStore;
-  const refusalOf = (action: MatterBridgeAction) => (
+  const refusalOf = (action: Exclude<MatterBridgeAction, 'check'>) => (
     refused[action] ? refusalText(action, refused[action], status, t) : null
   );
+  const checkRefusals = Object.fromEntries(Object.entries(refused.check ?? {})
+    .map(([index, refusal]) => [index, refusalText('check', refusal, status, t)]));
   // A refusal over a bridge gone quiet is old news: the warning of the page says the rest.
   const windowRefusal = isUnreachable ? null : refusalOf('pair') ?? refusalOf('close');
 
@@ -57,8 +57,8 @@ const MatterBridgePage = observer(() => {
             parts={status.parts.list}
             fabricsSince={status.fabrics_since}
             now={controllerNow}
-            checkingIndex={matterBridgeStore.checkingIndex}
-            checkRefusal={refused.check ? { index: refused.check.index, text: refusalOf('check') } : null}
+            checking={matterBridgeStore.checking}
+            checkRefusals={checkRefusals}
             isBridgeOffline={isBridgeOffline}
             onCheck={(fabric) => matterBridgeStore.checkLink(fabric.index)}
           >
@@ -68,7 +68,7 @@ const MatterBridgePage = observer(() => {
               exposedCount={status.parts.exposed}
               configuredCount={status.parts.configured}
               skippedCount={status.parts.skipped}
-              timeLeftText={pairing?.opened_by === 'page' ? timeLeft(pairing.closes_at, controllerNow) : ''}
+              clockOffset={matterBridgeStore.clockOffset}
               openerName={openerName(pairing, status.fabrics, t)}
               isAskingBridge={isAskingBridge}
               isOpening={matterBridgeStore.isOpeningWindow}

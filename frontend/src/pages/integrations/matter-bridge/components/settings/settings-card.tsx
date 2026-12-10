@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/card';
 import { Switch } from '@/components/switch';
 import type { MatterBridgeSettings } from '@/stores/matter-bridge';
+import { lockText } from '../../utils';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
 import '../common/styles.css';
 import './styles.css';
@@ -36,7 +37,7 @@ export const SettingsCard = ({
   const shown = { ...settings, ...saving };
   const isHeld = (name: keyof MatterBridgeSettings) => Object.hasOwn(saving, name) || Boolean(locked[name]);
   const lockOf = (name: keyof MatterBridgeSettings) => (
-    locked[name] && ` ${t(`matter-bridge.labels.setting-locked-${locked[name]}`)}`
+    locked[name] && ` ${lockText(locked[name], t)}`
   );
 
   return (

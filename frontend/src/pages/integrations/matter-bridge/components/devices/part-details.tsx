@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, deviceTypeText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, bridgeWord, deviceTypeText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -17,8 +17,8 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
 
   const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
     appLabel(fabrics, index, t),
-    t(`matter-bridge.labels.app-says-${answer}`),
-    STATUS_OF_ANSWER[answer],
+    bridgeWord(`matter-bridge.labels.app-says-${answer}`, answer, t),
+    STATUS_OF_ANSWER[answer] ?? 'off',
   ]);
 
   const channelRows: DetailsFactsProps['rows'] = part.channels.map((channel) => [
@@ -86,7 +86,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
                 label('matter-zone'),
                 zone ? t('matter-bridge.labels.zone-as-room', { zone: zone.name }) : t('matter-bridge.labels.none'),
               ],
-              [label('power'), t(`matter-bridge.labels.power-${matter.power ?? 'none'}`)],
+              [label('power'), bridgeWord(`matter-bridge.labels.power-${matter.power ?? 'none'}`, matter.power, t)],
               ...notOfferedRows,
               [label('endpoint'), matter.endpoint ?? unknown],
               ...parentRows,

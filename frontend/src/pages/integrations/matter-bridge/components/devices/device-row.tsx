@@ -1,7 +1,9 @@
 import classNames from 'classnames';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
+import i18n from '@/i18n/config';
 import { roleLabel, typeName } from '@/pages/integrations/device-configurator/utils';
 import {
   appLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText,
@@ -12,6 +14,11 @@ import type {
   ChannelProps, DeviceNameProps, PartMissedByProps, PartProps,
 } from './types';
 import './styles.css';
+
+// A type the catalog of the configurator does not have yet is a newer configurator: said by its key.
+const partTypeName = (type: string, t: TFunction) => (i18n.exists(`configurator.types.${type}.name`)
+  ? typeName(type)
+  : t('matter-bridge.labels.unknown-value', { value: type }));
 
 // A switch reads at a glance as a tag.
 const TAGS = new Map<string, 'success' | 'gray'>([['on', 'success'], ['off', 'gray']]);
@@ -70,7 +77,7 @@ export const PartName = ({ part }: PartProps) => {
           </Link>
         </MatterNamed>
       )}
-      <span className="matterBridge-rowLine">{typeName(part.type)}</span>
+      <span className="matterBridge-rowLine">{partTypeName(part.type, t)}</span>
     </>
   );
 };

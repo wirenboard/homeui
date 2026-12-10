@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from '@/components/tag';
 import type { MatterBridgeOutcome } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
-import { fabricDisplayLabel, fabricVendor } from '../../utils';
+import { bridgeWord, fabricDisplayLabel, fabricVendor } from '../../utils';
 import { StatusLine } from '../common';
 import { FabricAdvice } from './fabric-advice';
 import type {
@@ -34,7 +34,9 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
     <div className="matterBridge-fabricStatus">
       <span className="matterBridge-lineRow">
         <Tag variant={TAG_OF[link.status]}>
-          {t(`matter-bridge.labels.status-${link.kind}`, { ago: link.kind === 'quiet' ? span(link.since) : '' })}
+          {bridgeWord(`matter-bridge.labels.status-${link.kind}`, link.kind, t, {
+            ago: link.kind === 'quiet' ? span(link.since) : '',
+          })}
         </Tag>
         <Advice fabric={fabric} line="link" onAdviceAction={onAdviceAction} />
       </span>

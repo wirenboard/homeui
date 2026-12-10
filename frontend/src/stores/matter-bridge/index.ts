@@ -1,6 +1,7 @@
 import MatterBridgeStore from './matter-bridge-store';
 
 export * from './api';
+export * from './status-version';
 export * from './types';
 
 const matterBridgeStore = new MatterBridgeStore();

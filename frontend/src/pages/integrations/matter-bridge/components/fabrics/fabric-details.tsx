@@ -5,7 +5,7 @@ import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, inPageLanguage, partNameByKey, readingText, replacedLabelText, matterIdHex,
+  bridgeWord, fabricDisplayLabel, inPageLanguage, partNameByKey, readingText, replacedLabelText, matterIdHex,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -47,7 +47,7 @@ export const FabricDetails = ({
 
   // In the units of Matter, as the part shows its values.
   const commandText = ({ action, asked: writes }: MatterBridgeCommand) => (action
-    ? t(`matter-bridge.labels.asked-${action}`)
+    ? bridgeWord(`matter-bridge.labels.asked-${action}`, action, t)
     : writes.map(({ role, value, reading }) => `${roleLabel(role)}: ${reading ? readingText(reading, t) : value}`)
       .join(', '));
 
@@ -74,7 +74,7 @@ export const FabricDetails = ({
     </span>,
   ]);
 
-  const reply = (answer?: string) => t(`matter-bridge.labels.reply-${answer ?? 'unknown'}`);
+  const reply = (answer?: string) => bridgeWord(`matter-bridge.labels.reply-${answer ?? 'unknown'}`, answer, t);
 
   return (
     <Details copyTitle={fabricDisplayLabel(fabric, t)}>

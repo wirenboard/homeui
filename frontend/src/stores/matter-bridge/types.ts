@@ -361,11 +361,10 @@ export interface MatterBridgeRefusalBody {
 /** The requests whose refusal the store keeps, one each. */
 export type MatterBridgeAction = 'unpair' | 'label' | 'check' | 'pair' | 'close' | 'new_code' | 'reset' | 'settings';
 
-/** `failed` for a fault of the bridge or no answer at all; `index` is the fabric of a check. */
+/** `failed` for a fault of the bridge or no answer at all. */
 export interface MatterBridgeRefusal {
   code: string;
   error: string | null;
-  index?: number;
 }
 
 /** Why the bridge is not doing its job: a code for the page, a sentence in English for support. */
@@ -381,6 +380,7 @@ export interface MatterBridgeAbout {
 }
 
 export interface MatterBridgeStatus {
+  status_version: number;
   version: string;
   bridge?: MatterBridgeAbout | null;
   /** The controller's clock: every time from the bridge is on it. */

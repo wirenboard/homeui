@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { makePairing } from '@/stores/matter-bridge/fixtures';
+import { MINUTE, NOW, makePairing } from '@/stores/matter-bridge/fixtures';
 import { fireEvent, render, screen } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
 import { buttonState } from '../../test-helpers';
@@ -11,6 +11,11 @@ vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(copyToClipboard).mockClear();
+  vi.setSystemTime(NOW);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
@@ -19,7 +24,7 @@ const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
     hasNoFabrics={false}
     exposedCount={5}
     configuredCount={7}
-    timeLeftText=""
+    clockOffset={0}
     isAskingBridge={false}
     hasExpired={false}
     isBridgeOffline={false}
@@ -30,8 +35,10 @@ const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
 );
 
 const WAITING = {
-  pairing: makePairing({ manual_code: '23331712339', payload: 'MT:Y.K9042C00KA0648G00', qr_version: 'abcdef12' }),
-  timeLeftText: '14:32',
+  pairing: makePairing({
+    manual_code: '23331712339', payload: 'MT:Y.K9042C00KA0648G00', qr_version: 'abcdef12',
+    closes_at: NOW + 14 * MINUTE + 32_000,
+  }),
 };
 const CODE_BUTTONS = ['2333-171-2339', 'matter-bridge.buttons.copy: matter-bridge.labels.manual-code'];
 

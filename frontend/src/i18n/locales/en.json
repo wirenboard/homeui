@@ -1554,6 +1554,7 @@
       "labels": {
          "unavailable": "The wb-mqtt-matter-bridge service is not installed on the controller",
          "unreachable": "The wb-mqtt-matter-bridge service does not answer. Check whether it is running.",
+         "version-mismatch": "The Matter Bridge page and the wb-mqtt-matter-bridge service are of different versions and do not understand each other. Update the {{- package}} package.",
          "starting": "Matter Bridge is starting. After a restart or an update this takes about a minute. This page refreshes automatically.",
          "config-error": "Cannot read the device configuration: {{- error}}",
          "device-metadata-error": "Cannot read {{- path}}, the file that lists which devices are published to Matter: {{- reason}}. The bridge keeps using the last selection it read. Turning any device on or off in the configurator rewrites the file.",
@@ -1690,6 +1691,7 @@
          "commands-total": "{{count}} in total since the bridge started.",
          "commands-total-more": "{{count}} in total since the bridge started. Showing the last {{shown}}.",
          "unknown": "unknown",
+         "unknown-value": "unknown ({{- value}})",
          "none": "none",
          "fabric-label-heading": "Fabric name",
          "fabric-label-field": "Name",

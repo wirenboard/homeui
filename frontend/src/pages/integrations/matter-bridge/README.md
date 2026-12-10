@@ -11,8 +11,13 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   them; do not rename a field here.
 - `'ok' | 'error' | 'off'` mean the same everywhere: passed, something to fix, nothing to fix. One sign only: the
   triangle of `StatusLine`.
+- `/status.status_version` is the version of its shape, `STATUS_VERSION` of `src/service.js` in the bridge and of
+  `stores/matter-bridge/status-version.ts` here: it grows when a field is removed, renamed or changes its meaning.
+  Of a bridge with another one - or none - the store reads no field: no card is drawn, only which package to update
+  (`version-mismatch`). The bridge keeps the number by a snapshot of the fields, `tests/status-shape-live.test.js`.
 - A code or an advice action the page has no words for comes from a newer bridge: say the bridge's own English
-  sentence, show the action as words without a button.
+  sentence, show the action as words without a button. A code with no sentence of the bridge is "unknown (<code>)"
+  (`bridgeWord`); a lock of a setting, the plain "not yet"; a type the configurator does not know, its key.
 - Every answer of a request that is not 2xx is `{ error, code }`. The store keeps the refusal of each request
   (`refused`), and the page says it as "<action> failed: <reason>" (`refusalText`): the reason by its code -
   `refusal-*`, or the words the page already has for a code of `network_error` (`network-*`) and of a lock of the
@@ -53,6 +58,6 @@ last visit on screen, the two minutes counted from this visit.
 - Page tests mock the stores, the api and the layout with `src/test/mocks/matter-bridge-*`; `page-helpers.tsx`
   draws the page on them, `fixtures.ts` here and in `stores/matter-bridge` make the data.
 - `t` is mocked there, so the words themselves are checked only by `matter-bridge.locales.test.ts` and, with the
-  real words, `utils.bridge-words.test.ts`; the first also keeps by hand the lists of reason codes, refusal codes
-  and reading words of the bridge.
+  real words, `utils.bridge-words.test.ts` and `matter-bridge.newer-codes.test.tsx`; the first and
+  `matter-bridge.locales.codes.test.ts` keep by hand the lists of the codes of the bridge the page has words for.
 - Free text goes into a translation as `{{- name}}`: i18next escapes it, and React escapes it again.

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Dropdown } from '@/components/dropdown';
 import type { MatterBridgeDeviceStructure } from '@/stores/matter-bridge';
+import { bridgeWord, lockText } from '../../utils';
 import type { DeviceStructureChoiceProps } from './types';
 
 const STRUCTURES: MatterBridgeDeviceStructure[] = [
@@ -16,9 +17,9 @@ export const DeviceStructureChoice = ({ structure, lock, isHeld, onChange }: Dev
       <div className="matterBridge-settingText">
         <span className="matterBridge-settingLabel">{t('matter-bridge.labels.device-structure')}</span>
         <p className="matterBridge-settingHint">
-          {`${t(`matter-bridge.labels.device-structure-${structure}-hint`)} `}
+          {`${bridgeWord(`matter-bridge.labels.device-structure-${structure}-hint`, structure, t)} `}
           {t('matter-bridge.labels.device-structure-hint')}
-          {lock && ` ${t(`matter-bridge.labels.setting-locked-${lock}`)}`}
+          {lock && ` ${lockText(lock, t)}`}
         </p>
       </div>
       <Dropdown

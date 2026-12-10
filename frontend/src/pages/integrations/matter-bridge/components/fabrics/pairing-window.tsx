@@ -3,13 +3,21 @@ import PlusIcon from '@/assets/icons/plus.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { pairingQrUrl } from '@/stores/matter-bridge';
-import { groupManualCode } from '../../utils';
+import { useSecondTicks } from '../../hooks';
+import { groupManualCode, timeLeft } from '../../utils';
 import { CopyField } from './copy-field';
-import type { PairingWindowProps } from './types';
+import type { CountdownProps, PairingWindowProps } from './types';
 import './styles.css';
 
+// Drawn anew every second by itself: the rest of the page waits for the next answer of the bridge.
+const Countdown = ({ closesAt, clockOffset }: CountdownProps) => {
+  const { t } = useTranslation();
+  useSecondTicks();
+  return <>{t('matter-bridge.labels.window-left', { left: timeLeft(closesAt, Date.now() + clockOffset) })}</>;
+};
+
 export const PairingWindow = ({
-  pairing, hasNoFabrics, exposedCount, configuredCount, skippedCount = 0, timeLeftText, openerName = null,
+  pairing, hasNoFabrics, exposedCount, configuredCount, skippedCount = 0, clockOffset, openerName = null,
   isAskingBridge, isOpening, refusal = null, hasExpired, isBridgeOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
@@ -33,7 +41,7 @@ export const PairingWindow = ({
             <span className="matterBridge-waitingLeft">
               {pairing.closes_at === null
                 ? t('matter-bridge.labels.window-app-time')
-                : t('matter-bridge.labels.window-left', { left: timeLeftText })}
+                : <Countdown closesAt={pairing.closes_at} clockOffset={clockOffset} />}
             </span>
             <Button
               variant="secondary"

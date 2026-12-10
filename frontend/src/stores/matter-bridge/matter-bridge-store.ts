@@ -3,6 +3,7 @@ import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
   refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
 } from './api';
+import { STATUS_VERSION } from './status-version';
 import type {
   MatterBridgeAction, MatterBridgeRefusal, MatterBridgeSettings, MatterBridgeStatus,
 } from './types';
@@ -20,6 +21,8 @@ const DIALOG_ACTIONS: MatterBridgeAction[] = ['unpair', 'label', 'new_code', 're
 
 export default class MatterBridgeStore {
   status: MatterBridgeStatus | null = null;
+  // The status_version of a bridge whose /status this page does not read, null with none at all; then status is null.
+  foreignStatus: { version: number | null } | null = null;
   // Until the first answer; not the same as "no bridge".
   isLoading = true;
   isUnreachable = false;
@@ -27,11 +30,14 @@ export default class MatterBridgeStore {
   silentFor = 0;
   #silentSince: number | null = null;
   // The last refusal of each request, kept apart: a refused label must not show in the unpair dialog, nor a
-  // refused code under the button that pairs.
-  refused: Partial<Record<MatterBridgeAction, MatterBridgeRefusal>> = {};
+  // refused code under the button that pairs. Of a check, the last of each fabric: two are checked at once.
+  refused: Partial<Record<Exclude<MatterBridgeAction, 'check'>, MatterBridgeRefusal>> & {
+    check?: Partial<Record<number, MatterBridgeRefusal>>;
+  } = {};
   unpairingIndex: number | null = null;
   labellingIndex: number | null = null;
-  checkingIndex: number | null = null;
+  // The bridge checks two fabrics at once: each is busy, and refused, on its own.
+  checking: number[] = [];
   isChangingWindow = false;
   isRenewingCode = false;
   // Opening after the last fabric left takes seconds: the page says so, a spinner alone looks hung.
@@ -76,14 +82,22 @@ export default class MatterBridgeStore {
         return;
       }
       runInAction(() => {
-        this.clockOffset = status.now - Date.now();
-        this.#noteWindowEnd(status);
-        this.#openUntil = this.#isStopped ? null : status?.pairing?.closes_at ?? null;
-        this.status = this.#isStopped && status?.pairing ? { ...status, pairing: null } : status;
         this.isUnreachable = false;
         this.silentFor = 0;
         this.#silentSince = null;
         this.isLoading = false;
+        // No field of another version is read: one renamed would break the page instead of saying why.
+        if (status.status_version !== STATUS_VERSION) {
+          this.foreignStatus = { version: Number.isFinite(status.status_version) ? status.status_version : null };
+          this.#openUntil = null;
+          this.status = null;
+          return;
+        }
+        this.foreignStatus = null;
+        this.clockOffset = status.now - Date.now();
+        this.#noteWindowEnd(status);
+        this.#openUntil = this.#isStopped ? null : status.pairing?.closes_at ?? null;
+        this.status = this.#isStopped && status.pairing ? { ...status, pairing: null } : status;
       });
     } catch {
       if (!this.#acceptAnswer(sentNo)) {
@@ -106,6 +120,15 @@ export default class MatterBridgeStore {
 
   get isSavingSettings() {
     return Object.keys(this.savingSettings).length > 0;
+  }
+
+  /** The package to update when the bridge and this page read /status differently; null while they agree. */
+  get packageToUpdate() {
+    if (!this.foreignStatus) {
+      return null;
+    }
+    const { version } = this.foreignStatus;
+    return version !== null && version > STATUS_VERSION ? 'wb-mqtt-homeui' : 'wb-mqtt-matter-bridge';
   }
 
   get isBridgeOffline() {
@@ -136,11 +159,14 @@ export default class MatterBridgeStore {
   }
 
   async checkLink(index: number) {
-    this.checkingIndex = index;
-    this.#forget('check');
+    this.checking = [...this.checking.filter((one) => one !== index), index];
+    this.#forgetCheck(index);
     return this.#askThenReread(() => checkFabricLink(index), (refusal) => {
-      this.checkingIndex = null;
-      this.#note('check', refusal && { ...refusal, index });
+      this.checking = this.checking.filter((one) => one !== index);
+      this.#forgetCheck(index);
+      if (refusal) {
+        this.refused = { ...this.refused, check: { ...this.refused.check, [index]: refusal } };
+      }
     });
   }
 
@@ -202,6 +228,7 @@ export default class MatterBridgeStore {
     this.refused = {};
     // Nor is the state of the last visit shown, or its silence counted: the bridge may have changed since.
     this.status = null;
+    this.foreignStatus = null;
     this.isLoading = true;
     this.isUnreachable = false;
     this.silentFor = 0;
@@ -242,7 +269,7 @@ export default class MatterBridgeStore {
     return refusal === null;
   }
 
-  #note(action: MatterBridgeAction, refusal: MatterBridgeRefusal | null) {
+  #note(action: Exclude<MatterBridgeAction, 'check'>, refusal: MatterBridgeRefusal | null) {
     this.#forget(action);
     if (refusal) {
       this.refused = { ...this.refused, [action]: refusal };
@@ -252,6 +279,14 @@ export default class MatterBridgeStore {
   #forget(...actions: MatterBridgeAction[]) {
     this.refused = Object.fromEntries(Object.entries(this.refused)
       .filter(([action]) => !actions.includes(action as MatterBridgeAction)));
+  }
+
+  #forgetCheck(index: number) {
+    const others = Object.entries(this.refused.check ?? {}).filter(([one]) => Number(one) !== index);
+    this.#forget('check');
+    if (others.length > 0) {
+      this.refused = { ...this.refused, check: Object.fromEntries(others) };
+    }
   }
 
   #acceptAnswer(sentNo: number) {

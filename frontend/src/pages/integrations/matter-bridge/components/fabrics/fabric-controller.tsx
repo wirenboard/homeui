@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useTimes } from '../../hooks';
-import { partNameByKey, roleSaysKey } from '../../utils';
+import { bridgeWord, partNameByKey, roleSaysKey } from '../../utils';
 import { Facts } from '../common';
 import type { FabricControllerProps } from './types';
 import './styles.css';
@@ -26,10 +26,12 @@ export const FabricController = ({
     return (
       <>
         <span className="matterBridge-detailsRole">
-          {t(`matter-bridge.labels.role-${roleName.replace(/_/g, '-')}`)}
+          {bridgeWord(`matter-bridge.labels.role-${roleName.replace(/_/g, '-')}`, roleName, t)}
         </span>
-        {` — ${t(
+        {` — ${bridgeWord(
           `matter-bridge.labels.${roleSaysKey(role, isDated)}`,
+          role,
+          t,
           isDated ? { date: minute(fabricPairedAt) } : {},
         )}`}
       </>

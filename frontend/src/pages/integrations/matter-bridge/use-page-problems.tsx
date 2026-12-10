@@ -34,6 +34,12 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       ? { variant: 'info', text: t('matter-bridge.labels.starting') }
       : { variant: 'danger', text: t('matter-bridge.labels.unreachable') }];
   }
+  if (matterBridgeStore.packageToUpdate) {
+    return [{
+      variant: 'danger',
+      text: t('matter-bridge.labels.version-mismatch', { package: matterBridgeStore.packageToUpdate }),
+    }];
+  }
 
   // All at once, so the second is not found only after the first is fixed; a missing file is said once.
   const errors: ErrorInfo[] = [];

@@ -23,7 +23,7 @@ const ACTIONS = [
     action: 'setLocalFabricLabel', args: [3, 'Hall'], request: setLocalFabricLabel, busy: { labellingIndex: 3 },
     refused: 'label',
   },
-  { action: 'checkLink', args: [3], request: checkFabricLink, busy: { checkingIndex: 3 }, refused: 'check' },
+  { action: 'checkLink', args: [3], request: checkFabricLink, busy: { checking: [3] }, refused: 'check' },
   { action: 'openWindow', args: [], request: openMatterWindow, busy: { isChangingWindow: true }, refused: 'pair' },
   { action: 'closeWindow', args: [], request: closeMatterWindow, busy: { isChangingWindow: true }, refused: 'close' },
   { action: 'changeCode', args: [], request: changeMatterCode, busy: { isRenewingCode: true }, refused: 'new_code' },
@@ -34,7 +34,7 @@ const ACTIONS = [
   { action: 'resetBridge', args: [], request: resetMatterBridge, busy: { isResetting: true }, refused: 'reset' },
 ];
 const IDLE = {
-  unpairingIndex: null, labellingIndex: null, checkingIndex: null, isChangingWindow: false, isRenewingCode: false,
+  unpairingIndex: null, labellingIndex: null, checking: [], isChangingWindow: false, isRenewingCode: false,
   isSavingSettings: false, isResetting: false,
 };
 const CLEAN = { refused: {}, hasWindowExpired: false };
@@ -72,11 +72,9 @@ describe('MatterBridgeStore', () => {
 
       expect(await store[action](...args)).toBe(false);
 
-      expect(store.refused).toEqual({
-        [refused]: {
-          code: 'not_started', error: 'the Matter node has not started', ...(refused === 'check' ? { index: 3 } : {}),
-        },
-      });
+      const refusal = { code: 'not_started', error: 'the Matter node has not started' };
+      // A check is refused for its fabric alone.
+      expect(store.refused).toEqual({ [refused]: refused === 'check' ? { 3: refusal } : refusal });
       expect(store).toMatchObject(IDLE);
       // A refused request reads the state again too: /status is the truth, not the answer.
       expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);

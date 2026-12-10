@@ -18,6 +18,16 @@ export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> =
   yes: 'ok', no: 'error', wildcard: 'off', none: 'off',
 };
 
+/** A word of the page by a code of the bridge; a code it has no word for is a newer bridge: "unknown (<code>)". */
+export const bridgeWord = (key: string, code: string, t: TFunction, options: Record<string, unknown> = {}) => (
+  t(key, { ...options, defaultValue: t('matter-bridge.labels.unknown-value', { value: code }) })
+);
+
+/** Why a setting cannot be changed; a reason of a newer bridge is said as the plain "not yet". */
+export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.setting-locked-${lock}`, {
+  defaultValue: t('matter-bridge.labels.setting-locked-fixed'),
+});
+
 export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (
   device.derived ? t('matter-bridge.labels.device-unnamed', { tail: device.tail }) : device.name
 );

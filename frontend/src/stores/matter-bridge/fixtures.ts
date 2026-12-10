@@ -1,3 +1,4 @@
+import { STATUS_VERSION } from './status-version';
 import type { MatterBridgePageWindow, MatterBridgeRefusalBody, MatterBridgeStatus } from './types';
 
 // Time is counted from NOW only: the bridge of makeStatus has its clock there. Nothing here imports
@@ -7,6 +8,7 @@ export const MINUTE = 60_000;
 
 /** A bridge that is well, with no fabric and the window closed: every field /status has. */
 export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridgeStatus => ({
+  status_version: STATUS_VERSION,
   version: '0.0.5',
   bridge: { name: 'WB-8.5-A1B2C3D4', matter_version: '1.6.0', identity_since: NOW - 60 * MINUTE },
   now: NOW,

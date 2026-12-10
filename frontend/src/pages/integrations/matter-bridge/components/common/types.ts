@@ -49,5 +49,6 @@ export interface CopiedStatusProps {
 }
 
 export interface DialogRefusalProps {
-  action: MatterBridgeAction;
+  /** A check is refused for its fabric, in its details: no dialog says it. */
+  action: Exclude<MatterBridgeAction, 'check'>;
 }
