@@ -78,7 +78,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
       {shown.filter(({ isUnknown }) => isUnknown).map(({ id, label, url, read }) => (
         <Alert key={id} id={noteId(id)} variant="warn" size="small" className="configurator-alertInline">
           {t('configurator.labels.adapter-problem', { title: label, reason: exportReason(read) })}
-          {!read.isConverterSilent && read.state !== 'unsupported' && pageLink(url)}
+          {!read.isBackendSilent && read.state !== 'unsupported' && pageLink(url)}
         </Alert>
       ))}
       {shown.every(({ read, isOn }) => read?.state === 'ok' && !isOn) && (

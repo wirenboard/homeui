@@ -1,11 +1,11 @@
 import ConfiguratorStore, {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
 } from './configurator-store';
 
 const configuratorStore = new ConfiguratorStore();
 
 export {
-  ConfiguratorStore, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
+  ConfiguratorStore, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
   configuratorStore
 };
 export {

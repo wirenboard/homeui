@@ -22,7 +22,7 @@ export class ConfigVersionError extends Error {
   }
 }
 
-export class ConverterVersionError extends Error {
+export class BackendVersionError extends Error {
   constructor(public expected: string) {
     super(`${SCHEMA_VERSION} != ${expected}`);
   }

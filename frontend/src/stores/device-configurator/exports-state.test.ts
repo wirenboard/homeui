@@ -2,7 +2,7 @@ import { AxiosError } from 'axios';
 import { runInAction } from 'mobx';
 import {
   config, json, live, respond, status, stubBackend,
-} from '@/test/converter-backend';
+} from '@/test/configurator-backend';
 import { request } from '@/test/mocks/request';
 import ConfiguratorStore from './configurator-store';
 import ExportsState from './exports-state';
@@ -123,11 +123,11 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.exports.of(MATTER)).toEqual({ id: MATTER, state: 'unsupported' });
   });
 
-  it('marks every adapter unreachable when the converter does not answer /exports, the switch off', async () => {
+  it('marks every adapter unreachable when the backend does not answer /exports, the switch off', async () => {
     const { store, device } = await opened({ exports: [respond('<html>', false, 404)] });
 
     expect(store.exports.reading).toBe('failed');
-    expect(store.exports.of(MATTER)).toEqual({ id: MATTER, state: 'unreachable', isConverterSilent: true });
+    expect(store.exports.of(MATTER)).toEqual({ id: MATTER, state: 'unreachable', isBackendSilent: true });
     store.setAdapters(device, { [MATTER]: true });
     expect(store.exports.switchOf(device, MATTER)).toBe(false);
     expect(store.isDirty).toBe(false);
@@ -214,7 +214,7 @@ describe('ConfiguratorStore adapter switches', () => {
     ]);
   });
 
-  it('throws with the reason of the converter when it refuses the switches and keeps them unsaved', async () => {
+  it('throws with the reason of the backend when it refuses the switches and keeps them unsaved', async () => {
     const { store } = await opened({
       exports: [exportsOf(okMatter())],
       post: respond({ ok: false, error: 'unknown adapter alice', code: 'exports' }, false, 400),

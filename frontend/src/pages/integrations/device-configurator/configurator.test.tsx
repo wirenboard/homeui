@@ -84,7 +84,7 @@ describe('ConfiguratorPage statuses', () => {
     expect(screen.getByRole('alert').textContent).toContain('Matter Bridge');
   });
 
-  it('shows the reason of the converter as an error when it refuses the switches', async () => {
+  it('shows the reason of the backend as an error when it refuses the switches', async () => {
     storeMock.save.mockRejectedValue(new Error('unknown adapter alice'));
     render(<ConfiguratorPage />);
 

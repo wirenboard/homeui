@@ -1432,7 +1432,7 @@
          "import-format": "the file has no devices list",
          "import-version": "the file has version {{version}}, the configurator service works with version {{expected}}",
          "version": "File {{path}} on the controller has version {{version}}, the configurator service works with version {{expected}}",
-         "converter-version": "The configurator service works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-device-configurator packages"
+         "backend-version": "The configurator service works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-device-configurator packages"
       },
       "roles": {
          "on_off": "On/off",

@@ -58,14 +58,14 @@ describe('hasLostBinding', () => {
 });
 
 describe('exportReason / refusedText', () => {
-  it('words why the choice of an adapter is not known, the converter not answering first', () => {
+  it('words why the choice of an adapter is not known, the backend not answering first', () => {
     expect([
       exportReason({ state: 'stopped' }),
       exportReason({ state: 'timeout' }),
       exportReason({ state: 'error', error: 'disk full' }),
       exportReason({ state: 'error', error: 'HTTP 503: device_metadata_unread' }),
       exportReason({ state: 'unsupported' }),
-      exportReason({ state: 'unreachable', isConverterSilent: true }),
+      exportReason({ state: 'unreachable', isBackendSilent: true }),
     ]).toEqual([
       'the service is not running',
       'starting or not answering',

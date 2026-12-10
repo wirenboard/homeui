@@ -1,4 +1,4 @@
-import { respond, status, stubBackend } from '@/test/converter-backend';
+import { respond, status, stubBackend } from '@/test/configurator-backend';
 import ConfiguratorStore from './configurator-store';
 import { toConfig } from './model';
 import type { LiveControls } from './types';

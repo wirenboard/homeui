@@ -2,7 +2,7 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
 import { hasUnit, typeRoles } from './catalog';
 import {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, ConverterVersionError,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, BackendVersionError,
 } from './errors';
 import ExportsState from './exports-state';
 import {
@@ -30,7 +30,7 @@ import type {
 } from './types';
 import { findZone, newZoneId, zoneNameError } from './zones';
 
-export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError };
+export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError };
 
 export default class ConfiguratorStore {
   devices: Device[] = [];
@@ -119,7 +119,7 @@ export default class ConfiguratorStore {
         this.adapters = registry ?? [];
       });
       if (isIncompatible) {
-        throw new ConverterVersionError(status.schema_version);
+        throw new BackendVersionError(status.schema_version);
       }
       if (!status?.has_config) {
         this._apply(fromConfig(null), null);

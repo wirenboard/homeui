@@ -79,7 +79,7 @@ export default class ExportsState {
     if (this.reading === 'loading') {
       return null;
     }
-    return { id: adapterId, state: 'unreachable', isConverterSilent: this.reading === 'failed' };
+    return { id: adapterId, state: 'unreachable', isBackendSilent: this.reading === 'failed' };
   }
 
   // The edit, else the effective state read; off if the adapter did not answer.
@@ -137,7 +137,7 @@ export default class ExportsState {
     this._edits = {};
   }
 
-  // Never throws; a silent converter is recorded as such.
+  // Never throws; a silent backend is recorded as such.
   async read(isFresh = false) {
     if (isFresh) {
       this.states = {};

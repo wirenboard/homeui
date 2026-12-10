@@ -146,8 +146,8 @@ export const adapterLabel = (adapter: Adapter, language: string) =>
 
 export const isAdapterOn = (device: Device, adapter: Adapter) => configuratorStore.exports.switchOf(device, adapter.id);
 
-export const exportReason = ({ state, error, isConverterSilent }: Omit<AdapterExports, 'id'>) => {
-  if (isConverterSilent) {
+export const exportReason = ({ state, error, isBackendSilent }: Omit<AdapterExports, 'id'>) => {
+  if (isBackendSilent) {
     return t('configurator.labels.exports-silent');
   }
   switch (state) {

@@ -22,7 +22,7 @@ export const json = JSON.stringify(config);
 
 export const live = { meta: () => null };
 
-// A converter answer; stubBackend resolves it as axios does for 2xx and rejects it otherwise.
+// A backend answer; stubBackend resolves it as axios does for 2xx and rejects it otherwise.
 export const respond = (body: unknown, ok = true, status = ok ? 200 : 500) => ({ ok, status, data: body });
 
 // Axios-like settling of an answer or a promise of it; an Error rejects as a network failure.
@@ -43,7 +43,7 @@ const settle = async (answer: unknown) => {
 
 export const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
-// The converter assigns did and pid to new items and answers with the adapters from exports.
+// The backend assigns did and pid to new items and answers with the adapters from exports.
 export const converted = (body: SaveBody, exports: unknown[], {
   didOf = (index: number) => `n${index}`, firstPid = 1, hasLastPid = false,
 } = {}) => {

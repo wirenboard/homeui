@@ -1,4 +1,4 @@
-import { respond, stubBackend } from '@/test/converter-backend';
+import { respond, stubBackend } from '@/test/configurator-backend';
 import ConfiguratorStore from './configurator-store';
 import { fromConfig, toConfig } from './model';
 import type { LiveControls } from './types';
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe('did and pid given out by the converter', () => {
+describe('did and pid given out by the backend', () => {
   it('builds a new device and new parts without numbers and lists them as written in config order', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
@@ -56,7 +56,7 @@ describe('did and pid given out by the converter', () => {
   });
 });
 
-const converter = () => stubBackend({
+const backend = () => stubBackend({
   status: [noConfig], ids: { didOf: (index) => `d${40 + index}`, firstPid: 10, hasLastPid: true },
 });
 
@@ -66,7 +66,7 @@ const savedPart = (pid: number) => ({
 
 describe('save response applied to the page', () => {
   it('gives pids to the written rows only, skipping a draft row and an unreadable entry', async () => {
-    converter();
+    backend();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
       schema_version: '0.7',
@@ -94,7 +94,7 @@ describe('save response applied to the page', () => {
   });
 
   it('blocks saving a nameless device that is not saved yet but saves one already on the controller', async () => {
-    converter();
+    backend();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
       schema_version: '0.7',

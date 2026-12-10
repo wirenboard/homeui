@@ -1,6 +1,6 @@
 import {
   config, json, live, respond, status, stubBackend,
-} from '@/test/converter-backend';
+} from '@/test/configurator-backend';
 import { request } from '@/test/mocks/request';
 import ConfiguratorStore, { ConfigFormatError, ConfigInvalidError, ConfigParseError } from './configurator-store';
 

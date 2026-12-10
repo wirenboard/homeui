@@ -109,7 +109,7 @@ export interface ConfigProperty {
 }
 
 export interface ConfigPart {
-  // absent for a new part in the save body; the converter assigns it
+  // absent for a new part in the save body; the backend assigns it
   pid?: number;
   type: string;
   // only an own name, different from the device name
@@ -118,11 +118,11 @@ export interface ConfigPart {
 }
 
 export interface ConfigDevice {
-  // absent for a new device in the save body; the converter assigns it
+  // absent for a new device in the save body; the backend assigns it
   did?: string;
   name?: string;
   zone?: string;
-  // highest assigned pid; written by the converter
+  // highest assigned pid; written by the backend
   last_pid?: number;
   parts: ConfigPart[];
 }
@@ -270,8 +270,8 @@ export interface AdapterExports {
   export_new_devices?: boolean;
   devices?: Record<string, ExportRecord>;
   error?: string;
-  // not an answer field: set when the converter itself did not answer
-  isConverterSilent?: boolean;
+  // not an answer field: set when the backend itself did not answer
+  isBackendSilent?: boolean;
 }
 
 export type ExportsReading = 'loading' | 'read' | 'failed';

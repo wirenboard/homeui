@@ -11,7 +11,7 @@ import { SearchBar } from '@/components/search-bar';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
-  checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, ConverterVersionError,
+  checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
   configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, unnamedRows,
   type Device,
 } from '@/stores/device-configurator';
@@ -62,7 +62,7 @@ const ConfiguratorPage = observer(() => {
   const isOverLimit = isOverTotal || !!overDevices.size;
   const isPanelMode = isSingleColumn && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
-  // Admin only, as the /converter-ext/ location of nginx.
+  // Admin only, as the /device-configurator/ location of nginx.
   const isAdmin = authStore.hasRights(UserRole.Admin);
 
   useEffect(() => {
@@ -72,8 +72,8 @@ const ConfiguratorPage = observer(() => {
     configuratorStore.load().then(openLink).catch((error) => {
       if (error instanceof ConfigParseError) {
         setLoadError(t('configurator.errors.parse', { ...UNESCAPED, path: error.path }));
-      } else if (error instanceof ConverterVersionError) {
-        setLoadError(t('configurator.errors.converter-version', { ...UNESCAPED, expected: error.expected }));
+      } else if (error instanceof BackendVersionError) {
+        setLoadError(t('configurator.errors.backend-version', { ...UNESCAPED, expected: error.expected }));
       } else if (error instanceof ConfigVersionError) {
         const { path, version, expected } = error;
         setLoadError(t('configurator.errors.version', { ...UNESCAPED, path, version, expected }));

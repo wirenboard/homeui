@@ -22,7 +22,7 @@ import type {
 import { sortZones } from './zones';
 
 export const SCHEMA_VERSION = '0.7';
-// The converter checks the same limits on save.
+// The backend checks the same limits on save.
 export const MAX_PARTS_TOTAL = 254;
 export const MAX_PARTS = 25;
 

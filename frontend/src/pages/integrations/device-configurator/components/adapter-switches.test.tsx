@@ -63,7 +63,7 @@ describe('AdapterSwitches', () => {
   it.each([
     ['stopped', {}, true],
     ['unsupported', {}, false],
-    ['unreachable', { isConverterSilent: true }, false],
+    ['unreachable', { isBackendSilent: true }, false],
   ] as const)('shows a disabled switch described by a warning for %s %o, with a link to the adapter: %s', (
     state, extra, hasLink,
   ) => {

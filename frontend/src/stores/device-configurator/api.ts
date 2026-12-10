@@ -25,7 +25,7 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
   return Array.isArray(adapters) ? adapters : null;
 };
 
-// An ok answer without the setting for new devices is of an older converter: its switches would be read wrong.
+// An ok answer without the setting for new devices is of an older backend: its switches would be read wrong.
 const checked = (item: AdapterExports): AdapterExports => (
   item.state === 'ok' && typeof item.export_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
 );
@@ -38,7 +38,7 @@ export const fetchExports = async (): Promise<AdapterExports[] | null> => {
 const toOutcome = (exports: unknown): AdapterExports[] =>
   (Array.isArray(exports) ? exports.map(checked) : []);
 
-// Switch refusals and write failures after sending switches carry the converter's answer,
+// Switch refusals and write failures after sending switches carry the backend's answer,
 // which tells what the adapters did.
 const saveError = (status: number, answer: any) => {
   const hasOutcome = Array.isArray(answer?.exports);
