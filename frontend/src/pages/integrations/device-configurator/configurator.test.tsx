@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
 import type * as ConfiguratorModule from '@/stores/device-configurator';
+import {
+  BackendVersionError, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError,
+} from '@/stores/device-configurator';
+import { authStoreMock } from '@/test/mocks/auth-store';
 import { act, fireEvent, render, screen, waitFor } from '@/test/render';
 import ConfiguratorPage from './configurator';
 
-const { storeMock } = vi.hoisted(() => ({
+const { storeMock, checkMock } = vi.hoisted(() => ({
+  checkMock: vi.fn(async () => {}),
   storeMock: {
     devices: [],
     adapters: [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }],
@@ -18,6 +23,7 @@ const { storeMock } = vi.hoisted(() => ({
     nameless: new Set(),
     partLimits: { isOverTotal: false, overDevices: new Set() },
     load: vi.fn(async () => {}),
+    importConfig: vi.fn(),
     save: vi.fn(),
     build: vi.fn(() => ({ config: { schema_version: '0.7', zones: [], devices: [] }, drafts: [], written: [] })),
     toJson: vi.fn(() => '{}\n'),
@@ -31,12 +37,22 @@ const { storeMock } = vi.hoisted(() => ({
 vi.mock('@/stores/device-configurator', async (importOriginal) => ({
   ...(await importOriginal<typeof ConfiguratorModule>()),
   configuratorStore: storeMock,
+  checkConfig: checkMock,
 }));
+vi.mock('react-i18next', () => {
+  const t = (key: string, options?: { error?: string }) => [key, options?.error].filter(Boolean).join(': ');
+  return {
+    useTranslation: () => ({ t, i18n: { language: 'en' } }),
+    Trans: ({ children }: any) => children,
+    initReactI18next: { type: '3rdParty', init: vi.fn() },
+  };
+});
 vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
 vi.mock('@/utils/prevent-page-leave', () => ({ usePreventLeavePage: () => ({ setIsDirty: vi.fn() }) }));
 vi.mock('@/layouts/page', () => ({
-  PageLayout: ({ children, actions }: any) => (
+  PageLayout: ({ children, actions, errors }: any) => (
     <div>
+      {errors?.map(({ text }: { text: string }) => <div key={text} role="alert">{text}</div>)}
       {actions}
       {children}
     </div>
@@ -115,5 +131,44 @@ describe('ConfiguratorPage statuses', () => {
     expect(click).toHaveBeenCalled();
     expect(document.querySelector('.configurator-alert')).toBeNull();
     vi.restoreAllMocks();
+  });
+});
+
+describe('ConfiguratorPage load and import errors', () => {
+  beforeEach(() => {
+    authStoreMock.hasRights.mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    authStoreMock.hasRights.mockReturnValue(false);
+  });
+
+  it.each([
+    ['the stored file does not parse', new ConfigParseError('/p.json'), 'parse'],
+    ['the backend works with another config version', new BackendVersionError('0.8'), 'backend-version'],
+    ['the stored file is of another version', new ConfigVersionError('0.1', '0.8', '/p.json'), 'version'],
+    ['the stored file does not fit the schema', new ConfigInvalidError('/p.json', 'bad'), 'invalid'],
+  ])('tells why the config was not loaded when %s', async (_title, error, key) => {
+    storeMock.load.mockRejectedValueOnce(error);
+    render(<ConfiguratorPage />);
+
+    expect(await screen.findByText(`configurator.errors.${key}`, { exact: false })).toBeTruthy();
+  });
+
+  it.each([
+    ['is not a config', () => storeMock.importConfig.mockImplementationOnce(() => {
+      throw new ConfigFormatError();
+    }), 'import-format'],
+    ['is of another version', () => checkMock.mockRejectedValueOnce(new ConfigVersionError('0.1', '0.8')),
+      'import-version'],
+  ])('tells why an imported file was refused when it %s', async (_title, arrange, key) => {
+    arrange();
+    const { container } = render(<ConfiguratorPage />);
+
+    fireEvent.change(container.querySelector('input[type="file"]'), {
+      target: { files: [new File(['{}'], 'devices.json')] },
+    });
+
+    expect(await screen.findByText(`configurator.errors.import: configurator.errors.${key}`)).toBeTruthy();
   });
 });

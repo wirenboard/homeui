@@ -60,4 +60,14 @@ describe('ConfiguratorStore and the config version', () => {
     expect(store.isConfigLoadFailed).toBe(false);
   });
 
+  it('refuses to save over a stored file it could not read', async () => {
+    const config = { ok: false, code: 'version', version: '0.1', expected: '0.2', error: 'x', path: '/p.json' };
+    stubBackend({ status: [status()], config: respond(config, false, 422) });
+    const store = new ConfiguratorStore();
+    await store.load().catch(() => {});
+
+    await expect(store.save({ meta: () => null }, async () => true)).rejects.toThrow('not read');
+    expect(request.post).not.toHaveBeenCalled();
+  });
+
 });

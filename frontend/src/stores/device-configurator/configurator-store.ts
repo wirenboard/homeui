@@ -153,6 +153,9 @@ export default class ConfiguratorStore {
   }
 
   async save(live: LiveControls, confirmOverwrite: () => Promise<boolean>): Promise<SavedConfig | null> {
+    if (this.isConfigLoadFailed) {
+      throw new Error('The config on the controller was not read');
+    }
     if (this.nameConflicts.size) {
       throw new Error('Device names are not unique');
     }
