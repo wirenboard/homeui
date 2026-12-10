@@ -1,10 +1,21 @@
 import type { ReactNode } from 'react';
 import type { SwitchProps } from '@/components/switch/types';
-import type { MatterBridgeSettings, MatterBridgeStatus } from '@/stores/matter-bridge';
+import type {
+  MatterBridgeExportForm, MatterBridgeSettingLock, MatterBridgeSettings, MatterBridgeStatus,
+} from '@/stores/matter-bridge';
 
 export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisabled' | 'onChange'> {
   label: string;
   hint: ReactNode;
+}
+
+export interface ExportFormChoiceProps {
+  /** Absent from a bridge older than the page. */
+  form?: MatterBridgeExportForm;
+  /** Why the bridge would not change it this second. */
+  lock?: MatterBridgeSettingLock;
+  isHeld: boolean;
+  onChange: (_form: MatterBridgeExportForm) => void;
 }
 
 export interface NewCodeDialogProps {

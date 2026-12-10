@@ -75,28 +75,6 @@ describe('SettingsCard', () => {
     });
   });
 
-  describe('the form of the devices', () => {
-    it('shows no form and no lock, and keeps the choice free, for a bridge older than the page', () => {
-      const { export_form: _form, ...older } = ALL_OFF;
-      showCard({ settings: older, locked: undefined });
-
-      const choice = screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' });
-      expect(choice).toBeEnabled();
-      expect(screen.getByText('matter-bridge.labels.export-form-hint')).toBeInTheDocument();
-      expect(screen.queryByText(/export-form-undefined|setting-locked/)).not.toBeInTheDocument();
-    });
-
-    it('holds the choice only while a new form is on its way, and says that form', () => {
-      const { unmount } = showCard({ saving: { name_in_model: true } });
-      expect(screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' })).toBeEnabled();
-      unmount();
-
-      showCard({ saving: { export_form: 'devices_compound' } });
-      expect(screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' })).toBeDisabled();
-      expect(screen.getByText(/export-form-devices_compound-hint/)).toBeInTheDocument();
-    });
-  });
-
   describe('the pairing code', () => {
     it.each([
       { when: 'the bridge may change it', props: {}, hint: 'hint', button: 'enabled' },

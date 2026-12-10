@@ -2,9 +2,8 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { Dropdown } from '@/components/dropdown';
 import { Switch } from '@/components/switch';
-import type { MatterBridgeExportForm, MatterBridgeSettings } from '@/stores/matter-bridge';
+import type { MatterBridgeSettings } from '@/stores/matter-bridge';
 import { NewCodeDialog } from './new-code-dialog';
 import type { SettingsCardProps, SettingSwitchProps } from './types';
 import '../common/styles.css';
@@ -32,8 +31,6 @@ const SettingSwitch = ({ label, hint, value, isDisabled, onChange }: SettingSwit
 };
 
 // The code is changed here, not beside the button that adds a fabric: it is rare, costly and not part of adding.
-const FORMS: MatterBridgeExportForm[] = ['parts_flat', 'parts_nested', 'devices_compound'];
-
 export const SettingsCard = ({
   settings, saving = {}, hasSettingsFailed, onChange, locked = {}, canChangeCode, isBridgeOffline, isCodeBusy,
 }: SettingsCardProps) => {
@@ -63,29 +60,11 @@ export const SettingsCard = ({
         isDisabled={isHeld('name_in_model')}
         onChange={(value) => onChange({ name_in_model: value })}
       />
-      <div className="matterBridge-setting matterBridge-settingChoice">
-        <div className="matterBridge-settingText">
-          <span className="matterBridge-settingLabel">{t('matter-bridge.labels.export-form')}</span>
-          <p className="matterBridge-settingHint">
-            {shown.export_form && `${t(`matter-bridge.labels.export-form-${shown.export_form}-hint`)} `}
-            {t('matter-bridge.labels.export-form-hint')}
-            {lockOf('export_form')}
-          </p>
-        </div>
-        <Dropdown
-          className="matterBridge-settingDropdown"
-          ariaLabel={t('matter-bridge.labels.export-form')}
-          options={FORMS.map((form) => ({ value: form, label: t(`matter-bridge.labels.export-form-${form}`) }))}
-          value={shown.export_form}
-          isDisabled={isHeld('export_form')}
-          onChange={(option) => {
-            const form = !Array.isArray(option) && FORMS.find((known) => known === option.value);
-            if (form && form !== shown.export_form) {
-              onChange({ export_form: form });
-            }
-          }}
-        />
-      </div>
+      {/*
+        TODO: the choice of the form goes back here once the forms are proven in the apps:
+        <ExportFormChoice form={shown.export_form} lock={locked.export_form} isHeld={isHeld('export_form')}
+          onChange={(form) => onChange({ export_form: form })} />
+      */}
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}
         hint={<>{t('matter-bridge.labels.detailed-journal-hint')}{lockOf('detailed_journal')}</>}
