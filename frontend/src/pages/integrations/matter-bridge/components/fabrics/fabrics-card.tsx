@@ -58,7 +58,7 @@ export const FabricsCard = ({
   );
 
   const partsOf = (fabric: MatterBridgeFabric) => (
-    <FabricParts fabric={fabric} now={now} onAdviceAction={(advice) => setAdviceToConfirm({ fabric, advice })} />
+    <FabricParts fabric={fabric} onAdviceAction={(advice) => setAdviceToConfirm({ fabric, advice })} />
   );
 
   const buttonsOf = (fabric: MatterBridgeFabric) => (

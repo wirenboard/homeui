@@ -48,7 +48,7 @@ export const Facts = ({ rows }: DetailsFactsProps) => {
   );
 };
 
-export const Details = ({ copyTitle, children, footer }: DetailsProps) => {
+export const Details = ({ copyTitle, children }: DetailsProps) => {
   const { t } = useTranslation();
   const body = useRef<HTMLDivElement>(null);
   const [isCopied, copy] = useCopy(() => detailsText(copyTitle, body.current));
@@ -66,7 +66,6 @@ export const Details = ({ copyTitle, children, footer }: DetailsProps) => {
       </button>
       <CopiedStatus isCopied={isCopied} />
       <div ref={body} className="matterBridge-detailsBody">{children}</div>
-      {footer && <div className="matterBridge-detailsFooter">{footer}</div>}
     </div>
   );
 };

@@ -271,16 +271,6 @@
     padding-left: 18px;
 }
 
-.matterBridge-detailsFooter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 10px 0 12px;
-    border-top: 1px solid var(--light-gray-color);
-}
-
 .matterBridge-detailsCommand {
     display: flex;
     flex-direction: column;
@@ -313,10 +303,6 @@
 }
 
 @media (--max-mobile-width) {
-    .matterBridge-detailsFooter .button {
-        min-height: 44px;
-    }
-
     .matterBridge-detailsToggle,
     .matterBridge-detailsCopy {
         width: 44px;

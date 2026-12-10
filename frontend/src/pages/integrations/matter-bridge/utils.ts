@@ -111,7 +111,10 @@ export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterB
   return t(`matter-bridge.labels.vendor-${fabric.vendor_id}`, { defaultValue: fabric.vendor_name });
 };
 
-export const fabricVendor = (fabric: MatterBridgeFabric) => fabric.vendor_name ?? matterIdHex(fabric.vendor_id);
+/** The number of an unknown vendor is for the details: in the row it says nothing to a person. */
+export const fabricVendor = (fabric: MatterBridgeFabric, t: TFunction) => (
+  fabric.vendor_name ?? t('matter-bridge.labels.vendor-unknown')
+);
 
 export const replacedLabelText = (fabric: MatterBridgeFabric, t: TFunction) => {
   const label = fabric.label ?? NO_LABEL;
@@ -126,9 +129,6 @@ export const appLabel = (fabrics: MatterBridgeFabric[], index: number, t: TFunct
   const fabric = fabrics.find((one) => one.index === index);
   return fabric ? fabricDisplayLabel(fabric, t) : `#${index}`;
 };
-
-/** The configurator's word for a role; a role it has no word for is named by its code. */
-export const roleName = (role: string, t: TFunction) => t(`configurator.roles.${role}`, { defaultValue: role });
 
 /** A code this page has no words for is a newer bridge: then what the bridge said is better than nothing. */
 export const reasonText = (code: string, t: TFunction, fallback = code) => (

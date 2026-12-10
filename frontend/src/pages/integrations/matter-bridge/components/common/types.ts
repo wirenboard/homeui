@@ -25,7 +25,6 @@ export interface ProblemLinesProps {
 export interface DetailsProps {
   copyTitle: string;
   children: ReactNode;
-  footer?: ReactNode;
 }
 
 export interface DetailsToggleProps {

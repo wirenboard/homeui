@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import { NOW } from '@/stores/matter-bridge/fixtures';
 import {
   fireEvent, render, screen, within,
@@ -20,7 +21,7 @@ const DIMMED = makeCommand({
   ],
   from: { name: 'hub.local', address: null },
 });
-const ASKED = 'configurator.roles.brightness: 40 units.%, configurator.roles.on_off: matter-bridge.labels.reading-on';
+const ASKED = `${roleLabel('brightness')}: 40 units.%, ${roleLabel('on_off')}: matter-bridge.labels.reading-on`;
 const WRITTEN = 'matter-bridge.labels.command-written(values=brightness=102, on_off=1)';
 
 describe('FabricDetails', () => {

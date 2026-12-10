@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen } from '@/test/render';
 import {
@@ -26,10 +27,9 @@ describe('DevicesCard', () => {
       ],
     })]));
 
-    expect(screen.queryByText('configurator.roles.on_off')).not.toBeInTheDocument();
-    expect(screen.getAllByText(/^configurator\.roles\./).map((role) => role.textContent)).toEqual([
-      'configurator.roles.brightness', 'configurator.roles.color', 'configurator.roles.color_temperature',
-    ]);
+    expect(screen.queryByText(roleLabel('on_off'))).not.toBeInTheDocument();
+    expect(['brightness', 'color', 'color_temperature']
+      .map((role) => screen.getAllByText(roleLabel(role)).length)).toEqual([1, 1, 1]);
     expect(['matter-bridge.labels.reading-on', '50 units.%', '— matter-bridge.labels.reason-unit_unknown']
       .map((text) => lineOf(text))).toEqual(['plain', 'plain', 'problem']);
     expect(screen.getByText('50 units.%').firstElementChild).toBeNull();

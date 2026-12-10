@@ -22,7 +22,7 @@ describe('readingText', () => {
     { reading: makeReading(null, '40', '%'), ru: '40 %', en: '40 %' },
     { reading: makeReading(null, '4000', 'K'), ru: '4000 К', en: '4000 K' },
     { reading: makeReading('air_good', '420', 'ppm'), ru: '420 ppm, воздух хороший', en: '420 ppm, good air' },
-    { reading: makeReading('open_by', '30', '%'), ru: 'Открыто на 30 %', en: 'Open by 30 %' },
+    { reading: makeReading('open_by', '30', '%'), ru: 'Открыто на 30 %', en: '30 % open' },
     { reading: makeReading('below', '1', 'lx'), ru: 'Меньше 1 лк', en: 'Below 1 lx' },
     { reading: makeReading(null, '#FF0000'), ru: '#FF0000', en: '#FF0000' },
   ])('says "$ru" in Russian and "$en" in English', ({ reading, ru: inRussian, en: inEnglish }) => {

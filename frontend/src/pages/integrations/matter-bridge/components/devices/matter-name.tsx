@@ -5,7 +5,7 @@ import type { MatterNamedProps, NameCutProps } from './types';
 import './styles.css';
 
 // A touch screen has no hover: there the reason opens by a tap and stays until a tap elsewhere.
-export const NameCut = ({ fullName }: NameCutProps) => {
+const NameCut = ({ fullName }: NameCutProps) => {
   const { t } = useTranslation();
   const hasNoHover = useMediaQuery({ query: '(hover: none)' });
   return (

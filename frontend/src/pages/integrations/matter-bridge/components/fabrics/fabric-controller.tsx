@@ -59,9 +59,26 @@ export const FabricController = ({
     );
   };
 
-  const revision = (number?: number | null) => (Number.isFinite(number)
-    ? t('matter-bridge.labels.revision', { revision: number })
-    : unknown);
+  const revision = (number?: number | null) => (Number.isFinite(number) ? number : unknown);
+
+  // The revisions are for whoever compares the app with the specification: a remark under the version.
+  const version = () => {
+    const said = matter ? matter.version ?? t('matter-bridge.labels.specification-old') : unknown;
+    if (!Number.isFinite(matter?.data_model_revision) && !Number.isFinite(matter?.interaction_model_revision)) {
+      return said;
+    }
+    return (
+      <span className="matterBridge-detailsCommand">
+        <span>{said}</span>
+        <span className="matterBridge-detailsNote">
+          {t('matter-bridge.labels.matter-revisions', {
+            data: revision(matter.data_model_revision),
+            interaction: revision(matter.interaction_model_revision),
+          })}
+        </span>
+      </span>
+    );
+  };
 
   return (
     <div className="matterBridge-detailsController">
@@ -83,9 +100,7 @@ export const FabricController = ({
           [label('controller-name'), controller.name ?? t('matter-bridge.labels.controller-nameless')],
           [label('controller-mac'), controller.mac ?? unknown],
           [label('controller-address'), controller.address ?? unknown],
-          [label('matter'), matter ? matter.version ?? t('matter-bridge.labels.specification-old') : unknown],
-          [label('data-model'), revision(matter?.data_model_revision)],
-          [label('interaction-model'), revision(matter?.interaction_model_revision)],
+          [label('matter'), version()],
         ]}
       />
     </div>

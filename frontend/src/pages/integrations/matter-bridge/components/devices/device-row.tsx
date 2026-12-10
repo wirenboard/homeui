@@ -2,8 +2,9 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
+import { roleLabel, typeName } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText, roleName,
+  appLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
 import { MatterNamed } from './matter-name';
@@ -54,7 +55,6 @@ export const DeviceName = ({ part, matterName }: DeviceNameProps) => {
 // Named as the apps get it; a name the bridge made is said in the page's words.
 export const PartName = ({ part }: PartProps) => {
   const { t } = useTranslation();
-  const type = t(`configurator.types.${part.type}.name`, { defaultValue: part.type });
   const matterName = partMatterName(part);
   return (
     <>
@@ -70,7 +70,7 @@ export const PartName = ({ part }: PartProps) => {
           </Link>
         </MatterNamed>
       )}
-      <span className="matterBridge-rowLine">{type}</span>
+      <span className="matterBridge-rowLine">{typeName(part.type)}</span>
     </>
   );
 };
@@ -107,7 +107,7 @@ export const PartChannels = ({ part }: PartProps) => {
         <li key={channel.role}>
           <NamedLine
             status={channel.status}
-            name={roleName(channel.role, t)}
+            name={roleLabel(channel.role)}
             // The first channel is what the part is read by: its name is the type above.
             isNameHidden={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}

@@ -28,9 +28,7 @@ describe('FabricDetails', () => {
           ['matter-bridge.labels.fact-controller-name', 'hub.local'],
           ['matter-bridge.labels.fact-controller-mac', '58:3b:d9:04:71:c2'],
           ['matter-bridge.labels.fact-controller-address', 'fd00::7'],
-          ['matter-bridge.labels.fact-matter', '1.4.1'],
-          ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.revision(revision=18)'],
-          ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.revision(revision=12)'],
+          ['matter-bridge.labels.fact-matter', '1.4.1matter-bridge.labels.matter-revisions(data=18|interaction=12)'],
         ],
       },
       {
@@ -44,8 +42,6 @@ describe('FabricDetails', () => {
           ['matter-bridge.labels.fact-controller-mac', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-controller-address', 'matter-bridge.labels.unknown'],
           ['matter-bridge.labels.fact-matter', 'matter-bridge.labels.unknown'],
-          ['matter-bridge.labels.fact-data-model', 'matter-bridge.labels.unknown'],
-          ['matter-bridge.labels.fact-interaction-model', 'matter-bridge.labels.unknown'],
         ],
       },
     ])('shows the facts of a $controller.role_name, the changing ones first', ({ controller, facts }) => {

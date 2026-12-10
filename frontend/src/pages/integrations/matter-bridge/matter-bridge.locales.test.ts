@@ -93,7 +93,7 @@ describe('what the page puts into its words', () => {
 
   // i18next and React both escape: free text goes in as `{{- name}}`.
   it.each(LANGUAGES)('escapes nothing but its own numbers and carries no escaped entity in $language', ({ bundle }) => {
-    const NUMBERS = ['count', 'of', 'index', 'revision', 'shown', 'left'];
+    const NUMBERS = ['count', 'of', 'index', 'data', 'interaction', 'shown', 'left'];
 
     expect(placeholdersOf(bundle).filter(([, dash, name]) => !dash && !NUMBERS.includes(name))).toEqual([]);
     expect(wordsOf(bundle).filter(([, text]) => /&#x[0-9a-f]+;/i.test(text))).toEqual([]);
@@ -130,7 +130,7 @@ describe('the words of the page', () => {
   it.each(LANGUAGES)('names the service wherever it sends to its journal in $language', ({ bundle }) => {
     expect(wordsOf(bundle).filter(([, text]) => /журнал\S* сервиса|journal of the service|service journal/i.test(text)))
       .toEqual([]);
-    expect(wordsOf(bundle).filter(([, text]) => /системн\S* журнал|system journal/i.test(text))
+    expect(wordsOf(bundle).filter(([, text]) => /системн\S* журнал|system (journal|log)/i.test(text))
       .filter(([, text]) => !text.includes('wb-mqtt-matter-bridge'))).toEqual([]);
   });
 

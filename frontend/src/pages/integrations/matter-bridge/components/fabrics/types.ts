@@ -29,9 +29,16 @@ export interface FabricProps {
   fabric: MatterBridgeFabric;
 }
 
-export interface FabricLinesProps extends FabricProps {
-  now: number;
+export interface FabricPartsProps extends FabricProps {
   onAdviceAction?: (_advice: MatterBridgeAdvice) => void;
+}
+
+export interface FabricLinesProps extends FabricPartsProps {
+  now: number;
+}
+
+export interface FabricLineAdviceProps extends FabricPartsProps {
+  line: string;
 }
 
 export interface FabricAdviceProps {

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { typeName } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import {
@@ -40,10 +41,10 @@ describe('DevicesCard', () => {
       name: row.querySelector('.matterBridge-rowName')?.textContent ?? null,
       type: [...row.querySelectorAll('.matterBridge-rowLine')].pop().textContent,
     }))).toEqual([
-      { device: 'Board · Switchboard', name: null, type: 'configurator.types.outlet.name' },
-      { device: null, name: 'Socket 2', type: 'configurator.types.outlet.name' },
-      { device: 'Sensor', name: 'Probe', type: 'configurator.types.sensor.temperature.name' },
-      { device: unnamed, name: `${unnamed} 2`, type: 'configurator.types.outlet.name' },
+      { device: 'Board · Switchboard', name: null, type: typeName('outlet') },
+      { device: null, name: 'Socket 2', type: typeName('outlet') },
+      { device: 'Sensor', name: 'Probe', type: typeName('sensor.temperature') },
+      { device: unnamed, name: `${unnamed} 2`, type: typeName('outlet') },
     ]);
   });
 

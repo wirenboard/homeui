@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeFabric, MatterBridgePart } from '@/stores/matter-bridge';
 import {
   fireEvent, render, screen, within,
@@ -178,7 +179,7 @@ describe('PartDetails', () => {
       'matter-bridge.labels.fact-reason: matter-bridge.labels.reason-type_held',
       '',
       'matter-bridge.labels.section-channels',
-      'configurator.roles.smoke: matter-bridge.labels.reading-clear (wb-msw-v4_90/Smoke)',
+      `${roleLabel('smoke')}: matter-bridge.labels.reading-clear (wb-msw-v4_90/Smoke)`,
     ].join('\n'));
   });
 

@@ -5,7 +5,9 @@ import { useTimes } from '../../hooks';
 import { fabricDisplayLabel, fabricVendor } from '../../utils';
 import { StatusLine } from '../common';
 import { FabricAdvice } from './fabric-advice';
-import type { FabricLinesProps, FabricProps } from './types';
+import type {
+  FabricLineAdviceProps, FabricLinesProps, FabricPartsProps, FabricProps,
+} from './types';
 
 const TAG_OF: Record<MatterBridgeOutcome, 'success' | 'warn' | 'gray'> = { ok: 'success', error: 'warn', off: 'gray' };
 
@@ -14,12 +16,12 @@ export const FabricName = ({ fabric }: FabricProps) => {
   return (
     <>
       <span className="matterBridge-rowName">{fabricDisplayLabel(fabric, t)}</span>
-      <span className="matterBridge-rowLine">{fabricVendor(fabric)}</span>
+      <span className="matterBridge-rowLine">{fabricVendor(fabric, t)}</span>
     </>
   );
 };
 
-const Advice = ({ fabric, line, onAdviceAction }: FabricLinesProps & { line: string }) => {
+const Advice = ({ fabric, line, onAdviceAction }: FabricLineAdviceProps) => {
   const advice = fabric.advice.filter((one) => one.line === line);
   return advice.length > 0 ? <FabricAdvice advice={advice} onAdviceAction={onAdviceAction} /> : null;
 };
@@ -34,7 +36,7 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
         <Tag variant={TAG_OF[link.status]}>
           {t(`matter-bridge.labels.status-${link.kind}`, { ago: link.kind === 'quiet' ? span(link.since) : '' })}
         </Tag>
-        <Advice fabric={fabric} line="link" now={now} onAdviceAction={onAdviceAction} />
+        <Advice fabric={fabric} line="link" onAdviceAction={onAdviceAction} />
       </span>
       <span className="matterBridge-rowLine">
         {Number.isFinite(fabric.heard_at)
@@ -45,7 +47,7 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
   );
 };
 
-export const FabricParts = ({ fabric, now, onAdviceAction }: FabricLinesProps) => {
+export const FabricParts = ({ fabric, onAdviceAction }: FabricPartsProps) => {
   const { t } = useTranslation();
   const { parts } = fabric.overview;
   if (!parts) {
@@ -56,7 +58,7 @@ export const FabricParts = ({ fabric, now, onAdviceAction }: FabricLinesProps) =
       <StatusLine status={parts.status}>
         {t('matter-bridge.labels.parts-missing', { count: parts.missing, of: parts.of })}
       </StatusLine>
-      <Advice fabric={fabric} line="parts" now={now} onAdviceAction={onAdviceAction} />
+      <Advice fabric={fabric} line="parts" onAdviceAction={onAdviceAction} />
     </span>
   );
 };

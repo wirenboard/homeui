@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, inPageLanguage, partNameByKey, readingText, replacedLabelText, matterIdHex, roleName,
+  fabricDisplayLabel, inPageLanguage, partNameByKey, readingText, replacedLabelText, matterIdHex,
 } from '../../utils';
 import {
-  Details, type DetailsFactsProps, Facts, Section, StatusLine,
+  Details, type DetailsFactsProps, Facts, Section,
 } from '../common';
 import { FabricController } from './fabric-controller';
 import type { FabricDetailsProps } from './types';
@@ -23,18 +24,16 @@ export const FabricDetails = ({
   const controllers = fabric.controllers ?? [];
   const { link, commands } = fabric;
 
-  const vendor = fabric.vendor_name
-    ? `${fabric.vendor_name} (${matterIdHex(fabric.vendor_id)})`
-    : matterIdHex(fabric.vendor_id);
+  const vendor = `${fabric.vendor_name ?? t('matter-bridge.labels.unknown')} (${matterIdHex(fabric.vendor_id)})`;
 
   const pairedVia = () => {
     if (fabric.paired_via?.by === 'page') {
       return t('matter-bridge.labels.via-page');
     }
     if (fabric.paired_via?.by === 'app') {
-      return t('matter-bridge.labels.via-app', {
-        vendor: fabric.paired_via.vendor_name ?? matterIdHex(fabric.paired_via.vendor_id),
-      });
+      return fabric.paired_via.vendor_name
+        ? t('matter-bridge.labels.via-app', { vendor: fabric.paired_via.vendor_name })
+        : t('matter-bridge.labels.via-app-unknown', { id: matterIdHex(fabric.paired_via.vendor_id) });
     }
     return t('matter-bridge.labels.via-unknown');
   };
@@ -49,7 +48,7 @@ export const FabricDetails = ({
   // In the units of Matter, as the part shows its values.
   const commandText = ({ action, asked: writes }: MatterBridgeCommand) => (action
     ? t(`matter-bridge.labels.asked-${action}`)
-    : writes.map(({ role, value, reading }) => `${roleName(role, t)}: ${reading ? readingText(reading, t) : value}`)
+    : writes.map(({ role, value, reading }) => `${roleLabel(role)}: ${reading ? readingText(reading, t) : value}`)
       .join(', '));
 
   const commandRows = (): DetailsFactsProps['rows'] => commands.recent.map((command) => [

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, deviceTypeText, inPageLanguage, partName, partReason, reasonText, roleName, STATUS_OF_ANSWER,
+  appLabel, deviceTypeText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -21,7 +22,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
   ]);
 
   const channelRows: DetailsFactsProps['rows'] = part.channels.map((channel) => [
-    roleName(channel.role, t),
+    roleLabel(channel.role),
     <span className="matterBridge-detailsCommand" key={channel.role}>
       {channel.status === 'ok' ? <ChannelReading channel={channel} /> : <span>{reasonText(channel.code, t)}</span>}
       {channel.control && <span className="matterBridge-detailsNote">{channel.control}</span>}

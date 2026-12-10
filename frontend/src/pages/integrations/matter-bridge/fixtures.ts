@@ -1,6 +1,6 @@
 import type {
   MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeExposedPart, MatterBridgeFabric,
-  MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeNotGivenPart, MatterBridgeOutcome,
+  MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeNotGivenPart,
   MatterBridgePart, MatterBridgePartFields, MatterBridgePartKey, MatterBridgeParts, MatterBridgePassedChannel,
   MatterBridgeReading, MatterBridgeShortId, MatterBridgeWatching,
 } from '@/stores/matter-bridge';

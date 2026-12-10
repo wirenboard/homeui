@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen, within } from '@/test/render';
@@ -77,7 +78,7 @@ describe('FabricDetails', () => {
       ]);
     });
 
-    it('shows the vendor id alone, the label an app gave and the app that paired it', () => {
+    it('shows an unknown vendor as unknown with its id, the label an app gave and the app that paired it', () => {
       showDetails(makeFabric(2, 'Aqara', {
         vendor_name: null,
         vendor_id: 0x1349,
@@ -87,7 +88,7 @@ describe('FabricDetails', () => {
       }));
 
       expect(pairingFacts()).toEqual([
-        ['matter-bridge.labels.fact-vendor', '0x1349'],
+        ['matter-bridge.labels.fact-vendor', 'matter-bridge.labels.unknown (0x1349)'],
         ['matter-bridge.labels.fact-app-label', 'Home Assistant'],
         ['matter-bridge.labels.fact-paired-via', 'matter-bridge.labels.via-app(vendor=Apple Home)'],
         ['matter-bridge.labels.fact-certificate', 'matter-bridge.labels.certificate-forever(from=15/01/2027)'],
@@ -138,7 +139,7 @@ describe('FabricDetails', () => {
       expect(commandsIn(sectionOf('matter-bridge.labels.section-commands'))).toEqual([
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-on)',
           'matter-bridge.labels.command-from(controller=hub.local)'],
-        ['matter-bridge.labels.command(part=Hall socket|asked=configurator.roles.brightness: 40 units.%)',
+        [`matter-bridge.labels.command(part=Hall socket|asked=${roleLabel('brightness')}: 40 units.%)`,
           'matter-bridge.labels.command-from(controller=fd00::7)'],
         ['matter-bridge.labels.command(part=Hall socket|asked=matter-bridge.labels.asked-off)',
           'matter-bridge.labels.controller-nameless'],
