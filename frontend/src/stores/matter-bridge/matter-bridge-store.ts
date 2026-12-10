@@ -40,11 +40,14 @@ export default class MatterBridgeStore {
   hasResetFailed = false;
   // Kept until the next window opens, or a code that just vanished cannot be told from a fault.
   hasWindowExpired = false;
-  isSavingSettings = false;
+  // Asked of the bridge and not answered yet: the page shows it at once, and keeps only it from a second click.
+  savingSettings: Partial<MatterBridgeSettings> = {};
   hasSettingsFailed = false;
   // The controller's clock minus the browser's, in milliseconds.
   clockOffset = 0;
 
+  // One change of the settings at a time: a new form rebuilds the devices that a new name would retell.
+  #settingsInLine: Promise<unknown> = Promise.resolve();
   #timer: ReturnType<typeof setInterval> | null = null;
   // Numbered: a poll answered after the re-read that followed a change would put the old state back.
   #sentNo = 0;
@@ -107,6 +110,10 @@ export default class MatterBridgeStore {
     return this.isUnreachable && this.silentFor < STARTING_MS;
   }
 
+  get isSavingSettings() {
+    return Object.keys(this.savingSettings).length > 0;
+  }
+
   get isBridgeOffline() {
     return Boolean(this.status?.network_error) || this.isUnreachable;
   }
@@ -155,12 +162,16 @@ export default class MatterBridgeStore {
   }
 
   async setSettings(settings: Partial<MatterBridgeSettings>) {
-    this.isSavingSettings = true;
+    this.savingSettings = { ...this.savingSettings, ...settings };
     this.hasSettingsFailed = false;
-    return this.#ask(() => setMatterBridgeSettings(settings), (ok) => {
-      this.isSavingSettings = false;
-      this.hasSettingsFailed = !ok;
-    });
+    const asked = this.#settingsInLine.then(() => this.#ask(() => setMatterBridgeSettings(settings), (ok) => {
+      // Dropped after the state is read again: a refused switch goes back to what the bridge holds.
+      this.savingSettings = Object.fromEntries(Object.entries(this.savingSettings)
+        .filter(([name]) => !Object.hasOwn(settings, name)));
+      this.hasSettingsFailed ||= !ok;
+    }));
+    this.#settingsInLine = asked;
+    return asked;
   }
 
   async openWindow() {

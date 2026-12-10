@@ -231,6 +231,28 @@ describe('MatterBridgeStore', () => {
     });
   });
 
+  describe('setSettings', () => {
+    it('shows every change at once and sends the next only after the bridge answered the one before', async () => {
+      const store = makeStore();
+      const first = held<void>();
+      vi.mocked(setMatterBridgeSettings).mockReturnValueOnce(first.promise);
+
+      const journal = store.setSettings({ detailed_journal: true });
+      const name = store.setSettings({ name_in_model: false });
+      await vi.waitFor(() => expect(setMatterBridgeSettings).toHaveBeenCalledTimes(1));
+
+      expect(store.savingSettings).toEqual({ detailed_journal: true, name_in_model: false });
+      expect(setMatterBridgeSettings).toHaveBeenCalledExactlyOnceWith({ detailed_journal: true });
+      first.refuse();
+      await journal;
+      expect(store.savingSettings).toEqual({ name_in_model: false });
+
+      await name;
+      expect(setMatterBridgeSettings).toHaveBeenLastCalledWith({ name_in_model: false });
+      expect(store).toMatchObject({ savingSettings: {}, isSavingSettings: false, hasSettingsFailed: true });
+    });
+  });
+
   describe('forgetDialogFailures', () => {
     it('forgets the failures of the four dialogs and keeps the failure of the window', async () => {
       const store = makeStore();

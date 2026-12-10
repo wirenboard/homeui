@@ -12,7 +12,6 @@ const ALL_OFF: MatterBridgeSettings = {
 const showCard = (over: Partial<SettingsCardProps> = {}) => render(
   <SettingsCard
     settings={ALL_OFF}
-    isSaving={false}
     hasSettingsFailed={false}
     locked={{}}
     canChangeCode
@@ -43,21 +42,24 @@ describe('SettingsCard', () => {
       expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: false });
     });
 
-    it.each(SWITCHES)('calls onChange with $setting alone on and keeps the switch off', ({ setting, name }) => {
+    it.each(SWITCHES)('calls onChange with $setting alone on', ({ setting, name }) => {
       const onChange = vi.fn();
       showCard({ onChange });
 
       fireEvent.click(theSwitch(name));
 
       expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: true });
-      // Nothing confirmed the change here: the switch shows what the bridge holds.
-      expect(theSwitch(name)).not.toBeChecked();
     });
 
-    it.each(SWITCHES)('disables $setting while a change of any setting is on its way', ({ name }) => {
-      showCard({ isSaving: true });
+    it.each(SWITCHES)('shows $setting as asked and holds only it while it is on its way', ({ setting, name }) => {
+      showCard({ saving: { [setting]: true } });
 
+      expect(theSwitch(name)).toBeChecked();
       expect(theSwitch(name)).toBeDisabled();
+      SWITCHES.filter((other) => other.setting !== setting).forEach((other) => {
+        expect(theSwitch(other.name)).not.toBeChecked();
+        expect(theSwitch(other.name)).toBeEnabled();
+      });
     });
 
     it('shows a setting the bridge holds fixed disabled with the reason, the others enabled', () => {
@@ -82,6 +84,16 @@ describe('SettingsCard', () => {
       expect(choice).toBeEnabled();
       expect(screen.getByText('matter-bridge.labels.export-form-hint')).toBeInTheDocument();
       expect(screen.queryByText(/export-form-undefined|setting-locked/)).not.toBeInTheDocument();
+    });
+
+    it('holds the choice only while a new form is on its way, and says that form', () => {
+      const { unmount } = showCard({ saving: { name_in_model: true } });
+      expect(screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' })).toBeEnabled();
+      unmount();
+
+      showCard({ saving: { export_form: 'devices_compound' } });
+      expect(screen.getByRole('combobox', { name: 'matter-bridge.labels.export-form' })).toBeDisabled();
+      expect(screen.getByText(/export-form-devices_compound-hint/)).toBeInTheDocument();
     });
   });
 

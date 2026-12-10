@@ -13,9 +13,10 @@ export interface NewCodeDialogProps {
 }
 
 export interface SettingsCardProps {
-  /** As the bridge holds them: the switch shows this and not what was clicked. */
+  /** As the bridge holds them. */
   settings: MatterBridgeSettings;
-  isSaving: boolean;
+  /** Asked of the bridge and not answered yet: shown in place of what it holds, and not to be clicked again. */
+  saving?: Partial<MatterBridgeSettings>;
   hasSettingsFailed: boolean;
   onChange: (_settings: Partial<MatterBridgeSettings>) => void;
   /** The settings the bridge would not change this second, and why; a bridge older than the page says none. */
