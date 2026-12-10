@@ -9,8 +9,7 @@ export interface StatusLineProps {
 export interface NamedLineProps {
   status: MatterBridgeOutcome;
   name: string;
-  /** The first line of a block goes without its name. */
-  isFirst?: boolean;
+  isNameHidden?: boolean;
   reason?: string;
   children?: ReactNode;
 }
@@ -24,8 +23,7 @@ export interface ProblemLinesProps {
 }
 
 export interface DetailsProps {
-  /** The first line of the copy, where nothing else says whose details these are. */
-  title: string;
+  copyTitle: string;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -41,9 +39,14 @@ export interface DetailsSectionProps {
   children: ReactNode;
 }
 
+export type DetailsFact = readonly [name: ReactNode, value: ReactNode, outcome?: MatterBridgeOutcome];
+
 export interface DetailsFactsProps {
-  /** A name, what stands beside it, and - where the row is a check - how it came out. */
-  rows: ReadonlyArray<readonly [ReactNode, ReactNode, MatterBridgeOutcome?]>;
+  rows: ReadonlyArray<DetailsFact>;
+}
+
+export interface CopiedStatusProps {
+  isCopied: boolean;
 }
 
 export interface DialogErrorProps {

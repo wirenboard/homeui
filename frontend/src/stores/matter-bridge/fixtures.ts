@@ -1,4 +1,4 @@
-import type { MatterBridgePairing, MatterBridgeStatus } from './types';
+import type { MatterBridgePageWindow, MatterBridgeStatus } from './types';
 
 // Time is counted from NOW only: the bridge of makeStatus has its clock there. Nothing here imports
 // the store: the mock of its transport takes makeStatus from this file.
@@ -28,10 +28,9 @@ export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridge
 });
 
 /** An open window, as the bridge sends it: with the payload, which the page must never know. */
-export const makePairing = (over: Partial<MatterBridgePairing> & { payload?: string } = {}): MatterBridgePairing => {
-  // Not typed here: the type of the page has no payload, and a literal of that type could not carry one.
-  const sent = {
-    opened_by: 'page' as const,
+export const makePairing = (over: Partial<MatterBridgePageWindow> & { payload?: string } = {}) => {
+  const sent: MatterBridgePageWindow & { payload: string } = {
+    opened_by: 'page',
     closes_at: NOW + 15 * MINUTE,
     manual_code: '23331712339',
     payload: 'MT:Y.K9042C00KA0648G00',

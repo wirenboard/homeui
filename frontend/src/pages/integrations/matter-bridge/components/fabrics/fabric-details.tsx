@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import {
-  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, vendorHex,
+  fabricDisplayLabel, inPageLanguage, partNameByKey, replacedLabelText, matterIdHex,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section, StatusLine,
@@ -24,8 +24,8 @@ export const FabricDetails = ({
   const { link, commands } = fabric;
 
   const vendor = fabric.vendor_name
-    ? `${fabric.vendor_name} (${vendorHex(fabric.vendor_id)})`
-    : vendorHex(fabric.vendor_id);
+    ? `${fabric.vendor_name} (${matterIdHex(fabric.vendor_id)})`
+    : matterIdHex(fabric.vendor_id);
 
   const pairedVia = () => {
     if (fabric.paired_via?.by === 'page') {
@@ -33,7 +33,7 @@ export const FabricDetails = ({
     }
     if (fabric.paired_via?.by === 'app') {
       return t('matter-bridge.labels.via-app', {
-        vendor: fabric.paired_via.vendor_name ?? vendorHex(fabric.paired_via.vendor_id),
+        vendor: fabric.paired_via.vendor_name ?? matterIdHex(fabric.paired_via.vendor_id),
       });
     }
     return t('matter-bridge.labels.via-unknown');
@@ -70,7 +70,7 @@ export const FabricDetails = ({
   const reply = (answer?: string) => t(`matter-bridge.labels.reply-${answer ?? 'unknown'}`);
 
   return (
-    <Details title={fabricDisplayLabel(fabric, t)}>
+    <Details copyTitle={fabricDisplayLabel(fabric, t)}>
       <Section title={t('matter-bridge.labels.section-pairing')}>
         <Facts
           rows={[
@@ -166,7 +166,7 @@ export const FabricDetails = ({
               key={`${controller.address}-${controller.mac}-${order}`}
               controller={controller}
               parts={parts}
-              pairedAt={fabric.paired_at}
+              fabricPairedAt={fabric.paired_at}
               now={now}
             />
           ))}

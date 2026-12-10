@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
 import { fabricDisplayLabel } from '../../utils';
-import { DialogError } from '../common';
+import { closeUnlessBusy, DialogError } from '../common';
 import type { UnpairDialogProps } from './types';
 
 export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) => {
@@ -19,14 +19,7 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
       cancelLabel={t('common.buttons.close')}
       isLoading={isUnpairing}
       isOverlayCloseDisabled={isUnpairing}
-      closeCallback={() => {
-        // Escape too: a failure forgotten before the answer would show in the next dialog.
-        if (isUnpairing) {
-          return;
-        }
-        onClose();
-        matterBridgeStore.forgetDialogFailures();
-      }}
+      closeCallback={closeUnlessBusy(isUnpairing, onClose)}
       confirmCallback={async () => {
         if (fabric && await matterBridgeStore.unpair(fabric.index)) {
           onClose();

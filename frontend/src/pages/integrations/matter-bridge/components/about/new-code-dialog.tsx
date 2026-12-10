@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { DialogError } from '../common';
+import { closeUnlessBusy, DialogError } from '../common';
 import type { NewCodeDialogProps } from './types';
 
 export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps) => {
@@ -18,13 +18,7 @@ export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps
       cancelLabel={t('matter-bridge.buttons.new-code-cancel')}
       isLoading={isRenewingCode}
       isOverlayCloseDisabled={isRenewingCode}
-      closeCallback={() => {
-        if (isRenewingCode) {
-          return;
-        }
-        onClose();
-        matterBridgeStore.forgetDialogFailures();
-      }}
+      closeCallback={closeUnlessBusy(isRenewingCode, onClose)}
       confirmCallback={async () => {
         if (await matterBridgeStore.changeCode()) {
           onClose();

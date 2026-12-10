@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { DialogError } from '../common';
+import { closeUnlessBusy, DialogError } from '../common';
 import type { FabricLabelDialogProps } from './types';
 
 // The Matter limit of a fabric label.
@@ -30,13 +30,7 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
       cancelLabel={t('matter-bridge.buttons.cancel')}
       isLoading={isSaving}
       isOverlayCloseDisabled={isSaving}
-      closeCallback={() => {
-        if (isSaving) {
-          return;
-        }
-        onClose();
-        matterBridgeStore.forgetDialogFailures();
-      }}
+      closeCallback={closeUnlessBusy(isSaving, onClose)}
       confirmCallback={async () => {
         if (fabric && await matterBridgeStore.setLocalFabricLabel(fabric.index, draft)) {
           onClose();

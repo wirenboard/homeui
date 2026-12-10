@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
-import { matterBridgeStore } from '@/stores/matter-bridge';
+import { MatterBridgeNetworkErrorCode, matterBridgeStore } from '@/stores/matter-bridge';
 import { uiStore } from '@/stores/ui';
 import { AboutCard } from './components/about';
 import { DevicesCard } from './components/devices';
@@ -12,7 +12,7 @@ import { SettingsCard } from './components/settings';
 import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
-import { DEVICE_METADATA_UNREAD, openerName, timeLeft } from './utils';
+import { openerName, timeLeft } from './utils';
 import './styles.css';
 
 const MatterBridgePage = observer(() => {
@@ -61,13 +61,13 @@ const MatterBridgePage = observer(() => {
           >
             <PairingWindow
               pairing={pairing}
-              isEmpty={status.fabrics.length === 0}
+              hasNoFabrics={status.fabrics.length === 0}
               exposedCount={status.parts.exposed}
               configuredCount={status.parts.configured}
               skippedCount={status.parts.skipped}
-              left={typeof pairing?.closes_at === 'number' ? timeLeft(pairing.closes_at, controllerNow) : ''}
-              appName={openerName(pairing, status.fabrics, t)}
-              isChanging={isAskingBridge}
+              timeLeftText={pairing?.opened_by === 'page' ? timeLeft(pairing.closes_at, controllerNow) : ''}
+              openerName={openerName(pairing, status.fabrics, t)}
+              isAskingBridge={isAskingBridge}
               isOpening={matterBridgeStore.isOpeningWindow}
               hasFailed={matterBridgeStore.hasWindowFailed && !isUnreachable}
               hasExpired={matterBridgeStore.hasWindowExpired}
@@ -80,7 +80,8 @@ const MatterBridgePage = observer(() => {
           <DevicesCard
             parts={status.parts}
             fabrics={status.fabrics}
-            isUnread={Boolean(status.parts.config_error) || status.network_error?.code === DEVICE_METADATA_UNREAD}
+            isUnread={Boolean(status.parts.config_error)
+              || status.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread}
             structure={status.settings.matter_device_structure}
           />
 

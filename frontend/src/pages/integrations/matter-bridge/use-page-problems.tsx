@@ -1,18 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { type ErrorInfo } from '@/layouts/page';
-import { type MatterBridgeDeviceMetadataError, matterBridgeStore } from '@/stores/matter-bridge';
+import {
+  type MatterBridgeDeviceMetadataError, MatterBridgeNetworkErrorCode, matterBridgeStore,
+} from '@/stores/matter-bridge';
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
 import type { PageProblemsOptions } from './types';
-import { DEVICE_METADATA_UNREAD } from './utils';
 
-const CONFIG_MISSING = 'config_missing';
+const ONE_SENTENCE_CODES = new Set<string>([MatterBridgeNetworkErrorCode.NoIpv6]);
 
-// Codes with a sentence of their own and no line of what to do.
-const NETWORK_CODES = new Set(['no_ipv6']);
-
-// Said with a link to the configurator: what fixes them is done there.
-const CONFIG_CODES = new Set(['config_unread', CONFIG_MISSING, 'device_metadata_missing']);
+const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
+  MatterBridgeNetworkErrorCode.ConfigUnread,
+  MatterBridgeNetworkErrorCode.ConfigMissing,
+  MatterBridgeNetworkErrorCode.DeviceMetadataMissing,
+]);
 
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
   const { t } = useTranslation();
@@ -36,13 +37,13 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
 
   // All at once, so the second is not found only after the first is fixed; a missing file is said once.
   const errors: ErrorInfo[] = [];
-  const isConfigMissing = status?.network_error?.code === CONFIG_MISSING;
-  const isDeviceMetadataUnread = status?.network_error?.code === DEVICE_METADATA_UNREAD;
+  const isConfigMissing = status?.network_error?.code === MatterBridgeNetworkErrorCode.ConfigMissing;
+  const isDeviceMetadataUnread = status?.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread;
   if (status?.network_error) {
     const { code } = status.network_error;
     // Any other code is a newer bridge: its own sentence is better than nothing.
     let text: ErrorInfo['text'] = t('matter-bridge.labels.network-error', { reason: status.network_error.reason });
-    if (CONFIG_CODES.has(code)) {
+    if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
       text = (
         <ProblemLines
           head={t(`matter-bridge.labels.network-${code}`)}
@@ -50,7 +51,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
           to="/integrations/device-configurator"
         />
       );
-    } else if (code === DEVICE_METADATA_UNREAD) {
+    } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
       // No page writes the file right: it is fixed or removed by hand, so there is no link.
       text = (
         <ProblemLines
@@ -61,7 +62,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
             + brokenFileCopyNote(status.device_metadata_error)}
         />
       );
-    } else if (NETWORK_CODES.has(code)) {
+    } else if (ONE_SENTENCE_CODES.has(code)) {
       text = t(`matter-bridge.labels.network-${code}`);
     }
     errors.push({ variant: 'danger', text });
@@ -75,12 +76,12 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
     });
   }
-  // Only a bridge on the network with a last good choice is helped by switching a device in the configurator.
   if (status?.device_metadata_error && !isDeviceMetadataUnread) {
     const { path, reason, held } = status.device_metadata_error;
+    const canSwitchRewriteFile = held && !status.network_error;
     errors.push({
       variant: 'warn',
-      text: held && !status.network_error
+      text: canSwitchRewriteFile
         ? t('matter-bridge.labels.device-metadata-error', { path, reason })
           + brokenFileCopyNote(status.device_metadata_error)
         : t('matter-bridge.labels.device-metadata-error-short', { path, reason }),

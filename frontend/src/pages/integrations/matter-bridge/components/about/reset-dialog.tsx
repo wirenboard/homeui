@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
-import { DialogError } from '../common';
+import { closeUnlessBusy, DialogError } from '../common';
 import type { ResetDialogProps } from './types';
 
 export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) => {
@@ -19,14 +19,7 @@ export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) =>
       cancelLabel={t('matter-bridge.buttons.cancel')}
       isLoading={isResetting}
       isOverlayCloseDisabled={isResetting}
-      closeCallback={() => {
-        // Escape too: a failure forgotten before the answer would show in the next dialog.
-        if (isResetting) {
-          return;
-        }
-        onClose();
-        matterBridgeStore.forgetDialogFailures();
-      }}
+      closeCallback={closeUnlessBusy(isResetting, onClose)}
       confirmCallback={async () => {
         if (await matterBridgeStore.resetBridge()) {
           onClose();

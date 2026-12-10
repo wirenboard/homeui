@@ -3,7 +3,7 @@ import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen, within } from '@/test/render';
 import {
-  keyOf, makeBareController, makeController, makeFabric, watchingExplicit,
+  keyOf, localTime, makeBareController, makeController, makeFabric, watchingExplicit,
 } from '../../fixtures';
 import {
   factIn, factsIn, lineOf, sectionOf,
@@ -65,8 +65,7 @@ describe('FabricDetails', () => {
         .toBe('matter-bridge.labels.specification-old');
     });
 
-    // Local time, so the minute is the same in any time zone.
-    const PAIRED_AT = new Date(2027, 0, 15, 14, 5).getTime();
+    const PAIRED_AT = localTime(2027, 0, 15, 14, 5);
     const DATE = '(date=15/01/2027, 14:05)';
 
     const roleLine = () => screen.getByRole('heading', { level: 5 }).textContent;

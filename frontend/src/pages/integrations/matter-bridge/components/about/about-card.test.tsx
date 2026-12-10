@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { render, screen, within } from '@/test/render';
+import { localTime } from '../../fixtures';
 import { buttonState, factIn, factsIn } from '../../test-helpers';
 import { AboutCard } from './about-card';
 import type { AboutCardProps } from './types';
 
-// Local time: the minute shown is the same in any time zone.
-const MADE_AT = new Date(2026, 10, 25, 23, 48).getTime();
+const MADE_AT = localTime(2026, 10, 25, 23, 48);
 
 /** An element, not text: the value holds more than text. */
 const valueOf = (term: string) => {

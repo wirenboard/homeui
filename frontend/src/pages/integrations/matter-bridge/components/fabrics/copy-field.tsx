@@ -3,18 +3,19 @@ import CheckIcon from '@/assets/icons/check.svg';
 import CopyIcon from '@/assets/icons/copy.svg';
 import { Button } from '@/components/button';
 import { useCopy } from '../../hooks';
+import { CopiedStatus } from '../common';
 import type { CopyFieldProps } from './types';
 import './styles.css';
 
-export const CopyField = ({ label, text, value }: CopyFieldProps) => {
+export const CopyField = ({ label, shownText, copiedValue }: CopyFieldProps) => {
   const { t } = useTranslation();
-  const [isCopied, copy] = useCopy(() => value);
+  const [isCopied, copy] = useCopy(() => copiedValue);
 
   return (
     <div className="matterBridge-field">
       <span className="matterBridge-fieldLabel">{label}</span>
       <div className="matterBridge-fieldValue">
-        <button type="button" className="matterBridge-fieldText" onClick={copy}>{text}</button>
+        <button type="button" className="matterBridge-fieldText" onClick={copy}>{shownText}</button>
         <Button
           variant="secondary"
           icon={isCopied ? <CheckIcon /> : <CopyIcon />}
@@ -22,8 +23,7 @@ export const CopyField = ({ label, text, value }: CopyFieldProps) => {
           aria-label={`${t('matter-bridge.buttons.copy')}: ${label}`}
           onClick={copy}
         />
-        {/* The button changes for the eye; this says the same to a screen reader. */}
-        <span className="sr-only" role="status">{isCopied ? t('matter-bridge.labels.copied') : ''}</span>
+        <CopiedStatus isCopied={isCopied} />
       </div>
     </div>
   );

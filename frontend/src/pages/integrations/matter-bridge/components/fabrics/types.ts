@@ -44,8 +44,8 @@ export interface AdviceToConfirm {
 
 export interface AdviceAction {
   run: (_fabric: MatterBridgeFabric) => Promise<boolean>;
-  /** The failure is said in the dialog, which then stays; any other is said where it happened. */
-  hasFailedHere: () => boolean;
+  /** The dialog then stays; a failure elsewhere is said where it happened. */
+  hasFailedInDialog: () => boolean;
   failureKey: string;
 }
 
@@ -62,8 +62,7 @@ export interface AdviceDialogProps {
 export interface FabricControllerProps {
   controller: MatterBridgeFabricController;
   parts?: MatterBridgePart[];
-  /** When the fabric was paired, for the controller it was paired from. */
-  pairedAt?: number;
+  fabricPairedAt?: number;
   now: number;
 }
 
@@ -82,16 +81,13 @@ export interface FabricsCardProps {
 
 export interface PairingWindowProps {
   pairing: MatterBridgePairing | null;
-  /** No fabric is paired yet: the closed window is then an invitation and not a remark. */
-  isEmpty: boolean;
+  hasNoFabrics: boolean;
   exposedCount: number;
   configuredCount: number;
   skippedCount?: number;
-  /** What is left of an open window, as the text to show. */
-  left: string;
-  appName?: string | null;
-  /** A request about the window or the code is on its way. */
-  isChanging: boolean;
+  timeLeftText: string;
+  openerName?: string | null;
+  isAskingBridge: boolean;
   isOpening?: boolean;
   hasFailed: boolean;
   hasExpired: boolean;
@@ -108,7 +104,6 @@ export interface FabricLabelDialogProps {
 
 export interface CopyFieldProps {
   label: string;
-  text: string;
-  /** Put in the clipboard: the apps expect the manual code without the grouping dashes. */
-  value: string;
+  shownText: string;
+  copiedValue: string;
 }

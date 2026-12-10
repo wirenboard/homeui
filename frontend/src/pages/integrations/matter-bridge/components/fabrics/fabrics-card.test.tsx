@@ -2,7 +2,7 @@
 import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { NOW } from '@/stores/matter-bridge/fixtures';
 import { fireEvent, render, screen, within } from '@/test/render';
-import { makeFabric, makeOverview } from '../../fixtures';
+import { localTime, makeFabric, makeOverview } from '../../fixtures';
 import { buttonState, useFloatingRoot } from '../../test-helpers';
 import { FabricsCard } from './fabrics-card';
 import type { FabricsCardProps } from './types';
@@ -49,9 +49,8 @@ describe('FabricsCard', () => {
   });
 
   describe('the table', () => {
-    // Local time, so the day and the minute are the same in any time zone.
-    const PAIRED_AT = new Date(2027, 0, 15, 14, 5).getTime();
-    const DATES_SINCE = new Date(2026, 10, 1).getTime();
+    const PAIRED_AT = localTime(2027, 0, 15, 14, 5);
+    const DATES_SINCE = localTime(2026, 10, 1);
 
     it.each([
       // A date as the language writes it: here the English, dd/MM/yyyy.

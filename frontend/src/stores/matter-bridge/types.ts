@@ -1,12 +1,11 @@
 // GET /status of wb-mqtt-matter-bridge; what each field means: pages/integrations/matter-bridge/README.md.
-export interface MatterBridgePairedVia {
-  by: 'page' | 'app';
-  vendor_id?: number;
-  vendor_name?: string | null;
-}
+export type MatterBridgePairedVia =
+  | { by: 'page' }
+  | { by: 'app'; vendor_id: number; vendor_name: string | null };
 
-/** "<did>/<pid>", as the configurator keys a part. */
-export type MatterBridgePartKey = string;
+export type MatterBridgePartKey = `${string}/${number}`;
+
+export type MatterBridgeShortId = `${string}/${number}`;
 
 /** Why only 'explicit' knows the parts: the rule at watchingOf in src/matter/app-facts.js of the bridge. */
 export type MatterBridgeSubscribeWay = 'explicit' | 'wildcard' | 'none';
@@ -67,25 +66,31 @@ export interface MatterBridgeFabricController {
   role_name: MatterBridgeRoleName;
 }
 
-export type MatterBridgeLabelSource = 'local' | 'admin' | 'vendor' | 'none';
+export type MatterBridgeOwnLabel =
+  | { source: 'admin' | 'vendor'; text: string }
+  | { source: 'none'; text: null };
 
-export interface MatterBridgeLabel {
-  source: MatterBridgeLabelSource;
-  text: string | null;
-  replaced?: MatterBridgeLabel;
-}
+export type MatterBridgeLabel =
+  | MatterBridgeOwnLabel
+  | { source: 'local'; text: string; replaced: MatterBridgeOwnLabel };
 
 export type MatterBridgePairedKind = 'dated' | 'before' | 'unknown';
 
 /** Passed, something to fix, nothing to say - the same three wherever the bridge judges. */
 export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 
-export type MatterBridgeLinkKind = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
+export type MatterBridgeLinkLine =
+  | { status: 'ok'; kind: 'online' }
+  | { status: 'off'; kind: 'quiet'; since: number }
+  | { status: 'off'; kind: 'away' }
+  | { status: 'error'; kind: 'left' | 'removed' | 'forgot' | 'offline' };
+
+export type MatterBridgeCommandsLine = { status: 'ok'; last_at: number } | { status: 'off'; last_at: null };
 
 export interface MatterBridgeFabricOverview {
-  link: { status: MatterBridgeOutcome; kind: MatterBridgeLinkKind; since?: number };
+  link: MatterBridgeLinkLine;
   parts: { status: 'error'; missing: number; of: number } | null;
-  commands: { status: MatterBridgeOutcome; last_at: number | null };
+  commands: MatterBridgeCommandsLine;
 }
 
 export interface MatterBridgeChannel {
@@ -136,10 +141,9 @@ export interface MatterBridgeLinkSummary {
   holds_subscriptions?: 'yes' | 'no' | 'dropped';
 }
 
-export interface MatterBridgeLink {
-  checked_at?: number;
-  summary?: MatterBridgeLinkSummary;
-}
+export type MatterBridgeLink =
+  | { checked_at: number; summary: MatterBridgeLinkSummary }
+  | { checked_at?: undefined; summary?: undefined };
 
 export type MatterBridgeWords = Record<'ru' | 'en', string>;
 
@@ -183,17 +187,30 @@ export interface MatterBridgeFabric {
   certificate?: MatterBridgeCertificate;
 }
 
-export interface MatterBridgePairing {
-  opened_by: 'page' | 'app';
-  /** The app that opened it, by its fabric index; null when the bridge could not tell. */
-  app?: { index: number } | null;
-  /** On the clock of the controller; null for a window of an app, whose time the app set. */
-  closes_at: number | null;
-  /** Without the grouping dashes the apps print; absent when the window stands on a code of the app's own. */
-  manual_code?: string;
+export interface MatterBridgePairingCode {
+  /** Without the grouping dashes the apps print. */
+  manual_code: string;
   /** Tags the picture URL: the payload is a credential and must not end up in a query string. */
-  qr_version?: string;
+  qr_version: string;
 }
+
+export interface MatterBridgePageWindow extends MatterBridgePairingCode {
+  opened_by: 'page';
+  /** On the clock of the controller. */
+  closes_at: number;
+}
+
+export interface MatterBridgeAppWindow {
+  opened_by: 'app';
+  /** By its fabric index; null when the bridge could not tell. */
+  app: { index: number } | null;
+  closes_at: null;
+}
+
+export type MatterBridgePairing =
+  | MatterBridgePageWindow
+  | (MatterBridgeAppWindow & MatterBridgePairingCode)
+  | (MatterBridgeAppWindow & { manual_code?: undefined; qr_version?: undefined });
 
 /** The id stays when the zone is renamed. */
 export interface MatterBridgeZone {
@@ -213,10 +230,31 @@ export interface MatterBridgeConfigDevice {
   last: boolean;
 }
 
+export interface MatterBridgeExposedPart {
+  exposed: true;
+  reason_code: null;
+  reason: null;
+  reason_status: null;
+  matter: MatterBridgeEndpoint;
+  followed_by: MatterBridgeFollowedBy;
+}
+
+export interface MatterBridgeNotGivenPart {
+  exposed: false;
+  /** Null for a part whose endpoint is being built this second. */
+  reason_code: string | null;
+  reason: string | null; // in English, for support; the page words reason_code
+  reason_status: Exclude<MatterBridgeOutcome, 'ok'> | null;
+  matter: null;
+  followed_by: null;
+}
+
 /** A row of the list: a part of a device of the configurator, one Matter device. */
-export interface MatterBridgePart {
+export type MatterBridgePart = MatterBridgePartFields & (MatterBridgeExposedPart | MatterBridgeNotGivenPart);
+
+export interface MatterBridgePartFields {
   key: MatterBridgePartKey;
-  short_id: string; // "<tail of its device>/<pid>", as the journal tells it
+  short_id: MatterBridgeShortId; // as the journal tells it
   /** Its number in its device, beside the did. */
   pid: number;
   name: string;
@@ -227,15 +265,8 @@ export interface MatterBridgePart {
   /** Type of the configurator, e.g. sensor.temperature: a key of its translations. */
   type: string;
   device: MatterBridgeConfigDevice;
-  exposed: boolean;
-  reason_code: string | null;
-  reason: string | null; // in English, for support; the page words reason_code
-  reason_status?: MatterBridgeOutcome | null;
   /** The first channel is the one the part is read by. */
   channels: MatterBridgeChannel[];
-  /** Null for a part that is not exposed. */
-  matter?: MatterBridgeEndpoint | null;
-  followed_by?: MatterBridgeFollowedBy | null;
 }
 
 export interface MatterBridgeParts {
@@ -251,8 +282,7 @@ export interface MatterBridgeParts {
 
 export type MatterBridgeDeviceStructure = 'part_as_flat_device' | 'part_as_nested_device' | 'parts_as_composed_device';
 
-/** Why the bridge would refuse a change of a setting this second. */
-export type MatterBridgeSettingLock = 'fixed' | 'paired' | 'pairing' | 'remaking';
+export type MatterBridgeSettingLockReason = 'fixed' | 'paired' | 'pairing' | 'remaking';
 
 export interface MatterBridgeSettings {
   name_in_model: boolean;
@@ -270,6 +300,15 @@ export interface MatterBridgeDeviceMetadataError {
   held: boolean; // the bridge keeps a last good choice; none at the start, and then it stays off the network
   bad_path: string | null; // the copy of the broken file, when the bridge made one
   bad_at: number | null;
+}
+
+export enum MatterBridgeNetworkErrorCode {
+  ConfigMissing = 'config_missing',
+  ConfigUnread = 'config_unread',
+  DeviceMetadataMissing = 'device_metadata_missing',
+  // no last good choice to hold
+  DeviceMetadataUnread = 'device_metadata_unread',
+  NoIpv6 = 'no_ipv6',
 }
 
 /** Why the bridge is not doing its job: a code for the page, a sentence in English for support. */
@@ -299,5 +338,5 @@ export interface MatterBridgeStatus {
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;
   settings: MatterBridgeSettings;
-  settings_locked: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLock>>;
+  settings_locked: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLockReason>>;
 }

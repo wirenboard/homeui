@@ -6,6 +6,7 @@ import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
 import CopyIcon from '@/assets/icons/copy.svg';
 import { useCopy } from '../../hooks';
 import { detailsText } from '../../utils';
+import { CopiedStatus } from './copied-status';
 import { StatusLine } from './status-line';
 import type {
   DetailsFactsProps, DetailsProps, DetailsSectionProps, DetailsToggleProps,
@@ -47,10 +48,10 @@ export const Facts = ({ rows }: DetailsFactsProps) => {
   );
 };
 
-export const Details = ({ title, children, footer }: DetailsProps) => {
+export const Details = ({ copyTitle, children, footer }: DetailsProps) => {
   const { t } = useTranslation();
   const body = useRef<HTMLDivElement>(null);
-  const [isCopied, copy] = useCopy(() => detailsText(title, body.current));
+  const [isCopied, copy] = useCopy(() => detailsText(copyTitle, body.current));
 
   return (
     <div className="matterBridge-details">
@@ -63,8 +64,7 @@ export const Details = ({ title, children, footer }: DetailsProps) => {
       >
         {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       </button>
-      {/* The icon changes for the eye; this says the same to a screen reader. */}
-      <span className="sr-only" role="status">{isCopied ? t('matter-bridge.labels.copied') : ''}</span>
+      <CopiedStatus isCopied={isCopied} />
       <div ref={body} className="matterBridge-detailsBody">{children}</div>
       {footer && <div className="matterBridge-detailsFooter">{footer}</div>}
     </div>

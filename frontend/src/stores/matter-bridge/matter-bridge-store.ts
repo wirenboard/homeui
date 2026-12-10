@@ -54,9 +54,8 @@ export default class MatterBridgeStore {
   #shownNo = 0;
   // By the controller's clock: tells a pairing that ran out from one that was closed.
   #openUntil: number | null = null;
-  // Nobody is on the page: a re-read after a request that ended late keeps all but the code.
-  // False in a store never started, which takes the code as it comes.
-  #isLeft = false;
+  // A request that ends after the page closed must not bring the code back.
+  #isStopped = false;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
   readonly #onVisibilityChange = () => {
@@ -75,25 +74,23 @@ export default class MatterBridgeStore {
     const sentNo = this.#sentNo;
     try {
       const status = await getMatterBridgeStatus();
-      if (sentNo < this.#shownNo) {
+      if (!this.#acceptAnswer(sentNo)) {
         return;
       }
-      this.#shownNo = sentNo;
       runInAction(() => {
         this.clockOffset = status.now - Date.now();
         this.#noteWindowEnd(status);
-        this.#openUntil = this.#isLeft ? null : status?.pairing?.closes_at ?? null;
-        this.status = this.#isLeft && status?.pairing ? { ...status, pairing: null } : status;
+        this.#openUntil = this.#isStopped ? null : status?.pairing?.closes_at ?? null;
+        this.status = this.#isStopped && status?.pairing ? { ...status, pairing: null } : status;
         this.isUnreachable = false;
         this.silentFor = 0;
         this.#silentSince = null;
         this.isLoading = false;
       });
     } catch {
-      if (sentNo < this.#shownNo) {
+      if (!this.#acceptAnswer(sentNo)) {
         return;
       }
-      this.#shownNo = sentNo;
       runInAction(() => {
         // The last state stays, a warning over it; all but the pairing code, once its time is over.
         this.#forgetCodeIfOver();
@@ -120,21 +117,21 @@ export default class MatterBridgeStore {
   async unpair(index: number) {
     this.unpairingIndex = index;
     this.hasUnpairFailed = false;
-    return this.#ask(() => unpairFabric(index), (ok) => {
+    return this.#askThenReread(() => unpairFabric(index), (ok) => {
       this.unpairingIndex = null;
       this.hasUnpairFailed = !ok;
     });
   }
 
   async reconnect(index: number) {
-    // Nobody left on the page to pair: a window opened then would stand open for whoever finds it.
-    return await this.unpair(index) && !this.#isLeft && this.openWindow();
+    // A window opened now would stand open for whoever finds it.
+    return await this.unpair(index) && !this.#isStopped && this.openWindow();
   }
 
   async resetBridge() {
     this.isResetting = true;
     this.hasResetFailed = false;
-    return this.#ask(resetMatterBridge, (ok) => {
+    return this.#askThenReread(resetMatterBridge, (ok) => {
       this.isResetting = false;
       this.hasResetFailed = !ok;
     });
@@ -143,7 +140,7 @@ export default class MatterBridgeStore {
   async checkLink(index: number) {
     this.checkingIndex = index;
     this.failedCheckIndex = null;
-    return this.#ask(() => checkFabricLink(index), (ok) => {
+    return this.#askThenReread(() => checkFabricLink(index), (ok) => {
       this.checkingIndex = null;
       this.failedCheckIndex = ok ? null : index;
     });
@@ -153,7 +150,7 @@ export default class MatterBridgeStore {
   async setLocalFabricLabel(index: number, value: string) {
     this.labellingIndex = index;
     this.hasLabelFailed = false;
-    return this.#ask(() => setLocalFabricLabel(index, value), (ok) => {
+    return this.#askThenReread(() => setLocalFabricLabel(index, value), (ok) => {
       this.labellingIndex = null;
       this.hasLabelFailed = !ok;
     });
@@ -162,7 +159,7 @@ export default class MatterBridgeStore {
   async setSettings(settings: Partial<MatterBridgeSettings>) {
     this.savingSettings = { ...this.savingSettings, ...settings };
     this.hasSettingsFailed = false;
-    const asked = this.#settingsInLine.then(() => this.#ask(() => setMatterBridgeSettings(settings), (ok) => {
+    const asked = this.#settingsInLine.then(() => this.#askThenReread(() => setMatterBridgeSettings(settings), (ok) => {
       // Dropped after the state is read again: a refused switch goes back to what the bridge holds.
       this.savingSettings = Object.fromEntries(Object.entries(this.savingSettings)
         .filter(([name]) => !Object.hasOwn(settings, name)));
@@ -205,7 +202,7 @@ export default class MatterBridgeStore {
     this.hasWindowFailed = false;
     this.hasSettingsFailed = false;
     this.failedCheckIndex = null;
-    this.#isLeft = false;
+    this.#isStopped = false;
     void this.fetch();
     this.#timer = setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -221,16 +218,15 @@ export default class MatterBridgeStore {
       this.#timer = null;
     }
     document.removeEventListener('visibilitychange', this.#onVisibilityChange);
-    // The pairing code is a credential: not kept for the next visitor, nor put back by an answer on its way.
-    this.#sentNo += 1;
-    this.#shownNo = this.#sentNo;
+    // The pairing code is a credential: not kept for the next visitor.
+    this.#dropAnswersOnTheirWay();
     this.#openUntil = null;
     this.#forgetCode();
-    this.#isLeft = true;
+    this.#isStopped = true;
   }
 
-  // /status is the truth, not this reply: read again whatever the answer, and only then tell `done`.
-  async #ask(call: () => Promise<unknown>, done: (_ok: boolean) => void) {
+  // /status is the truth, not this reply.
+  async #askThenReread(call: () => Promise<unknown>, done: (_ok: boolean) => void) {
     let ok = true;
     try {
       await call();
@@ -240,6 +236,19 @@ export default class MatterBridgeStore {
     await this.fetch();
     runInAction(() => done(ok));
     return ok;
+  }
+
+  #acceptAnswer(sentNo: number) {
+    if (sentNo < this.#shownNo) {
+      return false;
+    }
+    this.#shownNo = sentNo;
+    return true;
+  }
+
+  #dropAnswersOnTheirWay() {
+    this.#sentNo += 1;
+    this.#shownNo = this.#sentNo;
   }
 
   #noteWindowEnd(next: MatterBridgeStatus) {
@@ -274,7 +283,7 @@ export default class MatterBridgeStore {
   ) {
     this[busy] = true;
     this[failure] = false;
-    return this.#ask(call, (ok) => {
+    return this.#askThenReread(call, (ok) => {
       this[busy] = false;
       this[failure] = !ok;
     });

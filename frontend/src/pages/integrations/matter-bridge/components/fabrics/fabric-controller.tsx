@@ -9,7 +9,7 @@ import './styles.css';
 const MISSING_SHOWN = 3;
 
 export const FabricController = ({
-  controller, parts = [], pairedAt, now,
+  controller, parts = [], fabricPairedAt, now,
 }: FabricControllerProps) => {
   const { t } = useTranslation();
   const { ago, minute } = useTimes(now);
@@ -22,13 +22,16 @@ export const FabricController = ({
 
   const title = () => {
     const { role, role_name: roleName } = controller;
-    const isDated = Number.isFinite(pairedAt);
+    const isDated = Number.isFinite(fabricPairedAt);
     return (
       <>
         <span className="matterBridge-detailsRole">
           {t(`matter-bridge.labels.role-${roleName.replace(/_/g, '-')}`)}
         </span>
-        {` - ${t(`matter-bridge.labels.${roleSaysKey(role, isDated)}`, isDated ? { date: minute(pairedAt) } : {})}`}
+        {` - ${t(
+          `matter-bridge.labels.${roleSaysKey(role, isDated)}`,
+          isDated ? { date: minute(fabricPairedAt) } : {},
+        )}`}
       </>
     );
   };

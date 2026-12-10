@@ -7,7 +7,7 @@ vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 describe('Details', () => {
   it('shows "copied" on the copy button and to a screen reader', () => {
     render(
-      <Details title="Kitchen socket">
+      <Details copyTitle="Kitchen socket">
         <Section title="Pairing">text</Section>
       </Details>,
     );

@@ -16,11 +16,11 @@ beforeEach(() => {
 const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
   <PairingWindow
     pairing={null}
-    isEmpty={false}
+    hasNoFabrics={false}
     exposedCount={5}
     configuredCount={7}
-    left=""
-    isChanging={false}
+    timeLeftText=""
+    isAskingBridge={false}
     hasFailed={false}
     hasExpired={false}
     isBridgeOffline={false}
@@ -32,21 +32,21 @@ const showWindow = (over: Partial<PairingWindowProps> = {}) => render(
 
 const WAITING = {
   pairing: makePairing({ manual_code: '23331712339', payload: 'MT:Y.K9042C00KA0648G00', qr_version: 'abcdef12' }),
-  left: '14:32',
+  timeLeftText: '14:32',
 };
 const CODE_BUTTONS = ['2333-171-2339', 'matter-bridge.buttons.copy: matter-bridge.labels.manual-code'];
 
 describe('PairingWindow', () => {
   describe('while closed', () => {
-    const OPENING = { isChanging: true, isOpening: true };
+    const OPENING = { isAskingBridge: true, isOpening: true };
     const NEW_FABRIC = 'new-fabric';
     const EMPTY = 'fabrics-empty';
 
     it.each([
       { props: {}, title: NEW_FABRIC, note: 'closed-paired', add: 'enabled' },
-      { props: { isEmpty: true }, title: EMPTY, note: 'closed(count=5)', add: 'enabled' },
-      { props: { ...OPENING, isEmpty: true }, title: EMPTY, note: 'opening', add: 'disabled' },
-      { props: { isChanging: true }, title: NEW_FABRIC, note: 'closed-paired', add: 'disabled' },
+      { props: { hasNoFabrics: true }, title: EMPTY, note: 'closed(count=5)', add: 'enabled' },
+      { props: { ...OPENING, hasNoFabrics: true }, title: EMPTY, note: 'opening', add: 'disabled' },
+      { props: { isAskingBridge: true }, title: NEW_FABRIC, note: 'closed-paired', add: 'disabled' },
       { props: { hasExpired: true }, title: NEW_FABRIC, note: 'expired', add: 'enabled' },
       { props: { isBridgeOffline: true, hasExpired: true }, title: NEW_FABRIC, note: 'offline', add: 'disabled' },
       { props: { ...OPENING, isBridgeOffline: true }, title: NEW_FABRIC, note: 'opening', add: 'disabled' },
@@ -66,7 +66,7 @@ describe('PairingWindow', () => {
       { when: 'the bridge is off the network', props: { configuredCount: 0, isBridgeOffline: true }, lines: [] },
       { when: 'the bridge gives at least one part', props: { exposedCount: 1, configuredCount: 2 }, lines: [] },
     ])('shows why the first app would get nothing when $when', ({ props, lines }) => {
-      showWindow({ isEmpty: true, exposedCount: 0, ...props });
+      showWindow({ hasNoFabrics: true, exposedCount: 0, ...props });
 
       expect(screen.queryAllByText(/^matter-bridge\.labels\.window-(no-devices|none-passed|none-read)$/)
         .map((line) => line.textContent)).toEqual(lines.map((key) => `matter-bridge.labels.window-${key}`));
@@ -77,7 +77,7 @@ describe('PairingWindow', () => {
     // An app's window stands on a code of its own: ours would not be accepted, and the app set its time.
     const BY_APP = {
       pairing: { opened_by: 'app' as const, app: { index: 2 }, closes_at: null },
-      appName: 'Aqara',
+      openerName: 'Aqara',
     };
 
     it('names the app, says the code is in it and that it closes the window, with no code or picture of ours', () => {
@@ -91,14 +91,14 @@ describe('PairingWindow', () => {
     });
 
     it('says only that an app opened it when the bridge could not tell which', () => {
-      showWindow({ ...BY_APP, appName: null });
+      showWindow({ ...BY_APP, openerName: null });
 
       expect(screen.getByText('matter-bridge.labels.window-app-code-unknown')).toBeInTheDocument();
     });
 
     it('shows our code for a basic window an app opened, which stands on the code of the bridge', () => {
       const basic = { ...WAITING.pairing, opened_by: 'app' as const, app: { index: 2 }, closes_at: null };
-      showWindow({ pairing: basic, appName: 'Aqara' });
+      showWindow({ pairing: basic, openerName: 'Aqara' });
 
       expect(screen.getByText('matter-bridge.labels.window-waiting')).toBeInTheDocument();
       expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe('PairingWindow', () => {
     });
 
     it('disables the cancel while a request to the bridge is pending', () => {
-      showWindow({ ...WAITING, isChanging: true });
+      showWindow({ ...WAITING, isAskingBridge: true });
 
       expect(buttonState('matter-bridge.buttons.close-window')).toBe('disabled');
     });

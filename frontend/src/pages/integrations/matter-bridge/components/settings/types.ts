@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { SwitchProps } from '@/components/switch/types';
 import type {
-  MatterBridgeDeviceStructure, MatterBridgeSettingLock, MatterBridgeSettings, MatterBridgeStatus,
+  MatterBridgeDeviceStructure, MatterBridgeSettingLockReason, MatterBridgeSettings, MatterBridgeStatus,
 } from '@/stores/matter-bridge';
 
 export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisabled' | 'onChange'> {
@@ -11,7 +11,7 @@ export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisab
 
 export interface DeviceStructureChoiceProps {
   structure: MatterBridgeDeviceStructure;
-  lock?: MatterBridgeSettingLock;
+  lock?: MatterBridgeSettingLockReason;
   isHeld: boolean;
   onChange: (_structure: MatterBridgeDeviceStructure) => void;
 }

@@ -6,9 +6,6 @@ import type {
   MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePairing, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
 } from '@/stores/matter-bridge';
 
-// The file of the switches "give to Matter" cannot be read, and there is no last good one.
-export const DEVICE_METADATA_UNREAD = 'device_metadata_unread';
-
 // The bridge speaks Russian and English; any other language of the build gets English.
 export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
   words[getLanguage(language).code as keyof MatterBridgeWords] ?? words.en
@@ -22,13 +19,14 @@ export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (
   device.derived ? t('matter-bridge.labels.device-unnamed', { tail: device.tail }) : device.name
 );
 
-/** A name the bridge made after a device with no name gets the page's words for that device. */
-export const partName = ({
+const isNamedAfterNamelessDevice = ({
   name, as_device: asDevice, derived, device,
-}: MatterBridgePart, t: TFunction) => (
-  (asDevice || derived) && device.derived && name.startsWith(device.name)
-    ? `${deviceName(device, t)}${name.slice(device.name.length)}`
-    : name
+}: MatterBridgePart) => (asDevice || derived) && device.derived && name.startsWith(device.name);
+
+export const partName = (part: MatterBridgePart, t: TFunction) => (
+  isNamedAfterNamelessDevice(part)
+    ? `${deviceName(part.device, t)}${part.name.slice(part.device.name.length)}`
+    : part.name
 );
 
 /** A key not in the list is shown whole: the page does not cut it the way the bridge would. */
@@ -39,9 +37,11 @@ export const partNameByKey = (
   return part ? partName(part, t) : bridgeName ?? `#${key}`;
 };
 
+const SHORT_MANUAL_CODE_LENGTH = 11;
+
 /** A longer code, with vendor and product ids, is grouped otherwise and left alone. */
 export const groupManualCode = (code: string) => (
-  code.length === 11 ? `${code.slice(0, 4)}-${code.slice(4, 7)}-${code.slice(7)}` : code
+  code.length === SHORT_MANUAL_CODE_LENGTH ? `${code.slice(0, 4)}-${code.slice(4, 7)}-${code.slice(7)}` : code
 );
 
 /** Parts in the bridge's order, gathered by device: the bridge keeps the parts of one device together. */
@@ -87,14 +87,15 @@ export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterB
   return t(`matter-bridge.labels.vendor-${fabric.vendor_id}`, { defaultValue: fabric.vendor_name });
 };
 
-export const fabricVendor = (fabric: MatterBridgeFabric) => fabric.vendor_name ?? vendorHex(fabric.vendor_id);
+export const fabricVendor = (fabric: MatterBridgeFabric) => fabric.vendor_name ?? matterIdHex(fabric.vendor_id);
 
 export const replacedLabelText = (fabric: MatterBridgeFabric, t: TFunction) => {
-  const { source, replaced } = fabric.label ?? NO_LABEL;
-  if (source !== 'local') {
+  const label = fabric.label ?? NO_LABEL;
+  if (label.source !== 'local') {
     return null;
   }
-  return replaced && replaced.source !== 'none' ? labelText(replaced, fabric, t) : t('matter-bridge.labels.none');
+  const { replaced } = label;
+  return replaced.source !== 'none' ? labelText(replaced, fabric, t) : t('matter-bridge.labels.none');
 };
 
 export const appLabel = (fabrics: MatterBridgeFabric[], index: number, t: TFunction) => {
@@ -135,10 +136,9 @@ export const detailsText = (title: string, details: HTMLElement) => {
   return [title, ...lines].join('\n');
 };
 
-export const vendorHex = (vendorId: number) => `0x${vendorId.toString(16).toUpperCase().padStart(4, '0')}`;
+export const matterIdHex = (id: number) => `0x${id.toString(16).toUpperCase().padStart(4, '0')}`;
 
-// Numbers of Matter are written alike: a device type as a vendor.
-export const deviceTypeText = (type: MatterBridgeDeviceType) => `${type.name} (${vendorHex(type.id)})`;
+export const deviceTypeText = (type: MatterBridgeDeviceType) => `${type.name} (${matterIdHex(type.id)})`;
 
 export const roleSaysKey = (role: MatterBridgeControllerRole, isDated: boolean) => {
   const key = `role-says-${role === 'paired_alone' ? 'paired' : role.replace(/_/g, '-')}`;

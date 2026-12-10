@@ -1,5 +1,5 @@
 import i18next from 'i18next';
-import { NOW } from '@/stores/matter-bridge/fixtures';
+import { makePairing, NOW } from '@/stores/matter-bridge/fixtures';
 import {
   YANDEX, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
@@ -121,7 +121,7 @@ describe('openerName', () => {
   });
 
   it('names nothing for the window of this page', () => {
-    expect(openerName({ opened_by: 'page', closes_at: NOW }, [makeFabric(2, '')], t)).toBeNull();
+    expect(openerName(makePairing(), [makeFabric(2, '')], t)).toBeNull();
   });
 });
 

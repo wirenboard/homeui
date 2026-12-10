@@ -9,8 +9,8 @@ import type { PairingWindowProps } from './types';
 import './styles.css';
 
 export const PairingWindow = ({
-  pairing, isEmpty, exposedCount, configuredCount, skippedCount = 0, left, appName = null, isChanging, isOpening,
-  hasFailed, hasExpired, isBridgeOffline, onAdd, onClose,
+  pairing, hasNoFabrics, exposedCount, configuredCount, skippedCount = 0, timeLeftText, openerName = null,
+  isAskingBridge, isOpening, hasFailed, hasExpired, isBridgeOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
@@ -22,8 +22,8 @@ export const PairingWindow = ({
     const byApp = pairing.opened_by === 'app';
     let waiting = t('matter-bridge.labels.window-waiting');
     if (byApp && !pairing.manual_code) {
-      waiting = appName
-        ? t('matter-bridge.labels.window-app-code', { app: appName })
+      waiting = openerName
+        ? t('matter-bridge.labels.window-app-code', { app: openerName })
         : t('matter-bridge.labels.window-app-code-unknown');
     }
     return (
@@ -35,13 +35,13 @@ export const PairingWindow = ({
             <span className="matterBridge-waitingLeft">
               {pairing.closes_at === null
                 ? t('matter-bridge.labels.window-app-time')
-                : t('matter-bridge.labels.window-left', { left })}
+                : t('matter-bridge.labels.window-left', { left: timeLeftText })}
             </span>
             <Button
               variant="secondary"
               label={t('matter-bridge.buttons.close-window')}
-              isLoading={isChanging}
-              disabled={isChanging}
+              isLoading={isAskingBridge}
+              disabled={isAskingBridge}
               onClick={onClose}
             />
           </div>
@@ -65,8 +65,9 @@ export const PairingWindow = ({
 
               <CopyField
                 label={t('matter-bridge.labels.manual-code')}
-                text={groupManualCode(pairing.manual_code)}
-                value={pairing.manual_code}
+                shownText={groupManualCode(pairing.manual_code)}
+                // The apps expect the code without the dashes.
+                copiedValue={pairing.manual_code}
               />
             </div>
           </div>
@@ -77,7 +78,7 @@ export const PairingWindow = ({
   }
 
   // The later wins: a reason the button will not help outranks the plain invitation.
-  let note = isEmpty
+  let note = hasNoFabrics
     ? t('matter-bridge.labels.window-closed', { count: exposedCount })
     : t('matter-bridge.labels.window-closed-paired');
   if (hasExpired) {
@@ -90,7 +91,7 @@ export const PairingWindow = ({
     note = t('matter-bridge.labels.window-opening');
   }
   let nothingToGive = null;
-  if (isEmpty && exposedCount === 0 && !hasExpired && !isBridgeOffline) {
+  if (hasNoFabrics && exposedCount === 0 && !hasExpired && !isBridgeOffline) {
     nothingToGive = t('matter-bridge.labels.window-none-passed');
     if (configuredCount === 0) {
       nothingToGive = t(
@@ -104,7 +105,7 @@ export const PairingWindow = ({
       <div className="matterBridge-newFabric">
         <span className="matterBridge-newFabricText">
           <span className="matterBridge-newFabricTitle">
-            {t(isEmpty ? 'matter-bridge.labels.fabrics-empty' : 'matter-bridge.labels.new-fabric')}
+            {t(hasNoFabrics ? 'matter-bridge.labels.fabrics-empty' : 'matter-bridge.labels.new-fabric')}
           </span>
           <span className="matterBridge-newFabricNote">{note}</span>
           {nothingToGive && <span className="matterBridge-newFabricNote">{nothingToGive}</span>}
@@ -113,8 +114,8 @@ export const PairingWindow = ({
           variant="primary"
           icon={<PlusIcon />}
           label={t('matter-bridge.buttons.open-window')}
-          isLoading={isChanging}
-          disabled={isChanging || isBridgeOffline}
+          isLoading={isAskingBridge}
+          disabled={isAskingBridge || isBridgeOffline}
           onClick={onAdd}
         />
       </div>

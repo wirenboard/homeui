@@ -1,15 +1,21 @@
 import type {
-  MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeFabric, MatterBridgeFabricController,
-  MatterBridgeFabricOverview, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeParts,
+  MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeExposedPart, MatterBridgeFabric,
+  MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeNotGivenPart, MatterBridgeOutcome,
+  MatterBridgePart, MatterBridgePartFields, MatterBridgePartKey, MatterBridgeParts, MatterBridgeShortId,
   MatterBridgeWatching,
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
+// Local time: a day and a minute shown read the same in any time zone.
+export const localTime = (year: number, month: number, day: number, hours = 0, minutes = 0) => (
+  new Date(year, month, day, hours, minutes).getTime()
+);
+
 // Dids differ only in the tail, `n`: a failing test says which device it was.
 export const tailOf = (n: number) => String(n).padStart(12, '0');
-export const shortIdOf = (n: number, pid: number) => `${tailOf(n)}/${pid}`;
+export const shortIdOf = (n: number, pid: number): MatterBridgeShortId => `${tailOf(n)}/${pid}`;
 export const didOf = (n: number) => `c57426fe-261203144000-4d914145-f5d9-4ad9-b366-${tailOf(n)}`;
-export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
+export const keyOf = (n: number, pid: number): MatterBridgePartKey => `${didOf(n)}/${pid}`;
 
 /** The vendor id of Yandex: the one the page has a word of its own for (vendor-4911). */
 export const YANDEX = 0x132F;
@@ -84,22 +90,40 @@ export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBrid
 });
 
 /** Fields of `device` a test does not set keep their defaults. */
-export const makePart = (
-  n: number,
-  pid = 1,
-  over: Omit<Partial<MatterBridgePart>, 'device'> & { device?: Partial<MatterBridgeConfigDevice> } = {},
-): MatterBridgePart => ({
+const partFields = (
+  n: number, pid: number, device: Partial<MatterBridgeConfigDevice> = {},
+): MatterBridgePartFields => ({
   key: keyOf(n, pid),
   short_id: shortIdOf(n, pid),
   pid,
   name: `Part ${n}/${pid}`,
   as_device: false,
   type: 'outlet',
+  channels: [],
+  device: {
+    did: didOf(n),
+    tail: tailOf(n),
+    name: `Device ${n}`,
+    derived: false,
+    zone: null,
+    first: pid === 1,
+    last: true,
+    ...device,
+  },
+});
+
+export const makePart = (
+  n: number,
+  pid = 1,
+  { device, ...over }: Omit<Partial<MatterBridgePartFields & MatterBridgeExposedPart>, 'device'> & {
+    device?: Partial<MatterBridgeConfigDevice>;
+  } = {},
+): MatterBridgePart => ({
+  ...partFields(n, pid, device),
   exposed: true,
   reason_code: null,
   reason: null,
   reason_status: null,
-  channels: [],
   matter: {
     variant: 'switch',
     device_type: { id: 0x010a, name: 'OnOffPlugInUnit' },
@@ -111,22 +135,24 @@ export const makePart = (
   },
   followed_by: null,
   ...over,
-  device: {
-    did: didOf(n),
-    tail: tailOf(n),
-    name: `Device ${n}`,
-    derived: false,
-    zone: null,
-    first: pid === 1,
-    last: true,
-    ...over.device,
-  },
 });
 
 export const makeNotGivenPart = (
-  n: number, code: string, status: MatterBridgeOutcome | null, over: Parameters<typeof makePart>[2] = {},
-) => makePart(n, 1, {
-  exposed: false, reason_code: code, reason_status: status, matter: null, ...over,
+  n: number,
+  code: string,
+  status: MatterBridgeNotGivenPart['reason_status'],
+  { device, ...over }: Omit<Partial<MatterBridgePartFields & MatterBridgeNotGivenPart>, 'device'> & {
+    device?: Partial<MatterBridgeConfigDevice>;
+  } = {},
+): MatterBridgePart => ({
+  ...partFields(n, 1, device),
+  exposed: false,
+  reason_code: code,
+  reason: null,
+  reason_status: status,
+  matter: null,
+  followed_by: null,
+  ...over,
 });
 
 export const makeParts = (list: MatterBridgePart[], over: Partial<MatterBridgeParts> = {}): MatterBridgeParts => ({

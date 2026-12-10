@@ -14,7 +14,7 @@ export const StatusLine = ({ status, children }: StatusLineProps) => (
 );
 
 export const NamedLine = ({
-  status, name, isFirst = false, reason, children,
+  status, name, isNameHidden = false, reason, children,
 }: NamedLineProps) => (
   <StatusLine status={status}>
     {reason ? (
@@ -24,7 +24,7 @@ export const NamedLine = ({
       </>
     ) : (
       <>
-        {!isFirst && <span className="matterBridge-lineName">{name}</span>}
+        {!isNameHidden && <span className="matterBridge-lineName">{name}</span>}
         {children}
       </>
     )}

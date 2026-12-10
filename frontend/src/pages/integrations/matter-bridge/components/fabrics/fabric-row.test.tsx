@@ -1,7 +1,5 @@
 // @vitest-environment happy-dom
-import type {
-  MatterBridgeAdvice, MatterBridgeLinkKind, MatterBridgeOutcome,
-} from '@/stores/matter-bridge';
+import type { MatterBridgeAdvice } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 import { render, screen } from '@/test/render';
 import { makeFabric, makeOverview, YANDEX } from '../../fixtures';
@@ -9,22 +7,21 @@ import { lineOf } from '../../test-helpers';
 import { FabricName, FabricParts, FabricStatus } from './fabric-row';
 
 describe('FabricStatus', () => {
-  const link = (status: MatterBridgeOutcome, kind: MatterBridgeLinkKind) => (
-    { link: { status, kind, since: NOW - MINUTE } }
-  );
-
   it.each([
     { over: {}, text: 'matter-bridge.labels.status-online', tag: 'tag-success' },
-    { over: link('error', 'left'), text: 'matter-bridge.labels.status-left', tag: 'tag-warn' },
-    { over: link('off', 'quiet'), text: 'matter-bridge.labels.status-quiet', tag: 'tag-gray' },
+    { over: { link: { status: 'error', kind: 'left' } }, text: 'matter-bridge.labels.status-left', tag: 'tag-warn' },
+    {
+      over: { link: { status: 'off', kind: 'quiet', since: NOW - MINUTE } },
+      text: 'matter-bridge.labels.status-quiet',
+      tag: 'tag-gray',
+    },
   ] as const)('shows $text as a $tag chip', ({ over, text, tag }) => {
     render(<FabricStatus fabric={makeFabric(2, 'Aqara', { overview: makeOverview(over) })} now={NOW} />);
 
     expect(screen.getByText(text)).toHaveClass(tag);
   });
 
-  // "Ago" by the clock of the controller, `now`, not of the browser.
-  it('shows when the app was last active under the chip', () => {
+  it('shows when the app was last active under the chip by the clock of the controller', () => {
     render(<FabricStatus fabric={makeFabric(2, 'Aqara', { heard_at: NOW - 5 * MINUTE })} now={NOW} />);
 
     expect(screen.getByText('matter-bridge.labels.active-ago')).toBeInTheDocument();

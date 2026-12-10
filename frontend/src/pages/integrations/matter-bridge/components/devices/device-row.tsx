@@ -101,7 +101,7 @@ export const PartChannels = ({ part }: PartProps) => {
             status={channel.status}
             name={t(`configurator.roles.${channel.role}`, { defaultValue: channel.role })}
             // The first channel is what the part is read by: its name is the type above.
-            isFirst={place === 0}
+            isNameHidden={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}
           >
             <ChannelReading channel={channel} />

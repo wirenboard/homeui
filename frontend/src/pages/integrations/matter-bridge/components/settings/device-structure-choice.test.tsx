@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { MatterBridgeSettingLock } from '@/stores/matter-bridge';
+import type { MatterBridgeSettingLockReason } from '@/stores/matter-bridge';
 import { fireEvent, render, screen } from '@/test/render';
 import { useFloatingRoot } from '../../test-helpers';
 import { DeviceStructureChoice } from './device-structure-choice';
@@ -29,7 +29,7 @@ describe('DeviceStructureChoice', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith('part_as_nested_device');
   });
 
-  it.each<{ lock: MatterBridgeSettingLock }>([{ lock: 'paired' }, { lock: 'pairing' }, { lock: 'remaking' }])(
+  it.each<{ lock: MatterBridgeSettingLockReason }>([{ lock: 'paired' }, { lock: 'pairing' }, { lock: 'remaking' }])(
     'is held and says why when the bridge says $lock',
     ({ lock }) => {
       showChoice({ structure: 'parts_as_composed_device', lock, isHeld: true });

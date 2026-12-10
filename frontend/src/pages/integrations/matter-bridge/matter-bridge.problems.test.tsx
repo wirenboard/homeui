@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { makeStatus } from '@/stores/matter-bridge/fixtures';
 import { screen, within } from '@/test/render';
-import { makeParts } from './fixtures';
+import { localTime, makeParts } from './fixtures';
 import {
   cardOf, closeMatterBridgePage, problems, renderMatterBridgePage, resetMatterBridgePage,
 } from './page-helpers';
@@ -99,8 +99,7 @@ describe('MatterBridgePage', () => {
   });
 
   describe('the file of the switches', () => {
-    // The copy of the broken file, made at 14:05 local time: the minute reads the same in any time zone.
-    const WITH_COPY = { ...BROKEN, bad_path: `${PATH}.bad`, bad_at: new Date(2027, 0, 15, 14, 5).getTime() };
+    const WITH_COPY = { ...BROKEN, bad_path: `${PATH}.bad`, bad_at: localTime(2027, 0, 15, 14, 5) };
     const COPY_SAID = `matter-bridge.labels.device-metadata-bad-copy(at=15/01/2027, 14:05|bad_path=${PATH}.bad)`;
 
     it('warns of a file broken on the way that left no copy', async () => {

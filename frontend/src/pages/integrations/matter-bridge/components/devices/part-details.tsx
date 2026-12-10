@@ -40,7 +40,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
     : [];
 
   return (
-    <Details title={partName(part, t)}>
+    <Details copyTitle={partName(part, t)}>
       <div className="matterBridge-detailsSection">
         <Facts rows={[[label('short-id'), part.short_id]]} />
       </div>

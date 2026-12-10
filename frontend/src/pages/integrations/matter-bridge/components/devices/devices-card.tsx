@@ -24,8 +24,9 @@ export const DevicesCard = ({
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
   const devices = partsByDevice(parts.list);
-  // Said only where it tells something: a device of several parts, given part by part.
-  const saysPartsApart = structure !== 'parts_as_composed_device' && devices.some((device) => device.length > 1);
+  const isGivenPartByPart = structure !== 'parts_as_composed_device';
+  const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
+  const saysPartsApart = isGivenPartByPart && hasDeviceOfSeveralParts;
 
   const toggleOf = (part: MatterBridgePart) => (
     <DetailsToggle
