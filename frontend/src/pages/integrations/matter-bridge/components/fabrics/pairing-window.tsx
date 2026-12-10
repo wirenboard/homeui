@@ -19,7 +19,7 @@ export const PairingWindow = ({
   );
 
   if (pairing) {
-    // An app's window: the app closes it, and with a code of its own the code is in the app.
+    // An app's window: the app set how long it stays open, and with a code of its own the code is in the app.
     const byApp = pairing.opened_by === 'app';
     let waiting = t('matter-bridge.labels.window-waiting');
     if (byApp && !pairing.manual_code) {
@@ -35,7 +35,7 @@ export const PairingWindow = ({
             <span className="matterBridge-waiting">{waiting}</span>
             <span className="matterBridge-waitingLeft">
               {pairing.closes_at === null
-                ? t('matter-bridge.labels.window-app-closes')
+                ? t('matter-bridge.labels.window-app-time')
                 : t('matter-bridge.labels.window-left', { left })}
             </span>
             <Button

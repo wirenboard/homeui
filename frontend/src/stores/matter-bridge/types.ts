@@ -204,7 +204,7 @@ export interface MatterBridgePairing {
   opened_by: 'page' | 'app';
   /** The app that opened it, by its fabric index; null when the bridge could not tell. */
   app?: { index: number } | null;
-  /** On the clock of the controller; null for a window of an app, which the app closes. */
+  /** On the clock of the controller; null for a window of an app, whose time the app set. */
   closes_at: number | null;
   /** Without the grouping dashes the apps print; absent when the window stands on a code of the app's own. */
   manual_code?: string;

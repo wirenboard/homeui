@@ -4,8 +4,8 @@ import {
   YANDEX, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
 import {
-  fabricDisplayLabel, groupManualCode, inPageLanguage, partName, partNameByKey, partReason, partsByDevice,
-  replacedLabelText, timeLeft,
+  fabricDisplayLabel, groupManualCode, inPageLanguage, openerName, partName, partNameByKey, partReason,
+  partsByDevice, replacedLabelText, timeLeft,
 } from './utils';
 
 // A real i18next: a key with no words falls back to its default value, as it does on the page.
@@ -95,6 +95,34 @@ describe('fabricDisplayLabel', () => {
     { vendor: 0xFFF1, label: undefined, name: 'Фабрика №7' },
   ] as const)('returns $name for the label $label', ({ vendor, label, name }) => {
     expect(fabricDisplayLabel(makeFabric(7, '', { vendor_id: vendor, label }), t)).toBe(name);
+  });
+});
+
+describe('openerName', () => {
+  const byApp = { opened_by: 'app', app: { index: 2 }, closes_at: null } as const;
+
+  it.each([
+    {
+      what: 'the vendor in the words of the page',
+      fabric: { vendor_id: YANDEX, vendor_name: 'Yandex' },
+      name: 'Яндекс',
+    },
+    {
+      what: 'the vendor as the bridge names it',
+      fabric: { vendor_id: 0x1349, vendor_name: 'Apple Home' },
+      name: 'Apple Home',
+    },
+    {
+      what: 'nothing for a vendor the bridge does not know, though the fabric has a label',
+      fabric: { vendor_id: 0xABCD, vendor_name: null, label: { source: 'none', text: null } },
+      name: null,
+    },
+  ] as const)('names $what', ({ fabric, name }) => {
+    expect(openerName(byApp, [makeFabric(2, '', fabric)], t)).toBe(name);
+  });
+
+  it('names nothing for the window of this page', () => {
+    expect(openerName({ opened_by: 'page', closes_at: NOW }, [makeFabric(2, '')], t)).toBeNull();
   });
 });
 

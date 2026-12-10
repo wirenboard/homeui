@@ -75,7 +75,7 @@ describe('PairingWindow', () => {
   });
 
   describe('while an app has a window open over Matter', () => {
-    // An app's window stands on a code of its own: ours would not be accepted, and the app closes it.
+    // An app's window stands on a code of its own: ours would not be accepted, and the app set its time.
     const BY_APP = {
       pairing: { opened_by: 'app' as const, app: { index: 2 }, closes_at: null },
       appName: 'Aqara',
@@ -85,7 +85,7 @@ describe('PairingWindow', () => {
       showWindow(BY_APP);
 
       expect(screen.getByText('matter-bridge.labels.window-app-code(app=Aqara)')).toBeInTheDocument();
-      expect(screen.getByText('matter-bridge.labels.window-app-closes')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.window-app-time')).toBeInTheDocument();
       expect(screen.queryByText('2333-171-2339')).not.toBeInTheDocument();
       expect(screen.queryByAltText('matter-bridge.labels.qr-alt')).not.toBeInTheDocument();
       expect(buttonState('matter-bridge.buttons.close-window')).toBe('enabled');
@@ -103,7 +103,7 @@ describe('PairingWindow', () => {
 
       expect(screen.getByText('matter-bridge.labels.window-waiting')).toBeInTheDocument();
       expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
-      expect(screen.getByText('matter-bridge.labels.window-app-closes')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.window-app-time')).toBeInTheDocument();
     });
   });
 

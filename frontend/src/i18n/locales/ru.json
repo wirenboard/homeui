@@ -1605,7 +1605,7 @@
          "window-closed": "Приложение получит устройств: {{count}}. Подойдут Aqara, Apple Home, Google Home и другие.",
          "window-closed-paired": "Приложение умного дома или хаб: Aqara, Apple Home, Google Home и другие.",
          "window-left": "осталось {{left}}",
-         "window-app-closes": "закроет приложение",
+         "window-app-time": "срок задало приложение",
          "window-app-code": "Подключение открыло приложение {{- app}}: код — в нём",
          "window-app-code-unknown": "Подключение открыло приложение: код — в нём",
          "window-waiting": "Ждёт подключения",

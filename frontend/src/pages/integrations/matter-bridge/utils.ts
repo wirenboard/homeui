@@ -76,13 +76,19 @@ export const fabricDisplayLabel = (fabric: MatterBridgeFabric, t: TFunction) => 
   labelText(fabric.label ?? NO_LABEL, fabric, t)
 );
 
-/** The app that opened a window over Matter, named as its fabric row names it; null for our own window. */
+/**
+ * The app that opened a window over Matter, by the name of its vendor: a label such as "Fabric #2"
+ * does not read as the name of an app. Null for our own window and for a vendor the bridge does not know.
+ */
 export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterBridgeFabric[], t: TFunction) => {
   if (pairing?.opened_by !== 'app' || !pairing.app) {
     return null;
   }
   const fabric = fabrics.find(({ index }) => index === pairing.app?.index);
-  return fabric ? fabricDisplayLabel(fabric, t) : null;
+  if (!fabric?.vendor_name) {
+    return null;
+  }
+  return t(`matter-bridge.labels.vendor-${fabric.vendor_id}`, { defaultValue: fabric.vendor_name });
 };
 
 export const fabricVendor = (fabric: MatterBridgeFabric) => fabric.vendor_name ?? vendorHex(fabric.vendor_id);

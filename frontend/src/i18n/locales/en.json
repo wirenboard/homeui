@@ -1574,7 +1574,7 @@
          "window-closed": "Devices the app will get: {{count}}. Aqara, Apple Home, Google Home and others will do.",
          "window-closed-paired": "A smart home app or a hub: Aqara, Apple Home, Google Home and others.",
          "window-left": "{{left}} left",
-         "window-app-closes": "the app closes it",
+         "window-app-time": "the app set its time",
          "window-app-code": "Opened by {{- app}}: the code is in that app",
          "window-app-code-unknown": "Opened by an app: the code is in that app",
          "window-waiting": "Waiting to be added",
