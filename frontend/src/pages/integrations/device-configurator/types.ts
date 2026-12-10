@@ -55,6 +55,7 @@ export interface DeviceListProps {
 
 export interface DevicePanelProps {
   item: Device;
+  isJustAdded?: boolean;
   onAddRows: () => void;
 }
 

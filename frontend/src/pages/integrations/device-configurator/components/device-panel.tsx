@@ -33,7 +33,7 @@ import { ZoneField } from './zone-field';
 const LIT_MS = 2500;
 
 export const DevicePanel = observer(({
-  item, onAddRows,
+  item, isJustAdded, onAddRows,
 }: DevicePanelProps) => {
   const { t } = useTranslation();
   const devices = listDevices(true);
@@ -42,9 +42,23 @@ export const DevicePanel = observer(({
   const [editedName, setEditedName] = useState<number | null>(null);
   const isAllCollapsed = item.rows.every((row) => collapsed.includes(rowKey(row)));
   const listRef = useRef<HTMLUListElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
   const knownKeys = useRef(item.rows.map(rowKey));
   const linkedPid = configuratorStore.selection?.pid;
   const [litKey, setLitKey] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isJustAdded) {
+      return undefined;
+    }
+    // Deferred: the closing add dialog returns the focus to its opener in a microtask.
+    const timer = setTimeout(() => {
+      const name = fieldsRef.current?.querySelector('input');
+      name?.focus();
+      name?.select();
+    });
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const row = item.rows.find((one) => one.pid === linkedPid);
@@ -108,7 +122,7 @@ export const DevicePanel = observer(({
 
   return (
     <div className="configurator-panel">
-      <div className="configurator-fields">
+      <div ref={fieldsRef} className="configurator-fields">
         <StringField
           title={t('configurator.labels.device-name')}
           value={item.name}

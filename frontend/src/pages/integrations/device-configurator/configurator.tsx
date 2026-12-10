@@ -37,6 +37,7 @@ const ConfiguratorPage = observer(() => {
   const { setIsDirty } = usePreventLeavePage(undefined, (pathname) => pathname.startsWith(deviceLink()));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<PageStatus | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
   const [isAddOpened, setIsAddOpened] = useState(false);
   const [addTarget, setAddTarget] = useState<Device | null>(null);
   const [isAddEmpty, setIsAddEmpty] = useState(false);
@@ -98,6 +99,12 @@ const ConfiguratorPage = observer(() => {
   useEffect(() => {
     statusRef.current?.scrollIntoView({ block: 'nearest' });
   }, [status]);
+
+  useEffect(() => {
+    if (addedId && selected?.id !== addedId) {
+      setAddedId(null);
+    }
+  }, [selected?.id]);
 
   const openAdd = (target: Device | null = null, isEmpty = false) => {
     setAddTarget(target);
@@ -272,6 +279,7 @@ const ConfiguratorPage = observer(() => {
               <DevicePanel
                 key={selected.id}
                 item={selected}
+                isJustAdded={selected.id === addedId}
                 onAddRows={() => openAdd(selected)}
               />
             ) : hasDevices ? (
@@ -296,7 +304,10 @@ const ConfiguratorPage = observer(() => {
           target={addTarget}
           isEmpty={isAddEmpty}
           isOpened
-          onAdded={() => setIsPanelShown(true)}
+          onAdded={(device) => {
+            setIsPanelShown(true);
+            setAddedId(device.id);
+          }}
           onClose={() => setIsAddOpened(false)}
         />
       )}
