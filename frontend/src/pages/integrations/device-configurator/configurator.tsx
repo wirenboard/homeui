@@ -26,6 +26,7 @@ import { DevicesDialog } from './components/devices-dialog';
 import { DiscardButton } from './components/discard-button';
 import { NewDevicesAlert } from './components/new-devices-alert';
 import { Overview } from './components/overview';
+import { deviceLink } from './device-link';
 import type { ImportFile, IncompleteChannel, PageStatus } from './types';
 import { useDeviceLink } from './use-device-link';
 import { incompleteChannels, liveControls, refusedText, roleLabel, UNESCAPED } from './utils';
@@ -33,7 +34,7 @@ import './styles.css';
 
 const ConfiguratorPage = observer(() => {
   const { t, i18n } = useTranslation();
-  const { setIsDirty } = usePreventLeavePage();
+  const { setIsDirty } = usePreventLeavePage(undefined, (pathname) => pathname.startsWith(deviceLink()));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<PageStatus | null>(null);
   const [isAddOpened, setIsAddOpened] = useState(false);
