@@ -249,13 +249,13 @@ const ConfiguratorPage = observer(() => {
       stickyHeader
     >
       {!isPanelMode && backendState === 'unavailable' && (
-        <Alert variant="info" size="small" className="configurator-alert">
+        <Alert variant="info" className="configurator-alert">
           {t('configurator.labels.save-unavailable')}
         </Alert>
       )}
       {status && (
         <div ref={statusRef}>
-          <Alert variant={status.variant} size="small" className="configurator-alert" onClose={() => setStatus(null)}>
+          <Alert variant={status.variant} className="configurator-alert" onClose={() => setStatus(null)}>
             {status.text}
           </Alert>
         </div>

@@ -44,7 +44,7 @@ export const NewDevicesAlert = observer(() => {
   };
 
   return (
-    <Alert variant="info" size="small" className="configurator-alert" onClose={dismiss}>
+    <Alert variant="info" className="configurator-alert" onClose={dismiss}>
       {t('configurator.labels.new-devices-count', { count: devices.length })}
     </Alert>
   );
