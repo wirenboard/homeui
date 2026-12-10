@@ -159,6 +159,19 @@ export const primaryRole = (typeId: string, cls?: ChannelClass): RoleId => {
   return (type.roles.find(([role]) => fits.includes(role)) ?? type.roles[0])[0];
 };
 
+// The first bound role's channel moves to `role` of the new type; the other roles stay if the new type has them.
+export const rebind = (
+  bind: Partial<Record<RoleId, string>>, fromType: string, toType: string, role: RoleId,
+): Partial<Record<RoleId, string>> => {
+  const roles = typeRoles(toType);
+  const [first, ...extra] = typeRoles(fromType).filter((item) => bind[item]);
+  const result: Partial<Record<RoleId, string>> = first ? { [role]: bind[first] } : {};
+  extra.filter((item) => item !== role && roles.includes(item)).forEach((item) => {
+    result[item] = bind[item];
+  });
+  return result;
+};
+
 // Required roles of the type; lamp color and color temperature require brightness.
 export const requiredRoles = (typeId: string, bound: Partial<Record<RoleId, unknown>>): RoleId[] => {
   const need = findType(typeId).roles.filter(([, required]) => required).map(([role]) => role);

@@ -1,5 +1,5 @@
 import {
-  CHANNEL_CLASSES, hasUnit, primaryRole, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
+  CHANNEL_CLASSES, hasUnit, primaryRole, rebind, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
   type RoleId, type SerialDevice,
 } from '@/stores/device-configurator';
 import { devicesStore, type Cell } from '@/stores/devices';
@@ -108,12 +108,7 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): Contro
 };
 
 export const retype = (row: NewDeviceRow, type: string): NewDeviceRow => {
-  const roles = typeRoles(type);
-  const bind = Object.fromEntries(roles.filter((role) => row.bind[role]).map((role) => [role, row.bind[role]]));
-  const main = devicesStore.cells.get(Object.values(row.bind)[0]);
-  return {
-    ...row,
-    type,
-    bind: Object.keys(bind).length || !main ? bind : { [primaryRole(type, classifyCell(main).cls)]: main.id },
-  };
+  const main = devicesStore.cells.get(row.bind[typeRoles(row.type).find((role) => row.bind[role])]);
+  const role = primaryRole(type, main ? classifyCell(main).cls : undefined);
+  return { ...row, type, bind: rebind(row.bind, row.type, type, role) };
 };

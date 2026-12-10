@@ -9,7 +9,7 @@ export {
   configuratorStore
 };
 export {
-  CHANNEL_CLASSES, classify, DEVICE_TYPES, findType, hasUnit, primaryRole, typeRoles, ROLES,
+  CHANNEL_CLASSES, classify, DEVICE_TYPES, findType, hasUnit, primaryRole, rebind, typeRoles, ROLES,
   TYPE_CATEGORIES
 } from './catalog';
 export { checkConfig } from './api';

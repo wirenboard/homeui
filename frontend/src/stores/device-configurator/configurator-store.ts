@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
-import { hasUnit, typeRoles } from './catalog';
+import { hasUnit, rebind } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, BackendVersionError,
 } from './errors';
@@ -339,16 +339,9 @@ export default class ConfiguratorStore {
     Object.assign(row, patch);
   }
 
-  // The first role's binding moves to `role` of the new type; roles missing from the type are dropped.
   changeType(row: DeviceRow, type: string, role: RoleId, name: string) {
-    const roles = typeRoles(type);
-    const [first, ...extra] = typeRoles(row.type).filter((item) => row.bind[item]);
-    const bind: DeviceRow['bind'] = first ? { [role]: row.bind[first] } : {};
-    extra.filter((item) => item !== role && roles.includes(item)).forEach((item) => {
-      bind[item] = row.bind[item];
-    });
+    row.bind = rebind(row.bind, row.type, type, role);
     row.type = type;
-    row.bind = bind;
     row.name = name;
     if (!hasUnit(type)) {
       delete row.unit;

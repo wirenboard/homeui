@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { plainUnits } from './units';
+import { plainUnits, retype } from './units';
 
 const CLASSES: Record<string, string> = {
   K1: 'bin_rw', K2: 'bin_rw', Input: 'bin_r', state: 'bin_rw', brightness: 'level', color_temp: 'level',
@@ -41,5 +41,13 @@ describe('plainUnits', () => {
         ['sensor.humidity', { humidity: 'sensor/humidity', battery: 'sensor/battery' }],
       ]],
     ]);
+  });
+});
+
+describe('retype', () => {
+  it('moves the main channel of a sensor with a battery to the role of the new type', () => {
+    const row = { type: 'sensor.contact', name: 'Протечка', bind: { contact: 'z/contact', battery: 'z/battery' } };
+
+    expect(retype(row, 'sensor.leak').bind).toEqual({ leak: 'z/contact', battery: 'z/battery' });
   });
 });
