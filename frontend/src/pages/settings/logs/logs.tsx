@@ -11,6 +11,7 @@ import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { RpcErrorCode } from '@/common/constants';
 import { documentation } from '@/common/links';
 import { Button } from '@/components/button';
+import { Loader } from '@/components/loader';
 import { Popup } from '@/components/popup';
 import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
@@ -120,10 +121,9 @@ const LogsPage = observer(() => {
     const oldScrollTop = direction === 'forward'
       ? document.querySelector('.infinite-scroll-component').clientHeight
       : container.scrollTop;
-    const id = direction === 'forward' ? store.logs.at(-1)?.cursor : store.logs.at(0)?.cursor;
 
     const logsCountBefore = store.logs.length;
-    store.loadLogs({ ...filter, cursor: { direction, id } })
+    store.loadLogs({ ...filter, cursor: { direction } })
       .then((isThereMoreLogs) => {
         setErrors([]);
         if (direction === 'backward') {
@@ -244,10 +244,18 @@ const LogsPage = observer(() => {
       stickyHeader
     >
       {!errors.length && !isMobile && filtersElement}
+      {showLoading && (
+        <div className="logs-searchProgress">
+          <Loader
+            size="small"
+            caption={store.searchedUntil
+              ? t('logs.labels.searching', { time: format(store.searchedUntil, 'dd-MM-yyyy HH:mm:ss') })
+              : t('common.labels.loading')}
+          />
+        </div>
+      )}
       <div
-        className={classNames('logs-container', {
-          'logs-loading': showLoading,
-        })}
+        className="logs-container"
         id="logs-container"
         onWheel={() => {
           if (liveUpdate) {
@@ -262,7 +270,12 @@ const LogsPage = observer(() => {
       >
         <InfiniteScroll
           dataLength={store.logs.length}
-          next={fetchLogs}
+          next={() => {
+            // It is called on mount too, while the initial load is still running
+            if (!store.isLoading) {
+              fetchLogs();
+            }
+          }}
           loader=""
           style={{ display: 'flex', flexDirection: 'column-reverse' }}
           scrollableTarget="logs-container"
@@ -271,7 +284,7 @@ const LogsPage = observer(() => {
           initialScrollY={332}
           inverse
           onScroll={(ev: MouseEvent) => {
-            if (!liveUpdate && (ev.target as HTMLDivElement).scrollTop >= 0) {
+            if (!liveUpdate && !store.isLoading && (ev.target as HTMLDivElement).scrollTop >= 0) {
               fetchLogs('forward');
             }
           }}
