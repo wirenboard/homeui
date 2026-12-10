@@ -139,6 +139,35 @@ describe('ConfiguratorStore.save', () => {
     expect(store.devices).toEqual([]);
     expect(store.isDirty).toBe(false);
   });
+
+  it('keeps an edit made while saving unsaved, and revert brings back what was sent', async () => {
+    const { store, posts } = await loaded(1, { status: [status({ modified_at: 5 }), status({ modified_at: 6 })] });
+    store.updateRow(store.devices[0].rows[0], { name: 'Насос' });
+
+    await store.save(live, async () => {
+      store.updateRow(store.devices[0].rows[0], { name: 'Полив' });
+      return true;
+    });
+
+    expect(posts[0].config.devices[0].parts[0].name).toBe('Насос');
+    expect(store.isDirty).toBe(true);
+    store.revert();
+    expect(store.devices[0].rows[0].name).toBe('Насос');
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('keeps a draft part unsaved after saving without it, with the ids of the written parts', async () => {
+    const { store, posts } = await loaded(1, { status: [status({ modified_at: 1 })] });
+    store.addRows(store.devices[0], [{ type: 'switch', name: 'Черновик', bind: {} }]);
+
+    await store.save(live, async () => true);
+
+    expect(posts[0].config.devices[0].parts).toHaveLength(1);
+    expect(store.devices[0].rows.map(({ pid }) => pid)).toEqual([1, undefined]);
+    expect(store.isDirty).toBe(true);
+    store.removeRow(store.devices[0], store.devices[0].rows[1]);
+    expect(store.isDirty).toBe(false);
+  });
 });
 
 describe('ConfiguratorStore editing', () => {

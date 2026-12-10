@@ -90,7 +90,7 @@ describe('save response applied to the page', () => {
     expect(device.lastPid).toBe(1);
     expect(store.selected).toBe(device);
     expect(store.raw).toMatchObject([{ did: 'd30', name: 'Чужое', parts: [] }]);
-    expect(store.isDirty).toBe(false);
+    expect(store.isDirty).toBe(true);
   });
 
   it('blocks saving a nameless device that is not saved yet but saves one already on the controller', async () => {

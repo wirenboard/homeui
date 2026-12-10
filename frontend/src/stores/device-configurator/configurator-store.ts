@@ -32,6 +32,15 @@ import { findZone, newZoneId, zoneNameError } from './zones';
 
 export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError };
 
+const takeIds = (device: Device, rows: DeviceRow[], given: ConfigDevice) => {
+  device.did = given.did;
+  device.lastPid = given.last_pid;
+  delete device.isCreated;
+  rows.forEach((row, index) => {
+    row.pid = given.parts[index].pid;
+  });
+};
+
 export default class ConfiguratorStore {
   devices: Device[] = [];
   zones: Zone[] = [];
@@ -158,6 +167,10 @@ export default class ConfiguratorStore {
     try {
       const status = await fetchStatus();
       const built = this.build(live);
+      // The saved state is what is sent: edits made meanwhile and draft parts stay unsaved.
+      const sent: Pick<ParsedConfig, 'devices' | 'zones'> = JSON.parse(stable({
+        devices: built.written.map(({ device, rows }) => ({ ...device, rows })), zones: this.zones,
+      }));
       if (status?.has_config && status.modified_at !== this._modifiedAt && !(await confirmOverwrite())) {
         return null;
       }
@@ -173,18 +186,13 @@ export default class ConfiguratorStore {
       const saved = await fetchStatus();
       runInAction(() => {
         built.written.forEach(({ device, rows }, index) => {
-          const given: ConfigDevice = config.devices[index];
-          device.did = given.did;
-          device.lastPid = given.last_pid;
-          delete device.isCreated;
-          rows.forEach((row, partIndex) => {
-            row.pid = given.parts[partIndex].pid;
-          });
+          takeIds(device, rows, config.devices[index]);
+          takeIds(sent.devices[index], sent.devices[index].rows, config.devices[index]);
         });
         this.devices = this.devices.filter((device) => device.rows.length);
         ({ orig: this.orig, raw: this.raw } = fromConfig(config));
         this._modifiedAt = saved?.modified_at ?? null;
-        this._savedModel = this._snapshot();
+        this._savedModel = stable({ ...sent, raw: this.raw });
         this._savedOrig = this.orig;
         this.exports.take(outcome);
         this._keepSelection();
