@@ -56,7 +56,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
       {appRows.length > 0 && (
         <Section title={t('matter-bridge.labels.section-apps')}>
           <Facts rows={appRows} />
-          {followed.missed_by?.length > 0 && (
+          {followed.missed_by.length > 0 && (
             <div className="matterBridge-detailsAdvice">
               <span>{t('matter-bridge.labels.app-no-advice')}</span>
               <ul>

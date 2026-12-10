@@ -48,8 +48,7 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
 export const FabricParts = ({ fabric, now, onAdviceAction }: FabricLinesProps) => {
   const { t } = useTranslation();
   const { parts } = fabric.overview;
-  // A bridge older than the page sends this line in a shape of its own: nothing to warn of then.
-  if (parts?.status !== 'error' || !Number.isFinite(parts.missing)) {
+  if (!parts) {
     return null;
   }
   return (
