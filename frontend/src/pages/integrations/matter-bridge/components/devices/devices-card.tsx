@@ -7,7 +7,7 @@ import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
 import type { MatterBridgePart, MatterBridgePartKey } from '@/stores/matter-bridge';
 import { useOpened } from '../../hooks';
-import { partName, partsByDevice } from '../../utils';
+import { deviceMatterName, partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
   DeviceBand, DeviceName, PartChannels, PartMissedBy, PartName,
@@ -24,6 +24,7 @@ export const DevicesCard = ({
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
   const devices = partsByDevice(parts.list);
+  const deviceNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
   const isGivenPartByPart = structure !== 'parts_as_composed_device';
   const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
   const saysPartsApart = isGivenPartByPart && hasDeviceOfSeveralParts;
@@ -60,7 +61,7 @@ export const DevicesCard = ({
     <div className="matterBridge-deviceList">
       {devices.map((list) => (
         <div className="matterBridge-device" key={list[0].device.did}>
-          <DeviceBand part={list[0]} />
+          <DeviceBand part={list[0]} matterName={deviceNames.get(list[0].device.did)} />
           <ul className="matterBridge-rows">
             {list.map((part) => (
               <li className={classNames('matterBridge-row', rowClass(part))} key={part.key}>
@@ -104,7 +105,7 @@ export const DevicesCard = ({
           {parts.list.flatMap((part) => [
             <TableRow key={part.key} className={tableRowClass(part)}>
               <TableCell className="matterBridge-deviceCell" verticalAlign="top">
-                <DeviceName part={part} />
+                <DeviceName part={part} matterName={deviceNames.get(part.device.did)} />
               </TableCell>
               <TableCell verticalAlign="top"><PartName part={part} /></TableCell>
               <TableCell className="matterBridge-linesCell" verticalAlign="top">

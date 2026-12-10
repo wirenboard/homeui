@@ -19,7 +19,13 @@ const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [ma
   <PartDetails part={part} fabrics={fabrics} />,
 );
 
-const DIMMABLE = { variant: 'dimmable_light', device_type: { id: 0x0101, name: 'DimmableLight' } };
+const DIMMABLE = {
+  variant: 'dimmable_light',
+  device_type: { id: 0x0101, name: 'DimmableLight' },
+  name: 'Kitchen lamp',
+  name_cut: false,
+  name_of: 'part' as const,
+};
 
 describe('PartDetails', () => {
   it('shows the answer of each app by name or fabric number and the reasons for one that passes the part by', () => {
@@ -76,7 +82,7 @@ describe('PartDetails', () => {
       given: [
         ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
         ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
-        ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+        ['matter-bridge.labels.fact-config-name', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.zone-as-room(zone=Kitchen)'],
         ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-wired'],
         ['matter-bridge.labels.fact-endpoint', '7'],
@@ -90,7 +96,7 @@ describe('PartDetails', () => {
       given: [
         ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
         ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
-        ['matter-bridge.labels.fact-matter-name', 'Kitchen lamp'],
+        ['matter-bridge.labels.fact-config-name', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-matter-zone', 'matter-bridge.labels.none'],
         ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
         ['matter-bridge.labels.fact-endpoint', 'matter-bridge.labels.unknown'],

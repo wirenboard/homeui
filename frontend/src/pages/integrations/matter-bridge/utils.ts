@@ -32,6 +32,27 @@ export const partName = (part: MatterBridgePart, t: TFunction) => (
     : part.name
 );
 
+/** What the apps get as the part's own name, as the bridge cut it; null where the page names it itself. */
+export const partMatterName = ({ derived, matter }: MatterBridgePart) => (
+  !derived && matter?.name_of === 'part' && matter.name ? matter : null
+);
+
+/**
+ * What the apps get as the device's name: the name of a device given whole, or of its first part named as the device.
+ * Null for a device the bridge named: the page names it in its own words.
+ */
+export const deviceMatterName = (parts: MatterBridgePart[]) => {
+  const [first] = parts;
+  if (first.device.derived) {
+    return null;
+  }
+  const whole = parts.find(({ matter }) => matter?.name_of === 'device' && matter.name);
+  if (whole) {
+    return whole.matter;
+  }
+  return first.as_device ? partMatterName(first) : null;
+};
+
 /** A key not in the list is shown whole: the page does not cut it the way the bridge would. */
 export const partNameByKey = (
   parts: MatterBridgePart[], key: MatterBridgePartKey, bridgeName: string | undefined, t: TFunction,

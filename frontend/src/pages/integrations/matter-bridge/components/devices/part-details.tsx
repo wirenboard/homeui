@@ -79,7 +79,8 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
               // TODO: a button "Change" beside the type and the forms the bridge offers, once it offers them again.
               [label('matter-type'), deviceTypeText(matter.device_type)],
               [label('matter-model'), matter.model ?? unknown],
-              [label('matter-name'), part.name],
+              // The name the apps get is the row's own, with a mark where it was cut: here the name in full.
+              [label('config-name'), partName(part, t)],
               [
                 label('matter-zone'),
                 zone ? t('matter-bridge.labels.zone-as-room', { zone: zone.name }) : t('matter-bridge.labels.none'),

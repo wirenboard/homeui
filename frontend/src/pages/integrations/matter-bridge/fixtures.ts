@@ -144,6 +144,10 @@ export const makePart = (
     variant: 'switch',
     device_type: { id: 0x010a, name: 'OnOffPlugInUnit' },
     model: 'Switch',
+    // Short enough for Matter: the name the bridge would write is the name itself.
+    name: over.name ?? partFields(n, pid, device).name,
+    name_cut: false,
+    name_of: 'part',
     not_offered: [],
     parent_endpoint: null,
     power: 'wired',

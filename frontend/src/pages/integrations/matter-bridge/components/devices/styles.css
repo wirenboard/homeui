@@ -116,3 +116,30 @@
 .matterBridge-lines + .matterBridge-line {
     margin-top: 4px;
 }
+
+.matterBridge-named {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+}
+
+.matterBridge-named > .matterBridge-deviceName,
+.matterBridge-named > .matterBridge-rowName {
+    min-width: 0;
+}
+
+.matterBridge-nameCut {
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--link-color);
+    font: inherit;
+    line-height: inherit;
+    cursor: help;
+}
+
+.matterBridge-nameCut:focus-visible {
+    outline: none;
+    box-shadow: var(--input-active-shadow);
+    border-radius: var(--input-border-radius);
+}

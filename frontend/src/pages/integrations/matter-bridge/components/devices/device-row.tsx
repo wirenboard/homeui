@@ -3,64 +3,72 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from '@/components/tag';
 import {
-  appLabel, configuratorLink, deviceName, partReason, partName, readingText, reasonText, roleName,
+  appLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText, roleName,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
+import { MatterNamed } from './matter-name';
 import type {
-  ChannelProps, PartMissedByProps, PartProps,
+  ChannelProps, DeviceNameProps, PartMissedByProps, PartProps,
 } from './types';
 import './styles.css';
 
 // A switch reads at a glance as a tag.
 const TAGS = new Map<string, 'success' | 'gray'>([['on', 'success'], ['off', 'gray']]);
 
-const DeviceLink = ({ part }: PartProps) => {
+// Named as the apps get it where they get the device's name; the title says the name in full.
+const DeviceLink = ({ part, matterName }: DeviceNameProps) => {
   const { t } = useTranslation();
   const name = deviceName(part.device, t);
   return (
-    <Link
-      to={configuratorLink(part)}
-      className="matterBridge-deviceName matterBridge-deviceLink"
-      title={t('matter-bridge.labels.open-device', { name })}
-    >
-      {name}
-    </Link>
+    <MatterNamed matterName={matterName} fullName={name}>
+      <Link
+        to={configuratorLink(part)}
+        className="matterBridge-deviceName matterBridge-deviceLink"
+        title={t('matter-bridge.labels.open-device', { name })}
+      >
+        {matterName?.name ?? name}
+      </Link>
+    </MatterNamed>
   );
 };
 
-export const DeviceBand = ({ part }: PartProps) => (
+export const DeviceBand = ({ part, matterName }: DeviceNameProps) => (
   <div className="matterBridge-deviceBand">
-    <DeviceLink part={part} />
+    <DeviceLink part={part} matterName={matterName} />
     {part.device.zone && <span className="matterBridge-deviceAbout">{part.device.zone.name}</span>}
   </div>
 );
 
-export const DeviceName = ({ part }: PartProps) => {
+export const DeviceName = ({ part, matterName }: DeviceNameProps) => {
   if (!part.device.first) {
     return null;
   }
   return (
     <>
-      <DeviceLink part={part} />
+      <DeviceLink part={part} matterName={matterName} />
       {part.device.zone && <span className="matterBridge-rowLine">{part.device.zone.name}</span>}
     </>
   );
 };
 
+// Named as the apps get it; a name the bridge made is said in the page's words.
 export const PartName = ({ part }: PartProps) => {
   const { t } = useTranslation();
   const type = t(`configurator.types.${part.type}.name`, { defaultValue: part.type });
+  const matterName = partMatterName(part);
   return (
     <>
       {!part.as_device && (
-        <Link
-          to={configuratorLink(part, true)}
-          className={classNames('matterBridge-rowName matterBridge-partLink', {
-            'matterBridge-rowNameDerived': part.derived,
-          })}
-        >
-          {partName(part, t)}
-        </Link>
+        <MatterNamed matterName={matterName} fullName={part.name}>
+          <Link
+            to={configuratorLink(part, true)}
+            className={classNames('matterBridge-rowName matterBridge-partLink', {
+              'matterBridge-rowNameDerived': part.derived,
+            })}
+          >
+            {matterName?.name ?? partName(part, t)}
+          </Link>
+        </MatterNamed>
       )}
       <span className="matterBridge-rowLine">{type}</span>
     </>

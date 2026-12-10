@@ -156,6 +156,9 @@ export interface MatterBridgeEndpoint {
   device_type: MatterBridgeDeviceType;
   /** The model the apps show: the name of the bridged device holding the part, while `name_in_model` is on. */
   model: string | null;
+  name: string | null; // NodeLabel the apps get, cut by the bridge to the limit of Matter: then name_cut
+  name_cut: boolean;
+  name_of: 'part' | 'device' | null; // of the part, or of its device given as one bridged device
   power: 'wired' | 'battery' | null;
   /** What Matter has a place for and the apps do not get of this part: the bridge cannot carry it out. */
   not_offered: MatterBridgeNotOffered[];
