@@ -9,8 +9,8 @@ import type { PairingWindowProps } from './types';
 import './styles.css';
 
 export const PairingWindow = ({
-  pairing, isEmpty, exposedCount, configuredCount, skippedCount = 0, left, isChanging, isOpening, hasFailed,
-  hasExpired, isBridgeOffline, onAdd, onClose,
+  pairing, isEmpty, exposedCount, configuredCount, skippedCount = 0, left, appName = null, isChanging, isOpening,
+  hasFailed, hasExpired, isBridgeOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
 
@@ -19,13 +19,25 @@ export const PairingWindow = ({
   );
 
   if (pairing) {
+    // An app's window: the app closes it, and with a code of its own the code is in the app.
+    const byApp = pairing.opened_by === 'app';
+    let waiting = t('matter-bridge.labels.window-waiting');
+    if (byApp && !pairing.manual_code) {
+      waiting = appName
+        ? t('matter-bridge.labels.window-app-code', { app: appName })
+        : t('matter-bridge.labels.window-app-code-unknown');
+    }
     return (
       <div className="matterBridge-window">
         <div className="matterBridge-newFabric">
           <span className="matterBridge-newFabricTitle">{t('matter-bridge.labels.new-fabric')}</span>
           <div className="matterBridge-waitingTrio">
-            <span className="matterBridge-waiting">{t('matter-bridge.labels.window-waiting')}</span>
-            <span className="matterBridge-waitingLeft">{t('matter-bridge.labels.window-left', { left })}</span>
+            <span className="matterBridge-waiting">{waiting}</span>
+            <span className="matterBridge-waitingLeft">
+              {pairing.closes_at === null
+                ? t('matter-bridge.labels.window-app-closes')
+                : t('matter-bridge.labels.window-left', { left })}
+            </span>
             <Button
               variant="secondary"
               label={t('matter-bridge.buttons.close-window')}
@@ -36,28 +48,30 @@ export const PairingWindow = ({
           </div>
         </div>
 
-        <div className="matterBridge-pairing">
-          <div className="matterBridge-qr">
-            <img
-              className="matterBridge-qrImage"
-              src={pairingQrUrl(pairing.qr_version)}
-              alt={t('matter-bridge.labels.qr-alt')}
-            />
-          </div>
+        {pairing.manual_code && pairing.qr_version && (
+          <div className="matterBridge-pairing">
+            <div className="matterBridge-qr">
+              <img
+                className="matterBridge-qrImage"
+                src={pairingQrUrl(pairing.qr_version)}
+                alt={t('matter-bridge.labels.qr-alt')}
+              />
+            </div>
 
-          <div className="matterBridge-pairingBody">
-            <ol className="matterBridge-steps">
-              <li>{t('matter-bridge.labels.step-add')}</li>
-              <li>{t('matter-bridge.labels.step-scan')}</li>
-            </ol>
+            <div className="matterBridge-pairingBody">
+              <ol className="matterBridge-steps">
+                <li>{t('matter-bridge.labels.step-add')}</li>
+                <li>{t('matter-bridge.labels.step-scan')}</li>
+              </ol>
 
-            <CopyField
-              label={t('matter-bridge.labels.manual-code')}
-              text={groupManualCode(pairing.manual_code)}
-              value={pairing.manual_code}
-            />
+              <CopyField
+                label={t('matter-bridge.labels.manual-code')}
+                text={groupManualCode(pairing.manual_code)}
+                value={pairing.manual_code}
+              />
+            </div>
           </div>
-        </div>
+        )}
         {failure}
       </div>
     );

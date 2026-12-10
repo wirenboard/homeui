@@ -12,7 +12,7 @@ import { SettingsCard } from './components/settings';
 import { useSecondTicks } from './hooks';
 import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
-import { DEVICE_METADATA_UNREAD, timeLeft } from './utils';
+import { DEVICE_METADATA_UNREAD, openerName, timeLeft } from './utils';
 import './styles.css';
 
 const MatterBridgePage = observer(() => {
@@ -65,7 +65,8 @@ const MatterBridgePage = observer(() => {
               exposedCount={status.parts.exposed}
               configuredCount={status.parts.configured}
               skippedCount={status.parts.skipped}
-              left={pairing ? timeLeft(pairing.closes_at, controllerNow) : ''}
+              left={typeof pairing?.closes_at === 'number' ? timeLeft(pairing.closes_at, controllerNow) : ''}
+              appName={openerName(pairing, status.fabrics, t)}
               isChanging={isAskingBridge}
               isOpening={matterBridgeStore.isOpeningWindow}
               hasFailed={matterBridgeStore.hasWindowFailed && !isUnreachable}

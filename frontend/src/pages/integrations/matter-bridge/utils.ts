@@ -3,7 +3,7 @@ import { getLanguage } from '@/i18n/languages';
 import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
 import type {
   MatterBridgeAnswer, MatterBridgeConfigDevice, MatterBridgeControllerRole, MatterBridgeDeviceType, MatterBridgeFabric,
-  MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
+  MatterBridgeLabel, MatterBridgeOutcome, MatterBridgePairing, MatterBridgePart, MatterBridgePartKey, MatterBridgeWords,
 } from '@/stores/matter-bridge';
 
 // The file of the switches "give to Matter" cannot be read, and there is no last good one.
@@ -75,6 +75,15 @@ const labelText = ({ source, text }: MatterBridgeLabel, fabric: MatterBridgeFabr
 export const fabricDisplayLabel = (fabric: MatterBridgeFabric, t: TFunction) => (
   labelText(fabric.label ?? NO_LABEL, fabric, t)
 );
+
+/** The app that opened a window over Matter, named as its fabric row names it; null for our own window. */
+export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterBridgeFabric[], t: TFunction) => {
+  if (pairing?.opened_by !== 'app' || !pairing.app) {
+    return null;
+  }
+  const fabric = fabrics.find(({ index }) => index === pairing.app?.index);
+  return fabric ? fabricDisplayLabel(fabric, t) : null;
+};
 
 export const fabricVendor = (fabric: MatterBridgeFabric) => fabric.vendor_name ?? vendorHex(fabric.vendor_id);
 

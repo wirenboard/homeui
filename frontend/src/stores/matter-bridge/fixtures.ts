@@ -30,6 +30,7 @@ export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridge
 export const makePairing = (over: Partial<MatterBridgePairing> & { payload?: string } = {}): MatterBridgePairing => {
   // Not typed here: the type of the page has no payload, and a literal of that type could not carry one.
   const sent = {
+    opened_by: 'page' as const,
     closes_at: NOW + 15 * MINUTE,
     manual_code: '23331712339',
     payload: 'MT:Y.K9042C00KA0648G00',

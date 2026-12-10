@@ -91,6 +91,8 @@ export interface PairingWindowProps {
   skippedCount?: number;
   /** What is left of an open window, as the text to show. */
   left: string;
+  /** The app that opened the window over Matter, as the page names it; null when it is ours or unknown. */
+  appName?: string | null;
   /** A request about the window or the code is on its way. */
   isChanging: boolean;
   isOpening?: boolean;

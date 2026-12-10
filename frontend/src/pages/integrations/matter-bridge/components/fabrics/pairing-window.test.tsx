@@ -74,6 +74,39 @@ describe('PairingWindow', () => {
     });
   });
 
+  describe('while an app has a window open over Matter', () => {
+    // An app's window stands on a code of its own: ours would not be accepted, and the app closes it.
+    const BY_APP = {
+      pairing: { opened_by: 'app' as const, app: { index: 2 }, closes_at: null },
+      appName: 'Aqara',
+    };
+
+    it('names the app, says the code is in it and that it closes the window, with no code or picture of ours', () => {
+      showWindow(BY_APP);
+
+      expect(screen.getByText('matter-bridge.labels.window-app-code(app=Aqara)')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.window-app-closes')).toBeInTheDocument();
+      expect(screen.queryByText('2333-171-2339')).not.toBeInTheDocument();
+      expect(screen.queryByAltText('matter-bridge.labels.qr-alt')).not.toBeInTheDocument();
+      expect(buttonState('matter-bridge.buttons.close-window')).toBe('enabled');
+    });
+
+    it('says only that an app opened it when the bridge could not tell which', () => {
+      showWindow({ ...BY_APP, appName: null });
+
+      expect(screen.getByText('matter-bridge.labels.window-app-code-unknown')).toBeInTheDocument();
+    });
+
+    it('shows our code for a basic window an app opened, which stands on the code of the bridge', () => {
+      const basic = { ...WAITING.pairing, opened_by: 'app' as const, app: { index: 2 }, closes_at: null };
+      showWindow({ pairing: basic, appName: 'Aqara' });
+
+      expect(screen.getByText('matter-bridge.labels.window-waiting')).toBeInTheDocument();
+      expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.window-app-closes')).toBeInTheDocument();
+    });
+  });
+
   describe('while the bridge waits', () => {
     it('shows the wait, the grouped code, two steps and the picture instead of the add button', () => {
       showWindow(WAITING);
