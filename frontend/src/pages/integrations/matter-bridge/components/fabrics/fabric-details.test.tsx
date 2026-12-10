@@ -45,7 +45,6 @@ describe('FabricDetails', () => {
   });
 
   it('shows only the pairing and no check when the bridge gathered no facts', () => {
-    // PairedApps#factsOf of the bridge answers {} when they cannot be worked out.
     showDetails(makeFabric(2, 'Aqara', { link: undefined, controllers: undefined, commands: undefined }));
 
     expect(headings()).toEqual(['matter-bridge.labels.section-pairing']);
@@ -164,7 +163,6 @@ describe('FabricDetails', () => {
   });
 
   describe('the status', () => {
-    // A check of the link, made a minute ago: in the network, not answering, a subscription dropped.
     const CHECKED = {
       checked_at: NOW - MINUTE, summary: { in_network: 'yes', answers_bridge: 'no', holds_subscriptions: 'dropped' },
     } as const;

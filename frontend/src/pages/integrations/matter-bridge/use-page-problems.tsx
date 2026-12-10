@@ -8,7 +8,7 @@ import { DEVICE_METADATA_UNREAD } from './utils';
 
 const CONFIG_MISSING = 'config_missing';
 
-// Codes said in one sentence of the page; the others above have lines of their own.
+// Codes with a sentence of their own and no line of what to do.
 const NETWORK_CODES = new Set(['no_ipv6']);
 
 // Said with a link to the configurator: what fixes them is done there.
@@ -75,7 +75,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
     });
   }
-  // Only a bridge on the network with a last good choice is helped by a switch below writing the file anew.
+  // Only a bridge on the network with a last good choice is helped by switching a device in the configurator.
   if (status?.device_metadata_error && !isDeviceMetadataUnread) {
     const { path, reason, held } = status.device_metadata_error;
     errors.push({

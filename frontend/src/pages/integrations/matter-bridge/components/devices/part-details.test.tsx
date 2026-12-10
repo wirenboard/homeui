@@ -164,7 +164,6 @@ describe('PartDetails', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.copy' }));
 
-    // The control stands under its reading on the screen; in a line of text it goes into brackets.
     expect(copyToClipboard).toHaveBeenCalledWith([
       'Smoke',
       `matter-bridge.labels.fact-short-id: ${shortIdOf(1, 1)}`,

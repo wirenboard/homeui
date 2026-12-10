@@ -27,7 +27,6 @@ const DeviceLink = ({ part }: PartProps) => {
   );
 };
 
-/** On a phone: the device on a band over its parts, its zone at the right. */
 export const DeviceBand = ({ part }: PartProps) => (
   <div className="matterBridge-deviceBand">
     <DeviceLink part={part} />
@@ -35,7 +34,6 @@ export const DeviceBand = ({ part }: PartProps) => (
   </div>
 );
 
-/** In the table: the device in its own column, said once, at the first part. */
 export const DeviceName = ({ part }: PartProps) => {
   if (!part.device.first) {
     return null;

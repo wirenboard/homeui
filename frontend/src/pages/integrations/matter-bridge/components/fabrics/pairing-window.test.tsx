@@ -38,7 +38,6 @@ const CODE_BUTTONS = ['2333-171-2339', 'matter-bridge.buttons.copy: matter-bridg
 
 describe('PairingWindow', () => {
   describe('while closed', () => {
-    // A window on its way: the store says both that it asks the bridge and what for.
     const OPENING = { isChanging: true, isOpening: true };
     const NEW_FABRIC = 'new-fabric';
     const EMPTY = 'fabrics-empty';

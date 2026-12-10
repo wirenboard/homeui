@@ -1,3 +1,4 @@
+// GET /status of wb-mqtt-matter-bridge; what each field means: pages/integrations/matter-bridge/README.md.
 export interface MatterBridgePairedVia {
   by: 'page' | 'app';
   vendor_id?: number;
@@ -17,7 +18,7 @@ export type MatterBridgeWatching =
     of: number;
     followed: MatterBridgePartKey[];
     missing: MatterBridgePartKey[];
-    missing_names?: string[]; // "#<short_id>" for one the bridge does not know
+    missing_names?: string[];
   };
 
 export interface MatterBridgeCommand {
@@ -30,7 +31,6 @@ export interface MatterBridgeCommand {
   from: { name: string | null; address: string | null };
 }
 
-/** The commands of a fabric since the bridge started. */
 export interface MatterBridgeCommands {
   count: number;
   /** Newest first. */
@@ -60,7 +60,6 @@ export interface MatterBridgeFabricController {
   mac: string | null;
   address: string | null;
   subscriptions: number;
-  /** Absent for one with no session. */
   watching?: MatterBridgeWatching;
   heard_at?: number;
   matter?: MatterBridgeControllerVersions;
@@ -70,10 +69,8 @@ export interface MatterBridgeFabricController {
 
 export type MatterBridgeLabelSource = 'local' | 'admin' | 'vendor' | 'none';
 
-/** What to call a fabric and where that came from; a label typed here carries what it replaced. */
 export interface MatterBridgeLabel {
   source: MatterBridgeLabelSource;
-  /** Null for a fabric that offers nothing: the page then says its number. */
   text: string | null;
   replaced?: MatterBridgeLabel;
 }
@@ -83,13 +80,10 @@ export type MatterBridgePairedKind = 'dated' | 'before' | 'unknown';
 /** Passed, something to fix, nothing to say - the same three wherever the bridge judges. */
 export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 
-/** 'quiet' and 'away' are silent with and without the moment known; the rest is what a check found. */
 export type MatterBridgeLinkKind = 'online' | 'quiet' | 'away' | 'left' | 'removed' | 'forgot' | 'offline';
 
 export interface MatterBridgeFabricOverview {
-  /** `since` goes with 'quiet': the moment it went silent. */
   link: { status: MatterBridgeOutcome; kind: MatterBridgeLinkKind; since?: number };
-  /** Only when an app that names endpoints passes some parts by. */
   parts: { status: 'error'; missing: number; of: number } | null;
   commands: { status: MatterBridgeOutcome; last_at: number | null };
 }
@@ -106,7 +100,6 @@ export interface MatterBridgeChannel {
   code?: string;
 }
 
-/** An app on a part: 'yes' and 'no' only where it names endpoints; otherwise the way it subscribes. */
 export type MatterBridgeAnswer = 'yes' | 'no' | 'wildcard' | 'none';
 
 export interface MatterBridgeFollowedBy {
@@ -128,30 +121,23 @@ export interface MatterBridgeEndpoint {
   /** The variant of the bridge: two of them may share a device type (a switch and an outlet). */
   variant: string;
   device_type: MatterBridgeDeviceType;
-  /**
-   * What the apps show as the model: the name of the bridged device the part is in - its own, or its
-   * device's when the device goes whole - while the setting "name in model" is on.
-   */
+  /** The model the apps show: the name of the bridged device holding the part, while `name_in_model` is on. */
   model: string | null;
   power: 'wired' | 'battery' | null;
   /** What Matter has a place for and the apps do not get of this part: the bridge cannot carry it out. */
   not_offered: MatterBridgeNotOffered[];
   endpoint: number | null;
-  /** The bridged device node the part stands under; null for a part that is one itself. */
   parent_endpoint: number | null;
 }
 
-/** A check as the three things a person asks; a key is absent while nothing asked can tell. */
 export interface MatterBridgeLinkSummary {
   in_network?: 'yes' | 'no';
   answers_bridge?: 'yes' | 'no';
-  /** 'dropped': the fabric refused a subscription the bridge still held. */
   holds_subscriptions?: 'yes' | 'no' | 'dropped';
 }
 
 export interface MatterBridgeLink {
   checked_at?: number;
-  /** Sent together with checked_at: absent only while the link was never checked. */
   summary?: MatterBridgeLinkSummary;
 }
 
@@ -183,7 +169,6 @@ export interface MatterBridgeFabric {
   vendor_id: number;
   /** Typed on this controller; it wins over adminFabricLabel. */
   localFabricLabel?: string;
-  /** Absent for an app paired before the bridge kept dates. */
   paired_at?: number;
   label?: MatterBridgeLabel;
   paired_kind?: MatterBridgePairedKind;
@@ -199,7 +184,6 @@ export interface MatterBridgeFabric {
 }
 
 export interface MatterBridgePairing {
-  /** Our button, or a paired app over Matter. */
   opened_by: 'page' | 'app';
   /** The app that opened it, by its fabric index; null when the bridge could not tell. */
   app?: { index: number } | null;
@@ -265,7 +249,6 @@ export interface MatterBridgeParts {
   list: MatterBridgePart[];
 }
 
-/** How the devices go to Matter: every part on its own, flat or under a parent of its own, or every device whole. */
 export type MatterBridgeDeviceStructure = 'part_as_flat_device' | 'part_as_nested_device' | 'parts_as_composed_device';
 
 /** Why the bridge would refuse a change of a setting this second. */
@@ -275,8 +258,7 @@ export interface MatterBridgeSettings {
   name_in_model: boolean;
   /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
   export_new_devices: boolean;
-  /** A bridge older than the page has no such setting. */
-  matter_device_structure?: MatterBridgeDeviceStructure;
+  matter_device_structure: MatterBridgeDeviceStructure;
   detailed_journal: boolean;
 }
 
@@ -299,28 +281,23 @@ export interface MatterBridgeProblem {
 export interface MatterBridgeAbout {
   name: string;
   matter_version: string | null;
-  /** When the identifiers the apps know the bridge by were drawn; null if never written. */
   identity_since: number | null;
 }
 
 export interface MatterBridgeStatus {
   version: string;
-  /** Null while there is no node to read. */
   bridge?: MatterBridgeAbout | null;
-  /** The clock of the controller, which every time of the bridge is on: it can be hours off the browser. */
+  /** The controller's clock: every time from the bridge is on it. */
   now: number;
-  /** Off the network: adding a fabric, a check and a new code wait; unpairing and the reset still work, unheard by the apps. */
+  /** Off the network: unpairing and the reset still work, but the apps do not hear them. */
   network_error: MatterBridgeProblem | null;
   device_metadata_error: MatterBridgeDeviceMetadataError | null;
   /** The states shown are from before the outage, and a command cannot reach a device. */
   broker_error: MatterBridgeProblem | null;
   fabrics: MatterBridgeFabric[];
-  /** When this controller started keeping pairing dates: "paired before <date>" for an app with none. */
   fabrics_since?: number | null;
-  /** Null whenever the pairing window is closed, which is how the bridge comes up. */
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;
   settings: MatterBridgeSettings;
-  /** The settings that cannot be changed this second, and why: the bridge says, the page shows. */
-  settings_locked?: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLock>>;
+  settings_locked: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLock>>;
 }

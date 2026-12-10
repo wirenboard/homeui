@@ -23,7 +23,7 @@ describe('the reasons a part is not given to Matter', () => {
     'tail_repeated',
   ];
 
-  // A phrase stands after the dash of its line and after a colon in the details: a dash of its own reads as a third piece.
+  // A phrase follows a dash or a colon: a dash of its own reads as a third piece.
   it.each(LANGUAGES)(
     'keeps one small $language phrase per reason the bridge can put in the list, with no dash or full stop',
     ({ bundle }) => {
@@ -43,7 +43,7 @@ describe('what the page puts into its words', () => {
     .sort()
     .map((joined) => joined.split(' '));
 
-  // i18next escapes what it puts in and React escapes again: "/var/lib" came out as "&#x2F;var&#x2F;lib".
+  // i18next and React both escape: free text goes in as `{{- name}}`.
   it.each(LANGUAGES)('escapes nothing but its own numbers and carries no escaped entity in $language', ({ bundle }) => {
     const NUMBERS = ['count', 'of', 'index', 'revision', 'shown', 'left'];
 

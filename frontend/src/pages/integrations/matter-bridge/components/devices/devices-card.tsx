@@ -36,7 +36,6 @@ export const DevicesCard = ({
   );
 
   const rowClass = (part: MatterBridgePart) => classNames({ 'matterBridge-rowOff': !part.exposed });
-  // In the table no rule between the parts of one device, so they read as one.
   const tableRowClass = (part: MatterBridgePart) => (
     classNames(rowClass(part), { 'matterBridge-rowInDevice': !part.device.last })
   );

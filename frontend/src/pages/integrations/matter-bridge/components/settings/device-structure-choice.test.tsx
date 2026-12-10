@@ -39,12 +39,4 @@ describe('DeviceStructureChoice', () => {
         .toHaveTextContent(`matter-bridge.labels.setting-locked-${lock}`);
     },
   );
-
-  it('shows no structure and no lock, and keeps the choice free, for a bridge older than the page', () => {
-    showChoice({ structure: undefined });
-
-    expect(theChoice()).toBeEnabled();
-    expect(screen.getByText('matter-bridge.labels.device-structure-hint')).toBeInTheDocument();
-    expect(screen.queryByText(/device-structure-undefined|setting-locked/)).not.toBeInTheDocument();
-  });
 });

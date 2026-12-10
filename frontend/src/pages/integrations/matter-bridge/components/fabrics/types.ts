@@ -50,7 +50,6 @@ export interface AdviceAction {
 }
 
 export interface UnpairDialogProps {
-  /** A snapshot taken when the menu was used, as for the label. */
   fabric: MatterBridgeFabric | null;
   onClose: () => void;
 }
@@ -74,7 +73,6 @@ export interface FabricsCardProps {
   children: ReactNode;
   parts?: MatterBridgePart[];
   fabricsSince?: number | null;
-  /** By the clock of the controller. */
   now: number;
   checkingIndex?: number | null;
   failedCheckIndex?: number | null;
@@ -91,7 +89,6 @@ export interface PairingWindowProps {
   skippedCount?: number;
   /** What is left of an open window, as the text to show. */
   left: string;
-  /** The app that opened the window over Matter, as the page names it; null when it is ours or unknown. */
   appName?: string | null;
   /** A request about the window or the code is on its way. */
   isChanging: boolean;

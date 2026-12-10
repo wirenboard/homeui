@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 const showCard = (parts: MatterBridgeParts) => render(
-  <DevicesCard parts={parts} fabrics={[makeFabric(1, 'Yandex')]} />,
+  <DevicesCard parts={parts} fabrics={[makeFabric(1, 'Yandex')]} structure="part_as_flat_device" />,
 );
 
 describe('DevicesCard', () => {

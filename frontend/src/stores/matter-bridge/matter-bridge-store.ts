@@ -5,7 +5,7 @@ import {
 } from './api';
 import type { MatterBridgeSettings, MatterBridgeStatus } from './types';
 
-/** A silent bridge is taken to be starting this long: restarted or updated, it is back in 45 s. */
+/** A restart or an update takes about a minute: a bridge silent for less than this is starting, not broken. */
 export const STARTING_MS = 120_000;
 
 export const POLL_INTERVAL_MS = 5000;
@@ -59,7 +59,6 @@ export default class MatterBridgeStore {
   #isLeft = false;
 
   // A tab that comes back must not show for a moment a code whose time ran out meanwhile.
-  // A field, so that removeEventListener is given the same function.
   readonly #onVisibilityChange = () => {
     if (document.visibilityState === 'visible') {
       runInAction(() => this.#forgetCodeIfOver());
@@ -127,7 +126,6 @@ export default class MatterBridgeStore {
     });
   }
 
-  // A bridge left with no fabric remakes its node before it opens a window.
   async reconnect(index: number) {
     // Nobody left on the page to pair: a window opened then would stand open for whoever finds it.
     return await this.unpair(index) && !this.#isLeft && this.openWindow();
@@ -244,7 +242,6 @@ export default class MatterBridgeStore {
     return ok;
   }
 
-  // The slack is for a poll that lands a moment before the bridge closes a window that ran out.
   #noteWindowEnd(next: MatterBridgeStatus) {
     if (!next || !this.status) {
       return;

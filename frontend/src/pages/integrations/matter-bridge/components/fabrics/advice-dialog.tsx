@@ -45,7 +45,7 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
           return;
         }
         setRunning(true);
-        // A dialog left busy could not be closed at all: Cancel, Escape and a press outside wait for it.
+        // finally: a dialog left busy cannot be closed at all.
         const isDone = await action.run(adviceToConfirm.fabric).finally(() => setRunning(false));
         if (isDone || !action.hasFailedHere()) {
           onClose();

@@ -1,8 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import type { PageProps } from '@/layouts/page';
 
-// A copy of page-layout.tsx of 04.12.2026, plus data-variant - the colour of a line over the page is what some
-// tests are about - and the page of missing rights in place of the spinner, as the real layout draws it.
+// Like page-layout.tsx, plus data-variant (tests check the colour of a line) and the no-rights page.
 const PageLayoutMock = ({
   children, title, actions, errors, isLoading, hasRights,
 }: PropsWithChildren<PageProps>) => (

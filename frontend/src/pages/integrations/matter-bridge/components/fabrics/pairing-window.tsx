@@ -19,7 +19,6 @@ export const PairingWindow = ({
   );
 
   if (pairing) {
-    // An app's window: the app set how long it stays open, and with a code of its own the code is in the app.
     const byApp = pairing.opened_by === 'app';
     let waiting = t('matter-bridge.labels.window-waiting');
     if (byApp && !pairing.manual_code) {

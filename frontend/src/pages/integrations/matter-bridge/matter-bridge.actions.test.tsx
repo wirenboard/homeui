@@ -59,7 +59,7 @@ const askToReconnect = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 };
 
-// The request a refusal of which the dialog says, and the one it waits for last.
+// `refused`: the request whose refusal the dialog shows; `waited`: the last one it waits for.
 const DIALOGS = {
   unpair: { ask: askToUnpair, status: PAIRED, refused: unpairFabric, waited: unpairFabric },
   reset: { ask: askToReset, status: PAIRED, refused: resetMatterBridge, waited: resetMatterBridge },

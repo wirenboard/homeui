@@ -1,8 +1,7 @@
 import type { Mock } from 'vitest';
 import { makeStatus } from '@/stores/matter-bridge/fixtures';
 
-// The transport of the Matter Bridge page, all of it. pairingQrUrl stays real: a test of the picture checks the
-// function the page uses.
+// pairingQrUrl stays real: the picture test checks the function the page uses.
 const { pairingQrUrl } = await vi.importActual<{ pairingQrUrl: (_version: string) => string }>(
   '@/stores/matter-bridge/api',
 );

@@ -5,7 +5,6 @@ import { matterBridgeStore } from '@/stores/matter-bridge';
 import { DialogError } from '../common';
 import type { NewCodeDialogProps } from './types';
 
-// A dialog and not a plain button: an app that remembered the old code will offer the wrong one afterwards.
 export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps) => {
   const { t } = useTranslation();
   const { isRenewingCode, hasCodeFailed } = matterBridgeStore;

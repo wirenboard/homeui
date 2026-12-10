@@ -5,10 +5,9 @@ import type {
 export interface DevicesCardProps {
   parts: MatterBridgeParts;
   fabrics?: MatterBridgeFabric[];
-  /** The config could not be read: an empty list is then not "nothing is configured". */
+  /** Config or device metadata unread: an empty list then says nothing. */
   isUnread?: boolean;
-  /** As the bridge gives the devices to Matter; absent from a bridge older than the page. */
-  structure?: MatterBridgeDeviceStructure;
+  structure: MatterBridgeDeviceStructure;
 }
 
 export interface PartProps {

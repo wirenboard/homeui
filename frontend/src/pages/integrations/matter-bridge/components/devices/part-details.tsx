@@ -29,14 +29,12 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
     channel.status,
   ]);
 
-  // What the apps do not get of the part, said by the bridge: grey, there is nothing to fix.
   const notOfferedRows: DetailsFactsProps['rows'] = (matter?.not_offered ?? []).map(({ what, text }) => [
     inPageLanguage(what, i18n.language),
     inPageLanguage(text, i18n.language),
     'off',
   ]);
 
-  // A part under a parent: the endpoint of the bridged device it stands in, which an app knows the device by.
   const parentRows: DetailsFactsProps['rows'] = matter?.parent_endpoint
     ? [[label('parent'), t('matter-bridge.labels.parent-endpoint', { endpoint: matter.parent_endpoint })]]
     : [];

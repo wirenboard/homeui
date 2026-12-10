@@ -12,10 +12,9 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => false }));
 
 const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
-  <DevicesCard parts={parts} {...props} />,
+  <DevicesCard parts={parts} structure="part_as_flat_device" {...props} />,
 );
 
-// A board of two parts, the first called as the board, and a sensor alone.
 const BOARD = { name: 'Board', zone: { id: 'z1', name: 'Switchboard' } };
 const FIRST = makePart(1, 1, { name: 'Board', as_device: true, type: 'outlet', device: { ...BOARD, last: false } });
 const SECOND = makePart(1, 2, { name: 'Socket 2', type: 'outlet', device: BOARD });
@@ -95,7 +94,6 @@ describe('DevicesCard', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  // A broken file leaves the last good parts.
   it('keeps showing its parts and does not say unread while the config is unread', () => {
     showCard(makeParts([makePart(1, 1, { name: 'Kitchen socket' })]), { isUnread: true });
 

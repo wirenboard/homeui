@@ -55,7 +55,6 @@ export const partsByDevice = (parts: MatterBridgePart[]) => parts.reduce<MatterB
   return devices;
 }, []);
 
-// The address of the device of a part in the configurator, or of the part itself.
 export const configuratorLink = (part: MatterBridgePart, isPart = false) =>
   deviceLink(part.device.did, isPart ? part.pid : undefined);
 
@@ -76,10 +75,7 @@ export const fabricDisplayLabel = (fabric: MatterBridgeFabric, t: TFunction) => 
   labelText(fabric.label ?? NO_LABEL, fabric, t)
 );
 
-/**
- * The app that opened a window over Matter, by the name of its vendor: a label such as "Fabric #2"
- * does not read as the name of an app. Null for our own window and for a vendor the bridge does not know.
- */
+/** By vendor name: "Fabric #2" does not read as an app. Null for our window or an unknown vendor. */
 export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterBridgeFabric[], t: TFunction) => {
   if (pairing?.opened_by !== 'app' || !pairing.app) {
     return null;

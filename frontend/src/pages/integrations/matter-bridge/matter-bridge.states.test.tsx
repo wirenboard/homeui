@@ -113,7 +113,7 @@ describe('MatterBridgePage', () => {
         fabrics: [makeFabric(1, 'Aqara')], network_error: { code: 'no_ipv6', reason: 'r' },
       }));
 
-      // A reset is how a bridge off the network is brought back.
+      // Unpairing and the reset work off the network too; the apps just do not hear of them.
       expect(buttons()).toEqual({
         'open-window': 'disabled', 'new-code': 'absent', 'check-link': 'absent', reset: 'enabled',
       });

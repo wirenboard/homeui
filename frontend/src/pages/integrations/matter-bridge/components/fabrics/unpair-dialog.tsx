@@ -6,7 +6,6 @@ import { fabricDisplayLabel } from '../../utils';
 import { DialogError } from '../common';
 import type { UnpairDialogProps } from './types';
 
-// Unpairing in the app comes first: not every app acts on Leave, some keep the bridge as offline.
 export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) => {
   const { t } = useTranslation();
   const isUnpairing = matterBridgeStore.unpairingIndex !== null;

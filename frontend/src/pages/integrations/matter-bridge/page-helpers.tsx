@@ -11,7 +11,7 @@ import MatterBridgePage from './matter-bridge';
 
 // For tests that mock the api, ui and auth stores and '@/layouts/page' with the mocks of src/test/mocks.
 
-/** Draws the page and waits for the first answer; with no status, the bridge is as resetMatterBridgeApi left it. */
+/** With no status, the bridge is as resetMatterBridgeApi left it. */
 export const renderMatterBridgePage = async (status?: MatterBridgeStatus) => {
   if (status) {
     vi.mocked(getMatterBridgeStatus).mockResolvedValue(status);
@@ -21,7 +21,6 @@ export const renderMatterBridgePage = async (status?: MatterBridgeStatus) => {
   return view;
 };
 
-/** Before each test: an admin, a menu with the bridge, a new store, a bridge that is well. */
 export const resetMatterBridgePage = () => {
   vi.mocked(authStore.hasRights).mockReturnValue(true);
   Object.assign(uiStore, { modules: ['matter-bridge'], menuItems: [{ id: 'integrations' }] });
@@ -36,18 +35,17 @@ export const closeMatterBridgePage = () => {
   vi.useRealTimers();
 };
 
-/** The problems over the page in order; one of a single line has no `todo`, which toEqual reads as "not said". */
+/** `todo` is undefined for a one-line problem: toEqual treats it as absent. */
 export const problems = () => screen.queryAllByTestId('page-error').map((problem) => ({
   variant: problem.dataset.variant,
   head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
   todo: problem.querySelector('.matterBridge-problemTodo')?.textContent,
 }));
 
-/** A card of the page by the key of its heading; a Card is a group with its heading in it. */
+/** A Card is a group with its heading in it. */
 export const cardOf = (heading: string) => screen.getByRole('heading', { level: 4, name: heading })
   .closest<HTMLElement>('[role="group"]');
 
-/** What the open dialog says: its heading, then its paragraphs in order. */
 export const dialogSays = () => {
   const dialog = screen.getByRole('dialog');
   return {
@@ -56,7 +54,6 @@ export const dialogSays = () => {
   };
 };
 
-/** Opens the dialog of a new code from the card of settings. */
 export const askToChangeCode = () => fireEvent.click(
   within(cardOf('matter-bridge.labels.about')).getByRole('button', { name: 'matter-bridge.buttons.new-code' }),
 );

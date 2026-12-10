@@ -17,7 +17,7 @@ export const makeStore = () => {
   return store;
 };
 
-/** One poll of the bridge, answered with the given state; the transport is the mock of matter-bridge-api. */
+/** The transport is the mock of matter-bridge-api. */
 export const poll = (store: MatterBridgeStore, answer: MatterBridgeStatus) => {
   vi.mocked(getMatterBridgeStatus).mockResolvedValueOnce(answer);
   return store.fetch();

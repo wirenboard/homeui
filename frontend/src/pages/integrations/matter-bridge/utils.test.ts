@@ -80,7 +80,6 @@ describe('partNameByKey', () => {
 describe('timeLeft', () => {
   it.each([
     { ahead: 64_000, left: '1:04' },
-    // The clock runs out before the bridge says the window is gone: a countdown below zero would read as a fault.
     { ahead: -59_000, left: '0:00' },
   ])('returns $left for $ahead ms ahead', ({ ahead, left }) => {
     expect(timeLeft(NOW + ahead, NOW)).toBe(left);

@@ -5,8 +5,7 @@ import type {
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
-// A did of the configurator, the same for all but its tail - the number `n`, so a failing test
-// says which device it was - and the short id of a part, "<tail>/<pid>", as the bridge cuts them.
+// Dids differ only in the tail, `n`: a failing test says which device it was.
 export const tailOf = (n: number) => String(n).padStart(12, '0');
 export const shortIdOf = (n: number, pid: number) => `${tailOf(n)}/${pid}`;
 export const didOf = (n: number) => `c57426fe-261203144000-4d914145-f5d9-4ad9-b366-${tailOf(n)}`;
@@ -15,7 +14,6 @@ export const keyOf = (n: number, pid: number) => `${didOf(n)}/${pid}`;
 /** The vendor id of Yandex: the one the page has a word of its own for (vendor-4911). */
 export const YANDEX = 0x132F;
 
-/** The row of a fabric that is well: on the line, no part passed by, no command yet. */
 export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): MatterBridgeFabricOverview => ({
   link: { status: 'ok', kind: 'online' },
   parts: null,
@@ -23,7 +21,6 @@ export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): Ma
   ...over,
 });
 
-/** A fabric of a test vendor that is well, paired from this page an hour ago, with no controller seen. */
 export const makeFabric = (
   index: number, text: string, over: Partial<MatterBridgeFabric> = {},
 ): MatterBridgeFabric => ({
@@ -43,7 +40,6 @@ export const makeFabric = (
   ...over,
 });
 
-/** Subscriptions by endpoint to the parts `followed` and not to `missing`, the names of which the bridge gives. */
 export const watchingExplicit = (
   followed: MatterBridgePartKey[], missing: MatterBridgePartKey[] = [], missingNames?: string[],
 ): MatterBridgeWatching => ({
@@ -54,7 +50,6 @@ export const watchingExplicit = (
   ...(missingNames ? { missing_names: missingNames } : {}),
 });
 
-/** A hub that works with the bridge, subscribed to all of it with no endpoint named, and declared Matter 1.4.1. */
 export const makeController = (over: Partial<MatterBridgeFabricController> = {}): MatterBridgeFabricController => ({
   name: 'hub.local',
   mac: '58:3b:d9:04:71:c2',
@@ -68,7 +63,6 @@ export const makeController = (over: Partial<MatterBridgeFabricController> = {})
   ...over,
 });
 
-/** A phone the fabric was paired from, which told nothing of itself and holds no session. */
 export const makeBareController = (over: Partial<MatterBridgeFabricController> = {}): MatterBridgeFabricController => ({
   name: null,
   mac: null,
@@ -79,7 +73,6 @@ export const makeBareController = (over: Partial<MatterBridgeFabricController> =
   ...over,
 });
 
-/** The hub switched a socket on a minute ago. */
 export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBridgeCommand => ({
   at: NOW - MINUTE,
   part: keyOf(11, 1),
@@ -90,7 +83,7 @@ export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBrid
   ...over,
 });
 
-/** Part `pid` of device `n`, given to Matter; the fields of `device` a test does not set stay as they are. */
+/** Fields of `device` a test does not set keep their defaults. */
 export const makePart = (
   n: number,
   pid = 1,
@@ -130,7 +123,6 @@ export const makePart = (
   },
 });
 
-/** A part the bridge does not give to Matter, for the reason `code`. */
 export const makeNotGivenPart = (
   n: number, code: string, status: MatterBridgeOutcome | null, over: Parameters<typeof makePart>[2] = {},
 ) => makePart(n, 1, {

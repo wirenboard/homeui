@@ -10,21 +10,16 @@ export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisab
 }
 
 export interface DeviceStructureChoiceProps {
-  /** Absent from a bridge older than the page. */
-  structure?: MatterBridgeDeviceStructure;
-  /** Why the bridge would not change it this second. */
+  structure: MatterBridgeDeviceStructure;
   lock?: MatterBridgeSettingLock;
   isHeld: boolean;
   onChange: (_structure: MatterBridgeDeviceStructure) => void;
 }
 
 export interface SettingsCardProps {
-  /** As the bridge holds them. */
   settings: MatterBridgeSettings;
-  /** Asked of the bridge and not answered yet: shown in place of what it holds, and not to be clicked again. */
   saving?: Partial<MatterBridgeSettings>;
   hasSettingsFailed: boolean;
   onChange: (_settings: Partial<MatterBridgeSettings>) => void;
-  /** The settings the bridge would not change this second, and why; a bridge older than the page says none. */
-  locked?: MatterBridgeStatus['settings_locked'];
+  locked: MatterBridgeStatus['settings_locked'];
 }

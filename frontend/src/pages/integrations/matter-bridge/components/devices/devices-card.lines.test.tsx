@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('react-responsive', () => ({ useMediaQuery: () => false }));
 
 const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {}) => render(
-  <DevicesCard parts={parts} {...props} />,
+  <DevicesCard parts={parts} structure="part_as_flat_device" {...props} />,
 );
 
 describe('DevicesCard', () => {

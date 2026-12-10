@@ -9,7 +9,6 @@ import type { AboutCardProps } from './types';
 import '../common/styles.css';
 import './styles.css';
 
-// The code is changed here, beside the reset: both are rare and change the bridge, and neither is part of adding a fabric.
 export const AboutCard = ({
   about, version, isBusy, canChangeCode = false,
 }: AboutCardProps) => {

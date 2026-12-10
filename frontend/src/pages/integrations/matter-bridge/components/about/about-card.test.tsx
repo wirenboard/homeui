@@ -7,7 +7,7 @@ import type { AboutCardProps } from './types';
 // Local time: the minute shown is the same in any time zone.
 const MADE_AT = new Date(2026, 10, 25, 23, 48).getTime();
 
-/** The value beside the name `term`, as an element: for what stands in it besides text. */
+/** An element, not text: the value holds more than text. */
 const valueOf = (term: string) => {
   const place = screen.getAllByRole('term').findIndex((one) => one.textContent === term);
   return screen.getAllByRole('definition')[place];

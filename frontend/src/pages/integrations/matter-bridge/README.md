@@ -1,0 +1,46 @@
+# Matter Bridge page
+
+The page of the `wb-mqtt-matter-bridge` service: it shows what the bridge reports at `GET /matter-bridge/status`
+and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the bridge works everything out.
+
+## The contract with the bridge
+
+- The names and the meaning of every field of `/status` are the bridge's: see the header comments of
+  `src/devices/summary.js` (parts), `src/matter/app-facts.js` (fabrics), `src/matter/link.js` (a check of the
+  link) and `status()` in `src/service.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
+  them; do not rename a field here.
+- `'ok' | 'error' | 'off'` mean the same everywhere: passed, something to fix, nothing to fix. One sign only: the
+  triangle of `StatusLine`.
+- A code or an advice action the page has no words for comes from a newer bridge: say the bridge's own English
+  sentence, show the action as words without a button.
+- `/status` is the truth, not the answer of a request: after every request the store reads `/status` again, and the
+  answers are numbered so that a poll sent earlier cannot bring an older state back.
+
+## Time
+
+Every time from the bridge is on the controller's clock, which can be hours off the browser's: `/status.now`, the
+store's `clockOffset`, `useTimes(now)` for "ago", `timeLeft` for the countdown.
+
+## The pairing code is a credential
+
+- It comes only from `/status`: no answer of a request carries it.
+- It never goes into a URL: the QR picture is asked for by `qr_version`, a tag, not the payload.
+- The page does not show it while the bridge is silent, and drops it when the page is left and once its time is
+  over - a tab that comes back included.
+
+## A silent bridge
+
+For `STARTING_MS` a bridge that does not answer is shown as starting (a restart or an update), not as broken.
+
+## Hidden for now
+
+- The choice of how devices go to Matter (`DeviceStructureChoice`): back where the TODO in `SettingsCard` stands.
+- The change of the Matter type of a part: TODOs in `part-details.tsx` and at `MatterBridgeEndpoint`.
+
+## Tests
+
+- Page tests mock the stores, the api and the layout with `src/test/mocks/matter-bridge-*`; `page-helpers.tsx`
+  draws the page on them, `fixtures.ts` here and in `stores/matter-bridge` make the data.
+- `t` is mocked there, so the words themselves are checked only by `matter-bridge.locales.test.ts`; it also keeps by
+  hand the list of reason codes of the bridge.
+- Free text goes into a translation as `{{- name}}`: i18next escapes it, and React escapes it again.

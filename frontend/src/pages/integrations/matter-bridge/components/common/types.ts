@@ -11,7 +11,6 @@ export interface NamedLineProps {
   name: string;
   /** The first line of a block goes without its name. */
   isFirst?: boolean;
-  /** Said after the name and a dash, in place of a value. */
   reason?: string;
   children?: ReactNode;
 }
