@@ -328,3 +328,34 @@ describe('adapter switches', () => {
       .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new: { 2: { enabled: false } } } });
   });
 });
+
+describe('toConfig of a colour lamp', () => {
+  const lamp = (temperature: ControlMeta) => toConfig(
+    {
+      devices: [device({
+        rows: [{
+          type: 'light',
+          name: 'd',
+          bind: { on_off: 'led/on', brightness: 'led/level', color_temperature: 'led/temp', color: 'led/rgb' },
+        }],
+      })],
+      raw: [],
+    },
+    liveOf({
+      'led/on': { type: 'switch' }, 'led/level': { type: 'range', max: 100 }, 'led/temp': temperature,
+      'led/rgb': { type: 'rgb' },
+    }),
+    {},
+  ).config.devices[0].parts[0].properties;
+
+  it('writes the colour as rgb_hs and the temperature range of the channel, or 2700-6500 K without one', () => {
+    const withRange = lamp({ type: 'range', min: 3000, max: 5000 });
+    const withoutRange = lamp({ type: 'range' });
+
+    expect(withRange.find(({ role }) => role === 'color').binding.transform).toEqual({ type: 'rgb_hs' });
+    expect(withRange.find(({ role }) => role === 'color_temperature').range)
+      .toEqual({ min: 3000, max: 5000, step: 100 });
+    expect(withoutRange.find(({ role }) => role === 'color_temperature').range)
+      .toEqual({ min: 2700, max: 6500, step: 100 });
+  });
+});
