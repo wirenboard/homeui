@@ -91,7 +91,7 @@ export const DevicesDialog = observer(({
   const chosen = units.filter(({ key }) => checked.includes(key));
   const typeOf = (unit: ControllerUnit) => types[unit.key] ?? unit.suggest ?? unit.rows[0].type;
   const owners = new Map(all.flatMap((device) => device.units.map((unit) => [unit.key, device.id])));
-  // The default name gets the controller device appended; a typed name is kept as is.
+  // The default name is prefixed with the controller device; a typed name is kept as is.
   const nameOf = (unit: ControllerUnit) => {
     const title = deviceTitle(owners.get(unit.key));
     if (names[unit.key] !== undefined) {

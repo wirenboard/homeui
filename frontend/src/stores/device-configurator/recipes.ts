@@ -18,7 +18,7 @@ const meterChannels = (prefix: string): WbRecipeChannel[] => [
 ];
 
 // Channel sets of WB models; {n} in a control name is the channel number from 1 to repeat.
-// Only models without modes: their control set does not depend on settings.
+// A channel that exists only in some mode has a condition on the device parameters.
 const RECIPES: WbRecipe[] = [
   {
     models: { 'wb-msw-v4': 'WB-MSW v.4' },
