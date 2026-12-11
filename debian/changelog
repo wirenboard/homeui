@@ -1,3 +1,12 @@
+wb-mqtt-homeui (2.297.0) stable; urgency=medium
+
+  * DALI and serial device settings: unified device list
+  * Serial device settings: arrow keys move focus, Enter or click opens an item
+  * Device list: overlay scrollbar on hover, edge shadows when more items hidden
+  * Device list: keyboard and screen reader support
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Fri, 11 Dec 2026 13:09:00 +0300
+
 wb-mqtt-homeui (2.296.1) stable; urgency=medium
 
   * Add a Content-Security-Policy header to the web UI as a backstop against

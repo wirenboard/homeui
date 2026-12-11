@@ -8,6 +8,7 @@ import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
+import { ScrollArea } from '@/components/scroll-area';
 import { Tree, type TreeItem } from '@/components/tree';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
@@ -42,6 +43,16 @@ const TabContent = ({ store }: { store: ItemStore }) => {
   return null;
 };
 
+const getItemTitle = (item: ItemStore, t: TFunction<'translation', undefined>): string => {
+  if (item.type === 'group') {
+    return t('dali.labels.group', { name: item.label });
+  }
+  if (item.type === 'bus') {
+    return t('dali.labels.bus', { num: item.index });
+  }
+  return item.label;
+};
+
 const buildTreeItems = (
   items: ItemStore[],
   storeMap: Map<string, ItemStore>,
@@ -49,13 +60,9 @@ const buildTreeItems = (
 ): TreeItem[] =>
   items.map((item) => {
     storeMap.set(item.id, item);
-    let label: string | ReactNode = item.label;
-    if (item.type === 'group') {
-      label = t('dali.labels.group', { name: item.label });
-    } else if (item.type === 'device' && item.groups.length) {
+    let label: string | ReactNode = getItemTitle(item, t);
+    if (item.type === 'device' && item.groups.length) {
       label = <>{item.label} <strong>{item.groups.map((g) => `G${g}`).join(' ')}</strong></>;
-    } else if (item.type === 'bus') {
-      label = t('dali.labels.bus', { num: item.index });
     }
     const children = 'children' in item ? item.children : [];
     return {
@@ -115,17 +122,23 @@ const DaliPage = observer(() => {
       ) : (
         <div className="dali">
           {(showTreeWithContent || !selectedItem) && (
-            <aside className="dali-list">
-              <Tree
-                data={data}
-                isDisabled={store.isLoading}
-                activeId={selectedItem?.id}
-                onItemClick={onItemClick}
-              />
-            </aside>
+            <ScrollArea className="dali-list">
+              <aside>
+                <Tree
+                  data={data}
+                  ariaLabel={t('dali.title')}
+                  isDisabled={store.isLoading}
+                  activeId={selectedItem?.id}
+                  onItemClick={onItemClick}
+                />
+              </aside>
+            </ScrollArea>
           )}
           {(showTreeWithContent || selectedItem) && (
-            <section className="dali-content">
+            <section
+              className="dali-content"
+              aria-label={selectedItem ? getItemTitle(selectedItem, t) : undefined}
+            >
               {!selectedItem?.isLoading && selectedItem?.error && (
                 <Alert variant="danger">{selectedItem.error}</Alert>
               )}

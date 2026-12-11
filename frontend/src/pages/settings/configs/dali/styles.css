@@ -20,11 +20,11 @@
 
 .dali-list {
     width: 100%;
-    min-height: 0;
-    overflow-y: auto;
+    flex-shrink: 0;
 
     @media (--min-tablet-width) {
-        width: 280px;
+        width: 20%;
+        max-width: 250px;
     }
 }
 
