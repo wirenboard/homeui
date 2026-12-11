@@ -20,7 +20,6 @@
 }
 
 .deviceManagerPageTabs-list {
-    overflow-y: auto;
     flex-grow: 1;
 }
 
@@ -29,8 +28,8 @@
     padding: 8px 0;
 }
 
-.deviceManagerPageTabs-listMobile .tabs-buttonSelected {
-    border-right: 0 !important;
+.deviceManagerPageTabs-listMobile .tree-itemActive > .tree-itemButton::after {
+    display: none;
 }
 
 .deviceManagerPageTabs-tab {

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 export interface TreeProps {
   data: TreeItem[];
+  ariaLabel?: string;
   size?: 'default' | 'small';
   isDisabled?: boolean;
   onItemClick?: (item: TreeItem) => void;
@@ -13,21 +14,31 @@ export interface TreeProps {
   selectable?: boolean;
   selectedIds?: Set<string>;
   onSelectionChange?: (selectedIds: Set<string>) => void;
+  collapsedIds?: Set<string>;
+  onCollapseChange?: (item: TreeItem, collapsed: boolean) => void;
 }
 
 export interface TreeItem {
   id: string;
   label: string | ReactNode;
   children?: TreeItem[];
+  icon?: ReactNode;
 }
 
 export interface TreeNodeProps {
   item: TreeItem;
   level?: number;
+  posInSet: number;
+  setSize: number;
   active: string;
+  focusedId: string;
+  collapsedIds: Set<string>;
+  isCollapseControlled: boolean;
   isDisabled: boolean;
   selectable: boolean;
   selectedIds: Set<string>;
   onItemClick: (item: TreeItem) => void;
   onItemToggle: (item: TreeItem) => void;
+  onFocusItem: (id: string) => void;
+  onSetCollapsed: (item: TreeItem, collapsed: boolean) => void;
 }

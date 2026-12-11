@@ -4,8 +4,11 @@
     width: 100%;
     padding: 0;
     font-size: var(--font-size-medium);
+    border: 1px solid var(--border-color);
     border-radius: var(--container-border-radius);
+    background: var(--container-background);
     overflow: hidden;
+    scrollbar-width: thin;
 }
 
 .tree-item {
@@ -15,17 +18,6 @@
     position: relative;
     z-index: 1;
     overflow: hidden;
-    border-radius: var(--input-border-radius);
-}
-
-.tree-itemActive {
-    background: var(--primary-color);
-    color: var(--card-primary-header-text);
-}
-
-.tree-itemActive .tree-children {
-    background: var(--background-accent-color);
-    color: var(--text-color);
 }
 
 .tree-children {
@@ -38,20 +30,52 @@
     align-self: center;
     width: 12px;
     height: 12px;
-    padding: 4px;
-    border-radius: 12px;
+    padding: 2px;
+    border-radius: 50%;
 }
 
-.tree-collapseButton:hover,
-.tree-collapseButton:focus {
+.tree-itemIcon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+}
+
+.tree-itemIcon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.tree-collapseButton:not(.tree-collapseButtonDisabled):hover {
     background: var(--background-accent-color);
     color: var(--text-color);
 }
 
-.tree-itemActive > .tree-itemButton > .tree-collapseButton:hover,
-.tree-itemActive > .tree-itemButton > .tree-collapseButton:focus {
-    background: var(--primary-color-hover);
-    color: var(--button-text-color);
+.tree-itemButton:focus-visible {
+    outline: var(--form-element-outline);
+    outline-offset: -2px;
+}
+
+.tree > .tree-item:first-child > .tree-itemButton:focus-visible {
+    border-top-left-radius: calc(var(--container-border-radius) - 1px);
+    border-top-right-radius: calc(var(--container-border-radius) - 1px);
+}
+
+.tree-itemButton:not(.tree-item:not(:last-child) *, :has(+ .tree-children)):focus-visible {
+    border-bottom-left-radius: calc(var(--container-border-radius) - 1px);
+    border-bottom-right-radius: calc(var(--container-border-radius) - 1px);
+}
+
+.tree-collapseButtonDisabled {
+    cursor: default;
+    color: var(--light-gray-color);
+}
+
+.tree-itemLabel {
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .tree-collapseIcon {
@@ -61,16 +85,18 @@
 
 .tree-itemButton {
     all: unset;
+    position: relative;
     cursor: pointer;
     display: flex;
     flex-grow: 1;
     align-items: center;
     gap: 8px;
-    border-radius: var(--input-border-radius);
+    border-bottom: 1px solid var(--border-color);
+    transition: background 150ms ease;
 }
 
 .tree-m .tree-itemButton {
-    padding: 8px;
+    padding: 6px 12px;
 }
 
 .tree-s .tree-itemButton {
@@ -85,4 +111,14 @@
 .tree-item:not(.tree-itemActive) > .tree-itemButton:hover,
 .tree-item:not(.tree-itemActive) > .tree-itemButton:focus {
     background: var(--border-color);
+}
+
+.tree-itemActive > .tree-itemButton::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 6px;
+    box-shadow: var(--active-item-right-shadow);
 }
