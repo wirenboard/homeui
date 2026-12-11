@@ -60,14 +60,14 @@ describe('SettingsCard', () => {
       });
     });
 
-    it('shows a setting the bridge holds fixed disabled with the reason, the others enabled', () => {
-      showCard({ settings: { ...ALL_OFF, name_in_model: true }, locked: { name_in_model: 'fixed' } });
+    it('shows a locked setting disabled with the reason, the others enabled', () => {
+      showCard({ settings: { ...ALL_OFF, name_in_model: true }, locked: { name_in_model: 'paired' } });
 
       expect(theSwitch('matter-bridge.labels.name-in-model')).toBeChecked();
       expect(theSwitch('matter-bridge.labels.name-in-model')).toBeDisabled();
       expect(theSwitch('matter-bridge.labels.name-in-model'))
         .toHaveAccessibleDescription(
-          'matter-bridge.labels.name-in-model-hint matter-bridge.labels.setting-locked-fixed',
+          'matter-bridge.labels.name-in-model-hint matter-bridge.labels.setting-locked-paired',
         );
       expect(theSwitch('matter-bridge.labels.detailed-journal')).toBeEnabled();
     });

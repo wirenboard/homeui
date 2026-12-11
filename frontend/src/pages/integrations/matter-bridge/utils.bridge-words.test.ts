@@ -3,7 +3,7 @@ import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
 import { makeStatus } from '@/stores/matter-bridge/fixtures';
 import { makeReading } from './fixtures';
-import { readingText, refusalText } from './utils';
+import { lockText, readingText, refusalText } from './utils';
 
 // The real words of the page: what a reading and a refusal read as is the whole point here.
 const i18n = i18next.createInstance();
@@ -76,5 +76,14 @@ describe('refusalText', () => {
   it('says the code itself when the bridge gave no phrase for a code the page does not know', () => {
     expect(refusalText('unpair', { code: 'something_new', error: null }, null, t))
       .toBe('Отвязать не получилось: something_new');
+  });
+});
+
+describe('lockText', () => {
+  it('says why a setting is locked, and the plain "not yet" for a reason of a newer bridge', () => {
+    const t = i18n.getFixedT('ru');
+
+    expect(lockText('paired', t)).toMatch(/^Не меняется, пока к мосту подключены приложения/);
+    expect(lockText('held_by_a_newer_bridge', t)).toBe('Пока не меняется.');
   });
 });

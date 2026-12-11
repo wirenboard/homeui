@@ -313,7 +313,7 @@ export interface MatterBridgeParts {
 
 export type MatterBridgeDeviceStructure = 'part_as_flat_device' | 'part_as_nested_device' | 'parts_as_composed_device';
 
-export type MatterBridgeSettingLockReason = 'fixed' | 'paired' | 'pairing' | 'remaking';
+export type MatterBridgeSettingLockReason = 'paired' | 'pairing' | 'remaking';
 
 export interface MatterBridgeSettings {
   name_in_model: boolean;

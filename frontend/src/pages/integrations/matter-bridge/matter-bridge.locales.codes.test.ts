@@ -40,10 +40,10 @@ const PLACES = [
   },
   // actionOf in src/matter/app-facts.js
   { place: 'a command', start: 'asked-', keys: ['on', 'off'].map((action) => `asked-${action}`) },
-  // settings_locked of status() in src/service.js
+  // settingsLocked in src/page/buttons.js; unknown - a reason of a newer bridge
   {
     place: 'a setting that cannot be changed', start: 'setting-locked-',
-    keys: ['fixed', 'paired', 'pairing', 'remaking'].map((lock) => `setting-locked-${lock}`),
+    keys: ['paired', 'pairing', 'remaking', 'unknown'].map((lock) => `setting-locked-${lock}`),
   },
   // STRUCTURES in src/matter/tops.js
   {

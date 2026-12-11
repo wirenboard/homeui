@@ -1772,7 +1772,7 @@
          "device-structure-part_as_nested_device-hint": "Every part is a device of its own, written in Matter as a bridged device node with the part under it. For apps that do not understand a part otherwise.",
          "device-structure-parts_as_composed_device": "The whole device, with its parts inside",
          "device-structure-parts_as_composed_device-hint": "A device with several parts appears in Matter as one device in the app.",
-         "setting-locked-fixed": "Cannot be changed yet.",
+         "setting-locked-unknown": "Cannot be changed yet.",
          "setting-locked-paired": "Cannot be changed while apps are paired with the bridge. Unpair all fabrics, change the structure, then pair the apps again.",
          "setting-locked-pairing": "Cannot be changed while the bridge is waiting to be paired.",
          "setting-locked-remaking": "The bridge is rebuilding its devices. Try again in a few seconds.",

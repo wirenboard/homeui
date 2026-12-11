@@ -25,7 +25,7 @@ export const bridgeWord = (key: string, code: string, t: TFunction, options: Rec
 
 /** Why a setting cannot be changed; a reason of a newer bridge is said as the plain "not yet". */
 export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.setting-locked-${lock}`, {
-  defaultValue: t('matter-bridge.labels.setting-locked-fixed'),
+  defaultValue: t('matter-bridge.labels.setting-locked-unknown'),
 });
 
 export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (
