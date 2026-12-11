@@ -74,16 +74,21 @@
     overflow: hidden;
     min-width: 0;
     width: auto;
-    border-bottom: none;
-    border-radius: 0;
+    height: 100%;
+    box-shadow: none;
+    gap: 0;
+    padding-left: 0;
 }
 
 .consolePanel-tabs .tabs-button {
     padding: 6px 12px;
 }
 
+.consolePanel-tabs li:not(.tabs-buttonSelected) .tabs-button {
+    border-color: transparent;
+}
+
 .consolePanel-tabs li {
-    height: fit-content;
     flex-shrink: 0;
     min-width: 0;
     overflow: hidden;
@@ -94,11 +99,6 @@
 .consolePanel-tabs li.tabs-buttonSelected {
     flex-shrink: 1;
     min-width: 0;
-}
-
-.consolePanel-tabs .tabs-buttonSelected {
-    border-bottom: 0;
-    border-radius: 0;
 }
 
 .consolePanel-tabLabel {

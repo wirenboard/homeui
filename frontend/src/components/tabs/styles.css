@@ -31,8 +31,8 @@
     padding: 6px 12px;
 }
 
-li:not(.tabs-buttonSelected) .tabs-button:focus,
-li:not(.tabs-buttonSelected) .tabs-button:hover {
+.tabs-vertical li:not(.tabs-buttonSelected) .tabs-button:focus,
+.tabs-vertical li:not(.tabs-buttonSelected) .tabs-button:hover {
     background: var(--border-color);
     transition: background 200ms linear;
 }
@@ -59,23 +59,100 @@ li:not(.tabs-buttonSelected) .tabs-button:hover {
 .tabs-horizontal {
     display: flex;
     flex-direction: row;
-    border-bottom: 1px solid var(--border-color);
+    gap: 4px;
+    padding-left: 8px;
+    border-radius: 0;
+    box-shadow: inset 0 -1px 0 var(--light-gray-color);
     overflow-x: auto;
     overflow-y: hidden;
+    scrollbar-width: none;
+    --tabs-fadeStart: 0px;
+    --tabs-fadeEnd: 0px;
+}
+
+.tabs-horizontal::-webkit-scrollbar {
+    display: none;
+}
+
+.tabs-hasHiddenStart {
+    --tabs-fadeStart: 32px;
+}
+
+.tabs-hasHiddenEnd {
+    --tabs-fadeEnd: 32px;
+}
+
+.tabs-hasHiddenStart,
+.tabs-hasHiddenEnd {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--tabs-fadeStart),
+        #000 calc(100% - var(--tabs-fadeEnd)),
+        transparent
+    );
 }
 
 .tabs-horizontal .tabs-button {
-    border-left: 1px solid transparent;
-    border-right: 1px solid transparent;
-    padding: 8px 12px;
+    height: 100%;
+    padding: 10px 16px;
+    border: 1px solid var(--light-gray-color);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: var(--gray-color);
+    transition: color 150ms linear, background 150ms linear;
 }
 
-.tabs-horizontal li {
-    border-top: 4px solid transparent;
+.tabs-horizontal .tabs-buttonWrapper {
+    position: relative;
 }
 
-.tabs-horizontal .tabs-buttonSelected {
-    background: var(--background-color);
-    font-weight: bold;
-    border-top: 4px solid var(--primary-color);
+.tabs-horizontal .tabs-buttonSelected::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--primary-color);
+    animation: tabs-indicatorIn 200ms ease-out;
+}
+
+.tabs-horizontal li:not(.tabs-buttonSelected) .tabs-button:hover {
+    color: var(--text-color);
+    background: color-mix(in srgb, var(--container-background) 50%, transparent);
+}
+
+.tabs-horizontal .tabs-button:focus-visible {
+    outline: var(--form-element-outline);
+    outline-offset: -2px;
+}
+
+.tabs-horizontal .tabs-buttonSelected .tabs-button {
+    color: var(--text-color);
+    background: var(--container-background);
+}
+
+.tabs-content {
+    animation: tabs-contentIn 150ms ease-out;
+}
+
+@keyframes tabs-indicatorIn {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes tabs-contentIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tabs-horizontal .tabs-buttonSelected::after,
+    .tabs-content {
+        animation: none;
+    }
 }
