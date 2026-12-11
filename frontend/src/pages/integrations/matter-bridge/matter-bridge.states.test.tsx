@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { authStore } from '@/stores/auth';
-import { getMatterBridgeStatus, matterBridgeStore, openMatterWindow } from '@/stores/matter-bridge';
+import {
+  getMatterBridgeStatus, MatterBridgeNetworkErrorCode, matterBridgeStore, openMatterWindow,
+} from '@/stores/matter-bridge';
 import {
   MINUTE, NOW, makePairing, makeStatus, refusedWith,
 } from '@/stores/matter-bridge/fixtures';
@@ -83,6 +85,20 @@ describe('MatterBridgePage', () => {
       vi.setSystemTime(NOW + 3 * MINUTE);
       await act(() => matterBridgeStore.fetch());
       expect(problems()).toEqual([{ variant: 'danger', head: 'matter-bridge.labels.unreachable' }]);
+    });
+
+    it('shows a bridge that builds its node as starting and no card, then the cards once it is up', async () => {
+      const starting = { code: MatterBridgeNetworkErrorCode.Starting, reason: 'the bridge is starting', detail: null };
+      await renderMatterBridgePage(makeStatus({ network_error: starting }));
+
+      expect(problems()).toEqual([{ variant: 'info', head: 'matter-bridge.labels.starting' }]);
+      expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus());
+      await act(() => matterBridgeStore.fetch());
+
+      expect(problems()).toEqual([]);
+      expect(screen.getAllByRole('heading', { level: 4 }).length).toBeGreaterThan(0);
     });
 
     it('disables Add and the reset while the bridge is silent', async () => {

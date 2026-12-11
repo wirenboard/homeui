@@ -29,10 +29,11 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   if (isMenuLoaded && !isInstalled) {
     return [{ variant: 'danger', text: t('matter-bridge.labels.unavailable') }];
   }
+  if (matterBridgeStore.isStarting) {
+    return [{ variant: 'info', text: t('matter-bridge.labels.starting') }];
+  }
   if (isUnreachable) {
-    return [matterBridgeStore.isStarting
-      ? { variant: 'info', text: t('matter-bridge.labels.starting') }
-      : { variant: 'danger', text: t('matter-bridge.labels.unreachable') }];
+    return [{ variant: 'danger', text: t('matter-bridge.labels.unreachable') }];
   }
   if (matterBridgeStore.packageToUpdate) {
     return [{

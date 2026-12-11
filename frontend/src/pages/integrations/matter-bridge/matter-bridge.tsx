@@ -20,6 +20,8 @@ const MatterBridgePage = observer(() => {
   const isInstalled = uiStore.modules.includes(MATTER_BRIDGE_MODULE_ID);
   const isAdmin = authStore.hasRights(UserRole.Admin);
   const { status, isLoading, isUnreachable, isBridgeOffline } = matterBridgeStore;
+  // A bridge that is building its node knows no fabric and no part yet: empty cards would say there are none.
+  const isBridgeStarting = status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting;
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // The state of a bridge that does not answer is stale, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
@@ -50,7 +52,7 @@ const MatterBridgePage = observer(() => {
       isLoading={!isMenuLoaded || (isInstalled && isLoading)}
       errors={errors}
     >
-      {isInstalled && status && (
+      {isInstalled && status && !isBridgeStarting && (
         <>
           <FabricsCard
             fabrics={status.fabrics}

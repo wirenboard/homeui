@@ -4,8 +4,9 @@ import {
   refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
 } from './api';
 import { STATUS_VERSION } from './status-version';
-import type {
-  MatterBridgeAction, MatterBridgeRefusal, MatterBridgeSettings, MatterBridgeStatus,
+import {
+  type MatterBridgeAction, MatterBridgeNetworkErrorCode, type MatterBridgeRefusal, type MatterBridgeSettings,
+  type MatterBridgeStatus,
 } from './types';
 
 /** A restart or an update takes about a minute: a bridge silent for less than this is starting, not broken. */
@@ -114,8 +115,10 @@ export default class MatterBridgeStore {
     }
   }
 
+  /** Starting, by its own word or by a silence shorter than a restart takes. */
   get isStarting() {
-    return this.isUnreachable && this.silentFor < STARTING_MS;
+    return this.status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting
+      || (this.isUnreachable && this.silentFor < STARTING_MS);
   }
 
   get isSavingSettings() {

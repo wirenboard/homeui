@@ -337,9 +337,9 @@ export enum MatterBridgeNetworkErrorCode {
   ConfigMissing = 'config_missing',
   ConfigUnread = 'config_unread',
   DeviceMetadataMissing = 'device_metadata_missing',
-  // no last good choice to hold
-  DeviceMetadataUnread = 'device_metadata_unread',
+  DeviceMetadataUnread = 'device_metadata_unread', // no last good choice to hold
   NoIpv6 = 'no_ipv6',
+  Starting = 'starting', // the node is being built after a start: nothing of the bridge is known yet
 }
 
 export type MatterBridgeSettingsErrorCode = 'settings_unread' | 'settings_unwritten';
