@@ -172,3 +172,81 @@ describe('ConfiguratorPage load and import errors', () => {
     expect(await screen.findByText(`configurator.errors.import: configurator.errors.${key}`)).toBeTruthy();
   });
 });
+
+describe('ConfiguratorPage dialogs', () => {
+  const draft = { id: 'd', name: 'Lamp', zoneId: '', rows: [{ type: 'switch', name: 'K1', bind: {} }] };
+
+  beforeEach(() => {
+    Object.assign(storeMock, { devices: [draft], emptied: new Set() });
+  });
+
+  afterEach(() => {
+    Object.assign(storeMock, { devices: [] });
+  });
+
+  const pickFile = (container: HTMLElement) => fireEvent.change(container.querySelector('input[type="file"]'), {
+    target: { files: [new File(['{"devices":[]}'], 'devices.json')] },
+  });
+
+  it('asks before importing over the devices on the page and imports only when confirmed', async () => {
+    const { container } = render(<ConfiguratorPage />);
+
+    pickFile(container);
+    fireEvent.click(await screen.findByRole('button', { name: 'modal.labels.cancel' }));
+    expect(storeMock.importConfig).not.toHaveBeenCalled();
+
+    pickFile(container);
+    fireEvent.click(await screen.findByRole('button', { name: 'configurator.buttons.import' }));
+    expect(storeMock.importConfig).toHaveBeenCalledWith('{"devices":[]}');
+  });
+
+  it('lists the incomplete parts on save, saves once without them or opens their device instead', async () => {
+    storeMock.save.mockResolvedValue(saved([]));
+    render(<ConfiguratorPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
+    expect(screen.getByText('configurator.labels.incomplete-prompt')).toBeTruthy();
+    expect(storeMock.save).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.save-without' }));
+    });
+    expect(storeMock.save).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.open-incomplete' }));
+    expect(storeMock.select).toHaveBeenCalledWith({ id: 'd' });
+    expect(storeMock.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not offer to save without the parts when a saved device would lose them all', () => {
+    Object.assign(storeMock, { devices: [{ ...draft, did: 'd12' }], emptied: new Set(['d']) });
+    render(<ConfiguratorPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
+
+    expect(screen.getByText('configurator.labels.incomplete-emptied')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'configurator.buttons.save-without' }) as HTMLButtonElement)
+      .disabled).toBe(true);
+  });
+
+  it('answers the overwrite question of the save: no when closed, yes when overwriting', async () => {
+    Object.assign(storeMock, { devices: [] });
+    const answers: boolean[] = [];
+    storeMock.save.mockImplementation(async (_live, confirmOverwrite) => {
+      answers.push(await confirmOverwrite());
+      return saved([]);
+    });
+    render(<ConfiguratorPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'modal.labels.cancel' }));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'configurator.buttons.overwrite' }));
+    });
+
+    expect(answers).toEqual([false, true]);
+  });
+});
