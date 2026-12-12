@@ -15,7 +15,7 @@ const wordsOf = (bundle: Record<string, any>) => [
 
 describe('the reasons a part is not exposed to Matter', () => {
   // REASONS of src/matter/endpoints.js of the bridge, another repository, kept by hand, less the two set only on a
-  // device whose exposure is off, which never reaches the list: exposure_off and exposure_unset, a device only counted.
+  // device whose exposure is off, which the page does not show, only counts: exposure_off and exposure_unset.
   const REASON_CODES = [
     'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',
@@ -25,7 +25,7 @@ describe('the reasons a part is not exposed to Matter', () => {
 
   // A phrase follows a dash or a colon: a dash of its own reads as a third piece.
   it.each(LANGUAGES)(
-    'keeps one small $language phrase per reason the bridge can put in the list, with no dash or full stop',
+    'keeps one small $language phrase per reason the page can show, with no dash or full stop',
     ({ bundle }) => {
       const phrases = Object.entries(labelsOf(bundle)).filter(([key]) => key.startsWith('reason-'));
 

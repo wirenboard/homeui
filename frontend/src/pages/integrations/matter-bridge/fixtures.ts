@@ -122,6 +122,7 @@ const partFields = (
     name: `Device ${n}`,
     derived: false,
     zone: null,
+    exposure: 'on',
     first: pid === 1,
     last: true,
     ...device,
@@ -178,7 +179,6 @@ export const makeUnexposedPart = (
 export const makeParts = (list: MatterBridgePart[], over: Partial<MatterBridgeParts> = {}): MatterBridgeParts => ({
   configured: list.length,
   exposed: list.filter((part) => part.exposed).length,
-  exposure_off: 0,
   skipped: 0,
   config_error: null,
   list,

@@ -3,4 +3,4 @@
  * with another one the page shows nothing, only which package to update. Apart from types.ts: the fixtures take it,
  * and they import neither the store nor its transport.
  */
-export const STATUS_VERSION = 2;
+export const STATUS_VERSION = 3;

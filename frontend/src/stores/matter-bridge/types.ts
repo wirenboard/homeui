@@ -256,6 +256,8 @@ export interface MatterBridgeConfigDevice {
   name: string; // "Device <tail>" by the bridge for a device with no name: `derived`
   derived: boolean;
   zone: MatterBridgeZone | null;
+  /** The switch of the device: 'unset' - never switched on. The bridge sends every device, the page shows those on. */
+  exposure: 'on' | 'off' | 'unset';
   /** A row is a part: its device is named once, at the first part, with no rule between its parts. */
   first: boolean;
   last: boolean;
@@ -303,8 +305,6 @@ export interface MatterBridgePartFields {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
-  /** Devices, not parts, whose exposure is off - switched off or never switched on: they are not in the list. */
-  exposure_off: number;
   skipped: number;
   /** A missing file is not said here: it is the code of network_error. */
   config_error: string | null;

@@ -89,6 +89,9 @@ export const partsByDevice = (parts: MatterBridgePart[]) => parts.reduce<MatterB
   return devices;
 }, []);
 
+/** Whether the page shows a part: the bridge sends the parts of every device, switched on or not. */
+export const isExposureOn = ({ device }: MatterBridgePart) => device.exposure === 'on';
+
 export const configuratorLink = (part: MatterBridgePart, isPart = false) =>
   deviceLink(part.device.did, isPart ? part.pid : undefined);
 

@@ -7,7 +7,7 @@ import { Card } from '@/components/card';
 import { Table, TableCell, TableRow } from '@/components/table';
 import type { MatterBridgePart, MatterBridgePartKey } from '@/stores/matter-bridge';
 import { useOpened } from '../../hooks';
-import { deviceMatterName, partName, partsByDevice } from '../../utils';
+import { deviceMatterName, isExposureOn, partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
   DeviceBand, DeviceName, PartChannels, PartMissedBy, PartName,
@@ -23,7 +23,9 @@ export const DevicesCard = ({
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
-  const devices = partsByDevice(parts.list);
+  const shownParts = parts.list.filter(isExposureOn);
+  const devices = partsByDevice(shownParts);
+  const exposureOffCount = partsByDevice(parts.list).length - devices.length;
   const deviceNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
   const isExposedPartByPart = structure !== 'parts_as_composed_device';
   const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
@@ -47,7 +49,7 @@ export const DevicesCard = ({
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');
-  if (parts.exposure_off > 0) {
+  if (exposureOffCount > 0) {
     emptyText = t('matter-bridge.labels.devices-exposure-none');
   }
   if (parts.skipped > 0) {
@@ -84,14 +86,14 @@ export const DevicesCard = ({
 
   return (
     <Card className="matterBridge-card matterBridge-devices" heading={t('matter-bridge.labels.devices')}>
-      {parts.list.length === 0 && (
+      {shownParts.length === 0 && (
         <p>{emptyText}</p>
       )}
       {saysPartsApart && (
         <p className="matterBridge-hint matterBridge-hintLead">{t('matter-bridge.labels.devices-parts-apart')}</p>
       )}
-      {parts.list.length > 0 && isMobile && partRows}
-      {parts.list.length > 0 && !isMobile && (
+      {shownParts.length > 0 && isMobile && partRows}
+      {shownParts.length > 0 && !isMobile && (
         <Table isFullWidth>
           <TableRow isHeading>
             <TableCell width="20%">{t('matter-bridge.labels.column-name')}</TableCell>
@@ -102,7 +104,7 @@ export const DevicesCard = ({
             </TableCell>
           </TableRow>
 
-          {parts.list.flatMap((part) => [
+          {shownParts.flatMap((part) => [
             <TableRow key={part.key} className={tableRowClass(part)}>
               <TableCell className="matterBridge-deviceCell" verticalAlign="top">
                 <DeviceName part={part} matterName={deviceNames.get(part.device.did)} />
@@ -124,7 +126,7 @@ export const DevicesCard = ({
       )}
       <p className="matterBridge-hint">
         {parts.skipped > 0 && `${t('matter-bridge.labels.devices-skipped', { count: parts.skipped })} `}
-        {parts.exposure_off > 0 && `${t('matter-bridge.labels.devices-exposure-off', { count: parts.exposure_off })} `}
+        {exposureOffCount > 0 && `${t('matter-bridge.labels.devices-exposure-off', { count: exposureOffCount })} `}
         {t('matter-bridge.labels.devices-hint')}
         {' '}
         <Link to="/integrations/device-configurator">{t('matter-bridge.labels.devices-link')}</Link>

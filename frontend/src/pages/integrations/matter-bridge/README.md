@@ -9,6 +9,8 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   `src/page/parts.js` (parts), `src/matter/app-facts.js` (fabrics), `src/matter/link.js` (a check of the
   link) and `statusOf` in `src/page/status.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
   them; do not rename a field here.
+- `parts.list` holds the parts of every device, switched on or not: `device.exposure` is the bridge's word, which
+  of them to draw is the page's (`isExposureOn` in `utils.ts`). The devices left out are only counted under the list.
 - `'ok' | 'error' | 'off'` mean the same everywhere: passed, something to fix, nothing to fix. One sign only: the
   triangle of `StatusLine`.
 - `/status.status_version` is the version of its shape, `STATUS_VERSION` of `src/page/status.js` in the bridge and of

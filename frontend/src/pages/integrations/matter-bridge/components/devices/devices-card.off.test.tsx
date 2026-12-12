@@ -2,7 +2,7 @@
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen, within } from '@/test/render';
 import {
-  makeChannel, makeFabric, makePart, makeParts, makeReading,
+  makeChannel, makeFabric, makePart, makeParts, makeReading, makeUnexposedPart,
 } from '../../fixtures';
 import { partRowOf } from '../../test-helpers';
 import { DevicesCard } from './devices-card';
@@ -21,16 +21,25 @@ const showCard = (parts: MatterBridgeParts) => render(
 
 describe('DevicesCard', () => {
   describe('devices whose exposure is off', () => {
-    it('shows no switch on the page and counts the devices whose exposure is off under the list', () => {
-      showCard(makeParts([makePart(1)], { exposure_off: 2 }));
+    const off = makeUnexposedPart(2, 'exposure_off', 'off', { device: { exposure: 'off', last: false } });
+    const secondOff = makeUnexposedPart(2, 'exposure_off', 'off', {
+      key: `${off.device.did}/2`, pid: 2, name: 'Part 2/2', device: { exposure: 'off', first: false },
+    });
+    const unset = makeUnexposedPart(3, 'exposure_unset', 'off', { device: { exposure: 'unset' } });
 
+    it('shows neither a switch nor a device whose exposure is off, and counts such devices under the list', () => {
+      showCard(makeParts([makePart(1), off, secondOff, unset]));
+
+      expect(screen.getByRole('link', { name: 'Device 1' })).toBeInTheDocument();
+      expect(screen.queryByText(/Device [23]/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Part [23]/)).not.toBeInTheDocument();
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
       expect(screen.getByText('matter-bridge.labels.devices-exposure-off(count=2)', { exact: false }))
         .toBeInTheDocument();
     });
 
     it('says no device is switched on when the list is empty for that reason', () => {
-      showCard(makeParts([], { exposure_off: 1 }));
+      showCard(makeParts([unset]));
 
       expect(screen.getByText('matter-bridge.labels.devices-exposure-none')).toBeInTheDocument();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
