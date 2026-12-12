@@ -1,0 +1,57 @@
+import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Confirm } from '@/components/confirm';
+import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
+import { fabricDisplayLabel, inPageLanguage } from '../../utils';
+import { closeUnlessBusy, DialogRefusal } from '../common';
+import { isKnownAdviceAction } from './advice-actions';
+import type { AdviceAction, AdviceDialogProps } from './types';
+
+const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
+  // A window that failed to open is said at its button, not here.
+  [MatterBridgeAdviceActionKind.Reconnect]: {
+    run: (fabric) => matterBridgeStore.reconnect(fabric.index),
+    refusedInDialog: 'unpair',
+  },
+};
+
+export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialogProps) => {
+  const { t, i18n } = useTranslation();
+  // Busy with its own action only: a window opened from "Pair an app or a hub" meanwhile is not this dialog's.
+  const [isRunning, setRunning] = useState(false);
+  const kind = adviceToConfirm?.advice.action.kind;
+  const action = isKnownAdviceAction(kind) ? ADVICE_ACTIONS[kind] : undefined;
+  const label = adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.label, i18n.language) : '';
+
+  return (
+    <Confirm
+      isOpened={adviceToConfirm !== null}
+      heading={label}
+      acceptLabel={label}
+      cancelLabel={t('matter-bridge.buttons.cancel')}
+      isLoading={isRunning}
+      isOverlayCloseDisabled={isRunning}
+      closeCallback={closeUnlessBusy(isRunning, onClose)}
+      confirmCallback={async () => {
+        if (!adviceToConfirm || !action) {
+          return;
+        }
+        setRunning(true);
+        // finally: a dialog left busy cannot be closed at all.
+        const isDone = await action.run(adviceToConfirm.fabric).finally(() => setRunning(false));
+        if (isDone || !matterBridgeStore.refused[action.refusedInDialog]) {
+          onClose();
+        }
+      }}
+    >
+      <p className="matterBridge-dialogText">
+        {adviceToConfirm ? fabricDisplayLabel(adviceToConfirm.fabric, t) : ''}
+      </p>
+      <p className="matterBridge-dialogText">
+        {adviceToConfirm ? inPageLanguage(adviceToConfirm.advice.action.confirm, i18n.language) : ''}
+      </p>
+      {action && <DialogRefusal action={action.refusedInDialog} />}
+    </Confirm>
+  );
+});

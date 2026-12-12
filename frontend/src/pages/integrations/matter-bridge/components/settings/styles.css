@@ -1,0 +1,13 @@
+.matterBridge-settingChoice {
+    flex-wrap: wrap;
+}
+
+.matterBridge-settingDropdown {
+    flex: 0 1 340px;
+    min-width: 240px;
+}
+
+.matterBridge-settingLabel {
+    font-size: var(--font-size-medium);
+    color: var(--text-color);
+}

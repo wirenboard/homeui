@@ -1,0 +1,71 @@
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import CheckIcon from '@/assets/icons/check.svg';
+import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
+import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
+import CopyIcon from '@/assets/icons/copy.svg';
+import { useCopy } from '../../hooks';
+import { detailsText } from '../../utils';
+import { CopiedStatus } from './copied-status';
+import { StatusLine } from './status-line';
+import type {
+  DetailsFactsProps, DetailsProps, DetailsSectionProps, DetailsToggleProps,
+} from './types';
+import './styles.css';
+
+export const DetailsToggle = ({ isOpened, label, onToggle }: DetailsToggleProps) => (
+  <button
+    type="button"
+    className="matterBridge-detailsToggle"
+    aria-expanded={isOpened}
+    aria-label={label}
+    onClick={onToggle}
+  >
+    {isOpened ? <ChevronUpIcon aria-hidden="true" /> : <ChevronDownIcon aria-hidden="true" />}
+  </button>
+);
+
+export const Section = ({ title, children }: DetailsSectionProps) => (
+  <section className="matterBridge-detailsSection">
+    <h4 className="matterBridge-detailsHeading">{title}</h4>
+    {children}
+  </section>
+);
+
+/** Where any row has a sign, every name keeps its place, so the names stay in one column. */
+export const Facts = ({ rows }: DetailsFactsProps) => {
+  const hasSigns = rows.some(([, , status]) => status);
+  return (
+    <dl className="matterBridge-facts">
+      {rows.map(([name, value, status], order) => (
+        // With its place: two commands of one second carry the same label.
+        <div className="matterBridge-fact" key={`${String(name)}-${order}`}>
+          <dt>{hasSigns ? <StatusLine status={status ?? 'ok'}>{name}</StatusLine> : name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+};
+
+export const Details = ({ copyTitle, children }: DetailsProps) => {
+  const { t } = useTranslation();
+  const body = useRef<HTMLDivElement>(null);
+  const [isCopied, copy] = useCopy(() => detailsText(copyTitle, body.current));
+
+  return (
+    <div className="matterBridge-details">
+      <button
+        type="button"
+        className="matterBridge-detailsCopy"
+        title={t(isCopied ? 'matter-bridge.buttons.copied' : 'matter-bridge.buttons.copy')}
+        aria-label={t('matter-bridge.buttons.copy')}
+        onClick={copy}
+      >
+        {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+      </button>
+      <CopiedStatus isCopied={isCopied} />
+      <div ref={body} className="matterBridge-detailsBody">{children}</div>
+    </div>
+  );
+};
