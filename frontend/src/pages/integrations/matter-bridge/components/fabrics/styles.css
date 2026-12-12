@@ -25,6 +25,10 @@
     gap: 6px;
 }
 
+.matterBridge-lineRow .popup-trigger {
+    flex-shrink: 0;
+}
+
 .matterBridge-fabricWhen {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

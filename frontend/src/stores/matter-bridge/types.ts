@@ -100,7 +100,7 @@ export type MatterBridgeLinkLine =
   | { status: 'ok'; kind: 'online' }
   | { status: 'off'; kind: 'quiet'; since: number }
   | { status: 'off'; kind: 'away' }
-  | { status: 'error'; kind: 'left' | 'removed' | 'forgot' | 'offline' };
+  | { status: 'error'; kind: 'unanswered' | 'left' | 'removed' | 'busy' | 'forgot' | 'offline' | 'no_route' };
 
 export type MatterBridgeCommandsLine = { status: 'ok'; last_at: number } | { status: 'off'; last_at: null };
 

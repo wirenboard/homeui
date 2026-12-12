@@ -13,10 +13,11 @@ const STRUCTURES = ['part_as_flat_device', 'part_as_nested_device', 'parts_as_co
 
 // The keys the page builds of each list, and the keys of the words that share their start.
 const PLACES = [
-  // linkLine in src/matter/app-facts.js
+  // linkLine in src/page/fabrics.js
   {
     place: 'the state of the link of a fabric', start: 'status-',
-    keys: ['online', 'quiet', 'away', 'left', 'removed', 'forgot', 'offline'].map((kind) => `status-${kind}`),
+    keys: ['online', 'quiet', 'away', 'unanswered', 'left', 'removed', 'busy', 'forgot', 'offline', 'no_route']
+      .map((kind) => `status-${kind}`),
   },
   // followedBy in src/matter/app-facts.js
   {
