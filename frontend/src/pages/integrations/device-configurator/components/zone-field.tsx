@@ -15,7 +15,7 @@ export const ZoneField = observer(({ value, onChange }: ZoneFieldProps) => {
       title={t('configurator.labels.zone')}
       options={options}
       value={value}
-      placeholder={t('configurator.labels.no-group')}
+      placeholder={t('configurator.labels.no-zone')}
       onChange={(option) => {
         if (!option) {
           onChange('');

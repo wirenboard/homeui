@@ -6,7 +6,7 @@ import {
 } from './errors';
 import ExposureState from './exposure-state';
 import {
-  deviceName, exposureBody, fillNames, fromConfig, partLimits, renameDevice, rowServices, SCHEMA_VERSION, stable,
+  deviceName, exposureBody, fillNames, fromConfig, partLimits, renameDevice, rowProperties, SCHEMA_VERSION, stable,
   toConfig, unnamedRows,
 } from './model';
 import { loadSerialDevices } from './serial-devices';
@@ -107,7 +107,7 @@ export default class ConfiguratorStore {
   get emptied(): Set<string> {
     return new Set(this.devices
       .filter((device) => device.did !== undefined && device.rows.length
-        && device.rows.every((row) => rowServices(row).missing.length))
+        && device.rows.every((row) => rowProperties(row).missing.length))
       .map(({ id }) => id));
   }
 
@@ -192,7 +192,7 @@ export default class ConfiguratorStore {
       if (this.exposure.reading === 'loading') {
         await this.exposure.read();
       }
-      this.exposure.fixCreated();
+      this.exposure.recordCreated();
       const unasked = this.exposure.unaskedFor(this.adapters.map(({ id }) => id));
       const body: SaveBody = { config: built.config, exposure: exposureBody(built.written, this.exposure.pending) };
       isSent = true;
@@ -345,7 +345,7 @@ export default class ConfiguratorStore {
     }
   }
 
-  setAdapters(target: Device, settings: Record<string, boolean>) {
+  switchExposure(target: Device, settings: Record<string, boolean>) {
     Object.entries(settings).forEach(([adapterId, value]) => this.exposure.edit(target, adapterId, value));
   }
 

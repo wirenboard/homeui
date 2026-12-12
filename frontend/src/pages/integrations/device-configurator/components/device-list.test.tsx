@@ -30,13 +30,13 @@ const sections = () => {
 
 describe('DeviceList', () => {
   it.each([
-    ['puts devices under headings of their groups by name, the ones without a group last',
+    ['puts devices under headings of their zones by name, the ones without a zone last',
       ['Кухня', '', 'Коридор', 'Кухня'], [
         ['Коридор', ['Устройство 2']],
         ['Кухня', ['Устройство 0', 'Устройство 3']],
-        ['configurator.labels.no-group', ['Устройство 1']],
+        ['configurator.labels.no-zone', ['Устройство 1']],
       ]],
-    ['shows a plain list without headings when no device has a group',
+    ['shows a plain list without headings when no device has a zone',
       ['', ''], [[null, ['Устройство 0', 'Устройство 1']]]],
   ])('%s', (_title, groups, expected) => {
     show(groups);
@@ -44,7 +44,7 @@ describe('DeviceList', () => {
     expect(sections()).toEqual(expected);
   });
 
-  it('selects a device by a click in the tree, ignores a click on a group '
+  it('selects a device by a click in the tree, ignores a click on a zone '
     + 'and opens the overview from the first item', () => {
     const onSelect = vi.fn();
     const onOverview = vi.fn();

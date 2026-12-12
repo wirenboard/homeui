@@ -269,7 +269,7 @@ export const DevicesDialog = observer(({
                         <Dropdown
                           options={groupOptions}
                           value={groups[unit.key] || null}
-                          placeholder={t('configurator.labels.no-group')}
+                          placeholder={t('configurator.labels.no-zone')}
                           ariaLabel={`${t('configurator.labels.zone')}: ${unit.name}`}
                           isSearchable
                           isClearable

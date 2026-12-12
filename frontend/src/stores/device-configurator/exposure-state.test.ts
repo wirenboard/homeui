@@ -61,7 +61,7 @@ describe('ConfiguratorStore adapter switches', () => {
   it.each([
     { what: 'a saved device with no record', devices: {}, isNewOn: true },
     { what: 'a device of an imported file without did', devices: { d10: { enabled: true } }, isNewOn: true },
-  ])('shows $what switched off: an adapter gives nothing it has no record of', async ({ devices, isNewOn }) => {
+  ])('shows $what switched off: an adapter exposes nothing it has no record of', async ({ devices, isNewOn }) => {
     const { store } = await opened({ exposure: [exposureOf(okMatter(devices, isNewOn))] });
     if (Object.keys(devices).length) {
       const { did: _did, ...noDid } = JSON.parse(json).devices[0];
@@ -84,7 +84,7 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(false);
   });
 
-  it('tells of a created device an adapter that did not answer will not give', async () => {
+  it('tells of a created device an adapter that did not answer will not expose', async () => {
     const { store, posts } = await opened({
       adapters: respond([{ id: MATTER }]),
       exposure: [exposureOf({ id: MATTER, state: 'stopped' })],
@@ -128,7 +128,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     expect(store.exposure.reading).toBe('failed');
     expect(store.exposure.of(MATTER)).toEqual({ id: MATTER, state: 'unreachable', isBackendSilent: true });
-    store.setAdapters(device, { [MATTER]: true });
+    store.switchExposure(device, { [MATTER]: true });
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
     expect(store.isDirty).toBe(false);
   });
@@ -136,12 +136,12 @@ describe('ConfiguratorStore adapter switches', () => {
   it('counts a switch turned and turned back as no change, and revert drops a switch edit', async () => {
     const { store, device } = await opened({ exposure: [exposureOf(okMatter())] });
 
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
     expect(store.isDirty).toBe(true);
-    store.setAdapters(device, { [MATTER]: true });
+    store.switchExposure(device, { [MATTER]: true });
     expect(store.isDirty).toBe(false);
 
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
     store.revert();
     expect(store.isDirty).toBe(false);
     expect(store.exposure.switchOf(store.devices[0], MATTER)).toBe(true);
@@ -150,12 +150,12 @@ describe('ConfiguratorStore adapter switches', () => {
   it('drops the switch edit of a removed device and of every device on import', async () => {
     const { store, device } = await opened({ exposure: [exposureOf(okMatter())] });
 
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
     store.removeDevice(device.id);
     expect(store.exposure.pending).toEqual({});
 
     store.revert();
-    store.setAdapters(store.devices[0], { [MATTER]: false });
+    store.switchExposure(store.devices[0], { [MATTER]: false });
     store.importConfig(json);
     expect(store.exposure.pending).toEqual({});
     expect(store.exposure.switchOf(store.devices[0], MATTER)).toBe(true);
@@ -166,7 +166,7 @@ describe('ConfiguratorStore adapter switches', () => {
       exposure: [exposureOf(okMatter())],
       saved: [okMatter({ d10: { enabled: false } })],
     });
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
 
     const saved = await store.save(live, async () => true);
 
@@ -204,7 +204,7 @@ describe('ConfiguratorStore adapter switches', () => {
       exposure: [exposureOf(okMatter(), { ...okMatter(), id: 'alice' })],
       saved: [{ id: MATTER, state: 'error', error: 'disk full' }],
     });
-    store.setAdapters(store.devices[0], { [MATTER]: false, alice: false });
+    store.switchExposure(store.devices[0], { [MATTER]: false, alice: false });
 
     const saved = await store.save(live, async () => true);
 
@@ -219,7 +219,7 @@ describe('ConfiguratorStore adapter switches', () => {
       exposure: [exposureOf(okMatter())],
       post: respond({ ok: false, error: 'unknown adapter alice', code: 'exposure' }, false, 400),
     });
-    store.setAdapters(store.devices[0], { [MATTER]: false });
+    store.switchExposure(store.devices[0], { [MATTER]: false });
 
     await expect(store.save(live, async () => true)).rejects.toThrow(/^unknown adapter alice$/);
     expect(store.isDirty).toBe(true);
@@ -227,7 +227,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
   it('never sends a switch to an adapter without the api', async () => {
     const { store, posts, device } = await opened({ exposure: [exposureOf({ id: MATTER, state: 'no_api' })] });
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
     store.setName(device, 'Насос');
 
     await store.save(live, async () => true);
@@ -242,7 +242,7 @@ describe('ConfiguratorStore adapter switches', () => {
         { ok: false, error: 'No space left', exposure: [okMatter({ d10: { enabled: false } })] }, false, 500,
       ),
     });
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
 
     await expect(store.save(live, async () => true)).rejects.toThrow(/^No space left$/);
 
@@ -257,7 +257,7 @@ describe('ConfiguratorStore adapter switches', () => {
       exposure: [exposureOf(okMatter()), exposureOf(okMatter({ d10: { enabled: false } }))],
     });
     request.post.mockRejectedValue(new AxiosError('Network Error', AxiosError.ERR_NETWORK));
-    store.setAdapters(device, { [MATTER]: false });
+    store.switchExposure(device, { [MATTER]: false });
 
     await expect(store.save(live, async () => true)).rejects.toThrow('Network Error');
 
@@ -277,7 +277,7 @@ describe('ConfiguratorStore adapter switches', () => {
       ],
       saved: [{ id: MATTER, state: 'timeout' }],
     });
-    store.setAdapters(store.devices[0], { [MATTER]: false });
+    store.switchExposure(store.devices[0], { [MATTER]: false });
     store.addDevice('Лампа', [relay('r/K9')]);
     store.addDevice('Фен', [relay('r/K8')]);
 

@@ -99,7 +99,7 @@ export const DeviceList = observer(({
     const name = configuratorStore.zoneName(id);
     return (
       <span className="configurator-treeGroup">
-        <span>{name || t('configurator.labels.no-group')}</span>
+        <span>{name || t('configurator.labels.no-zone')}</span>
         {!!id && rowAction(
           t('configurator.buttons.rename-zone', { ...UNESCAPED, name }),
           <EditSquareIcon />,

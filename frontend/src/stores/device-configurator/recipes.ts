@@ -146,7 +146,7 @@ const RECIPES: WbRecipe[] = [
     ],
   },
   {
-    // The UPS has nothing to control; only readings go to apps.
+    // The UPS has nothing to control; only readings are sent to apps.
     models: { wb_ups_v3: 'wb_ups_v3' },
     controlNames: true,
     channels: [

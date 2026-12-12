@@ -25,7 +25,7 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
   return Array.isArray(adapters) ? adapters : null;
 };
 
-// An ok answer without the setting for new devices is of an older backend: its switches would be read wrong.
+// A guard: the backend says "ok" only with the setting for new devices; without it the switches would be read wrong.
 const checked = (item: AdapterExposure): AdapterExposure => (
   item.state === 'ok' && typeof item.expose_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
 );

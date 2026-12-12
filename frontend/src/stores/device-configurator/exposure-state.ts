@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchExposure } from './api';
-import { deviceName, isExposureOn } from './model';
+import { deviceName, exposureBeforeEdit } from './model';
 import type {
   AdapterExposure, BuiltConfig, Device, ExposureEdits, ExposureReading, RefusedExposure, SaveBody,
 } from './types';
@@ -60,7 +60,7 @@ export default class ExposureState {
       }
       this._devices().forEach((device) => {
         const value = own(edits, device.id);
-        const isKnown = read?.state === 'ok' && device.did !== undefined && value === isExposureOn(read, device);
+        const isKnown = read?.state === 'ok' && device.did !== undefined && value === exposureBeforeEdit(read, device);
         if (typeof value !== 'boolean' || isKnown) {
           return;
         }
@@ -88,7 +88,7 @@ export default class ExposureState {
     if (read?.state !== 'ok') {
       return false;
     }
-    return own(own(this._edits, adapterId) ?? {}, device.id) ?? isExposureOn(read, device);
+    return own(own(this._edits, adapterId) ?? {}, device.id) ?? exposureBeforeEdit(read, device);
   }
 
   // Reverting to the read value drops the edit; switches of a silent adapter do not change.
@@ -98,7 +98,7 @@ export default class ExposureState {
       return;
     }
     this._edits[adapterId] ??= {};
-    if (value === isExposureOn(read, device)) {
+    if (value === exposureBeforeEdit(read, device)) {
       delete this._edits[adapterId][device.id];
     } else {
       this._edits[adapterId][device.id] = value;
@@ -106,17 +106,17 @@ export default class ExposureState {
   }
 
   // Before a save: a created device takes the position it shows to every adapter that answered, touched or not -
-  // an adapter gives nothing it has no record of. Kept as an edit, so a refusal is resent.
-  fixCreated() {
+  // an adapter exposes nothing it has no record of. Kept as an edit, so a refusal is resent.
+  recordCreated() {
     Object.values(this.states).filter(({ state }) => state === 'ok').forEach((read) => {
       this._devices().filter((device) => device.did === undefined && device.isCreated).forEach((device) => {
         this._edits[read.id] ??= {};
-        this._edits[read.id][device.id] ??= isExposureOn(read, device);
+        this._edits[read.id][device.id] ??= exposureBeforeEdit(read, device);
       });
     });
   }
 
-  // Adapters with switches that did not answer: a device created now is not given to them until switched on there.
+  // Adapters with switches that did not answer: a device created now is not exposed by them until switched on.
   unaskedFor(adapterIds: string[]): RefusedExposure[] {
     const created = this._devices().filter((device) => device.did === undefined && device.isCreated).map(deviceName);
     if (!created.length) {
@@ -191,7 +191,7 @@ export default class ExposureState {
         return;
       }
       this._devices().forEach((device) => {
-        if (device.did !== undefined && own(edits, device.id) === isExposureOn(read, device)) {
+        if (device.did !== undefined && own(edits, device.id) === exposureBeforeEdit(read, device)) {
           delete edits[device.id];
         }
       });

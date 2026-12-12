@@ -18,7 +18,7 @@ import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
 import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
-  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter,
+  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowProperties, splitKey, type Adapter,
   type AdapterExposure, type ChannelClass,
   type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExposure,
 } from '@/stores/device-configurator';
@@ -98,7 +98,7 @@ export const hasLostBinding = (device: Device) =>
 
 // Channels missing a control for a required role; they are not saved.
 export const incompleteChannels = (devices: Device[]): IncompleteChannel[] => devices.flatMap((device) => device.rows
-  .map((row) => ({ device, name: rowName(device, row) || typeName(row.type), role: rowServices(row).missing[0] }))
+  .map((row) => ({ device, name: rowName(device, row) || typeName(row.type), role: rowProperties(row).missing[0] }))
   .filter(({ role }) => role));
 
 export const formatValue = (cell: Cell | undefined): string => {
@@ -144,7 +144,7 @@ export const defaultName = (typeId: string, cell: Cell | undefined, cls: Channel
 export const adapterLabel = (adapter: Adapter, language: string) =>
   adapter.title?.[language as 'ru' | 'en'] || adapter.title?.en || adapter.id;
 
-export const isAdapterOn = (device: Device, adapter: Adapter) =>
+export const isSwitchedOnFor = (device: Device, adapter: Adapter) =>
   configuratorStore.exposure.switchOf(device, adapter.id);
 
 export const exposureReason = ({ state, error, isBackendSilent }: Omit<AdapterExposure, 'id'>) => {

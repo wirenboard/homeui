@@ -49,8 +49,8 @@ export const stable = (value: unknown): string => {
   return JSON.stringify(value === undefined ? null : value);
 };
 
-// Row services: bound roles in type order, then unbound required roles.
-export const rowServices = (row: DeviceRow) => {
+// Properties of a row: bound roles in type order, then unbound required roles.
+export const rowProperties = (row: DeviceRow) => {
   const roles = typeRoles(row.type).filter((role) => row.bind[role]);
   return {
     list: roles.map((role) => ({ role, key: row.bind[role] })),
@@ -62,7 +62,7 @@ export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
 
 // Parts that go into the config: non-draft rows and parts of unrecognized records.
 export const partLimits = (devices: Device[], raw: unknown[]) => {
-  const written = (device: Device) => device.rows.filter((row) => !rowServices(row).missing.length).length;
+  const written = (device: Device) => device.rows.filter((row) => !rowProperties(row).missing.length).length;
   const rawCount = raw.reduce<number>((sum, entry) => {
     const parts = (entry as ConfigDevice)?.parts;
     return sum + (Array.isArray(parts) ? parts.length : 0);
@@ -266,7 +266,7 @@ export const toConfig = (
     const rows: DeviceRow[] = [];
     const parts: ConfigPart[] = [];
     device.rows.forEach((row) => {
-      const { list, missing } = rowServices(row);
+      const { list, missing } = rowProperties(row);
       if (missing.length) {
         drafts.push({ name: rowName(device, row), role: missing[0] });
         return;
@@ -298,10 +298,10 @@ export const toConfig = (
   };
 };
 
-// Effective state per contract, the one place of it on the page: only a record saying enabled gives a
-// device. A device created here starts as the adapter's setting; one without a record - imported,
-// made before the adapter or while it was down - is not given.
-export const isExposureOn = (read: AdapterExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
+// The switch of a device before any edit here, the one place of the contract on the page: only a record saying
+// enabled exposes a device. A device created here starts as the adapter's setting; one without a record - imported,
+// made before the adapter or while it was down - is not exposed.
+export const exposureBeforeEdit = (read: AdapterExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
   if (device.did === undefined) {
     return device.isCreated === true && read.expose_new_devices === true;
   }

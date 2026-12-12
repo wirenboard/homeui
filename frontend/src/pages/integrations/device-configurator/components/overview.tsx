@@ -7,27 +7,27 @@ import { Tag } from '@/components/tag';
 import { configuratorStore, type Adapter, type Device } from '@/stores/device-configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
 import {
-  adapterLabel, deviceLabel, exposureReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED,
+  adapterLabel, deviceLabel, exposureReason, hasLostBinding, isSwitchedOnFor, matchesQuery, UNESCAPED,
 } from '../utils';
 
 export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
-  // Adapters without the api choose on their own page: no column.
+  // Adapters without the api are switched on their own page: no column.
   const adapters = configuratorStore.adapters
     .filter(({ id }) => configuratorStore.exposure.of(id)?.state !== 'no_api');
 
-  const [column, setColumn] = useState<OverviewColumn>('group');
+  const [column, setColumn] = useState<OverviewColumn>('zone');
   const [direction, setDirection] = useState<TableCellSortDirection>('asc');
 
-  // Adapter state for the device: 0 passed on, 1 unknown or pending, 2 off.
+  // Adapter state for the device: 0 switched on, 1 unknown or pending, 2 off.
   const rank = (device: Device, adapter: Adapter) => {
     if (configuratorStore.exposure.of(adapter.id)?.state !== 'ok') {
       return 1;
     }
-    return isAdapterOn(device, adapter) ? 0 : 2;
+    return isSwitchedOnFor(device, adapter) ? 0 : 2;
   };
 
-  // Check: passed on; empty: off or pending; dash: the adapter did not answer.
+  // Check: switched on; empty: off or pending; dash: the adapter did not answer.
   const stateOf = (device: Device, adapter: Adapter): ReactNode => {
     const read = configuratorStore.exposure.of(adapter.id);
     if (!read) {
@@ -42,8 +42,8 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
         </span>
       );
     }
-    const isOn = isAdapterOn(device, adapter);
-    const text = t(`configurator.labels.${isOn ? 'adapter-on' : 'adapter-off'}`);
+    const isOn = isSwitchedOnFor(device, adapter);
+    const text = t(`configurator.labels.${isOn ? 'exposure-on' : 'exposure-off'}`);
     return (
       <span className="configurator-adapterState" title={text}>
         {isOn && (
@@ -54,7 +54,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     );
   };
 
-  // Empty names and groups sort last in both directions; ties go by name.
+  // Empty names and zones sort last in both directions; ties go by name.
   const byText = (a: string, b: string) => Number(!a) - Number(!b)
     || (direction === 'asc' ? a.localeCompare(b) : b.localeCompare(a));
   const compare = (a: Device, b: Device) => {
@@ -62,7 +62,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     if (column === 'name') {
       return byText(a.name.trim(), b.name.trim());
     }
-    if (column === 'group') {
+    if (column === 'zone') {
       return byText(configuratorStore.zoneName(a.zoneId), configuratorStore.zoneName(b.zoneId))
         || a.name.localeCompare(b.name);
     }
@@ -96,7 +96,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
       <Table isFullWidth>
         <TableRow isHeading>
           {heading('name', t('configurator.labels.device'))}
-          {heading('group', t('configurator.labels.zone'))}
+          {heading('zone', t('configurator.labels.zone'))}
           {heading('channels', t('configurator.labels.parts'))}
           {adapters.map((adapter) => heading(`adapter:${adapter.id}`, adapterLabel(adapter, i18n.language)))}
         </TableRow>

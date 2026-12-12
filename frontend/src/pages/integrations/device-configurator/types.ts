@@ -149,7 +149,7 @@ export interface UnitRolesProps {
   onBind: (_at: number, _role: RoleId, _key: string | null) => void;
 }
 
-export type OverviewColumn = 'name' | 'group' | 'channels' | `adapter:${string}`;
+export type OverviewColumn = 'name' | 'zone' | 'channels' | `adapter:${string}`;
 
 export interface OverviewProps {
   query?: string;
@@ -158,7 +158,7 @@ export interface OverviewProps {
 
 export interface ZoneFieldProps {
   value: string;
-  onChange: (_group: string) => void;
+  onChange: (_zone: string) => void;
 }
 
 export interface IncompleteChannel {

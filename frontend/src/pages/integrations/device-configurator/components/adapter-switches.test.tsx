@@ -39,8 +39,8 @@ describe('AdapterSwitches', () => {
   it('shows nothing without adapters in the registry', () => {
     show([], []);
 
-    expect(screen.queryByText('configurator.labels.show-in-apps')).toBeNull();
-    expect(screen.queryByText('configurator.labels.no-apps')).toBeNull();
+    expect(screen.queryByText('configurator.labels.expose-to-apps')).toBeNull();
+    expect(screen.queryByText('configurator.labels.exposed-to-none')).toBeNull();
   });
 
   it('shows a loader instead of the switch while the adapters have not answered', () => {
@@ -48,13 +48,13 @@ describe('AdapterSwitches', () => {
 
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByRole('status', { hidden: true }).classList).toContain('configurator-switchLoader');
-    expect(screen.queryByText('configurator.labels.no-apps')).toBeNull();
+    expect(screen.queryByText('configurator.labels.exposed-to-none')).toBeNull();
   });
 
   it('takes the record of the adapter and turns the switch on click', () => {
     show([matter], [{ ...okMatter, devices: { d: { enabled: false } } }]);
     expect(matterBox().checked).toBe(false);
-    expect(screen.getByText('configurator.labels.no-apps')).toBeTruthy();
+    expect(screen.getByText('configurator.labels.exposed-to-none')).toBeTruthy();
 
     fireEvent.click(matterBox());
     expect(matterBox().checked).toBe(true);

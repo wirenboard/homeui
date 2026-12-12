@@ -58,7 +58,7 @@ describe('hasLostBinding', () => {
 });
 
 describe('exposureReason / refusedText', () => {
-  it('words why the choice of an adapter is not known, the backend not answering first', () => {
+  it('words why the switches of an adapter are not known, the backend not answering first', () => {
     expect([
       exposureReason({ state: 'stopped' }),
       exposureReason({ state: 'timeout' }),
@@ -70,13 +70,13 @@ describe('exposureReason / refusedText', () => {
       'the service is not running',
       'starting or not answering',
       'refused: disk full',
-      'the device metadata file cannot be read — open its page',
+      'cannot read its file of exposure switches — see the page of the adapter',
       'this version is not supported',
       'the configurator service did not answer',
     ]);
   });
 
-  it('lists the refusing adapters by title and tells about new devices switched on they do not give', () => {
+  it('lists the refusing adapters by title and tells about new devices switched on they do not expose', () => {
     runInAction(() => {
       configuratorStore.adapters = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
     });
@@ -84,9 +84,9 @@ describe('exposureReason / refusedText', () => {
     expect(refusedText([
       { id: 'matter-bridge', state: 'stopped', newOn: ['Lamp', 'Fan'] },
       { id: 'alice', state: 'error', error: '<b>', newOn: [] },
-    ], 'en')).toBe('The "Show in apps" choice was not accepted: Matter Bridge (the service is not running), '
-      + 'alice (refused: <b>). Matter Bridge did not get the choice for new devices: Lamp, Fan. '
-      + 'Without it, it does not pass them on - press Save again once Matter Bridge is running.');
+    ], 'en')).toBe('The "Expose to apps" switch was not accepted: Matter Bridge (the service is not running), '
+      + 'alice (refused: <b>). Matter Bridge was not told whether to expose the new devices: Lamp, Fan. '
+      + 'Until it is, it does not expose them - press Save again once Matter Bridge is running.');
   });
 
   it('tells to switch the new devices on by hand for an adapter that did not answer before the save', () => {
@@ -95,9 +95,9 @@ describe('exposureReason / refusedText', () => {
     });
 
     expect(refusedText([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'], isUnasked: true }], 'en'))
-      .toBe('The "Show in apps" choice was not accepted: Matter Bridge (the service is not running). '
-        + 'Matter Bridge did not answer, the new devices were not passed to it: Lamp. '
-        + 'Once Matter Bridge is running, switch on "Show in apps" for them.');
+      .toBe('The "Expose to apps" switch was not accepted: Matter Bridge (the service is not running). '
+        + 'Matter Bridge did not answer and was not told whether to expose the new devices: Lamp. '
+        + 'Once Matter Bridge is running, turn on "Expose to apps" for them.');
   });
 });
 

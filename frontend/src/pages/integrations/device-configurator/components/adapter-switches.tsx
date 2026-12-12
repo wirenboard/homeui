@@ -7,7 +7,7 @@ import { Loader } from '@/components/loader';
 import { Switch } from '@/components/switch';
 import { configuratorStore } from '@/stores/device-configurator';
 import type { AdapterSwitchesProps } from '../types';
-import { adapterLabel, exposureReason, isAdapterOn } from '../utils';
+import { adapterLabel, exposureReason, isSwitchedOnFor } from '../utils';
 
 export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
   const { t, i18n } = useTranslation();
@@ -20,7 +20,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
         ...adapter,
         label: adapterLabel(adapter, i18n.language),
         read,
-        isOn: isAdapterOn(target, adapter),
+        isOn: isSwitchedOnFor(target, adapter),
         isUnknown: !!read && read.state !== 'ok' && read.state !== 'no_api',
       };
     });
@@ -39,7 +39,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
 
   return (
     <section className="configurator-section">
-      <h3 className="configurator-sectionTitle">{t('configurator.labels.show-in-apps')}</h3>
+      <h3 className="configurator-sectionTitle">{t('configurator.labels.expose-to-apps')}</h3>
       <div className="configurator-switches">
         {shown.map(({ id, label, read, isOn, isUnknown }) => (
           <span key={id} className="configurator-switch">
@@ -48,7 +48,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
               <Switch
                 value={isOn}
                 ariaLabelledby={`${labelId}-${id}`}
-                onChange={(value) => configuratorStore.setAdapters(target, { [id]: value })}
+                onChange={(value) => configuratorStore.switchExposure(target, { [id]: value })}
               />
             )}
             {read?.state === 'no_api' && <span className="configurator-switchNone" aria-hidden="true">—</span>}
@@ -83,7 +83,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
       ))}
       {shown.every(({ read, isOn }) => read?.state === 'ok' && !isOn) && (
         <Alert variant="warn" size="small" className="configurator-alertInline">
-          {t('configurator.labels.no-apps')}
+          {t('configurator.labels.exposed-to-none')}
         </Alert>
       )}
     </section>

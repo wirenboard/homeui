@@ -1,5 +1,5 @@
 import { classify, primaryRole, requiredRoles } from './catalog';
-import { isExposureOn, exposureBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
+import { exposureBeforeEdit, exposureBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
 import type { Config, ConfigPart, ControlMeta, Device, DeviceRow, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
@@ -281,7 +281,7 @@ describe('fromConfig / toConfig', () => {
     expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 
-  it('exposure a numeric setting with a command and the range from meta, filling its defaults, '
+  it('writes a numeric setting with a command and the range from meta, filling its defaults, '
     + 'and omits it without max', () => {
     const setting = (pid: number, key: string) => ({
       pid, name: key, type: 'setting.number', bind: { setting: key },
@@ -314,8 +314,8 @@ describe('adapter switches', () => {
     [{ did: 'c' }, {}, true], [{ did: 'a' }, {}, false], [{ did: 'b' }, {}, false], [{ did: 'd' }, {}, false],
     [{ isCreated: true }, {}, true], [{ isCreated: true }, { expose_new_devices: false }, false], [{}, {}, false],
     [{ did: 'a' }, { devices: { a: { enabled: 'yes' } as never } }, false],
-  ])('gives %o only by a record that says enabled, a created one by the setting', (device, over, given) => {
-    expect(isExposureOn({ ...matter, ...over }, device)).toBe(given);
+  ])('switches %o on only by a record that says enabled, a created one by the setting', (device, over, isOn) => {
+    expect(exposureBeforeEdit({ ...matter, ...over }, device)).toBe(isOn);
   });
 
   it('puts a saved device under its did and a new one under its index in the config, skipping untouched ones', () => {

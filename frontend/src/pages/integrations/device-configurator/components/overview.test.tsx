@@ -34,13 +34,13 @@ const show = (read: AdapterExposure[] | null = [okMatter], onSelect = vi.fn()) =
 const rows = () => screen.getAllByRole('button').filter((row) => row.tagName === 'TR').map((row) => row.textContent);
 
 describe('Overview', () => {
-  it('lists devices by group with the adapter state of each, by the record of the adapter', () => {
+  it('lists devices by zone with the exposure switch of each, by the record of the adapter', () => {
     show();
 
     expect(screen.getByRole('columnheader', { name: 'Matter' })).toBeTruthy();
     expect(rows()).toEqual([
-      expect.stringMatching(/^ЛампаКоридор0configurator\.labels\.adapter-off$/),
-      expect.stringMatching(/^Розетка0configurator\.labels\.adapter-on$/),
+      expect.stringMatching(/^ЛампаКоридор0configurator\.labels\.exposure-off$/),
+      expect.stringMatching(/^Розетка0configurator\.labels\.exposure-on$/),
     ]);
   });
 
@@ -72,7 +72,7 @@ describe('Overview', () => {
   });
 
   it('sorts by the clicked column, adapters as on then off, and reverses on the second click, '
-    + 'empty groups stay at the bottom', () => {
+    + 'empty zones stay at the bottom', () => {
     setUp(
       [card('a', 'Бра', 'Спальня'), card('b', 'Акустика'), card('c', 'Вентилятор', 'Кухня')],
       [{ ...okMatter, devices: { a: { enabled: false }, b: { enabled: true }, c: { enabled: true } } }],

@@ -24,7 +24,7 @@ export interface RoleDef {
   rw?: boolean;
   bool?: boolean;
   scale?: boolean;
-  // the user sets the units; they are written to the service
+  // the user sets the units; they are written to the property
   unit?: boolean;
 }
 
@@ -254,7 +254,7 @@ export interface BackendStatus {
   schema_version?: string;
 }
 
-// ok - the adapter answered; any other state - its choice is unknown.
+// ok - the adapter answered; any other state - its switches are unknown.
 export type AdapterState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
 
 // Other fields of the record are not read by the page.
@@ -290,7 +290,8 @@ export interface SaveBody {
   exposure: Record<string, ExposureChange>;
 }
 
-// newOn - names of new devices switched on that the adapter did not take: it does not give them.
+// newOn - names of new devices switched on that the adapter did not take, with isUnasked of all the new ones:
+// it does not expose them.
 export interface RefusedExposure {
   id: string;
   state: AdapterState;
