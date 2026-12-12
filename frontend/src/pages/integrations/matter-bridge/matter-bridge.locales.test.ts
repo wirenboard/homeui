@@ -20,7 +20,7 @@ describe('the reasons a part is not exposed to Matter', () => {
     'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',
     'scale_broken', 'unit_unknown', 'build_failed', 'role_unused', 'role_needs_others', 'silent', 'control_gone',
-    'tail_repeated',
+    'tail_repeated', 'too_many_parts',
   ];
 
   // A phrase follows a dash or a colon: a dash of its own reads as a third piece.

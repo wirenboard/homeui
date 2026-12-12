@@ -1734,6 +1734,7 @@
          "reason-role_unused": "the bridge does not send this channel for this part type",
          "reason-role_needs_others": "sent only together with other channels, which are missing or have errors",
          "reason-tail_repeated": "same number as another device, probably a manual copy: open both in the configurator, delete the copy and add the device again",
+         "reason-too_many_parts": "too many parts in one device: move this part to another one in the configurator",
          "apps-no": "Not seen by: {{- names}}",
          "app-says-yes": "sees it",
          "app-says-no": "does not see it",
