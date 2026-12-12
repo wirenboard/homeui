@@ -93,7 +93,7 @@ export type MatterBridgeLabel =
 
 export type MatterBridgePairedKind = 'dated' | 'before' | 'unknown';
 
-/** Passed, something to fix, nothing to say - the same three wherever the bridge judges. */
+/** Sent, something to fix, nothing to say - the same three wherever the bridge judges. */
 export type MatterBridgeOutcome = 'ok' | 'error' | 'off';
 
 export type MatterBridgeLinkLine =
@@ -317,18 +317,18 @@ export type MatterBridgeSettingLockReason = 'paired' | 'pairing' | 'remaking';
 
 export interface MatterBridgeSettings {
   name_in_model: boolean;
-  /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
+  /** Where the configurator puts the switch of a device it creates: it exposes nothing by itself. */
   expose_new_devices: boolean;
   matter_device_structure: MatterBridgeDeviceStructure;
   detailed_journal: boolean;
 }
 
-/** The file of device metadata of the bridge, with the switches "give to Matter", cannot be read. */
+/** The file of device metadata of the bridge, with the exposure switches, cannot be read: it is off the network. */
 export interface MatterBridgeDeviceMetadataError {
   code: string;
   path: string;
   reason: string;
-  held: boolean; // the bridge keeps a last good choice; none at the start, and then it stays off the network
+  held: boolean; // the last good switches are remembered: one thrown writes the file anew
   bad_path: string | null; // the copy of the broken file, when the bridge made one
   bad_at: number | null;
 }
@@ -337,7 +337,7 @@ export enum MatterBridgeNetworkErrorCode {
   ConfigMissing = 'config_missing',
   ConfigUnread = 'config_unread',
   DeviceMetadataMissing = 'device_metadata_missing',
-  DeviceMetadataUnread = 'device_metadata_unread', // no last good choice to hold
+  DeviceMetadataUnread = 'device_metadata_unread', // since the start or while the bridge runs
   NoIpv6 = 'no_ipv6',
   Starting = 'starting', // the node is being built after a start: nothing of the bridge is known yet
 }

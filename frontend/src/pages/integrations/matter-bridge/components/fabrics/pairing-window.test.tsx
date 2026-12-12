@@ -65,16 +65,16 @@ describe('PairingWindow', () => {
     });
 
     it.each([
-      { when: 'nothing is picked in the configurator', props: { configuredCount: 0 }, lines: ['no-devices'] },
-      { when: 'the picked parts are held back', props: { configuredCount: 2 }, lines: ['none-passed'] },
-      { when: 'nothing picked could be read', props: { configuredCount: 0, skippedCount: 2 }, lines: ['none-read'] },
+      { when: 'nothing is switched on in the configurator', props: { configuredCount: 0 }, lines: ['no-devices'] },
+      { when: 'none of the parts switched on is exposed', props: { configuredCount: 2 }, lines: ['none-exposed'] },
+      { when: 'nothing switched on is readable', props: { configuredCount: 0, skippedCount: 2 }, lines: ['none-read'] },
       { when: 'the time ran out', props: { configuredCount: 0, hasExpired: true }, lines: [] },
       { when: 'the bridge is off the network', props: { configuredCount: 0, isBridgeOffline: true }, lines: [] },
-      { when: 'the bridge gives at least one part', props: { exposedCount: 1, configuredCount: 2 }, lines: [] },
+      { when: 'the bridge exposes at least one part', props: { exposedCount: 1, configuredCount: 2 }, lines: [] },
     ])('shows why the first app would get nothing when $when', ({ props, lines }) => {
       showWindow({ hasNoFabrics: true, exposedCount: 0, ...props });
 
-      expect(screen.queryAllByText(/^matter-bridge\.labels\.window-(no-devices|none-passed|none-read)$/)
+      expect(screen.queryAllByText(/^matter-bridge\.labels\.window-(no-devices|none-exposed|none-read)$/)
         .map((line) => line.textContent)).toEqual(lines.map((key) => `matter-bridge.labels.window-${key}`));
     });
   });

@@ -79,7 +79,7 @@ describe('DevicesCard', () => {
     showCard(makeParts([makePart(1)]), { fabrics: [makeFabric(1, 'Yandex')] });
 
     expect(screen.getAllByRole('columnheader').map((column) => column.textContent)).toEqual([
-      'matter-bridge.labels.column-name', 'matter-bridge.labels.column-part', 'matter-bridge.labels.column-passed',
+      'matter-bridge.labels.column-name', 'matter-bridge.labels.column-part', 'matter-bridge.labels.column-value',
       'matter-bridge.labels.column-actions',
     ]);
   });

@@ -21,11 +21,11 @@ const CANNOT_PARSE = 'cannot parse /etc/wb-device-configurator-devices.conf: Une
 const BROKEN_CONFIG = makeParts([], { config_error: CANNOT_PARSE });
 const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
 const REASON = 'Unexpected end of JSON input';
-// Broken on the way: the bridge holds its last good choice.
+// Broken while the bridge runs: it remembers the last good switches.
 const BROKEN = {
   code: 'device_metadata_unread', path: PATH, reason: REASON, held: true, bad_path: null, bad_at: null,
 };
-// Broken at the start: no choice to hold, and the bridge stays off the network.
+// Broken at the start: nothing to remember.
 const OFF_THE_NETWORK = { code: 'device_metadata_unread', reason: 'stays off the network until the file is read' };
 const AT_START = { ...BROKEN, held: false };
 
@@ -88,8 +88,8 @@ describe('MatterBridgePage', () => {
     });
 
     it.each([
-      { file: 'devices.json', over: { parts: BROKEN_CONFIG } },
-      { file: 'device metadata', over: { network_error: OFF_THE_NETWORK, device_metadata_error: AT_START } },
+      { file: 'the device config', over: { parts: BROKEN_CONFIG } },
+      { file: 'the switches', over: { network_error: OFF_THE_NETWORK, device_metadata_error: AT_START } },
     ])('shows the list of the devices card as unread while $file is unread', async ({ over }) => {
       await renderMatterBridgePage(makeStatus(over));
 
@@ -98,35 +98,28 @@ describe('MatterBridgePage', () => {
     });
   });
 
-  describe('the file of the switches', () => {
+  describe('the file of exposure switches', () => {
     const WITH_COPY = { ...BROKEN, bad_path: `${PATH}.bad`, bad_at: localTime(2027, 0, 15, 14, 5) };
     const COPY_SAID = `matter-bridge.labels.device-metadata-bad-copy(at=15/01/2027, 14:05|bad_path=${PATH}.bad)`;
 
-    it('warns of a file broken on the way that left no copy', async () => {
-      await renderMatterBridgePage(makeStatus({ device_metadata_error: BROKEN }));
+    it.each([
+      { copy: 'no copy', error: BROKEN, said: '' },
+      { copy: 'a copy', error: WITH_COPY, said: ` ${COPY_SAID}` },
+    ])('sends to the configurator when the file broke while the bridge ran and left $copy', async ({ error, said }) => {
+      await renderMatterBridgePage(makeStatus({ network_error: OFF_THE_NETWORK, device_metadata_error: error }));
 
-      expect(problems()).toEqual([
-        { variant: 'warn', head: `matter-bridge.labels.device-metadata-error(path=${PATH}|reason=${REASON})` },
-      ]);
+      expect(problems()).toEqual([{
+        variant: 'danger',
+        head: `matter-bridge.labels.network-device_metadata_unread(path=${PATH})`,
+        todo: `matter-bridge.labels.network-device_metadata_unread-do-held${said}`,
+      }]);
     });
 
-    it('warns of a file broken on the way and names its copy', async () => {
-      await renderMatterBridgePage(makeStatus({ device_metadata_error: WITH_COPY }));
+    it('says the list of devices is unread when the bridge is off the network with nothing put on it', async () => {
+      await renderMatterBridgePage(makeStatus({ network_error: NO_IPV6 }));
 
-      expect(problems()).toEqual([
-        {
-          variant: 'warn',
-          head: `matter-bridge.labels.device-metadata-error(path=${PATH}|reason=${REASON}) ${COPY_SAID}`,
-        },
-      ]);
-    });
-
-    it('warns briefly of a file with no last good choice to hold', async () => {
-      await renderMatterBridgePage(makeStatus({ device_metadata_error: { ...WITH_COPY, held: false } }));
-
-      expect(problems()).toEqual([
-        { variant: 'warn', head: `matter-bridge.labels.device-metadata-error-short(path=${PATH}|reason=${REASON})` },
-      ]);
+      expect(within(cardOf('matter-bridge.labels.devices')).getByText('matter-bridge.labels.devices-unread'))
+        .toBeInTheDocument();
     });
 
     it('shows a file unread at start once, with what to do and no link', async () => {
@@ -165,7 +158,7 @@ describe('MatterBridgePage', () => {
           todo: 'matter-bridge.labels.network-config_unread-do',
         },
         { variant: 'warn', head: `matter-bridge.labels.config-error(error=${CANNOT_PARSE})` },
-        { variant: 'warn', head: `matter-bridge.labels.device-metadata-error-short(path=${PATH}|reason=${REASON})` },
+        { variant: 'warn', head: `matter-bridge.labels.device-metadata-error(path=${PATH}|reason=${REASON})` },
       ]);
     });
   });

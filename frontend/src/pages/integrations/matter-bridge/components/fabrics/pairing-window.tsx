@@ -96,11 +96,11 @@ export const PairingWindow = ({
   if (isOpening) {
     note = t('matter-bridge.labels.window-opening');
   }
-  let nothingToGive = null;
+  let nothingExposedNote = null;
   if (hasNoFabrics && exposedCount === 0 && !hasExpired && !isBridgeOffline) {
-    nothingToGive = t('matter-bridge.labels.window-none-passed');
+    nothingExposedNote = t('matter-bridge.labels.window-none-exposed');
     if (configuredCount === 0) {
-      nothingToGive = t(
+      nothingExposedNote = t(
         skippedCount > 0 ? 'matter-bridge.labels.window-none-read' : 'matter-bridge.labels.window-no-devices',
       );
     }
@@ -114,7 +114,7 @@ export const PairingWindow = ({
             {t(hasNoFabrics ? 'matter-bridge.labels.fabrics-empty' : 'matter-bridge.labels.new-fabric')}
           </span>
           <span className="matterBridge-newFabricNote">{note}</span>
-          {nothingToGive && <span className="matterBridge-newFabricNote">{nothingToGive}</span>}
+          {nothingExposedNote && <span className="matterBridge-newFabricNote">{nothingExposedNote}</span>}
         </span>
         <Button
           variant="primary"

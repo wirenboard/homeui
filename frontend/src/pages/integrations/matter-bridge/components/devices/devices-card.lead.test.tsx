@@ -15,7 +15,7 @@ const WITH_A_BOARD = [
 const SIMPLE_ONLY = [makePart(2, 1), makePart(3, 1)];
 
 describe('DevicesCard', () => {
-  describe('the line over the list that each part goes to Matter apart', () => {
+  describe('the line over the list that each part is exposed to Matter apart', () => {
     it.each<{ when: string; parts: typeof SIMPLE_ONLY; structure: MatterBridgeDeviceStructure; says: boolean }>([
       {
         when: 'a device has several parts, exposed part by part',
@@ -27,7 +27,7 @@ describe('DevicesCard', () => {
       },
       { when: 'every device is of one part', parts: SIMPLE_ONLY, structure: 'part_as_flat_device', says: false },
       {
-        when: 'a device of several parts goes to Matter whole',
+        when: 'a device of several parts is exposed whole',
         parts: WITH_A_BOARD, structure: 'parts_as_composed_device', says: false,
       },
       { when: 'there are no devices', parts: [], structure: 'part_as_flat_device', says: false },

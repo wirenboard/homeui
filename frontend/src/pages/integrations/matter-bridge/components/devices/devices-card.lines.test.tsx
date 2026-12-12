@@ -46,7 +46,7 @@ describe('DevicesCard', () => {
 
     expect(partRows().map((row) => (row.classList.contains('matterBridge-rowOff') ? 'grey' : 'plain')))
       .toEqual(['plain', 'grey']);
-    expect(lineOf('matter-bridge.labels.not-passed')).toBe(how);
+    expect(lineOf('matter-bridge.labels.not-exposed')).toBe(how);
     expect(screen.getByText(`— matter-bridge.labels.reason-${code}`)).toBeInTheDocument();
   });
 

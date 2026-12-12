@@ -47,7 +47,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
       </div>
 
       {!part.exposed && (
-        <Section title={t('matter-bridge.labels.section-not-passed')}>
+        <Section title={t('matter-bridge.labels.section-not-exposed')}>
           <Facts rows={[[label('reason'), partReason(part, t) || unknown]]} />
         </Section>
       )}

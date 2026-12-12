@@ -80,7 +80,7 @@ describe('PartDetails', () => {
       power: 'wired',
       endpoint: 7,
       zone: { id: 'z1', name: 'Kitchen' },
-      given: [
+      facts: [
         ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
         ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-config-name', 'Kitchen lamp'],
@@ -94,7 +94,7 @@ describe('PartDetails', () => {
       endpoint: null,
       zone: null,
       // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
-      given: [
+      facts: [
         ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
         ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],
         ['matter-bridge.labels.fact-config-name', 'Kitchen lamp'],
@@ -103,8 +103,8 @@ describe('PartDetails', () => {
         ['matter-bridge.labels.fact-endpoint', 'matter-bridge.labels.unknown'],
       ],
     },
-  ] as const)('shows what apps are exposed for the power $power and the endpoint $endpoint', ({
-    power, endpoint, zone, given,
+  ] as const)('shows what apps get for the power $power and the endpoint $endpoint', ({
+    power, endpoint, zone, facts,
   }) => {
     showDetails(makePart(1, 1, {
       name: 'Kitchen lamp',
@@ -114,7 +114,7 @@ describe('PartDetails', () => {
       device: { zone },
     }));
 
-    expect(factsIn(sectionOf('matter-bridge.labels.section-exposed'))).toEqual(given);
+    expect(factsIn(sectionOf('matter-bridge.labels.section-exposed'))).toEqual(facts);
   });
 
   it('shows each thing apps do not get of a part on a line of its own, after its power', () => {
@@ -151,7 +151,7 @@ describe('PartDetails', () => {
     ]);
   });
 
-  it('shows the endpoint of the bridged device a part stands under, last of what apps are given', () => {
+  it('shows the endpoint of the bridged device a part stands under, last of what apps get', () => {
     showDetails(makePart(1, 1, {
       matter: {
         ...DIMMABLE, model: 'Strip', power: null, not_offered: [], endpoint: 9, parent_endpoint: 8,
@@ -175,7 +175,7 @@ describe('PartDetails', () => {
       'Smoke',
       `matter-bridge.labels.fact-short-id: ${shortIdOf(1, 1)}`,
       '',
-      'matter-bridge.labels.section-not-passed',
+      'matter-bridge.labels.section-not-exposed',
       'matter-bridge.labels.fact-reason: matter-bridge.labels.reason-type_held',
       '',
       'matter-bridge.labels.section-channels',
@@ -187,8 +187,8 @@ describe('PartDetails', () => {
     showDetails(makeUnexposedPart(1, null, 'off', { reason: null }));
 
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
-      .toEqual(['matter-bridge.labels.section-not-passed']);
-    expect(factIn(sectionOf('matter-bridge.labels.section-not-passed'), 'matter-bridge.labels.fact-reason'))
+      .toEqual(['matter-bridge.labels.section-not-exposed']);
+    expect(factIn(sectionOf('matter-bridge.labels.section-not-exposed'), 'matter-bridge.labels.fact-reason'))
       .toBe('matter-bridge.labels.unknown');
   });
 });

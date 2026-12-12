@@ -10,8 +10,8 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   link) and `statusOf` in `src/page/status.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
   them; do not rename a field here.
 - `parts.list` holds the parts of every device, switched on or not: `device.exposure` is the bridge's word, which
-  of them to draw is the page's (`isExposureOn` in `utils.ts`). The devices left out are only counted under the list.
-- `'ok' | 'error' | 'off'` mean the same everywhere: passed, something to fix, nothing to fix. One sign only: the
+  of them to draw is the page's (`isExposureOn` in `utils.ts`). The devices whose exposure is not on are only counted under the list.
+- `'ok' | 'error' | 'off'` mean the same everywhere: sent, something to fix, nothing to fix. One sign only: the
   triangle of `StatusLine`.
 - `/status.status_version` is the version of its shape, `STATUS_VERSION` of `src/page/status.js` in the bridge and of
   `stores/matter-bridge/status-version.ts` here: it grows when a field is removed, renamed or changes its meaning.
@@ -52,7 +52,7 @@ last visit on screen, the two minutes counted from this visit.
 
 ## Hidden for now
 
-- The choice of how devices go to Matter (`DeviceStructureChoice`): back where the TODO in `SettingsCard` stands.
+- The choice of how devices are exposed to Matter (`DeviceStructureChoice`): back where the TODO in `SettingsCard` stands.
 - The change of the Matter type of a part: TODOs in `part-details.tsx` and at `MatterBridgeEndpoint`.
 
 ## Tests

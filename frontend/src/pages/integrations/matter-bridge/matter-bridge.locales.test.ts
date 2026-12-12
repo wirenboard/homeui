@@ -114,15 +114,17 @@ describe('the words of the page', () => {
     expect(keysOf(en)).toEqual(keysOf(ru));
   });
 
-  // A broken file is mended by hand, not on a page; its copy is named only by what the bridge says of it.
-  it.each(LANGUAGES)('links no page and promises no copy for an unread file in $language', ({
+  // A file unread since the start is mended by hand, one broken later by a switch thrown in the configurator;
+  // the copy of the broken file is named only by what the bridge says of it.
+  it.each(LANGUAGES)('links the configurator only where it mends the file, and promises no copy, in $language', ({
     bundle,
   }) => {
     const labels = labelsOf(bundle);
 
     expect(['network-config_unread-do', 'network-device_metadata_unread-do']
       .filter((key) => labels[key].includes('<link>'))).toEqual([]);
-    expect(['network-device_metadata_unread-do', 'device-metadata-error', 'device-metadata-error-short']
+    expect(labels['network-device_metadata_unread-do-held']).toContain('<link>');
+    expect(['network-device_metadata_unread-do', 'network-device_metadata_unread-do-held', 'device-metadata-error']
       .filter((key) => labels[key].includes('.bad'))).toEqual([]);
   });
 

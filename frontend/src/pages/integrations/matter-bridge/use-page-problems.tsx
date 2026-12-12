@@ -59,14 +59,16 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
         />
       );
     } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
-      // No page writes the file right: it is fixed or removed by hand, so there is no link.
+      // A bridge that remembers the last good switches writes the file anew once one is thrown.
+      const isRewritable = status.device_metadata_error?.held === true;
+      const todo = `matter-bridge.labels.network-device_metadata_unread-do${isRewritable ? '-held' : ''}`;
       text = (
         <ProblemLines
           head={t(
             'matter-bridge.labels.network-device_metadata_unread', { path: status.device_metadata_error?.path ?? '' },
           )}
-          todo={t('matter-bridge.labels.network-device_metadata_unread-do')
-            + brokenFileCopyNote(status.device_metadata_error)}
+          todo={t(todo) + brokenFileCopyNote(status.device_metadata_error)}
+          to={isRewritable ? '/integrations/device-configurator' : undefined}
         />
       );
     } else if (ONE_SENTENCE_CODES.has(code)) {
@@ -84,15 +86,9 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     });
   }
   if (status?.device_metadata_error && !isDeviceMetadataUnread) {
-    const { path, reason, held } = status.device_metadata_error;
-    const canSwitchRewriteFile = held && !status.network_error;
-    errors.push({
-      variant: 'warn',
-      text: canSwitchRewriteFile
-        ? t('matter-bridge.labels.device-metadata-error', { path, reason })
-          + brokenFileCopyNote(status.device_metadata_error)
-        : t('matter-bridge.labels.device-metadata-error-short', { path, reason }),
-    });
+    // Beside a network error of another file, which comes first: said briefly, what to do is said there.
+    const { path, reason } = status.device_metadata_error;
+    errors.push({ variant: 'warn', text: t('matter-bridge.labels.device-metadata-error', { path, reason }) });
   }
   if (status?.settings_error) {
     // The settings card shows the settings that hold; this says why they may not be the ones kept.

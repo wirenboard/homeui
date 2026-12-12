@@ -23,9 +23,9 @@ export const DevicesCard = ({
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
-  const shownParts = parts.list.filter(isExposureOn);
+  const shownParts = parts.list.filter(({ device }) => isExposureOn(device));
   const devices = partsByDevice(shownParts);
-  const exposureOffCount = partsByDevice(parts.list).length - devices.length;
+  const hiddenDeviceCount = partsByDevice(parts.list).length - devices.length;
   const deviceNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
   const isExposedPartByPart = structure !== 'parts_as_composed_device';
   const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
@@ -49,7 +49,7 @@ export const DevicesCard = ({
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');
-  if (exposureOffCount > 0) {
+  if (hiddenDeviceCount > 0) {
     emptyText = t('matter-bridge.labels.devices-exposure-none');
   }
   if (parts.skipped > 0) {
@@ -98,7 +98,7 @@ export const DevicesCard = ({
           <TableRow isHeading>
             <TableCell width="20%">{t('matter-bridge.labels.column-name')}</TableCell>
             <TableCell width="20%">{t('matter-bridge.labels.column-part')}</TableCell>
-            <TableCell className="matterBridge-linesCell">{t('matter-bridge.labels.column-passed')}</TableCell>
+            <TableCell className="matterBridge-linesCell">{t('matter-bridge.labels.column-value')}</TableCell>
             <TableCell>
               <span className="sr-only">{t('matter-bridge.labels.column-actions')}</span>
             </TableCell>
@@ -126,7 +126,7 @@ export const DevicesCard = ({
       )}
       <p className="matterBridge-hint">
         {parts.skipped > 0 && `${t('matter-bridge.labels.devices-skipped', { count: parts.skipped })} `}
-        {exposureOffCount > 0 && `${t('matter-bridge.labels.devices-exposure-off', { count: exposureOffCount })} `}
+        {hiddenDeviceCount > 0 && `${t('matter-bridge.labels.devices-exposure-off', { count: hiddenDeviceCount })} `}
         {t('matter-bridge.labels.devices-hint')}
         {' '}
         <Link to="/integrations/device-configurator">{t('matter-bridge.labels.devices-link')}</Link>

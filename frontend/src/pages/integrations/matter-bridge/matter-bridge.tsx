@@ -85,8 +85,8 @@ const MatterBridgePage = observer(() => {
           <DevicesCard
             parts={status.parts}
             fabrics={status.fabrics}
-            isUnread={Boolean(status.parts.config_error)
-              || status.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread}
+            // Off the network from the start the bridge has put no device on yet: an empty list is not "no devices".
+            isUnread={Boolean(status.parts.config_error || status.network_error)}
             structure={status.settings.matter_device_structure}
           />
 

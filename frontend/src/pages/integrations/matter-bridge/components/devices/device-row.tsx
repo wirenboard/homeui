@@ -103,7 +103,7 @@ export const PartChannels = ({ part }: PartProps) => {
     return (
       <NamedLine
         status={part.reason_status ?? 'off'}
-        name={t('matter-bridge.labels.not-passed')}
+        name={t('matter-bridge.labels.not-exposed')}
         reason={partReason(part, t)}
       />
     );
