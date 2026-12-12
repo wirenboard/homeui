@@ -5,7 +5,7 @@ import { SettingsCard } from './settings-card';
 import type { SettingsCardProps } from './types';
 
 const ALL_OFF: MatterBridgeSettings = {
-  name_in_model: false, export_new_devices: false, matter_device_structure: 'part_as_flat_device',
+  name_in_model: false, expose_new_devices: false, matter_device_structure: 'part_as_flat_device',
   detailed_journal: false,
 };
 
@@ -23,7 +23,7 @@ const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
 describe('SettingsCard', () => {
   describe('the switches', () => {
     const SWITCHES = [
-      { setting: 'export_new_devices', name: 'matter-bridge.labels.export-new-devices' },
+      { setting: 'expose_new_devices', name: 'matter-bridge.labels.expose-new-devices' },
       { setting: 'name_in_model', name: 'matter-bridge.labels.name-in-model' },
       { setting: 'detailed_journal', name: 'matter-bridge.labels.detailed-journal' },
     ];

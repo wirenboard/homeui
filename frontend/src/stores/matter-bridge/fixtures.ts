@@ -19,10 +19,10 @@ export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridge
   fabrics_since: null,
   pairing: null,
   parts: {
-    configured: 0, exposed: 0, not_given: 0, skipped: 0, config_error: null, list: [],
+    configured: 0, exposed: 0, exposure_off: 0, skipped: 0, config_error: null, list: [],
   },
   settings: {
-    name_in_model: true, export_new_devices: true, matter_device_structure: 'part_as_flat_device',
+    name_in_model: true, expose_new_devices: true, matter_device_structure: 'part_as_flat_device',
     detailed_journal: true,
   },
   settings_locked: {},

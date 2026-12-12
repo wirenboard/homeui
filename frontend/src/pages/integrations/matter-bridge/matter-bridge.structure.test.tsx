@@ -23,7 +23,7 @@ describe('MatterBridgePage', () => {
       async (structure) => {
         await renderMatterBridgePage(makeStatus({
           settings: {
-            name_in_model: true, export_new_devices: true, matter_device_structure: structure, detailed_journal: true,
+            name_in_model: true, expose_new_devices: true, matter_device_structure: structure, detailed_journal: true,
           },
           settings_locked: {},
         }));

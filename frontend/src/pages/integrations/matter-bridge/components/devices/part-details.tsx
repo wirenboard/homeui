@@ -74,7 +74,7 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
       )}
 
       {matter && (
-        <Section title={t('matter-bridge.labels.section-given')}>
+        <Section title={t('matter-bridge.labels.section-exposed')}>
           <Facts
             rows={[
               // TODO: a button "Change" beside the type and the forms the bridge offers, once it offers them again.

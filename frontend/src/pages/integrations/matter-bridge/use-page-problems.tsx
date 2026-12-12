@@ -78,7 +78,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     errors.push({ variant: 'danger', text: t('matter-bridge.labels.broker-lost') });
   }
   if (status?.parts.config_error && !isConfigMissing) {
-    // The bridge works on the last good config: a warning over the data, not an error instead of it.
+    // Beside the network error, which says the bridge is off: this one says what cannot be parsed.
     errors.push({
       variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
     });

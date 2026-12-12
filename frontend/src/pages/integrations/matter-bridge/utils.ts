@@ -48,7 +48,7 @@ export const partMatterName = ({ derived, matter }: MatterBridgePart) => (
 );
 
 /**
- * What the apps get as the device's name: the name of a device given whole, or of its first part named as the device.
+ * What the apps get as the device's name: the name of a device exposed whole, or of its first part named as the device.
  * Null for a device the bridge named: the page names it in its own words.
  */
 export const deviceMatterName = (parts: MatterBridgePart[]) => {

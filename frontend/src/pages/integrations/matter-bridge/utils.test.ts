@@ -1,7 +1,7 @@
 import i18next from 'i18next';
 import { makePairing, NOW } from '@/stores/matter-bridge/fixtures';
 import {
-  YANDEX, keyOf, makeFabric, makeNotGivenPart, makePart, shortIdOf, tailOf,
+  YANDEX, keyOf, makeFabric, makeUnexposedPart, makePart, shortIdOf, tailOf,
 } from './fixtures';
 import {
   fabricDisplayLabel, groupManualCode, inPageLanguage, openerName, partName, partNameByKey, partReason,
@@ -143,7 +143,7 @@ describe('partReason', () => {
     { code: null, reason: 'something new', text: 'something new' },
     { code: null, reason: null, text: '' },
   ])('returns "$text" for the code $code and the reason $reason', ({ code, reason, text }) => {
-    expect(partReason(makeNotGivenPart(20, code, 'off', { reason }), t)).toBe(text);
+    expect(partReason(makeUnexposedPart(20, code, 'off', { reason }), t)).toBe(text);
   });
 });
 

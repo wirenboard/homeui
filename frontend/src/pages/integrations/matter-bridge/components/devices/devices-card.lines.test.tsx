@@ -3,7 +3,7 @@ import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeParts } from '@/stores/matter-bridge';
 import { render, screen } from '@/test/render';
 import {
-  makeChannel, makeFabric, makeNotGivenPart, makePart, makeParts, makeReading,
+  makeChannel, makeFabric, makeUnexposedPart, makePart, makeParts, makeReading,
 } from '../../fixtures';
 import { lineOf, partRows } from '../../test-helpers';
 import { DevicesCard } from './devices-card';
@@ -41,8 +41,8 @@ describe('DevicesCard', () => {
     { code: 'tail_repeated', status: 'error', how: 'problem' },
     // No status of its reason yet: its endpoint is being built this second.
     { code: 'type_unsupported', status: null, how: 'quiet' },
-  ] as const)('shows a part not given for $code grey, its reason in a $how line', ({ code, status, how }) => {
-    showCard(makeParts([makePart(1), makeNotGivenPart(2, code, status)]));
+  ] as const)('shows a part not exposed for $code grey, its reason in a $how line', ({ code, status, how }) => {
+    showCard(makeParts([makePart(1), makeUnexposedPart(2, code, status)]));
 
     expect(partRows().map((row) => (row.classList.contains('matterBridge-rowOff') ? 'grey' : 'plain')))
       .toEqual(['plain', 'grey']);

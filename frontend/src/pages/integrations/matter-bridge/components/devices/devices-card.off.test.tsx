@@ -20,26 +20,26 @@ const showCard = (parts: MatterBridgeParts) => render(
 );
 
 describe('DevicesCard', () => {
-  describe('devices not given to the bridge', () => {
-    it('shows no switch on the page and counts the devices not given under the list', () => {
-      showCard(makeParts([makePart(1)], { not_given: 2 }));
+  describe('devices whose exposure is off', () => {
+    it('shows no switch on the page and counts the devices whose exposure is off under the list', () => {
+      showCard(makeParts([makePart(1)], { exposure_off: 2 }));
 
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-      expect(screen.getByText('matter-bridge.labels.devices-not-given(count=2)', { exact: false }))
+      expect(screen.getByText('matter-bridge.labels.devices-exposure-off(count=2)', { exact: false }))
         .toBeInTheDocument();
     });
 
     it('says no device is switched on when the list is empty for that reason', () => {
-      showCard(makeParts([], { not_given: 1 }));
+      showCard(makeParts([], { exposure_off: 1 }));
 
-      expect(screen.getByText('matter-bridge.labels.devices-none-given')).toBeInTheDocument();
+      expect(screen.getByText('matter-bridge.labels.devices-exposure-none')).toBeInTheDocument();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
     });
 
-    it('does not count devices not given when there are none', () => {
+    it('does not count devices whose exposure is off when there are none', () => {
       showCard(makeParts([makePart(1)]));
 
-      expect(screen.queryByText(/devices-not-given/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/devices-exposure-off/)).not.toBeInTheDocument();
     });
   });
 

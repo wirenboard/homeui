@@ -118,7 +118,7 @@ describe('FabricDetails', () => {
       expect(sectionOf('matter-bridge.labels.section-commands')).toHaveTextContent(`matter-bridge.labels.${note}`);
     });
 
-    // No parts are given: each command goes by the name the bridge sent with it.
+    // No parts are exposed: each command goes by the name the bridge sent with it.
     it('shows each command as what was asked and who sent it, two in one second too', () => {
       showDetails(makeFabric(2, 'Aqara', {
         commands: {

@@ -43,11 +43,11 @@ export const SettingsCard = ({
   return (
     <Card className="matterBridge-card" heading={t('matter-bridge.labels.settings')}>
       <SettingSwitch
-        label={t('matter-bridge.labels.export-new-devices')}
-        hint={<>{t('matter-bridge.labels.export-new-devices-hint')}{lockOf('export_new_devices')}</>}
-        value={shown.export_new_devices}
-        isDisabled={isHeld('export_new_devices')}
-        onChange={(value) => onChange({ export_new_devices: value })}
+        label={t('matter-bridge.labels.expose-new-devices')}
+        hint={<>{t('matter-bridge.labels.expose-new-devices-hint')}{lockOf('expose_new_devices')}</>}
+        value={shown.expose_new_devices}
+        isDisabled={isHeld('expose_new_devices')}
+        onChange={(value) => onChange({ expose_new_devices: value })}
       />
       <SettingSwitch
         label={t('matter-bridge.labels.name-in-model')}

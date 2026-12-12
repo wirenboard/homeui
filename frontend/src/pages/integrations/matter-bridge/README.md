@@ -6,12 +6,12 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
 ## The contract with the bridge
 
 - The names and the meaning of every field of `/status` are the bridge's: see the header comments of
-  `src/devices/summary.js` (parts), `src/matter/app-facts.js` (fabrics), `src/matter/link.js` (a check of the
-  link) and `status()` in `src/service.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
+  `src/page/parts.js` (parts), `src/matter/app-facts.js` (fabrics), `src/matter/link.js` (a check of the
+  link) and `statusOf` in `src/page/status.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
   them; do not rename a field here.
 - `'ok' | 'error' | 'off'` mean the same everywhere: passed, something to fix, nothing to fix. One sign only: the
   triangle of `StatusLine`.
-- `/status.status_version` is the version of its shape, `STATUS_VERSION` of `src/service.js` in the bridge and of
+- `/status.status_version` is the version of its shape, `STATUS_VERSION` of `src/page/status.js` in the bridge and of
   `stores/matter-bridge/status-version.ts` here: it grows when a field is removed, renamed or changes its meaning.
   Of a bridge with another one - or none - the store reads no field: no card is drawn, only which package to update
   (`version-mismatch`). The bridge keeps the number by a snapshot of the fields, `tests/status-shape-live.test.js`.

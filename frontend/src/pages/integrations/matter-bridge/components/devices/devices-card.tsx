@@ -25,9 +25,9 @@ export const DevicesCard = ({
   const [isOpened, toggle] = useOpened<MatterBridgePartKey>();
   const devices = partsByDevice(parts.list);
   const deviceNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
-  const isGivenPartByPart = structure !== 'parts_as_composed_device';
+  const isExposedPartByPart = structure !== 'parts_as_composed_device';
   const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
-  const saysPartsApart = isGivenPartByPart && hasDeviceOfSeveralParts;
+  const saysPartsApart = isExposedPartByPart && hasDeviceOfSeveralParts;
 
   const toggleOf = (part: MatterBridgePart) => (
     <DetailsToggle
@@ -47,8 +47,8 @@ export const DevicesCard = ({
   );
 
   let emptyText = t('matter-bridge.labels.devices-empty');
-  if (parts.not_given > 0) {
-    emptyText = t('matter-bridge.labels.devices-none-given');
+  if (parts.exposure_off > 0) {
+    emptyText = t('matter-bridge.labels.devices-exposure-none');
   }
   if (parts.skipped > 0) {
     emptyText = t('matter-bridge.labels.devices-none-read');
@@ -124,7 +124,7 @@ export const DevicesCard = ({
       )}
       <p className="matterBridge-hint">
         {parts.skipped > 0 && `${t('matter-bridge.labels.devices-skipped', { count: parts.skipped })} `}
-        {parts.not_given > 0 && `${t('matter-bridge.labels.devices-not-given', { count: parts.not_given })} `}
+        {parts.exposure_off > 0 && `${t('matter-bridge.labels.devices-exposure-off', { count: parts.exposure_off })} `}
         {t('matter-bridge.labels.devices-hint')}
         {' '}
         <Link to="/integrations/device-configurator">{t('matter-bridge.labels.devices-link')}</Link>

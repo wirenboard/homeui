@@ -13,9 +13,9 @@ const wordsOf = (bundle: Record<string, any>) => [
   ...Object.entries(buttonsOf(bundle)).map(([key, text]) => [`buttons.${keyOf(key)}`, text]),
 ];
 
-describe('the reasons a part is not given to Matter', () => {
+describe('the reasons a part is not exposed to Matter', () => {
   // REASONS of src/matter/endpoints.js of the bridge, another repository, kept by hand, less the two set only on a
-  // device not given, which never reaches the list: adapter_off and adapter_unset, a device only counted.
+  // device whose exposure is off, which never reaches the list: exposure_off and exposure_unset, a device only counted.
   const REASON_CODES = [
     'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',

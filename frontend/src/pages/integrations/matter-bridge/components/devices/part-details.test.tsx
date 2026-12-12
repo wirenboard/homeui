@@ -6,7 +6,7 @@ import {
 } from '@/test/render';
 import { copyToClipboard } from '@/utils/clipboard';
 import {
-  makeChannel, makeFabric, makeNotGivenPart, makePart, makeReading, shortIdOf,
+  makeChannel, makeFabric, makeUnexposedPart, makePart, makeReading, shortIdOf,
 } from '../../fixtures';
 import {
   factIn, factsIn, sectionOf,
@@ -103,7 +103,7 @@ describe('PartDetails', () => {
         ['matter-bridge.labels.fact-endpoint', 'matter-bridge.labels.unknown'],
       ],
     },
-  ] as const)('shows what apps are given for the power $power and the endpoint $endpoint', ({
+  ] as const)('shows what apps are exposed for the power $power and the endpoint $endpoint', ({
     power, endpoint, zone, given,
   }) => {
     showDetails(makePart(1, 1, {
@@ -114,7 +114,7 @@ describe('PartDetails', () => {
       device: { zone },
     }));
 
-    expect(factsIn(sectionOf('matter-bridge.labels.section-given'))).toEqual(given);
+    expect(factsIn(sectionOf('matter-bridge.labels.section-exposed'))).toEqual(given);
   });
 
   it('shows each thing apps do not get of a part on a line of its own, after its power', () => {
@@ -143,7 +143,7 @@ describe('PartDetails', () => {
       },
     }));
 
-    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-4)).toEqual([
+    expect(factsIn(sectionOf('matter-bridge.labels.section-exposed')).slice(-4)).toEqual([
       ['matter-bridge.labels.fact-power', 'matter-bridge.labels.power-none'],
       ['Power-on behaviour', 'the bridge does not control this, so apps do not have this setting'],
       ['On level', 'the lamp decides the level it comes on at, so apps do not have this setting'],
@@ -158,14 +158,14 @@ describe('PartDetails', () => {
       },
     }));
 
-    expect(factsIn(sectionOf('matter-bridge.labels.section-given')).slice(-2)).toEqual([
+    expect(factsIn(sectionOf('matter-bridge.labels.section-exposed')).slice(-2)).toEqual([
       ['matter-bridge.labels.fact-endpoint', '9'],
       ['matter-bridge.labels.fact-parent', 'matter-bridge.labels.parent-endpoint(endpoint=8)'],
     ]);
   });
 
   it('copies the name, number, reason and channels as text, the control in brackets', () => {
-    showDetails(makeNotGivenPart(1, 'type_held', 'off', {
+    showDetails(makeUnexposedPart(1, 'type_held', 'off', {
       name: 'Smoke', channels: [makeChannel('smoke', 'wb-msw-v4_90/Smoke', makeReading('clear'))],
     }));
 
@@ -183,8 +183,8 @@ describe('PartDetails', () => {
     ].join('\n'));
   });
 
-  it('shows only the reason of a part not given, as unknown when the bridge gave none', () => {
-    showDetails(makeNotGivenPart(1, null, 'off', { reason: null }));
+  it('shows only the reason of a part not exposed, as unknown when the bridge gave none', () => {
+    showDetails(makeUnexposedPart(1, null, 'off', { reason: null }));
 
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
       .toEqual(['matter-bridge.labels.section-not-passed']);

@@ -158,7 +158,7 @@ export interface MatterBridgeEndpoint {
   model: string | null;
   name: string | null; // NodeLabel the apps get, cut by the bridge to the limit of Matter: then name_cut
   name_cut: boolean;
-  name_of: 'part' | 'device' | null; // of the part, or of its device given as one bridged device
+  name_of: 'part' | 'device' | null; // of the part, or of its device exposed as one bridged device
   power: 'wired' | 'battery' | null;
   /** What Matter has a place for and the apps do not get of this part: the bridge cannot carry it out. */
   not_offered: MatterBridgeNotOffered[];
@@ -270,7 +270,7 @@ export interface MatterBridgeExposedPart {
   followed_by: MatterBridgeFollowedBy;
 }
 
-export interface MatterBridgeNotGivenPart {
+export interface MatterBridgeUnexposedPart {
   exposed: false;
   /** Null for a part whose endpoint is being built this second. */
   reason_code: string | null;
@@ -281,7 +281,7 @@ export interface MatterBridgeNotGivenPart {
 }
 
 /** A row of the list: a part of a device of the configurator, one Matter device. */
-export type MatterBridgePart = MatterBridgePartFields & (MatterBridgeExposedPart | MatterBridgeNotGivenPart);
+export type MatterBridgePart = MatterBridgePartFields & (MatterBridgeExposedPart | MatterBridgeUnexposedPart);
 
 export interface MatterBridgePartFields {
   key: MatterBridgePartKey;
@@ -303,8 +303,8 @@ export interface MatterBridgePartFields {
 export interface MatterBridgeParts {
   configured: number;
   exposed: number;
-  /** Devices, not parts, not given to Matter - switched off or never switched on: they are not in the list. */
-  not_given: number;
+  /** Devices, not parts, whose exposure is off - switched off or never switched on: they are not in the list. */
+  exposure_off: number;
   skipped: number;
   /** A missing file is not said here: it is the code of network_error. */
   config_error: string | null;
@@ -318,7 +318,7 @@ export type MatterBridgeSettingLockReason = 'paired' | 'pairing' | 'remaking';
 export interface MatterBridgeSettings {
   name_in_model: boolean;
   /** Where the configurator puts the switch of a device it creates: it gives nothing by itself. */
-  export_new_devices: boolean;
+  expose_new_devices: boolean;
   matter_device_structure: MatterBridgeDeviceStructure;
   detailed_journal: boolean;
 }

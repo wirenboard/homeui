@@ -18,7 +18,7 @@ describe('DevicesCard', () => {
   describe('the line over the list that each part goes to Matter apart', () => {
     it.each<{ when: string; parts: typeof SIMPLE_ONLY; structure: MatterBridgeDeviceStructure; says: boolean }>([
       {
-        when: 'a device has several parts, given part by part',
+        when: 'a device has several parts, exposed part by part',
         parts: WITH_A_BOARD, structure: 'part_as_flat_device', says: true,
       },
       {

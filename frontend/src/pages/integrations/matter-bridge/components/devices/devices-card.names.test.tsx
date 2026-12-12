@@ -84,7 +84,7 @@ describe('DevicesCard: the names the apps get', () => {
       .toHaveAttribute('title', `matter-bridge.labels.open-device(name=${LONG})`);
   });
 
-  it('names a device given whole as the apps get it, and its parts in full', () => {
+  it('names a device exposed whole as the apps get it, and its parts in full', () => {
     const whole = { name: CUT, name_cut: true, name_of: 'device' } as const;
     showCard([
       named(makePart(1, 1, { name: 'Socket by the window', device: { name: LONG, last: false } }), whole),

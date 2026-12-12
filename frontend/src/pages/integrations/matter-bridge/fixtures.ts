@@ -1,6 +1,6 @@
 import type {
   MatterBridgeCommand, MatterBridgeConfigDevice, MatterBridgeExposedPart, MatterBridgeFabric,
-  MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeNotGivenPart,
+  MatterBridgeFabricController, MatterBridgeFabricOverview, MatterBridgeUnexposedPart,
   MatterBridgePart, MatterBridgePartFields, MatterBridgePartKey, MatterBridgeParts, MatterBridgePassedChannel,
   MatterBridgeReading, MatterBridgeShortId, MatterBridgeWatching,
 } from '@/stores/matter-bridge';
@@ -157,11 +157,11 @@ export const makePart = (
   ...over,
 });
 
-export const makeNotGivenPart = (
+export const makeUnexposedPart = (
   n: number,
   code: string,
-  status: MatterBridgeNotGivenPart['reason_status'],
-  { device, ...over }: Omit<Partial<MatterBridgePartFields & MatterBridgeNotGivenPart>, 'device'> & {
+  status: MatterBridgeUnexposedPart['reason_status'],
+  { device, ...over }: Omit<Partial<MatterBridgePartFields & MatterBridgeUnexposedPart>, 'device'> & {
     device?: Partial<MatterBridgeConfigDevice>;
   } = {},
 ): MatterBridgePart => ({
@@ -178,7 +178,7 @@ export const makeNotGivenPart = (
 export const makeParts = (list: MatterBridgePart[], over: Partial<MatterBridgeParts> = {}): MatterBridgeParts => ({
   configured: list.length,
   exposed: list.filter((part) => part.exposed).length,
-  not_given: 0,
+  exposure_off: 0,
   skipped: 0,
   config_error: null,
   list,
