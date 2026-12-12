@@ -1,5 +1,5 @@
 import { classify, primaryRole, requiredRoles } from './catalog';
-import { exportedOf, exportsBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
+import { isExposureOn, exposureBody, fromConfig, inheritedName, rowName, stable, toConfig } from './model';
 import type { Config, ConfigPart, ControlMeta, Device, DeviceRow, LiveControls } from './types';
 
 vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
@@ -281,7 +281,7 @@ describe('fromConfig / toConfig', () => {
     expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 
-  it('exports a numeric setting with a command and the range from meta, filling its defaults, '
+  it('exposure a numeric setting with a command and the range from meta, filling its defaults, '
     + 'and omits it without max', () => {
     const setting = (pid: number, key: string) => ({
       pid, name: key, type: 'setting.number', bind: { setting: key },
@@ -308,14 +308,14 @@ describe('fromConfig / toConfig', () => {
 
 describe('adapter switches', () => {
   const devices = { a: { enabled: false }, c: { enabled: true }, d: {} };
-  const matter = { id: 'matter-bridge', state: 'ok' as const, export_new_devices: true, devices };
+  const matter = { id: 'matter-bridge', state: 'ok' as const, expose_new_devices: true, devices };
 
   it.each([
     [{ did: 'c' }, {}, true], [{ did: 'a' }, {}, false], [{ did: 'b' }, {}, false], [{ did: 'd' }, {}, false],
-    [{ isCreated: true }, {}, true], [{ isCreated: true }, { export_new_devices: false }, false], [{}, {}, false],
+    [{ isCreated: true }, {}, true], [{ isCreated: true }, { expose_new_devices: false }, false], [{}, {}, false],
     [{ did: 'a' }, { devices: { a: { enabled: 'yes' } as never } }, false],
   ])('gives %o only by a record that says enabled, a created one by the setting', (device, over, given) => {
-    expect(exportedOf({ ...matter, ...over }, device)).toBe(given);
+    expect(isExposureOn({ ...matter, ...over }, device)).toBe(given);
   });
 
   it('puts a saved device under its did and a new one under its index in the config, skipping untouched ones', () => {
@@ -324,7 +324,7 @@ describe('adapter switches', () => {
     const other = device({ id: 'new:2' });
     const written = [{ device: saved, rows: [] }, { device: other, rows: [] }, { device: fresh, rows: [] }];
 
-    expect(exportsBody(written, { 'matter-bridge': { 'did:a': true, 'new:1': false }, alice: { 'new:9': true } }))
+    expect(exposureBody(written, { 'matter-bridge': { 'did:a': true, 'new:1': false }, alice: { 'new:9': true } }))
       .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new: { 2: { enabled: false } } } });
   });
 });

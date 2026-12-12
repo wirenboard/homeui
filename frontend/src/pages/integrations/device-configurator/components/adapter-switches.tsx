@@ -7,7 +7,7 @@ import { Loader } from '@/components/loader';
 import { Switch } from '@/components/switch';
 import { configuratorStore } from '@/stores/device-configurator';
 import type { AdapterSwitchesProps } from '../types';
-import { adapterLabel, exportReason, isAdapterOn } from '../utils';
+import { adapterLabel, exposureReason, isAdapterOn } from '../utils';
 
 export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
   const { t, i18n } = useTranslation();
@@ -15,7 +15,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
 
   const shown = configuratorStore.adapters
     .map((adapter) => {
-      const read = configuratorStore.exports.of(adapter.id);
+      const read = configuratorStore.exposure.of(adapter.id);
       return {
         ...adapter,
         label: adapterLabel(adapter, i18n.language),
@@ -64,20 +64,20 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
             )}
             <span id={`${labelId}-${id}`}>{label}</span>
             {read?.state === 'no_api' && (
-              <span className="sr-only">{exportReason(read)}</span>
+              <span className="sr-only">{exposureReason(read)}</span>
             )}
           </span>
         ))}
       </div>
       {shown.filter(({ read }) => read?.state === 'no_api').map(({ id, label, url }) => (
         <p key={id} className="configurator-adapterNote">
-          {t('configurator.labels.adapter-problem', { title: label, reason: t('configurator.labels.exports-no-api') })}
+          {t('configurator.labels.adapter-problem', { title: label, reason: t('configurator.labels.exposure-no-api') })}
           {pageLink(url)}
         </p>
       ))}
       {shown.filter(({ isUnknown }) => isUnknown).map(({ id, label, url, read }) => (
         <Alert key={id} id={noteId(id)} variant="warn" size="small" className="configurator-alertInline">
-          {t('configurator.labels.adapter-problem', { title: label, reason: exportReason(read) })}
+          {t('configurator.labels.adapter-problem', { title: label, reason: exposureReason(read) })}
           {!read.isBackendSilent && read.state !== 'unsupported' && pageLink(url)}
         </Alert>
       ))}

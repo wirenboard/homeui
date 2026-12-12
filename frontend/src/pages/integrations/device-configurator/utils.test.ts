@@ -4,7 +4,7 @@ import i18n from '@/i18n/config';
 import { configuratorStore, type Device } from '@/stores/device-configurator';
 import type { Cell } from '@/stores/devices';
 import {
-  defaultName, exportReason, formatValue, hasLostBinding, liveControls, matchesQuery, refusedText,
+  defaultName, exposureReason, formatValue, hasLostBinding, liveControls, matchesQuery, refusedText,
 } from './utils';
 
 const cell = (fields: Partial<Cell>) => fields as Cell;
@@ -57,15 +57,15 @@ describe('hasLostBinding', () => {
   });
 });
 
-describe('exportReason / refusedText', () => {
+describe('exposureReason / refusedText', () => {
   it('words why the choice of an adapter is not known, the backend not answering first', () => {
     expect([
-      exportReason({ state: 'stopped' }),
-      exportReason({ state: 'timeout' }),
-      exportReason({ state: 'error', error: 'disk full' }),
-      exportReason({ state: 'error', error: 'HTTP 503: device_metadata_unread' }),
-      exportReason({ state: 'unsupported' }),
-      exportReason({ state: 'unreachable', isBackendSilent: true }),
+      exposureReason({ state: 'stopped' }),
+      exposureReason({ state: 'timeout' }),
+      exposureReason({ state: 'error', error: 'disk full' }),
+      exposureReason({ state: 'error', error: 'HTTP 503: device_metadata_unread' }),
+      exposureReason({ state: 'unsupported' }),
+      exposureReason({ state: 'unreachable', isBackendSilent: true }),
     ]).toEqual([
       'the service is not running',
       'starting or not answering',

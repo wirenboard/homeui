@@ -43,8 +43,8 @@ const settle = async (answer: unknown) => {
 
 export const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
-// The backend assigns did and pid to new items and answers with the adapters from exports.
-export const converted = (body: SaveBody, exports: unknown[], {
+// The backend assigns did and pid to new items and answers with the adapters from exposure.
+export const converted = (body: SaveBody, exposure: unknown[], {
   didOf = (index: number) => `n${index}`, firstPid = 1, hasLastPid = false,
 } = {}) => {
   const sent = body.config;
@@ -59,25 +59,25 @@ export const converted = (body: SaveBody, exports: unknown[], {
         parts: device.parts.map((part, partIndex) => ({ pid: firstPid + partIndex, ...part })),
       })),
     },
-    exports,
+    exposure,
   });
 };
 
-// Backend answers by URL; config POSTs go to posts. /status and /exports answer in turn,
+// Backend answers by URL; config POSTs go to posts. /status and /exposure answer in turn,
 // the last one repeats.
 export const stubBackend = (routes: {
-  status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exports?: unknown[]; saved?: unknown[];
+  status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exposure?: unknown[]; saved?: unknown[];
   ids?: Parameters<typeof converted>[2];
 }) => {
   const statuses = [...(routes.status ?? [])];
-  const exports = [...(routes.exports ?? [respond(null, false, 404)])];
+  const exposure = [...(routes.exposure ?? [respond(null, false, 404)])];
   const posts: SaveBody[] = [];
   request.get.mockReset().mockImplementation(async (url: string) => {
     if (url.endsWith('/adapters')) {
       return settle(routes.adapters ?? respond(null, false));
     }
-    if (url.endsWith('/exports')) {
-      return settle(exports.length > 1 ? exports.shift() : exports[0]);
+    if (url.endsWith('/exposure')) {
+      return settle(exposure.length > 1 ? exposure.shift() : exposure[0]);
     }
     if (url.endsWith('/status')) {
       return settle(statuses.length > 1 ? statuses.shift() : statuses[0]);

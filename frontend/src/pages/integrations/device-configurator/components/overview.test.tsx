@@ -1,23 +1,23 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore, type Adapter, type AdapterExports, type Device } from '@/stores/device-configurator';
+import { configuratorStore, type Adapter, type AdapterExposure, type Device } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
-import { exportReason } from '../utils';
+import { exposureReason } from '../utils';
 import { Overview } from './overview';
 
 const matter: Adapter = { id: 'matter', title: { en: 'Matter' } };
-const okMatter: AdapterExports = {
-  id: 'matter', state: 'ok', export_new_devices: true,
+const okMatter: AdapterExposure = {
+  id: 'matter', state: 'ok', expose_new_devices: true,
   devices: { a: { enabled: true }, b: { enabled: false }, c: { enabled: true } },
 };
 
 const card = (did: string, name: string, zoneId = ''): Device => ({ id: `did:${did}`, did, name, zoneId, rows: [] });
 
-const setUp = (devices: Device[], read: AdapterExports[] | null = [okMatter], adapters = [matter]) => {
+const setUp = (devices: Device[], read: AdapterExposure[] | null = [okMatter], adapters = [matter]) => {
   runInAction(() => {
     configuratorStore.adapters = adapters;
-    configuratorStore.exports.states = Object.fromEntries((read ?? []).map((item) => [item.id, item]));
-    configuratorStore.exports.reading = read ? 'read' : 'loading';
+    configuratorStore.exposure.states = Object.fromEntries((read ?? []).map((item) => [item.id, item]));
+    configuratorStore.exposure.reading = read ? 'read' : 'loading';
     configuratorStore.zones = [
       { id: 'Коридор', name: 'Коридор' }, { id: 'Спальня', name: 'Спальня' }, { id: 'Кухня', name: 'Кухня' },
     ];
@@ -25,7 +25,7 @@ const setUp = (devices: Device[], read: AdapterExports[] | null = [okMatter], ad
   });
 };
 
-const show = (read: AdapterExports[] | null = [okMatter], onSelect = vi.fn()) => {
+const show = (read: AdapterExposure[] | null = [okMatter], onSelect = vi.fn()) => {
   setUp([card('a', 'Розетка'), card('b', 'Лампа', 'Коридор')], read);
   render(<Overview onSelect={onSelect} />);
   return onSelect;
@@ -44,9 +44,9 @@ describe('Overview', () => {
     ]);
   });
 
-  it.each<[string, AdapterExports[] | null, [string, string | null]]>([
+  it.each<[string, AdapterExposure[] | null, [string, string | null]]>([
     ['a dash with the reason when the adapter did not answer', [{ id: 'matter', state: 'stopped' }],
-      [`—${exportReason({ state: 'stopped' })}`, exportReason({ state: 'stopped' })]],
+      [`—${exposureReason({ state: 'stopped' })}`, exposureReason({ state: 'stopped' })]],
     ['empty cells, without a loader, while the adapters have not answered', null, ['', null]],
   ])('shows %s', (_title, read, cell) => {
     show(read);

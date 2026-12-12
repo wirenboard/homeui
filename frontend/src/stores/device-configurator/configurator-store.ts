@@ -4,9 +4,9 @@ import { hasUnit, rebind } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, BackendVersionError,
 } from './errors';
-import ExportsState from './exports-state';
+import ExposureState from './exposure-state';
 import {
-  deviceName, exportsBody, fillNames, fromConfig, partLimits, renameDevice, rowServices, SCHEMA_VERSION, stable,
+  deviceName, exposureBody, fillNames, fromConfig, partLimits, renameDevice, rowServices, SCHEMA_VERSION, stable,
   toConfig, unnamedRows,
 } from './model';
 import { loadSerialDevices } from './serial-devices';
@@ -50,7 +50,7 @@ export default class ConfiguratorStore {
   isOverview = true;
   backendState: BackendState = 'checking';
   adapters: Adapter[] = [];
-  exports = new ExportsState(() => this.devices);
+  exposure = new ExposureState(() => this.devices);
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
   isSaving = false;
@@ -67,7 +67,7 @@ export default class ConfiguratorStore {
   }
 
   get isDirty() {
-    return this._snapshot() !== this._savedModel || !!Object.keys(this.exports.pending).length;
+    return this._snapshot() !== this._savedModel || !!Object.keys(this.exposure.pending).length;
   }
 
   get selected() {
@@ -123,7 +123,7 @@ export default class ConfiguratorStore {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
     // Not awaited: an adapter may take seconds to answer.
-    this.exports.read(true);
+    this.exposure.read(true);
     try {
       const status = await fetchStatus();
       const registry = await fetchRegistry();
@@ -189,12 +189,12 @@ export default class ConfiguratorStore {
         return null;
       }
       // The switches of a created device go with it: until they are read there is nothing to send.
-      if (this.exports.reading === 'loading') {
-        await this.exports.read();
+      if (this.exposure.reading === 'loading') {
+        await this.exposure.read();
       }
-      this.exports.fixCreated();
-      const unasked = this.exports.unaskedFor(this.adapters.map(({ id }) => id));
-      const body: SaveBody = { config: built.config, exports: exportsBody(built.written, this.exports.pending) };
+      this.exposure.fixCreated();
+      const unasked = this.exposure.unaskedFor(this.adapters.map(({ id }) => id));
+      const body: SaveBody = { config: built.config, exposure: exposureBody(built.written, this.exposure.pending) };
       isSent = true;
       const { config, outcome } = await postConfig(body);
       const saved = await fetchStatus();
@@ -208,13 +208,13 @@ export default class ConfiguratorStore {
         this._modifiedAt = saved?.modified_at ?? null;
         this._savedModel = stable({ ...sent, raw: this.raw });
         this._savedOrig = this.orig;
-        this.exports.take(outcome);
+        this.exposure.take(outcome);
         this._keepSelection();
       });
-      return { ...built, refused: [...unasked, ...await this.exports.refusedAfter(body, built.written, outcome)] };
+      return { ...built, refused: [...unasked, ...await this.exposure.refusedAfter(body, built.written, outcome)] };
     } catch (error) {
       if (isSent) {
-        await this.exports.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
+        await this.exposure.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
       }
       throw error;
     } finally {
@@ -252,7 +252,7 @@ export default class ConfiguratorStore {
 
   clearAll() {
     this.devices = [];
-    this.exports.clearEdits();
+    this.exposure.clearEdits();
     this.selection = null;
   }
 
@@ -287,7 +287,7 @@ export default class ConfiguratorStore {
 
   removeDevice(id: string) {
     this.devices = this.devices.filter((device) => device.id !== id);
-    this.exports.forget(id);
+    this.exposure.forget(id);
     if (this.selection?.id === id) {
       this.isOverview = true;
     }
@@ -346,7 +346,7 @@ export default class ConfiguratorStore {
   }
 
   setAdapters(target: Device, settings: Record<string, boolean>) {
-    Object.entries(settings).forEach(([adapterId, value]) => this.exports.edit(target, adapterId, value));
+    Object.entries(settings).forEach(([adapterId, value]) => this.exposure.edit(target, adapterId, value));
   }
 
   updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name' | 'unit'>>) {
@@ -384,7 +384,7 @@ export default class ConfiguratorStore {
     this.zones = parsed.zones;
     this.raw = parsed.raw;
     this.orig = parsed.orig;
-    this.exports.clearEdits();
+    this.exposure.clearEdits();
     this._keepSelection();
   }
 

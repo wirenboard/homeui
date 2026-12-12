@@ -258,40 +258,40 @@ export interface BackendStatus {
 export type AdapterState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
 
 // Other fields of the record are not read by the page.
-export interface ExportRecord {
+export interface ExposureRecord {
   enabled?: boolean;
 }
 
-// Item of /device-configurator/exports and of exports in the save answer.
-export interface AdapterExports {
+// Item of /device-configurator/exposure and of exposure in the save answer.
+export interface AdapterExposure {
   id: string;
   state: AdapterState;
   // the adapter's setting: where the switch of a device created on this page starts; only with ok
-  export_new_devices?: boolean;
-  devices?: Record<string, ExportRecord>;
+  expose_new_devices?: boolean;
+  devices?: Record<string, ExposureRecord>;
   error?: string;
   // not an answer field: set when the backend itself did not answer
   isBackendSilent?: boolean;
 }
 
-export type ExportsReading = 'loading' | 'read' | 'failed';
+export type ExposureReading = 'loading' | 'read' | 'failed';
 
 // Switch edits by adapter id, then by device id on the page.
-export type ExportEdits = Record<string, Record<string, boolean>>;
+export type ExposureEdits = Record<string, Record<string, boolean>>;
 
 // Switches of one adapter in the save body: devices by did, new ones by index in config.devices.
-export interface ExportsChange {
-  devices: Record<string, ExportRecord>;
-  new: Record<string, ExportRecord>;
+export interface ExposureChange {
+  devices: Record<string, ExposureRecord>;
+  new: Record<string, ExposureRecord>;
 }
 
 export interface SaveBody {
   config: Config;
-  exports: Record<string, ExportsChange>;
+  exposure: Record<string, ExposureChange>;
 }
 
 // newOn - names of new devices switched on that the adapter did not take: it does not give them.
-export interface RefusedExports {
+export interface RefusedExposure {
   id: string;
   state: AdapterState;
   error?: string;
@@ -301,5 +301,5 @@ export interface RefusedExports {
 }
 
 export interface SavedConfig extends BuiltConfig {
-  refused: RefusedExports[];
+  refused: RefusedExposure[];
 }

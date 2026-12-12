@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { findType, requiredRoles, ROLES, typeRoles } from './catalog';
 import type {
-  AdapterExports,
+  AdapterExposure,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -11,8 +11,8 @@ import type {
   DeviceRow,
   Draft,
   EditorModel,
-  ExportEdits,
-  ExportsChange,
+  ExposureEdits,
+  ExposureChange,
   LiveControls,
   OrigBinding,
   ParsedConfig,
@@ -301,17 +301,17 @@ export const toConfig = (
 // Effective state per contract, the one place of it on the page: only a record saying enabled gives a
 // device. A device created here starts as the adapter's setting; one without a record - imported,
 // made before the adapter or while it was down - is not given.
-export const exportedOf = (read: AdapterExports, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
+export const isExposureOn = (read: AdapterExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
   if (device.did === undefined) {
-    return device.isCreated === true && read.export_new_devices === true;
+    return device.isCreated === true && read.expose_new_devices === true;
   }
   return read.devices?.[device.did]?.enabled === true;
 };
 
-export const exportsBody = (
-  written: BuiltConfig['written'], pending: ExportEdits,
-): Record<string, ExportsChange> => {
-  const body: Record<string, ExportsChange> = {};
+export const exposureBody = (
+  written: BuiltConfig['written'], pending: ExposureEdits,
+): Record<string, ExposureChange> => {
+  const body: Record<string, ExposureChange> = {};
   written.forEach(({ device }, index) => {
     Object.entries(pending).forEach(([adapterId, edits]) => {
       if (!Object.prototype.hasOwnProperty.call(edits, device.id)) {

@@ -7,21 +7,21 @@ import { Tag } from '@/components/tag';
 import { configuratorStore, type Adapter, type Device } from '@/stores/device-configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
 import {
-  adapterLabel, deviceLabel, exportReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED,
+  adapterLabel, deviceLabel, exposureReason, hasLostBinding, isAdapterOn, matchesQuery, UNESCAPED,
 } from '../utils';
 
 export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
   // Adapters without the api choose on their own page: no column.
   const adapters = configuratorStore.adapters
-    .filter(({ id }) => configuratorStore.exports.of(id)?.state !== 'no_api');
+    .filter(({ id }) => configuratorStore.exposure.of(id)?.state !== 'no_api');
 
   const [column, setColumn] = useState<OverviewColumn>('group');
   const [direction, setDirection] = useState<TableCellSortDirection>('asc');
 
   // Adapter state for the device: 0 passed on, 1 unknown or pending, 2 off.
   const rank = (device: Device, adapter: Adapter) => {
-    if (configuratorStore.exports.of(adapter.id)?.state !== 'ok') {
+    if (configuratorStore.exposure.of(adapter.id)?.state !== 'ok') {
       return 1;
     }
     return isAdapterOn(device, adapter) ? 0 : 2;
@@ -29,12 +29,12 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
 
   // Check: passed on; empty: off or pending; dash: the adapter did not answer.
   const stateOf = (device: Device, adapter: Adapter): ReactNode => {
-    const read = configuratorStore.exports.of(adapter.id);
+    const read = configuratorStore.exposure.of(adapter.id);
     if (!read) {
       return <span className="configurator-adapterState" />;
     }
     if (read.state !== 'ok') {
-      const reason = exportReason(read);
+      const reason = exposureReason(read);
       return (
         <span className="configurator-adapterState" title={reason}>
           <span aria-hidden="true">—</span>

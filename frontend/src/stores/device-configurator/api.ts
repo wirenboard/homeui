@@ -1,12 +1,12 @@
 import { isAxiosError } from 'axios';
 import { request } from '@/utils/request';
 import { BackendVersionError, ConfigInvalidError, ConfigSaveError, ConfigVersionError } from './errors';
-import type { Adapter, AdapterExports, BackendStatus, Config, SaveBody } from './types';
+import type { Adapter, AdapterExposure, BackendStatus, Config, SaveBody } from './types';
 
 const CONFIG_URL = '/device-configurator/config';
 const STATUS_URL = '/device-configurator/status';
 const ADAPTERS_URL = '/device-configurator/adapters';
-const EXPORTS_URL = '/device-configurator/exports';
+const EXPOSURE_URL = '/device-configurator/exposure';
 const CHECK_URL = '/device-configurator/config/check';
 
 // The status and the config must be fresh, not from the browser cache.
@@ -26,17 +26,17 @@ export const fetchRegistry = async (): Promise<Adapter[] | null> => {
 };
 
 // An ok answer without the setting for new devices is of an older backend: its switches would be read wrong.
-const checked = (item: AdapterExports): AdapterExports => (
-  item.state === 'ok' && typeof item.export_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
+const checked = (item: AdapterExposure): AdapterExposure => (
+  item.state === 'ok' && typeof item.expose_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
 );
 
-export const fetchExports = async (): Promise<AdapterExports[] | null> => {
-  const answer = await getJson(EXPORTS_URL);
+export const fetchExposure = async (): Promise<AdapterExposure[] | null> => {
+  const answer = await getJson(EXPOSURE_URL);
   return Array.isArray(answer?.adapters) ? answer.adapters.map(checked) : null;
 };
 
-const toOutcome = (exports: unknown): AdapterExports[] =>
-  (Array.isArray(exports) ? exports.map(checked) : []);
+const toOutcome = (exposure: unknown): AdapterExposure[] =>
+  (Array.isArray(exposure) ? exposure.map(checked) : []);
 
 // A write failure after sending switches carries what the adapters did.
 const saveError = (status: number, answer: any) => {
@@ -44,15 +44,15 @@ const saveError = (status: number, answer: any) => {
     return new BackendVersionError(answer.expected);
   }
   if (typeof answer?.error === 'string') {
-    return new ConfigSaveError(answer.error, Array.isArray(answer.exports) ? toOutcome(answer.exports) : undefined);
+    return new ConfigSaveError(answer.error, Array.isArray(answer.exposure) ? toOutcome(answer.exposure) : undefined);
   }
   return new ConfigSaveError(`${status} ${typeof answer === 'string' ? answer : JSON.stringify(answer) ?? ''}`);
 };
 
-export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExports[] }> => {
+export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExposure[] }> => {
   try {
-    const { data: { config, exports } } = await request.post(CONFIG_URL, body);
-    return { config, outcome: toOutcome(exports) };
+    const { data: { config, exposure } } = await request.post(CONFIG_URL, body);
+    return { config, outcome: toOutcome(exposure) };
   } catch (error) {
     throw isAxiosError(error) && error.response ? saveError(error.response.status, error.response.data) : error;
   }

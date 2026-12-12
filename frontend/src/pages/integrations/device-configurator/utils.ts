@@ -19,8 +19,8 @@ import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
   CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowServices, splitKey, type Adapter,
-  type AdapterExports, type ChannelClass,
-  type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExports,
+  type AdapterExposure, type ChannelClass,
+  type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExposure,
 } from '@/stores/device-configurator';
 import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
 import type { IncompleteChannel } from './types';
@@ -144,40 +144,41 @@ export const defaultName = (typeId: string, cell: Cell | undefined, cls: Channel
 export const adapterLabel = (adapter: Adapter, language: string) =>
   adapter.title?.[language as 'ru' | 'en'] || adapter.title?.en || adapter.id;
 
-export const isAdapterOn = (device: Device, adapter: Adapter) => configuratorStore.exports.switchOf(device, adapter.id);
+export const isAdapterOn = (device: Device, adapter: Adapter) =>
+  configuratorStore.exposure.switchOf(device, adapter.id);
 
-export const exportReason = ({ state, error, isBackendSilent }: Omit<AdapterExports, 'id'>) => {
+export const exposureReason = ({ state, error, isBackendSilent }: Omit<AdapterExposure, 'id'>) => {
   if (isBackendSilent) {
-    return t('configurator.labels.exports-silent');
+    return t('configurator.labels.exposure-silent');
   }
   switch (state) {
     case 'stopped':
-      return t('configurator.labels.exports-stopped');
+      return t('configurator.labels.exposure-stopped');
     case 'error':
       // The bridge answers 503 device_metadata_unread when it cannot read its metadata file.
       return error?.includes('device_metadata_unread')
         ? t('configurator.labels.device-metadata-unread')
-        : t('configurator.labels.exports-error', { error: error || state });
+        : t('configurator.labels.exposure-error', { error: error || state });
     case 'unsupported':
-      return t('configurator.labels.exports-unsupported');
+      return t('configurator.labels.exposure-unsupported');
     case 'no_api':
-      return t('configurator.labels.exports-no-api');
+      return t('configurator.labels.exposure-no-api');
     default:
-      return t('configurator.labels.exports-unreachable');
+      return t('configurator.labels.exposure-unreachable');
   }
 };
 
-export const refusedText = (refused: RefusedExports[], language: string) => {
+export const refusedText = (refused: RefusedExposure[], language: string) => {
   const titled = refused.map((item) => ({
     ...item,
     title: adapterLabel(configuratorStore.adapters.find(({ id }) => id === item.id) ?? { id: item.id }, language),
   }));
   return [
-    t('configurator.labels.exports-refused', {
-      list: titled.map(({ title, ...item }) => `${title} (${exportReason(item)})`).join(', '),
+    t('configurator.labels.exposure-refused', {
+      list: titled.map(({ title, ...item }) => `${title} (${exposureReason(item)})`).join(', '),
     }),
     ...titled.filter(({ newOn }) => newOn.length).map(({ title, newOn, isUnasked }) =>
-      t(`configurator.labels.exports-${isUnasked ? 'unasked' : 'refused'}-new`, { title, names: newOn.join(', ') })),
+      t(`configurator.labels.exposure-${isUnasked ? 'unasked' : 'refused'}-new`, { title, names: newOn.join(', ') })),
   ].join(' ');
 };
 

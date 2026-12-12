@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore, type Adapter, type AdapterExports, type Device } from '@/stores/device-configurator';
+import { configuratorStore, type Adapter, type AdapterExposure, type Device } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
-import { exportReason } from '../utils';
+import { exposureReason } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
 
 const matter: Adapter = {
@@ -11,8 +11,8 @@ const matter: Adapter = {
   url: 'integrations/matter-bridge',
 };
 
-const okMatter: AdapterExports = {
-  id: 'matter-bridge', state: 'ok', export_new_devices: true, devices: { d: { enabled: true } },
+const okMatter: AdapterExposure = {
+  id: 'matter-bridge', state: 'ok', expose_new_devices: true, devices: { d: { enabled: true } },
 };
 
 const device = (fields: Partial<Device> = {}): Device => ({
@@ -20,13 +20,13 @@ const device = (fields: Partial<Device> = {}): Device => ({
 });
 
 // Drop the previous test's edits before render: dropping them later rerenders a mounted component.
-const show = (adapters: Adapter[], read: AdapterExports[] | null, target = device()) => {
+const show = (adapters: Adapter[], read: AdapterExposure[] | null, target = device()) => {
   runInAction(() => {
     configuratorStore.revert();
     configuratorStore.devices = [target];
     configuratorStore.adapters = adapters;
-    configuratorStore.exports.states = Object.fromEntries((read ?? []).map((item) => [item.id, item]));
-    configuratorStore.exports.reading = read ? 'read' : 'loading';
+    configuratorStore.exposure.states = Object.fromEntries((read ?? []).map((item) => [item.id, item]));
+    configuratorStore.exposure.reading = read ? 'read' : 'loading';
   });
   render(<AdapterSwitches target={target} />);
   return target;
@@ -85,7 +85,7 @@ describe('AdapterSwitches', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByText('—').getAttribute('aria-hidden')).toBe('true');
     expect(screen.getByText('Matter').closest('.configurator-switch').querySelector('.sr-only').textContent)
-      .toBe(exportReason({ state: 'no_api' }));
+      .toBe(exposureReason({ state: 'no_api' }));
     expect(screen.getByRole('link', { name: 'configurator.labels.adapter-page' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });

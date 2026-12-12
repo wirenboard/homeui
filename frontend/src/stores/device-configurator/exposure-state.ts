@@ -1,8 +1,8 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { fetchExports } from './api';
-import { deviceName, exportedOf } from './model';
+import { fetchExposure } from './api';
+import { deviceName, isExposureOn } from './model';
 import type {
-  AdapterExports, BuiltConfig, Device, ExportEdits, ExportsReading, RefusedExports, SaveBody,
+  AdapterExposure, BuiltConfig, Device, ExposureEdits, ExposureReading, RefusedExposure, SaveBody,
 } from './types';
 
 // Own field by key; `in` makes MobX track a key that does not exist yet.
@@ -12,9 +12,9 @@ const own = <T>(record: Record<string, T>, key: string): T | undefined =>
 // Adapters that were sent switches and did not take them; a missing answer is a refusal.
 // After a re-read, an ok adapter holding the sent value took it; newOn names new devices switched on it did not take.
 const refusedOf = (
-  body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExports[], reread?: ExportsState,
+  body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExposure[], reread?: ExposureState,
 ) =>
-  Object.entries(body.exports).flatMap(([adapterId, change]): RefusedExports[] => {
+  Object.entries(body.exposure).flatMap(([adapterId, change]): RefusedExposure[] => {
     const answer = outcome.find(({ id }) => id === adapterId) ?? { id: adapterId, state: 'error' as const };
     if (answer.state === 'ok') {
       return [];
@@ -35,11 +35,11 @@ const refusedOf = (
   });
 
 // Device switches: what adapters hold and what the user changed, kept apart from the device model.
-export default class ExportsState {
-  states: Record<string, AdapterExports> = {};
-  reading: ExportsReading = 'loading';
+export default class ExposureState {
+  states: Record<string, AdapterExposure> = {};
+  reading: ExposureReading = 'loading';
 
-  private _edits: ExportEdits = {};
+  private _edits: ExposureEdits = {};
   // A late answer of an earlier read must not overwrite a fresh one.
   private _request = 0;
   private _devices: () => Device[];
@@ -51,8 +51,8 @@ export default class ExportsState {
 
   // Edits the adapters do not have yet: the value differs from the effective one read. A device without a
   // did always carries its record. Edits for an adapter that did not answer stay and are resent on the next save.
-  get pending(): ExportEdits {
-    const pending: ExportEdits = {};
+  get pending(): ExposureEdits {
+    const pending: ExposureEdits = {};
     Object.entries(this._edits).forEach(([adapterId, edits]) => {
       const read = this.of(adapterId);
       if (read?.state === 'no_api' || read?.state === 'unsupported') {
@@ -60,7 +60,7 @@ export default class ExportsState {
       }
       this._devices().forEach((device) => {
         const value = own(edits, device.id);
-        const isKnown = read?.state === 'ok' && device.did !== undefined && value === exportedOf(read, device);
+        const isKnown = read?.state === 'ok' && device.did !== undefined && value === isExposureOn(read, device);
         if (typeof value !== 'boolean' || isKnown) {
           return;
         }
@@ -71,7 +71,7 @@ export default class ExportsState {
     return pending;
   }
 
-  of(adapterId: string): AdapterExports | null {
+  of(adapterId: string): AdapterExposure | null {
     const read = own(this.states, adapterId);
     if (read) {
       return read;
@@ -88,7 +88,7 @@ export default class ExportsState {
     if (read?.state !== 'ok') {
       return false;
     }
-    return own(own(this._edits, adapterId) ?? {}, device.id) ?? exportedOf(read, device);
+    return own(own(this._edits, adapterId) ?? {}, device.id) ?? isExposureOn(read, device);
   }
 
   // Reverting to the read value drops the edit; switches of a silent adapter do not change.
@@ -98,7 +98,7 @@ export default class ExportsState {
       return;
     }
     this._edits[adapterId] ??= {};
-    if (value === exportedOf(read, device)) {
+    if (value === isExposureOn(read, device)) {
       delete this._edits[adapterId][device.id];
     } else {
       this._edits[adapterId][device.id] = value;
@@ -111,13 +111,13 @@ export default class ExportsState {
     Object.values(this.states).filter(({ state }) => state === 'ok').forEach((read) => {
       this._devices().filter((device) => device.did === undefined && device.isCreated).forEach((device) => {
         this._edits[read.id] ??= {};
-        this._edits[read.id][device.id] ??= exportedOf(read, device);
+        this._edits[read.id][device.id] ??= isExposureOn(read, device);
       });
     });
   }
 
   // Adapters with switches that did not answer: a device created now is not given to them until switched on there.
-  unaskedFor(adapterIds: string[]): RefusedExports[] {
+  unaskedFor(adapterIds: string[]): RefusedExposure[] {
     const created = this._devices().filter((device) => device.did === undefined && device.isCreated).map(deviceName);
     if (!created.length) {
       return [];
@@ -145,7 +145,7 @@ export default class ExportsState {
     }
     this._request += 1;
     const request = this._request;
-    const list = await fetchExports();
+    const list = await fetchExposure();
     runInAction(() => {
       // An initial read overtaken by a save answer still adds the adapters that answer omits.
       const isOvertaken = request !== this._request;
@@ -164,13 +164,13 @@ export default class ExportsState {
   }
 
   // Adapters in the save answer replace what was read about them; earlier reads are older.
-  take(outcome: AdapterExports[]) {
+  take(outcome: AdapterExposure[]) {
     this._request += 1;
     this.states = { ...this.states, ...Object.fromEntries(outcome.map((item) => [item.id, item])) };
     this._dropAccepted();
   }
 
-  async refusedAfter(body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExports[]) {
+  async refusedAfter(body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExposure[]) {
     if (!refusedOf(body, written, outcome).length) {
       return [];
     }
@@ -179,7 +179,7 @@ export default class ExportsState {
   }
 
   // Save failed after sending: adapters may have taken the switches regardless of the answer.
-  async recover(outcome: AdapterExports[] = []) {
+  async recover(outcome: AdapterExposure[] = []) {
     this.take(outcome);
     await this.read();
   }
@@ -191,7 +191,7 @@ export default class ExportsState {
         return;
       }
       this._devices().forEach((device) => {
-        if (device.did !== undefined && own(edits, device.id) === exportedOf(read, device)) {
+        if (device.did !== undefined && own(edits, device.id) === isExposureOn(read, device)) {
           delete edits[device.id];
         }
       });
