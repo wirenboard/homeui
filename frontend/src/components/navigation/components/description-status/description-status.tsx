@@ -6,9 +6,17 @@ import { Tooltip } from '@/components/tooltip';
 import type { DescriptionStatusProps } from './types';
 import './styles.css';
 
-export const DescriptionStatus = ({ isConnected, isCompact, description }: DescriptionStatusProps) => {
+export const DescriptionStatus = ({ isConnected, isReconnecting, isCompact, description }: DescriptionStatusProps) => {
   const { t } = useTranslation();
   const showBurgerMenu = useMediaQuery({ maxWidth: MAX_TABLET_WIDTH });
+
+  const statusKey = isReconnecting ? 'reconnecting' : isConnected ? 'active' : 'inactive';
+  const statusText = t(`navigation.connection.${statusKey}`);
+  const badgeClasses = {
+    'descriptionStatus-statusConnectedBadge': isConnected && !isReconnecting,
+    'descriptionStatus-statusDisconnectedBadge': !isConnected && !isReconnecting,
+    'descriptionStatus-statusReconnectingBadge': !!isReconnecting,
+  };
 
   return (
     <div
@@ -19,16 +27,15 @@ export const DescriptionStatus = ({ isConnected, isCompact, description }: Descr
       {isCompact
         ? (
           <Tooltip
-            text={t(isConnected ? 'navigation.connection.active' : 'navigation.connection.inactive')}
+            text={statusText}
             className="descriptionStatus-tooltip"
           >
             <div
               className={classNames(
                 'descriptionStatus-descriptionStatus',
-                'descriptionStatus-descriptionStatusCompact', {
-                  'descriptionStatus-statusConnectedBadge': isConnected,
-                  'descriptionStatus-statusDisconnectedBadge': !isConnected,
-                })}
+                'descriptionStatus-descriptionStatusCompact',
+                badgeClasses,
+              )}
             >
             </div>
           </Tooltip>
@@ -42,10 +49,7 @@ export const DescriptionStatus = ({ isConnected, isCompact, description }: Descr
                     {description}
                   </div>
                   <div
-                    className={classNames('descriptionStatus-descriptionStatus', {
-                      'descriptionStatus-statusConnectedBadge': isConnected,
-                      'descriptionStatus-statusDisconnectedBadge': !isConnected,
-                    })}
+                    className={classNames('descriptionStatus-descriptionStatus', badgeClasses)}
                   >
                   </div>
                 </>
@@ -53,11 +57,12 @@ export const DescriptionStatus = ({ isConnected, isCompact, description }: Descr
               : (
                 <div
                   className={classNames('descriptionStatus-status', {
-                    'descriptionStatus-statusConnected': isConnected,
-                    'descriptionStatus-statusDisconnected': !isConnected,
+                    'descriptionStatus-statusConnected': isConnected && !isReconnecting,
+                    'descriptionStatus-statusDisconnected': !isConnected && !isReconnecting,
+                    'descriptionStatus-statusReconnecting': !!isReconnecting,
                   })}
                 >
-                  {t(isConnected ? 'navigation.connection.active' : 'navigation.connection.inactive')}
+                  {statusText}
                 </div>
               )
             }

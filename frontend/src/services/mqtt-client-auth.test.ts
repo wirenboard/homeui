@@ -18,7 +18,7 @@ describe('MqttClient auth check on broker reconnect', () => {
 
     vi.doMock('mqtt', () => ({ default: { connect: vi.fn(() => mockClient) } }));
     vi.doMock('@/stores/auth', () => ({ authStore: authStoreMock }));
-    vi.doMock('@/stores/ui', () => ({ uiStore: { setIsConnected: vi.fn() } }));
+    vi.doMock('@/stores/ui', () => ({ uiStore: { setIsConnected: vi.fn(), setIsReconnecting: vi.fn() } }));
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
     vi.stubGlobal('location', { reload });
 

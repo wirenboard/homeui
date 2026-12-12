@@ -124,7 +124,8 @@
       },
       "connection": {
          "active": "Connected",
-         "inactive": "Disconnected"
+         "inactive": "Disconnected",
+         "reconnecting": "Connecting"
       }
    },
    "history": {
@@ -856,7 +857,8 @@
          "levels": "All log levels",
          "pattern": "Search",
          "help": "Regular expressions user guide",
-         "no-logs-with-filter": "There are no logs with current filters"
+         "no-logs-with-filter": "There are no logs with current filters",
+         "searching": "Searching, checked up to {{time}}"
       },
       "buttons": {
          "save": "Save loaded log to file",
@@ -1265,6 +1267,286 @@
          "run": "Run",
          "commands": "Commands…",
          "retry": "Retry"
+      }
+   },
+   "configurator": {
+      "title": "Device configurator",
+      "labels": {
+         "discard-title": "Discard the changes?",
+         "discard-prompt": "All unsaved changes on the page will be lost and cannot be restored.",
+         "zone-name-empty": "Name the zone",
+         "zone-name-taken": "A zone with this name already exists",
+         "rename-zone-title": "Rename zone",
+         "devices": "Devices",
+         "search": "Search by name, part or zone",
+         "no-devices": "No devices yet",
+         "first-title": "Build devices for smart home apps",
+         "first-text": "Press \"Add\" and choose a way: create a device of the needed type and bind channels to it, check channels of controller devices, or take a whole WB device, for example WB-MSW or WB-MR6C. Then set the names and press \"Save\".",
+         "parts-none": "No parts",
+         "not-found": "Not found",
+         "expose-to-apps": "Expose to apps",
+         "exposed-to-none": "The device is not exposed to any app",
+         "adapter-page": "Open the page",
+         "adapter-problem": "{{- title}}: {{- reason}}",
+         "exposure-stopped": "the service is not running",
+         "exposure-unreachable": "starting or not answering",
+         "exposure-error": "refused: {{- error}}",
+         "device-metadata-unread": "cannot read its file of exposure switches — see the page of the adapter",
+         "exposure-unsupported": "this version is not supported",
+         "exposure-silent": "the configurator service did not answer",
+         "exposure-no-api": "switched on its own page",
+         "exposure-refused": "The \"Expose to apps\" switch was not accepted: {{- list}}.",
+         "exposure-unasked-new": "{{- title}} did not answer and was not told whether to expose the new devices: {{- names}}. Once {{- title}} is running, turn on \"Expose to apps\" for them.",
+         "exposure-refused-new": "{{- title}} was not told whether to expose the new devices: {{- names}}. Until it is, it does not expose them - press Save again once {{- title}} is running.",
+         "link-missing": "The device of the link is not there: it may have been deleted.",
+         "parts": "Parts",
+         "name-in-apps": "Name in apps",
+         "toggle-part": "Collapse or expand the part \"{{name}}\"",
+         "zone": "Zone",
+         "no-zone": "No zone",
+         "type": "Type",
+         "none": "None",
+         "incomplete": "Incomplete",
+         "incomplete-title": "Some parts are incomplete",
+         "incomplete-emptied": "The device \"{{name}}\" is already saved on the controller, and without a complete part the save would delete it. Complete a part or delete the device yourself.",
+         "incomplete-prompt": "These parts are not saved until a controller channel is chosen for them:",
+         "incomplete-item": "{{name}} — {{role}}",
+         "overview": "Overview",
+         "device": "Device",
+         "open-device": "Open the settings of the device \"{{name}}\"",
+         "exposure-on": "Expose",
+         "exposure-off": "Do not expose",
+         "new-devices-count": "The controller has devices not yet set up for apps: {{count}}",
+         "devices-title": "Add from controller devices",
+         "devices-none": "The controller has no devices left to set up.",
+         "filter-no-system": "All but system",
+         "this-device": "this device",
+         "role-mismatch": "The channel does not fit the role \"{{role}}\"",
+         "recipe-channel": "Channel {{index}}",
+         "devices-curtains": "Outputs in the curtain mode are not added, actuators: {{count}}",
+         "devices-check-all": "All",
+         "devices-check-device": "All rows of {{title}}",
+         "devices-count_one": "{{count}} device",
+         "devices-count_other": "{{count}} devices",
+         "devices-name-empty": "Enter a name",
+         "devices-name-taken": "A device named “{{name}}” already exists, change the name",
+         "devices-name-repeat": "Another checked row already has the name “{{name}}”",
+         "toggle-device": "Collapse or expand “{{title}}”",
+         "devices-search": "Search by device name or id",
+         "devices-name": "Name of the device \"{{label}}\"",
+         "device-name": "Device name",
+         "part-name-hint": "You can name the part",
+         "new-device": "New device",
+         "name-taken": "This name is taken, choose another one",
+         "name-required": "Name the device",
+         "names-missing": "Some devices have no name",
+         "part-name-required": "Name the part",
+         "part-names-missing": "Every part of a device of several parts needs a name",
+         "name-duplicate": "Duplicate name",
+         "names-duplicate": "Duplicate device names",
+         "too-many-parts-total": "More than {{max}} parts in the config, remove the extra ones",
+         "too-many-parts": "A device has more than {{max}} parts, remove the extra ones",
+         "parts-limit": "The device already has {{max}} parts, the maximum",
+         "parts-total-limit": "The config already has {{max}} parts, the maximum",
+         "choose-type": "Choose the part type",
+         "choose-channel": "Choose a channel",
+         "channel-for-role": "Channel for \"{{role}}\"",
+         "pick-channel": "Select the channel \"{{name}}\"",
+         "add-title": "Add a device",
+         "add-parts-title": "Add parts",
+         "controller-devices": "Devices on the controller",
+         "service-device": "service",
+         "virtual-device": "virtual",
+         "suitable": "Suitable channels: {{count}}",
+         "found-count": "Channels found: {{count}}",
+         "add-search": "Search by device, channel or MQTT topic",
+         "suitable-used": "Suitable channels: {{count}}, already used: {{used}}",
+         "show-service": "Show service devices ({{count}})",
+         "add-hint": "Check the channels that make the device: they can come from different controller devices. The set can be changed later in the settings.",
+         "value": "Value: {{value}}",
+         "picked-channels": "Selected channels",
+         "all-channels": "All channels",
+         "unpick": "Remove the channel \"{{name}}\" from the selection",
+         "picked-count": "picked: {{count}}",
+         "already-used": "already used",
+         "no-controller-devices": "There are no devices on the controller to add.",
+         "selected-count": "Channels selected: {{count}}",
+         "empty-hint": "Choose the device type. Channels are bound to it afterwards, they can come from different controller devices.",
+         "conflict-title": "Config on the controller changed",
+         "conflict-prompt": "The config on the controller was changed after this page was opened, for example in another window. Overwrite it?",
+         "remove-title": "Remove device",
+         "remove-prompt": "Remove <0>{{name}}</0> from the configurator? The change takes effect after saving.",
+         "clear-title": "Remove all devices",
+         "clear-prompt": "All devices will be removed from the configurator. The change takes effect after saving.",
+         "value-on": "on",
+         "value-off": "off",
+         "value-button": "button",
+         "save-unavailable": "Saving to the controller is unavailable: the wb-device-configurator service is not installed or does not answer.",
+         "import-title": "Import config",
+         "import-prompt": "Devices from the file will replace the current list. The controller gets the changes after saving.",
+         "imported": "Devices imported: {{count}}. Check the list and press \"Save\".",
+         "unsupported": "Not suitable for apps ({{count}})",
+         "unit": "Units",
+         "unit-placeholder": "Choose or type"
+      },
+      "buttons": {
+         "keep-editing": "Keep editing",
+         "add-empty": "Device by type",
+         "add-from-controller": "From controller devices",
+         "config-file": "Config: import, export, clear",
+         "rename": "Rename",
+         "rename-zone": "Rename the zone \"{{name}}\"",
+         "remove-zone": "Remove the zone \"{{name}}\"",
+         "save-without": "Save without them",
+         "open-incomplete": "Open “{{name}}”",
+         "add-device": "Add device",
+         "add-part": "Add part",
+         "collapse-all": "Collapse all",
+         "expand-all": "Expand all",
+         "edit-part-name": "Edit the name of the part \"{{name}}\"",
+         "add-parts": "Add parts",
+         "empty-part": "Empty part",
+         "discard": "Discard changes",
+         "to-list": "To device list",
+         "create-devices": "Create",
+         "create-devices_one": "Create {{count}} device",
+         "create-devices_other": "Create {{count}} devices",
+         "compose": "Compose from channels of several devices",
+         "channels": "Channels",
+         "to-controller-devices": "To controller devices",
+         "remove-device": "Remove the device \"{{name}}\"",
+         "remove-part": "Remove part \"{{name}}\"",
+         "clear-all": "Remove all devices",
+         "overwrite": "Overwrite",
+         "remove": "Remove",
+         "import": "Import",
+         "export": "Export"
+      },
+      "errors": {
+         "load": "Failed to load the config: {{error}}",
+         "parse": "File {{path}} on the controller is not valid JSON",
+         "invalid": "File {{path}} on the controller is not a valid config: {{error}}",
+         "save": "Failed to save the config: {{error}}",
+         "import": "Failed to import {{name}}: {{error}}",
+         "import-format": "the file has no devices list",
+         "import-version": "the file has version {{version}}, the configurator service works with version {{expected}}",
+         "version": "File {{path}} on the controller has version {{version}}, the configurator service works with version {{expected}}",
+         "backend-version": "The configurator service works with config version {{expected}}, this page works with another one. Update the wb-mqtt-homeui and wb-device-configurator packages"
+      },
+      "roles": {
+         "on_off": "On/off",
+         "brightness": "Brightness",
+         "color_temperature": "Color temperature",
+         "color": "Color",
+         "position": "Position",
+         "temperature": "Temperature",
+         "humidity": "Humidity",
+         "co2": "CO₂",
+         "illuminance": "Illuminance",
+         "leak": "Leak",
+         "contact": "Contact",
+         "motion": "Motion",
+         "occupancy": "Occupancy",
+         "smoke": "Smoke",
+         "power": "Power",
+         "energy": "Energy",
+         "press": "Press",
+         "battery": "Battery level",
+         "setting": "Numeric setting",
+         "number": "Numeric value"
+      },
+      "types": {
+         "switch": {
+            "name": "Switch",
+            "short": "Switch"
+         },
+         "outlet": {
+            "name": "Outlet",
+            "short": "Outlet"
+         },
+         "light": {
+            "name": "Light",
+            "short": "Light"
+         },
+         "cover": {
+            "name": "Cover",
+            "short": "Cover"
+         },
+         "setting": {
+            "number": {
+               "name": "Numeric setting",
+               "short": "Setting"
+            }
+         },
+         "sensor": {
+            "button": {
+               "name": "Button",
+               "short": "Button"
+            },
+            "temperature": {
+               "name": "Temperature sensor",
+               "short": "Temperature"
+            },
+            "humidity": {
+               "name": "Humidity sensor",
+               "short": "Humidity"
+            },
+            "co2": {
+               "name": "CO₂ sensor",
+               "short": "CO₂"
+            },
+            "illuminance": {
+               "name": "Illuminance sensor",
+               "short": "Illuminance"
+            },
+            "leak": {
+               "name": "Leak sensor",
+               "short": "Leak"
+            },
+            "contact": {
+               "name": "Contact sensor",
+               "short": "Contact"
+            },
+            "motion": {
+               "name": "Motion sensor",
+               "short": "Motion"
+            },
+            "occupancy": {
+               "name": "Occupancy sensor",
+               "short": "Occupancy"
+            },
+            "smoke": {
+               "name": "Smoke sensor",
+               "short": "Smoke"
+            },
+            "number": {
+               "name": "Numeric sensor",
+               "short": "Number"
+            },
+            "power": {
+               "name": "Power sensor",
+               "short": "Power"
+            },
+            "energy": {
+               "name": "Energy meter",
+               "short": "Energy"
+            }
+         }
+      },
+      "categories": {
+         "control": "Control",
+         "sensors": "Sensors",
+         "energy": "Energy metering"
+      },
+      "why": {
+         "enum": "Mode with a list of values, no type for it",
+         "cmd": "Command button, no type for it",
+         "color_only": "Fits only as a light color",
+         "text": "Text channel",
+         "none": "No suitable type",
+         "battery": "Attached to another channel of the device as its battery level",
+         "availability": "Service channel: device availability",
+         "service": "Service channel of the device"
       }
    }
 }

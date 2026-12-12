@@ -146,6 +146,7 @@ export const Navigation = observer(() => {
 
         <DescriptionStatus
           isConnected={uiStore.isConnected}
+          isReconnecting={uiStore.isReconnecting}
           isCompact={isMenuCompact}
           description={dashboardsStore.description}
         />

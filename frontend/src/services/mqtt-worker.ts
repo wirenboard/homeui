@@ -12,6 +12,9 @@ let globalPrefix = '';
 let retainHackTopic = '';
 let retainIsDone = false;
 let connected = false;
+// Guards against a forceReconnect arriving mid-handshake and restarting it - that left two
+// live sockets with the same clientId, and the broker evicted the older one seconds later.
+let connecting = false;
 
 type BatchEntry = [string, string, number, number];
 let pending: BatchEntry[] = [];
@@ -80,9 +83,11 @@ ctx.onmessage = (e: MessageEvent) => {
         options.password = msg.password;
       }
 
+      connecting = true;
       client = mqtt.connect(wsUrl, options as any);
 
       client.on('connect', () => {
+        connecting = false;
         if (connected) return;
         connected = true;
         ctx.postMessage({ type: 'connected' });
@@ -93,12 +98,14 @@ ctx.onmessage = (e: MessageEvent) => {
       });
 
       client.on('close', () => {
+        connecting = false;
         if (!connected) return;
         connected = false;
         ctx.postMessage({ type: 'connectionLost' });
       });
 
       client.on('reconnect', () => {
+        connecting = true;
         ctx.postMessage({ type: 'reconnecting' });
       });
 
@@ -140,8 +147,16 @@ ctx.onmessage = (e: MessageEvent) => {
       break;
     }
 
+    case 'forceReconnect': {
+      if (!connected && !connecting) {
+        client?.reconnect();
+      }
+      break;
+    }
+
     case 'disconnect': {
       connected = false;
+      connecting = false;
       retainIsDone = false;
       if (flushTimer !== null) {
         clearTimeout(flushTimer);

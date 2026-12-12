@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useBlocker } from 'react-router-dom';
+import { type BlockerFunction, useBlocker } from 'react-router-dom';
 import i18n from '@/i18n/config';
 
-export const usePreventLeavePage = (confirmMessage: string = i18n.t('common.prompt.dirty')) => {
+// isInside: addresses within the page, navigation between them is not leaving it.
+export const usePreventLeavePage = (
+  confirmMessage: string = i18n.t('common.prompt.dirty'),
+  isInside?: (pathname: string) => boolean,
+) => {
   const [isDirty, setIsDirtyState] = useState(false);
   // The blocker reads this ref instead of React state so that a navigate()
   // issued right after setIsDirty(false) (same tick, before re-render) is not blocked.
@@ -34,7 +38,11 @@ export const usePreventLeavePage = (confirmMessage: string = i18n.t('common.prom
     };
   }, []);
 
-  const shouldBlock = useCallback(() => isDirtyRef.current, []);
+  const isInsideRef = useRef(isInside);
+  const shouldBlock = useCallback<BlockerFunction>(
+    ({ nextLocation }) => isDirtyRef.current && !isInsideRef.current?.(nextLocation.pathname),
+    [],
+  );
   const blocker = useBlocker(shouldBlock);
 
   useEffect(() => {

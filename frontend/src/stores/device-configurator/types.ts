@@ -1,0 +1,306 @@
+export type RoleId =
+  | 'on_off'
+  | 'brightness'
+  | 'color_temperature'
+  | 'color'
+  | 'position'
+  | 'temperature'
+  | 'humidity'
+  | 'co2'
+  | 'illuminance'
+  | 'leak'
+  | 'contact'
+  | 'motion'
+  | 'occupancy'
+  | 'smoke'
+  | 'power'
+  | 'energy'
+  | 'press'
+  | 'battery'
+  | 'setting'
+  | 'number';
+
+export interface RoleDef {
+  rw?: boolean;
+  bool?: boolean;
+  scale?: boolean;
+  // the user sets the units; they are written to the property
+  unit?: boolean;
+}
+
+export type TypeCategory = 'control' | 'sensors' | 'energy';
+
+export interface DeviceTypeDef {
+  id: string;
+  category: TypeCategory;
+  // [role, required]
+  roles: [RoleId, boolean][];
+  // not offered when adding a device
+  hidden?: boolean;
+}
+
+export type ChannelClass =
+  | 'bin_rw'
+  | 'bin_r'
+  | 'level'
+  | 'temp'
+  | 'hum'
+  | 'co2'
+  | 'lux'
+  | 'power'
+  | 'energy'
+  | 'press'
+  | 'battery'
+  | 'setting'
+  | 'number'
+  | 'color'
+  | 'none';
+
+export interface ChannelClassDef {
+  fits: RoleId[];
+  types: string[];
+}
+
+export interface ControlMeta {
+  id?: string;
+  type?: string;
+  units?: string;
+  readonly?: boolean;
+  valueType?: string;
+  isEnum?: boolean;
+  enumKeys?: string[];
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export interface Classification {
+  cls: ChannelClass;
+  why?: string;
+  units?: string;
+}
+
+export interface LiveControls {
+  meta: (_deviceId: string, _controlId: string) => ControlMeta | null;
+}
+
+export interface Range {
+  min: number;
+  max: number;
+  step: number;
+}
+
+export type TransformSpec =
+  | { type: 'boolean' }
+  | { type: 'rgb_hs' }
+  | { type: 'scale'; from: { min: number; max: number }; to: { min: number; max: number } };
+
+export interface ConfigBinding {
+  state: string;
+  command?: string;
+  transform?: TransformSpec;
+}
+
+export interface ConfigProperty {
+  role: string;
+  unit?: string;
+  range?: Range;
+  binding: ConfigBinding;
+}
+
+export interface ConfigPart {
+  // absent for a new part in the save body; the backend assigns it
+  pid?: number;
+  type: string;
+  // with several parts every part's; a single part's only when it differs from the device name
+  name?: string;
+  properties: ConfigProperty[];
+}
+
+export interface ConfigDevice {
+  // absent for a new device in the save body; the backend assigns it
+  did?: string;
+  name?: string;
+  zone?: string;
+  // highest assigned pid; written by the backend
+  last_pid?: number;
+  parts: ConfigPart[];
+}
+
+// Zone: id is a UUID v4 referenced by device zone; the name may change, the id never does.
+export interface Zone {
+  id: string;
+  name: string;
+}
+
+export type ZoneNameError = 'empty' | 'taken';
+
+export interface Config {
+  schema_version: string;
+  zones: Zone[];
+  devices: ConfigDevice[];
+}
+
+// Device row, a part of the config; bind maps role -> "device/control".
+export interface DeviceRow {
+  // part number in the device; absent until saved on the controller
+  pid?: number;
+  name: string;
+  type: string;
+  unit?: string;
+  bind: Partial<Record<RoleId, string>>;
+}
+
+export type NewDeviceRow = Omit<DeviceRow, 'pid'>;
+
+export interface Device {
+  id: string;
+  did?: string;
+  name: string;
+  zoneId: string;
+  lastPid?: number;
+  rows: DeviceRow[];
+  // made with the add button and not saved yet: its switches start as the adapters' setting for new devices
+  isCreated?: boolean;
+}
+
+// Recipe channel: role -> device control name; {n} is the channel number, {pair} the pair number.
+export interface WbRecipeChannel {
+  type: string;
+  bind: Partial<Record<RoleId, string>>;
+  // wb-mqtt-serial template condition over device params; without it the channel is always taken
+  condition?: string;
+  // control whose presence makes the channel unneeded
+  unless?: string;
+  suggest?: string;
+}
+
+export interface SerialDevice {
+  deviceType: string;
+  params: Record<string, unknown>;
+}
+
+export interface WbRecipe {
+  // device id without address -> template type, e.g. wb-msw-v4 -> WB-MSW v.4
+  models: Record<string, string>;
+  // number of identical channels; without it the set is taken once
+  repeat?: number;
+  channels: WbRecipeChannel[];
+  // control showing that a device part is in a mode the recipe skips
+  skipped?: string;
+  // channels are named after their controls, not by role
+  controlNames?: boolean;
+  // channels go grouped in recipe order, not by number
+  byChannel?: boolean;
+  // device with independent outputs: a separate device per channel or per channel number
+  split?: 'row' | 'index';
+}
+
+export type RecipeFit = (_controlId: string, _role: RoleId) => boolean;
+
+// Recipe row; index is the channel number for repeated ones, else null.
+export interface RecipeRow {
+  row: NewDeviceRow;
+  index: number | null;
+  byControl?: boolean;
+  suggest?: string;
+}
+
+export interface OrigBinding {
+  binding: ConfigBinding;
+  range?: Range;
+  unit?: string;
+}
+
+export interface EditorModel {
+  devices: Device[];
+}
+
+export interface ParsedConfig extends EditorModel {
+  zones: Zone[];
+  raw: unknown[];
+  // keyed by origKey(did, pid)
+  orig: Record<string, Partial<Record<RoleId, OrigBinding>>>;
+}
+
+export interface Draft {
+  name: string;
+  role: RoleId;
+}
+
+export interface BuiltConfig {
+  config: Config;
+  drafts: Draft[];
+  // devices and rows in config devices/parts order, without unrecognized records
+  written: { device: Device; rows: DeviceRow[] }[];
+}
+
+// pid - the part a link points to, lit up in the panel of the device.
+export type Selection = { id: string; pid?: number } | null;
+
+export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
+
+export interface Adapter {
+  id: string;
+  title?: { ru?: string; en?: string };
+  url?: string;
+}
+
+export interface BackendStatus {
+  has_config?: boolean;
+  parses?: boolean;
+  path?: string;
+  modified_at?: number;
+  schema_version?: string;
+}
+
+// ok - the adapter answered; any other state - its switches are unknown.
+export type AdapterState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
+
+// Other fields of the record are not read by the page.
+export interface ExposureRecord {
+  enabled?: boolean;
+}
+
+// Item of /device-configurator/exposure and of exposure in the save answer.
+export interface AdapterExposure {
+  id: string;
+  state: AdapterState;
+  // the adapter's setting: where the switch of a device created on this page starts; only with ok
+  expose_new_devices?: boolean;
+  devices?: Record<string, ExposureRecord>;
+  error?: string;
+  // not an answer field: set when the backend itself did not answer
+  isBackendSilent?: boolean;
+}
+
+export type ExposureReading = 'loading' | 'read' | 'failed';
+
+// Switch edits by adapter id, then by device id on the page.
+export type ExposureEdits = Record<string, Record<string, boolean>>;
+
+// Switches of one adapter in the save body: devices by did, new ones by index in config.devices.
+export interface ExposureChange {
+  devices: Record<string, ExposureRecord>;
+  new: Record<string, ExposureRecord>;
+}
+
+export interface SaveBody {
+  config: Config;
+  exposure: Record<string, ExposureChange>;
+}
+
+// newOn - names of new devices switched on that the adapter did not take, with isUnasked of all the new ones:
+// it does not expose them.
+export interface RefusedExposure {
+  id: string;
+  state: AdapterState;
+  error?: string;
+  newOn: string[];
+  // the adapter did not answer before the save: it was not asked about newOn
+  isUnasked?: boolean;
+}
+
+export interface SavedConfig extends BuiltConfig {
+  refused: RefusedExposure[];
+}

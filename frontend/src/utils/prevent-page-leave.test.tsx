@@ -89,3 +89,42 @@ describe('usePreventLeavePage', () => {
     expect(screen.getByTestId('other')).toBeDefined();
   });
 });
+
+describe('usePreventLeavePage with addresses inside the page', () => {
+  const Page = () => {
+    const { isDirty, setIsDirty } = usePreventLeavePage(undefined, (pathname) => pathname.startsWith('/edit'));
+    const navigate = useNavigate();
+    return (
+      <div>
+        <span data-testid="dirty">{String(isDirty)}</span>
+        <button onClick={() => setIsDirty(true)}>edit</button>
+        <button onClick={() => navigate('/edit/2')}>next item</button>
+        <button onClick={() => navigate('/other')}>leave</button>
+      </div>
+    );
+  };
+
+  test('moves between addresses of the page without asking and keeps the page dirty, '
+    + 'then asks when leaving it', async () => {
+    confirmMock.mockReturnValue(false);
+    const router = createMemoryRouter(
+      [{ path: '/edit/:id?', element: <Page /> }, { path: '/other', element: <div>other</div> }],
+      { initialEntries: ['/edit/1'] },
+    );
+    render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByText('edit'));
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('next item'));
+    });
+    expect(confirmMock).not.toHaveBeenCalled();
+    expect(router.state.location.pathname).toBe('/edit/2');
+    expect(screen.getByTestId('dirty').textContent).toBe('true');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('leave'));
+    });
+    expect(confirmMock).toHaveBeenCalledWith('common.prompt.dirty');
+    expect(router.state.location.pathname).toBe('/edit/2');
+  });
+});

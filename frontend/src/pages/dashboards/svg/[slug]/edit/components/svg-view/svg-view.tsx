@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import { observer } from 'mobx-react-lite';
 import { useRef, useEffect, useState } from 'react';
 import { type SvgViewProps } from './types';
@@ -67,7 +68,11 @@ export const SvgView = observer(({ svg, onSelectElement }: SvgViewProps) => {
   const svgWrapperRef = useRef(null);
   const [selectedElement, setSelectedElement] = useState(null);
   useEffect(() => {
-    svgWrapperRef.current.innerHTML = svg;
+    svgWrapperRef.current.innerHTML = DOMPurify.sanitize(svg, {
+      USE_PROFILES: { svg: true },
+      SANITIZE_DOM: false,
+      ADD_TAGS: ['use'],
+    });
     setSelectedElement(null);
   }, [svg]);
 
