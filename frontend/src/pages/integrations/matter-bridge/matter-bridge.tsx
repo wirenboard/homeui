@@ -22,6 +22,7 @@ const MatterBridgePage = observer(() => {
   const { status, isLoading, isUnreachable, isBridgeOffline } = matterBridgeStore;
   // A bridge that is building its node knows no fabric and no part yet: empty cards would say there are none.
   const isBridgeStarting = status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting;
+  const isNothingToExpose = status?.network_error?.code === MatterBridgeNetworkErrorCode.NothingToExpose;
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // The state of a bridge that does not answer is stale, and a credential is not shown on that.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
@@ -86,7 +87,7 @@ const MatterBridgePage = observer(() => {
             parts={status.parts}
             fabrics={status.fabrics}
             // Off the network from the start the bridge has put no device on yet: an empty list is not "no devices".
-            isUnread={Boolean(status.parts.config_error || status.network_error)}
+            isUnread={Boolean(status.parts.config_error || (status.network_error && !isNothingToExpose))}
             structure={status.settings.matter_device_structure}
           />
 

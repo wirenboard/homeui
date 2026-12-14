@@ -336,9 +336,9 @@ export interface MatterBridgeDeviceMetadataError {
 export enum MatterBridgeNetworkErrorCode {
   ConfigMissing = 'config_missing',
   ConfigUnread = 'config_unread',
-  DeviceMetadataMissing = 'device_metadata_missing',
   DeviceMetadataUnread = 'device_metadata_unread', // since the start or while the bridge runs
   NoIpv6 = 'no_ipv6',
+  NothingToExpose = 'nothing_to_expose', // no device is turned on for Matter: a choice, not a fault
   Starting = 'starting', // the node is being built after a start: nothing of the bridge is known yet
 }
 

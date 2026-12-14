@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { makeStatus } from '@/stores/matter-bridge/fixtures';
 import { screen, within } from '@/test/render';
-import { localTime, makeParts } from './fixtures';
+import { localTime, makeFabric, makeParts, makeUnexposedPart } from './fixtures';
 import {
   cardOf, closeMatterBridgePage, problems, renderMatterBridgePage, resetMatterBridgePage,
 } from './page-helpers';
@@ -73,18 +73,39 @@ describe('MatterBridgePage', () => {
         .toHaveAttribute('href', '/integrations/device-configurator');
     });
 
-    it('shows a paired bridge without its file of switches, with a link to the configurator', async () => {
-      await renderMatterBridgePage(makeStatus({
-        network_error: { code: 'device_metadata_missing', reason: 'off the network until a device is switched on' },
-      }));
+    const NOTHING = { code: 'nothing_to_expose', reason: 'off the network until a device is switched on' };
+    const NOTHING_DO = 'matter-bridge.labels.network-nothing_to_expose-do';
 
-      expect(problems()).toEqual([{
-        variant: 'danger',
-        head: 'matter-bridge.labels.network-device_metadata_missing',
-        todo: 'matter-bridge.labels.network-device_metadata_missing-do',
-      }]);
+    it.each([
+      { title: 'calmly while nothing is paired', fabrics: [], variant: 'info', todo: NOTHING_DO },
+      {
+        title: 'as a warning over paired apps, with what they will see',
+        fabrics: [makeFabric(1, 'Aqara')], variant: 'warn',
+        todo: `${NOTHING_DO} matter-bridge.labels.network-nothing_to_expose-paired`,
+      },
+    ])('shows a bridge with nothing to expose $title, with a link to the configurator', async ({
+      fabrics, variant, todo,
+    }) => {
+      await renderMatterBridgePage(makeStatus({ network_error: NOTHING, fabrics }));
+
+      expect(problems()).toEqual([{ variant, head: 'matter-bridge.labels.network-nothing_to_expose', todo }]);
       expect(within(screen.getByTestId('page-error')).getByRole('link'))
         .toHaveAttribute('href', '/integrations/device-configurator');
+      expect(screen.getByRole('button', { name: 'matter-bridge.buttons.open-window' })).toBeDisabled();
+    });
+
+    it.each([
+      {
+        title: 'none is turned on',
+        list: [makeUnexposedPart(1, 'exposure_off', 'off', { device: { exposure: 'off' } })],
+        said: 'devices-exposure-none',
+      },
+      { title: 'the config has none', list: [], said: 'devices-empty' },
+    ])('shows the devices card of a bridge with nothing to expose as read when $title', async ({ list, said }) => {
+      await renderMatterBridgePage(makeStatus({ network_error: NOTHING, parts: makeParts(list) }));
+
+      expect(within(cardOf('matter-bridge.labels.devices')).getByText(`matter-bridge.labels.${said}`))
+        .toBeInTheDocument();
     });
 
     it.each([

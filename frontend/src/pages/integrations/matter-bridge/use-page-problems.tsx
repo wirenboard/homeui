@@ -12,7 +12,7 @@ const ONE_SENTENCE_CODES = new Set<string>([MatterBridgeNetworkErrorCode.NoIpv6]
 const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
   MatterBridgeNetworkErrorCode.ConfigUnread,
   MatterBridgeNetworkErrorCode.ConfigMissing,
-  MatterBridgeNetworkErrorCode.DeviceMetadataMissing,
+  MatterBridgeNetworkErrorCode.NothingToExpose,
 ]);
 
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
@@ -48,13 +48,18 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const isDeviceMetadataUnread = status?.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread;
   if (status?.network_error) {
     const { code } = status.network_error;
+    const isNothingToExpose = code === MatterBridgeNetworkErrorCode.NothingToExpose;
+    const isPaired = status.fabrics.length > 0;
     // Any other code is a newer bridge: its own sentence is better than nothing.
     let text: ErrorInfo['text'] = t('matter-bridge.labels.network-error', { reason: status.network_error.reason });
     if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
       text = (
         <ProblemLines
           head={t(`matter-bridge.labels.network-${code}`)}
-          todo={t(`matter-bridge.labels.network-${code}-do`)}
+          todo={[
+            t(`matter-bridge.labels.network-${code}-do`),
+            isNothingToExpose && isPaired && t('matter-bridge.labels.network-nothing_to_expose-paired'),
+          ].filter(Boolean).join(' ')}
           to="/integrations/device-configurator"
         />
       );
@@ -74,7 +79,11 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     } else if (ONE_SENTENCE_CODES.has(code)) {
       text = t(`matter-bridge.labels.network-${code}`);
     }
-    errors.push({ variant: 'danger', text });
+    let variant = 'danger';
+    if (isNothingToExpose) {
+      variant = isPaired ? 'warn' : 'info';
+    }
+    errors.push({ variant, text });
   }
   if (status?.broker_error) {
     errors.push({ variant: 'danger', text: t('matter-bridge.labels.broker-lost') });
