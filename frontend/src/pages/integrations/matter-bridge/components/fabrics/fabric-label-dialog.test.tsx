@@ -21,7 +21,6 @@ const save = () => fireEvent.click(screen.getByRole('button', { name: 'common.bu
 
 describe('FabricLabelDialog', () => {
   it.each([
-    // The label typed here before; else the label of the app; never a name made from the vendor.
     { over: { localFabricLabel: 'Hall' }, seed: 'Hall' },
     { over: {}, seed: 'Home' },
     { over: { adminFabricLabel: '', label: { source: 'vendor', text: 'Yandex' } }, seed: '' },
@@ -41,7 +40,6 @@ describe('FabricLabelDialog', () => {
 
   it.each([
     { over: {}, typed: 'Hall' },
-    // An empty label clears the one typed here.
     { over: { localFabricLabel: 'Hall' }, typed: '' },
   ])('sends "$typed" for its fabric and closes once accepted', async ({ over, typed }) => {
     const onClose = vi.fn();

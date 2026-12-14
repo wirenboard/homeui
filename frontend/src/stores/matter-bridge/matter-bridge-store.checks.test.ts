@@ -8,7 +8,6 @@ vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-a
 
 beforeEach(resetMatterBridgeApi);
 
-// Two checks on their way at once, each ended when the test says: fabric 3 first, or 5.
 const checkBoth = (store: ReturnType<typeof makeStore>) => {
   const [three, five] = [held<void>(), held<void>()];
   vi.mocked(checkFabricLink).mockReturnValueOnce(three.promise).mockReturnValueOnce(five.promise);

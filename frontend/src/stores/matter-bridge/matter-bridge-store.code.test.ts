@@ -22,7 +22,6 @@ describe('MatterBridgeStore', () => {
 
       store.stopWatching();
       expect(store.status).toEqual(makeStatus());
-      // Told apart by its version too: an answer let through would show more than its code.
       late.answer(makeStatus({ pairing: makePairing(), version: '0.0.9' }));
       await polling;
 

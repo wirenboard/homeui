@@ -1,7 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import type { PageProps } from '@/layouts/page';
 
-// Like page-layout.tsx, plus data-variant (tests check the colour of a line) and the no-rights page.
 const PageLayoutMock = ({
   children, title, actions, errors, isLoading, hasRights,
 }: PropsWithChildren<PageProps>) => (

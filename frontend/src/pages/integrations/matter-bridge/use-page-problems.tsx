@@ -42,7 +42,6 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     }];
   }
 
-  // All at once, so the second is not found only after the first is fixed; a missing file is said once.
   const errors: ErrorInfo[] = [];
   const isConfigMissing = status?.network_error?.code === MatterBridgeNetworkErrorCode.ConfigMissing;
   const isDeviceMetadataUnread = status?.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread;
@@ -50,7 +49,6 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     const { code } = status.network_error;
     const isNothingToExpose = code === MatterBridgeNetworkErrorCode.NothingToExpose;
     const isPaired = status.fabrics.length > 0;
-    // Any other code is a newer bridge: its own sentence is better than nothing.
     let text: ErrorInfo['text'] = t('matter-bridge.labels.network-error', { reason: status.network_error.reason });
     if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
       text = (
@@ -64,7 +62,6 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
         />
       );
     } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
-      // A bridge that remembers the last good switches writes the file anew once one is thrown.
       const isRewritable = status.device_metadata_error?.held === true;
       const todo = `matter-bridge.labels.network-device_metadata_unread-do${isRewritable ? '-held' : ''}`;
       text = (
@@ -89,18 +86,15 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     errors.push({ variant: 'danger', text: t('matter-bridge.labels.broker-lost') });
   }
   if (status?.parts.config_error && !isConfigMissing) {
-    // Beside the network error, which says the bridge is off: this one says what cannot be parsed.
     errors.push({
       variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
     });
   }
   if (status?.device_metadata_error && !isDeviceMetadataUnread) {
-    // Beside a network error of another file, which comes first: said briefly, what to do is said there.
     const { path, reason } = status.device_metadata_error;
     errors.push({ variant: 'warn', text: t('matter-bridge.labels.device-metadata-error', { path, reason }) });
   }
   if (status?.settings_error) {
-    // The settings card shows the settings that hold; this says why they may not be the ones kept.
     const { code, path, reason } = status.settings_error;
     errors.push({
       variant: 'warn',

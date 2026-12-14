@@ -12,7 +12,6 @@ import { FabricDetails } from './fabric-details';
 vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
 
-// The brightness of 40 % that went to a dimmer as 102 of 255, along with switching it on.
 const DIMMED = makeCommand({
   action: null,
   asked: [

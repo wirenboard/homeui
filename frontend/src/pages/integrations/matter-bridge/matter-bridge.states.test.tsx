@@ -25,13 +25,11 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
-// The silence is a private field of the store: only an answer clears it for the next test.
 afterEach(async () => {
   vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus());
   await act(() => matterBridgeStore.fetch());
 });
 
-// The check of the link stands in the details of a fabric: they are opened first.
 const buttons = () => {
   fireEvent.click(screen.getByRole('button', { name: /^matter-bridge\.buttons\.fabric-details/ }));
   return Object.fromEntries(['open-window', 'new-code', 'check-link', 'reset']
@@ -49,7 +47,6 @@ describe('MatterBridgePage', () => {
     expect(problems()).toEqual([{ variant: 'danger', head: 'matter-bridge.labels.unavailable' }]);
   });
 
-  // An empty menu has not come yet: the bridge is not missing, it is still unknown.
   it('asks no status and shows the spinner while the menu has not come', () => {
     Object.assign(uiStore, { modules: [], menuItems: [] });
 
@@ -129,7 +126,6 @@ describe('MatterBridgePage', () => {
         fabrics: [makeFabric(1, 'Aqara')], network_error: { code: 'no_ipv6', reason: 'r' },
       }));
 
-      // Unpairing and the reset work off the network too; the apps just do not hear of them.
       expect(buttons()).toEqual({
         'open-window': 'disabled', 'new-code': 'absent', 'check-link': 'absent', reset: 'enabled',
       });

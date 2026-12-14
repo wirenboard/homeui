@@ -5,7 +5,6 @@ import { makeStatus } from '@/stores/matter-bridge/fixtures';
 import { makeReading } from './fixtures';
 import { lockText, readingText, refusalText } from './utils';
 
-// The real words of the page: what a reading and a refusal read as is the whole point here.
 const i18n = i18next.createInstance();
 void i18n.init({
   lng: 'ru',
@@ -18,7 +17,6 @@ describe('readingText', () => {
     { reading: makeReading('on'), ru: 'Включено', en: 'On' },
     { reading: makeReading('no_motion'), ru: 'Нет движения', en: 'No motion' },
     { reading: makeReading(null, '23.5', 'deg C'), ru: '23.5 °C', en: '23.5 °C' },
-    // The shared units of homeui lack these three: the page has its own.
     { reading: makeReading(null, '40', '%'), ru: '40 %', en: '40 %' },
     { reading: makeReading(null, '4000', 'K'), ru: '4000 К', en: '4000 K' },
     { reading: makeReading('air_good', '420', 'ppm'), ru: '420 ppm, воздух хороший', en: '420 ppm, good air' },
@@ -57,7 +55,6 @@ describe('refusalText', () => {
       action: 'reset', code: 'failed',
       said: 'Сбросить мост не получилось: ошибка моста, подробности в системном журнале, сервис wb-mqtt-matter-bridge',
     },
-    // A lock of the structure and being off the network are said in the words the page has for them.
     {
       action: 'settings', code: 'paired',
       said: 'Сохранить настройку не получилось. Не меняется, пока к мосту подключены приложения: отвяжите все '

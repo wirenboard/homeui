@@ -7,7 +7,6 @@ import { matterBridgeStore } from '@/stores/matter-bridge';
 import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { FabricLabelDialogProps } from './types';
 
-// The Matter limit of a fabric label.
 const FABRIC_LABEL_MAX_LENGTH = 32;
 
 export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialogProps) => {
@@ -17,7 +16,6 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
 
   useEffect(() => {
     if (fabric) {
-      // A fabric called by its vendor or by its number starts empty: that name is not a label to edit.
       setDraft(fabric.localFabricLabel ?? fabric.adminFabricLabel ?? '');
     }
   }, [fabric]);
@@ -43,7 +41,6 @@ export const FabricLabelDialog = observer(({ fabric, onClose }: FabricLabelDialo
         placeholder={t('matter-bridge.labels.fabric-label-placeholder')}
         autoFocus
         isFullWidth
-        // Cut here as well as refused by the bridge: a failed save would have nothing on screen to point at.
         onChange={(value) => setDraft(String(value).slice(0, FABRIC_LABEL_MAX_LENGTH))}
       />
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.fabric-label-local')}</p>

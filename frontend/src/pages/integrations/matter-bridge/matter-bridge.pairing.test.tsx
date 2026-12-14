@@ -78,7 +78,6 @@ describe('MatterBridgePage', () => {
     });
 
     it('counts the time left and the silence of a fabric by the clock of the controller', async () => {
-      // The browser is five hours behind the controller; the window closes in fifteen minutes by the controller.
       vi.setSystemTime(NOW - 300 * MINUTE);
       const quiet = makeFabric(1, 'Aqara', {
         overview: makeOverview({ link: { status: 'off', kind: 'quiet', since: NOW - 5 * MINUTE } }),
@@ -124,7 +123,6 @@ describe('MatterBridgePage', () => {
       askToChangeCode();
       fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.new-code-confirm' }));
 
-      // The dialog of the code stays open while it waits, and hides the page behind it.
       expect(screen.getByRole('button', { name: 'matter-bridge.buttons.open-window', hidden: true })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'matter-bridge.buttons.reset', hidden: true })).toBeDisabled();
     });

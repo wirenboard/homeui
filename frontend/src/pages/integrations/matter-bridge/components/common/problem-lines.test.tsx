@@ -4,7 +4,6 @@ import ru from '@/i18n/locales/ru.json';
 import { render, screen } from '@/test/render';
 import { ProblemLines } from './problem-lines';
 
-// The real words: the link is a part of the sentence, not all of it.
 const words = (bundle: { 'matter-bridge': { labels: object } }, key: string) => (
   (bundle['matter-bridge'].labels as Record<string, string>)[key]
 );

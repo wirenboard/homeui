@@ -33,7 +33,6 @@ describe('MatterBridgeStore', () => {
       expect(store.hasWindowExpired).toBe(false);
     });
 
-    // A poll may land up to two seconds before the bridge closes a window that ran out.
     it.each([-1000, 3000])('is true for a window gone %s ms from its time with nobody added', async (gone) => {
       const store = makeStore();
 

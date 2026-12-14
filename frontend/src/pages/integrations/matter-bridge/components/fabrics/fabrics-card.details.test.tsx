@@ -27,7 +27,6 @@ describe('FabricsCard', () => {
     const AQARA = makeFabric(2, 'Aqara', { vendor_name: 'Aqara Home', vendor_id: 0x115F });
     const HUE = makeFabric(3, 'Hue', { vendor_name: 'Philips', vendor_id: 0x100B });
 
-    // Whether the chevron of each fabric says open, and the vendor in each details shown: whose they are.
     const opened = () => ({
       expanded: [toggleOf('Aqara'), toggleOf('Hue')].map((toggle) => toggle.getAttribute('aria-expanded')),
       vendors: screen.queryAllByRole('heading', { name: 'matter-bridge.labels.section-pairing' })
@@ -90,7 +89,6 @@ describe('FabricsCard', () => {
       expect(text.split('\n').slice(0, 4)).toEqual([
         'Aqara', '', 'matter-bridge.labels.section-pairing', 'matter-bridge.labels.fact-vendor: Aqara Home (0x115F)',
       ]);
-      // The advice is what a person sends to support along with the rest.
       expect(text.split('\n')).toEqual(expect.arrayContaining([
         'matter-bridge.labels.commands-none', 'Pair the bridge anew.',
       ]));

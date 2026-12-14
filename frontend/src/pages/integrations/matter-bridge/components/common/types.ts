@@ -16,9 +16,7 @@ export interface NamedLineProps {
 
 export interface ProblemLinesProps {
   head: string;
-  /** A <link>part</link> of it leads to `to`. */
   todo: string;
-  /** Absent for a problem whose remedy is not on a page. */
   to?: string;
 }
 
@@ -49,6 +47,5 @@ export interface CopiedStatusProps {
 }
 
 export interface DialogRefusalProps {
-  /** A check is refused for its fabric, in its details: no dialog says it. */
   action: Exclude<MatterBridgeAction, 'check'>;
 }

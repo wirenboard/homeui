@@ -17,7 +17,6 @@ afterEach(closeMatterBridgePage);
 
 describe('MatterBridgePage', () => {
   describe('the structure of the devices in Matter', () => {
-    // Until the structures are proven in the apps the bridge takes the structure from its settings.json alone.
     it.each<MatterBridgeDeviceStructure>(['part_as_flat_device', 'part_as_nested_device', 'parts_as_composed_device'])(
       'offers no choice of the structure while the bridge holds %s',
       async (structure) => {

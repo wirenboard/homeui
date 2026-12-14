@@ -9,7 +9,6 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const FABRICS = [makeFabric(2, 'Aqara'), makeFabric(3, 'Hue'), makeFabric(4, 'Home')];
 
-// The details of every fabric open, in the order of the rows: whether its check is busy, and the refusal it shows.
 const checksShown = (props: Partial<FabricsCardProps>) => {
   render(<FabricsCard fabrics={FABRICS} now={NOW} onCheck={vi.fn()} {...props}>{null}</FabricsCard>);
   FABRICS.forEach(({ adminFabricLabel }) => fireEvent.click(screen.getByRole('button', {

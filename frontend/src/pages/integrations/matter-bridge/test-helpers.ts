@@ -1,8 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
-// What more than one test reads off the screen.
-
 export const factsIn = (scope: HTMLElement): [string, string][] => {
   const values = within(scope).getAllByRole('definition');
   return within(scope).getAllByRole('term').map((term, place) => [term.textContent, values[place].textContent]);
@@ -33,7 +31,6 @@ export const buttonState = (name: string): 'enabled' | 'disabled' | 'absent' => 
   return button.disabled ? 'disabled' : 'enabled';
 };
 
-/** Each test gets the <div class="floating"> a Popup draws into, which the shell of the app gives. */
 export const useFloatingRoot = () => {
   const root = document.createElement('div');
   root.className = 'floating';

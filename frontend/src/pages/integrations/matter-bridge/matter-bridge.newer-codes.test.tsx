@@ -12,7 +12,6 @@ import {
   makeCommand, makeController, makeFabric, makeOverview, makePart,
 } from './fixtures';
 
-// The real English words: what a code with no word of the page reads as is the point here.
 vi.mock('react-i18next', async () => {
   const { default: i18next } = await import('i18next');
   const { default: en } = await import('@/i18n/locales/en.json');
@@ -25,7 +24,6 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-// A newer bridge says a code this page has no word for.
 const NEW = 'from_the_future';
 const said = `unknown (${NEW})`;
 const newer = <T,>(code: string) => code as T;
@@ -55,7 +53,6 @@ describe('the words of a code of a newer bridge', () => {
     });
     render(<FabricDetails fabric={fabric} now={NOW} isChecking={false} onCheck={vi.fn()} />);
 
-    // The command first, then the answer of the check.
     expect(screen.getAllByText(new RegExp(`\\(${NEW}\\)`, 'u')).map((line) => line.textContent))
       .toEqual([`"Hall socket" — ${said}`, said]);
   });

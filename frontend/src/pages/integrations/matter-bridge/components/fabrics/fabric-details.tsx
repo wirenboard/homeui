@@ -45,7 +45,6 @@ export const FabricDetails = ({
       date: day(fabric.certificate.valid_until),
     }));
 
-  // In the units of Matter, as the part shows its values.
   const commandText = ({ action, asked: writes }: MatterBridgeCommand) => (action
     ? bridgeWord(`matter-bridge.labels.asked-${action}`, action, t)
     : writes.map(({ role, value, reading }) => `${roleLabel(role)}: ${reading ? readingText(reading, t) : value}`)
@@ -65,7 +64,6 @@ export const FabricDetails = ({
           ? t('matter-bridge.labels.command-from', { controller: command.from.name ?? command.from.address })
           : t('matter-bridge.labels.controller-nameless')}
       </span>
-      {/* What went to the controls, for whoever looks into why a device did not do as told. */}
       <span className="matterBridge-detailsNote" hidden>
         {t('matter-bridge.labels.command-written', {
           values: command.asked.map(({ role, value }) => `${role}=${value}`).join(', '),

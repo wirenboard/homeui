@@ -9,7 +9,6 @@ export interface FabricDetailsProps {
   parts?: MatterBridgePart[];
   now: number;
   isChecking: boolean;
-  /** Why the last check of this fabric was refused, in words. */
   checkRefusal?: string | null;
   isBridgeOffline?: boolean;
   onCheck: () => void;
@@ -53,7 +52,6 @@ export interface AdviceToConfirm {
 
 export interface AdviceAction {
   run: (_fabric: MatterBridgeFabric) => Promise<boolean>;
-  /** Its refusal said in the dialog, which then stays; a refusal elsewhere is said where it happened. */
   refusedInDialog: Exclude<MatterBridgeAction, 'check'>;
 }
 
@@ -76,14 +74,11 @@ export interface FabricControllerProps {
 
 export interface FabricsCardProps {
   fabrics: MatterBridgeFabric[];
-  /** The way to add a fabric. */
   children: ReactNode;
   parts?: MatterBridgePart[];
   fabricsSince?: number | null;
   now: number;
-  /** The fabrics being checked, by index. */
   checking?: number[];
-  /** Why the last check of a fabric was refused, in words, by its index. */
   checkRefusals?: Partial<Record<number, string>>;
   isBridgeOffline?: boolean;
   onCheck: (_fabric: MatterBridgeFabric) => void;
@@ -95,12 +90,10 @@ export interface PairingWindowProps {
   exposedCount: number;
   configuredCount: number;
   skippedCount?: number;
-  /** The controller's clock minus the browser's: the countdown runs on the controller's. */
   clockOffset: number;
   openerName?: string | null;
   isAskingBridge: boolean;
   isOpening?: boolean;
-  /** Why pairing or cancelling it was refused, in words. */
   refusal?: string | null;
   hasExpired: boolean;
   isBridgeOffline: boolean;
@@ -114,7 +107,6 @@ export interface CountdownProps {
 }
 
 export interface FabricLabelDialogProps {
-  /** A snapshot taken when the menu was used, so a poll of the store cannot change it mid-edit. */
   fabric: MatterBridgeFabric | null;
   onClose: () => void;
 }

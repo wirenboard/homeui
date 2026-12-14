@@ -5,7 +5,6 @@ import { Facts } from '../common';
 import type { FabricControllerProps } from './types';
 import './styles.css';
 
-// More names than this in one cell push everything below them off the screen.
 const MISSING_SHOWN = 3;
 
 export const FabricController = ({
@@ -63,7 +62,6 @@ export const FabricController = ({
 
   const revision = (number?: number | null) => (Number.isFinite(number) ? number : unknown);
 
-  // The revisions are for whoever compares the app with the specification: a remark under the version.
   const version = () => {
     const said = matter ? matter.version ?? t('matter-bridge.labels.specification-old') : unknown;
     if (!Number.isFinite(matter?.data_model_revision) && !Number.isFinite(matter?.interaction_model_revision)) {
@@ -85,7 +83,6 @@ export const FabricController = ({
   return (
     <div className="matterBridge-detailsController">
       <h5 className="matterBridge-detailsControllerTitle">{title()}</h5>
-      {/* What changes and can go wrong first; what the controller is, which does not change, apart below. */}
       <Facts
         rows={[
           [label('subscriptions'), controller.subscriptions > 0 ? controller.subscriptions : none],

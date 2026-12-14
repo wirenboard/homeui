@@ -4,7 +4,6 @@ import { Tooltip } from '@/components/tooltip';
 import type { MatterNamedProps, NameCutProps } from './types';
 import './styles.css';
 
-// A touch screen has no hover: there the reason opens by a tap and stays until a tap elsewhere.
 // A span, not a button: a button is an atomic box, and a wrapped name would leave the mark alone on a line.
 const NameCut = ({ fullName }: NameCutProps) => {
   const { t } = useTranslation();
@@ -28,7 +27,6 @@ const NameCut = ({ fullName }: NameCutProps) => {
   );
 };
 
-/** The mark stands beside the link and not in it: a button inside a link is neither of them. */
 export const MatterNamed = ({ matterName, fullName, children }: MatterNamedProps) => (
   matterName?.name_cut ? (
     <div className="matterBridge-named">

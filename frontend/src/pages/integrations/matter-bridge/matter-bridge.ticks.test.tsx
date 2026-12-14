@@ -14,7 +14,6 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 const drawn = vi.hoisted(() => ({ devices: 0 }));
 
-// The card of devices as it is, counted each time it is drawn.
 vi.mock('./components/devices', async (importOriginal) => {
   const { DevicesCard } = await importOriginal<typeof Devices>();
   return {

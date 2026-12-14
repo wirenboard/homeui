@@ -33,7 +33,6 @@ export const SettingsCard = ({
   settings, saving = {}, refusal = null, onChange, locked,
 }: SettingsCardProps) => {
   const { t } = useTranslation();
-  // A switch moves at the click, as a switch should; only the one on its way waits for the bridge.
   const shown = { ...settings, ...saving };
   const isHeld = (name: keyof MatterBridgeSettings) => Object.hasOwn(saving, name) || Boolean(locked[name]);
   const lockOf = (name: keyof MatterBridgeSettings) => (

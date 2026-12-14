@@ -32,7 +32,6 @@ describe('FabricDetails', () => {
         ],
       },
       {
-        // A phone the fabric was paired from: it told nothing and holds no session.
         controller: makeBareController({ address: null }),
         facts: [
           ['matter-bridge.labels.fact-subscriptions', 'matter-bridge.labels.none'],
@@ -86,7 +85,6 @@ describe('FabricDetails', () => {
       expect(roleLine()).toBe(`matter-bridge.labels.role-${heading} — matter-bridge.labels.role-says-${line}${DATE}`);
     });
 
-    // The bridge kept no date of the pairing.
     it.each([
       { role: 'paired', roleName: 'commissioner', heading: 'commissioner', line: 'paired-undated' },
       {
@@ -105,7 +103,6 @@ describe('FabricDetails', () => {
   });
 
   describe('the parts a controller sees', () => {
-    // A subscription with no endpoint named gets every part and says nothing of which the app shows.
     it('says a controller subscribed to all of the bridge gets every part, in a grey line with no sign', () => {
       showDetails(makeFabric(2, 'Aqara', { controllers: [makeController()] }));
       const controller = sectionOf('matter-bridge.labels.controller');

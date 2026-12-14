@@ -54,7 +54,6 @@ describe('FabricDetails', () => {
   });
 
   describe('the pairing', () => {
-    // Noon UTC on 15 January 2027 and the day after: the same dates in the time zones from -11 to +11.
     const NOON = NOW + 4 * 60 * MINUTE;
     const NEXT_NOON = NOON + 24 * 60 * MINUTE;
 
@@ -118,7 +117,6 @@ describe('FabricDetails', () => {
       expect(sectionOf('matter-bridge.labels.section-commands')).toHaveTextContent(`matter-bridge.labels.${note}`);
     });
 
-    // No parts are exposed: each command goes by the name the bridge sent with it.
     it('shows each command as what was asked and who sent it, two in one second too', () => {
       showDetails(makeFabric(2, 'Aqara', {
         commands: {
@@ -147,7 +145,6 @@ describe('FabricDetails', () => {
     });
 
     it('shows a part as its row does, in a command and in what a controller misses', () => {
-      // A part of a device with no name: the bridge says it in English, its row in the words of the page.
       const part = makePart(15, 2, {
         name: `Device ${tailOf(15)} 2`, derived: true, device: { name: `Device ${tailOf(15)}`, derived: true },
       });
@@ -178,7 +175,6 @@ describe('FabricDetails', () => {
       { over: { link: CHECKED }, fact: 'in-network', said: 'matter-bridge.labels.reply-yes' },
       { over: { link: CHECKED }, fact: 'answers-bridge', said: 'matter-bridge.labels.reply-no' },
       { over: { link: CHECKED }, fact: 'holds-subscriptions', said: 'matter-bridge.labels.reply-dropped' },
-      // A question the bridge could not put.
       {
         over: { link: { checked_at: NOW - MINUTE, summary: {} } },
         fact: 'in-network',

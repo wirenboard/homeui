@@ -39,7 +39,6 @@ describe('DevicesCard', () => {
   it.each([
     { code: 'type_held', status: 'off', how: 'quiet' },
     { code: 'tail_repeated', status: 'error', how: 'problem' },
-    // No status of its reason yet: its endpoint is being built this second.
     { code: 'type_unsupported', status: null, how: 'quiet' },
   ] as const)('shows a part not exposed for $code grey, its reason in a $how line', ({ code, status, how }) => {
     showCard(makeParts([makePart(1), makeUnexposedPart(2, code, status)]));
@@ -50,7 +49,6 @@ describe('DevicesCard', () => {
     expect(screen.getByText(`— matter-bridge.labels.reason-${code}`)).toBeInTheDocument();
   });
 
-  // Yandex subscribes by endpoint and passes the part by; Aqara subscribes to all of the bridge.
   it('shows the apps that pass a part by in a problem line under its channels, in the same cell', () => {
     showCard(makeParts([makePart(1, 1, {
       channels: [makeChannel('on_off', 'relay/K1', makeReading('on'))],

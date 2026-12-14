@@ -71,7 +71,6 @@ describe('FabricsCard', () => {
     const DATES_SINCE = localTime(2026, 10, 1);
 
     it.each([
-      // A date as the language writes it: here the English, dd/MM/yyyy.
       { over: { paired_kind: 'dated', paired_at: PAIRED_AT }, said: '15/01/2027, 14:05' },
       { over: { paired_kind: 'before' }, said: 'matter-bridge.labels.paired-before(date=1 November 2026)' },
       { over: { paired_kind: 'unknown' }, said: 'matter-bridge.labels.unknown' },
@@ -112,7 +111,6 @@ describe('FabricsCard', () => {
       expect(within(screen.getByRole('dialog')).getAllByRole('button').map((item) => item.textContent)).toEqual([
         'matter-bridge.buttons.set-label', 'matter-bridge.buttons.unpair',
       ]);
-      // Inside a cell `.wb-tableCell * { z-index: 1 }` drew the menu under the rows below it.
       expect(within(screen.getByRole('table')).queryByRole('button', { name: 'matter-bridge.buttons.set-label' }))
         .not.toBeInTheDocument();
     });
@@ -140,7 +138,6 @@ describe('FabricsCard', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
       fireEvent.click(menuOf('Aqara'));
-      // A pointer press on something real: the menu decides by the target of pointerdown.
       fireEvent.pointerDown(screen.getByText('matter-bridge.labels.column-paired'));
 
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

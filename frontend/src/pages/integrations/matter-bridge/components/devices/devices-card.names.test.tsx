@@ -33,7 +33,6 @@ const showCard = (list: MatterBridgePart[], structure = 'part_as_flat_device' as
   <DevicesCard parts={makeParts(list)} structure={structure} />,
 );
 
-// The links of the list, not the one to the configurator under it.
 const linkTexts = () => screen.getAllByRole('link')
   .filter((link) => link.closest('table, .matterBridge-deviceList'))
   .map((link) => link.textContent);
@@ -54,7 +53,6 @@ describe('DevicesCard: the names the apps get', () => {
     vi.useFakeTimers();
     showCard([named(makePart(1, 2, { name: LONG }), { name: CUT, name_cut: true })]);
 
-    // The tooltip listens on what wraps the mark, and a pointer entering does not bubble.
     fireEvent.mouseEnter(screen.getByRole('button', { name: MARK }).parentElement);
     await act(() => vi.advanceTimersByTimeAsync(500));
     vi.useRealTimers();

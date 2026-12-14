@@ -21,11 +21,9 @@ const CANNOT_PARSE = 'cannot parse /etc/wb-device-configurator-devices.conf: Une
 const BROKEN_CONFIG = makeParts([], { config_error: CANNOT_PARSE });
 const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
 const REASON = 'Unexpected end of JSON input';
-// Broken while the bridge runs: it remembers the last good switches.
 const BROKEN = {
   code: 'device_metadata_unread', path: PATH, reason: REASON, held: true, bad_path: null, bad_at: null,
 };
-// Broken at the start: nothing to remember.
 const OFF_THE_NETWORK = { code: 'device_metadata_unread', reason: 'stays off the network until the file is read' };
 const AT_START = { ...BROKEN, held: false };
 
@@ -151,7 +149,6 @@ describe('MatterBridgePage', () => {
         head: `matter-bridge.labels.network-device_metadata_unread(path=${PATH})`,
         todo: 'matter-bridge.labels.network-device_metadata_unread-do',
       }]);
-      // The file is mended by hand: there is no page to lead to.
       expect(within(screen.getByTestId('page-error')).queryByRole('link')).not.toBeInTheDocument();
     });
 

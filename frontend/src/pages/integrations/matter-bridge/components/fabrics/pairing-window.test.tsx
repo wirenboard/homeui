@@ -80,7 +80,6 @@ describe('PairingWindow', () => {
   });
 
   describe('while an app has a window open over Matter', () => {
-    // An app's window stands on a code of its own: ours would not be accepted, and the app set its time.
     const BY_APP = {
       pairing: { opened_by: 'app' as const, app: { index: 2 }, closes_at: null },
       openerName: 'Aqara',
@@ -121,7 +120,6 @@ describe('PairingWindow', () => {
       expect(screen.getByText('2333-171-2339')).toBeInTheDocument();
       expect(screen.getAllByRole('listitem').map((step) => step.textContent))
         .toEqual(['matter-bridge.labels.step-add', 'matter-bridge.labels.step-scan']);
-      // The payload is a credential and must not travel in a query string.
       expect(screen.getByAltText('matter-bridge.labels.qr-alt'))
         .toHaveAttribute('src', '/matter-bridge/pairing.svg?v=abcdef12');
       expect(buttonState('matter-bridge.buttons.open-window')).toBe('absent');
@@ -139,7 +137,6 @@ describe('PairingWindow', () => {
     it('never puts the payload the picture encodes anywhere in the page', () => {
       showWindow(WAITING);
 
-      // Not the text alone: a title, an alt or an address would carry it too.
       expect(document.body.innerHTML).not.toContain('MT:');
     });
 

@@ -41,7 +41,6 @@ export const FabricsCard = ({
     }
   };
 
-  // 'before' is a bound, not an event: a day without minutes.
   const pairedText = (fabric: MatterBridgeFabric) => {
     switch (fabric.paired_kind) {
       case 'dated':

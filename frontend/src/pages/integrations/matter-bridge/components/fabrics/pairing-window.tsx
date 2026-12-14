@@ -9,7 +9,6 @@ import { CopyField } from './copy-field';
 import type { CountdownProps, PairingWindowProps } from './types';
 import './styles.css';
 
-// Drawn anew every second by itself: the rest of the page waits for the next answer of the bridge.
 const Countdown = ({ closesAt, clockOffset }: CountdownProps) => {
   const { t } = useTranslation();
   useSecondTicks();
@@ -72,7 +71,6 @@ export const PairingWindow = ({
               <CopyField
                 label={t('matter-bridge.labels.manual-code')}
                 shownText={groupManualCode(pairing.manual_code)}
-                // The apps expect the code without the dashes.
                 copiedValue={pairing.manual_code}
               />
             </div>
@@ -83,7 +81,6 @@ export const PairingWindow = ({
     );
   }
 
-  // The later wins: a reason the button will not help outranks the plain invitation.
   let note = hasNoFabrics
     ? t('matter-bridge.labels.window-closed', { count: exposedCount })
     : t('matter-bridge.labels.window-closed-paired');

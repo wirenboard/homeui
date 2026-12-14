@@ -15,15 +15,12 @@ import type {
 } from './types';
 import './styles.css';
 
-// A type the catalog of the configurator does not have yet is a newer configurator: said by its key.
 const partTypeName = (type: string, t: TFunction) => (i18n.exists(`configurator.types.${type}.name`)
   ? typeName(type)
   : t('matter-bridge.labels.unknown-value', { value: type }));
 
-// A switch reads at a glance as a tag.
 const TAGS = new Map<string, 'success' | 'gray'>([['on', 'success'], ['off', 'gray']]);
 
-// Named as the apps get it where they get the device's name; the title says the name in full.
 const DeviceLink = ({ part, matterName }: DeviceNameProps) => {
   const { t } = useTranslation();
   const name = deviceName(part.device, t);
@@ -59,7 +56,6 @@ export const DeviceName = ({ part, matterName }: DeviceNameProps) => {
   );
 };
 
-// Named as the apps get it; a name the bridge made is said in the page's words.
 export const PartName = ({ part }: PartProps) => {
   const { t } = useTranslation();
   const matterName = partMatterName(part);
@@ -115,7 +111,6 @@ export const PartChannels = ({ part }: PartProps) => {
           <NamedLine
             status={channel.status}
             name={roleLabel(channel.role)}
-            // The first channel is what the part is read by: its name is the type above.
             isNameHidden={place === 0}
             reason={channel.status === 'ok' ? undefined : reasonText(channel.code, t)}
           >

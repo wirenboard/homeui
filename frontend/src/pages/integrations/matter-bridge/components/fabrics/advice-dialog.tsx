@@ -9,7 +9,6 @@ import { isKnownAdviceAction } from './advice-actions';
 import type { AdviceAction, AdviceDialogProps } from './types';
 
 const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
-  // A window that failed to open is said at its button, not here.
   [MatterBridgeAdviceActionKind.Reconnect]: {
     run: (fabric) => matterBridgeStore.reconnect(fabric.index),
     refusedInDialog: 'unpair',
@@ -18,7 +17,6 @@ const ADVICE_ACTIONS: Record<MatterBridgeAdviceActionKind, AdviceAction> = {
 
 export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialogProps) => {
   const { t, i18n } = useTranslation();
-  // Busy with its own action only: a window opened from "Pair an app or a hub" meanwhile is not this dialog's.
   const [isRunning, setRunning] = useState(false);
   const kind = adviceToConfirm?.advice.action.kind;
   const action = isKnownAdviceAction(kind) ? ADVICE_ACTIONS[kind] : undefined;
@@ -38,7 +36,6 @@ export const AdviceDialog = observer(({ adviceToConfirm, onClose }: AdviceDialog
           return;
         }
         setRunning(true);
-        // finally: a dialog left busy cannot be closed at all.
         const isDone = await action.run(adviceToConfirm.fabric).finally(() => setRunning(false));
         if (isDone || !matterBridgeStore.refused[action.refusedInDialog]) {
           onClose();

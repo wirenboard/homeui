@@ -42,7 +42,6 @@ const RECONNECT: MatterBridgeAdvice = {
     confirm: { ru: 'Удалит', en: 'Removes it' },
   },
 };
-// The advice stands beside the warning of the parts the app passes by.
 const ADVISED = makeStatus({
   fabrics: [makeFabric(3, 'Yandex', {
     advice: [RECONNECT], overview: makeOverview({ parts: { status: 'error', missing: 1, of: 2 } }),
@@ -61,13 +60,11 @@ const askToReconnect = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 };
 
-// `refused`: the request whose refusal the dialog shows; `waited`: the last one it waits for.
 const DIALOGS = {
   unpair: { ask: askToUnpair, status: PAIRED, refused: unpairFabric, waited: unpairFabric },
   reset: { ask: askToReset, status: PAIRED, refused: resetMatterBridge, waited: resetMatterBridge },
   'new-code': { ask: askToChangeCode, status: PAIRED, refused: changeMatterCode, waited: changeMatterCode },
   label: { ask: askToLabel, status: PAIRED, refused: setLocalFabricLabel, waited: setLocalFabricLabel },
-  // A reconnect unpairs, then opens a window: the dialog is busy until the window opens too.
   advice: { ask: askToReconnect, status: ADVISED, refused: unpairFabric, waited: openMatterWindow },
 };
 const confirmIn = (name: string) => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
@@ -148,7 +145,6 @@ describe('MatterBridgePage', () => {
       confirmIn(confirm);
 
       expect(await within(screen.getByRole('dialog')).findByText(said)).toBeInTheDocument();
-      // A refusal of a dialog is not a refusal of the window.
       expect(screen.queryByText(/refused-pair/)).not.toBeInTheDocument();
 
       confirmIn(close);
@@ -222,7 +218,6 @@ describe('MatterBridgePage', () => {
   });
 
   describe('a button that sends a request at once', () => {
-    // The details of Yandex are open in every row: the check of the link stands in them.
     it.each([
       { role: 'button', name: 'matter-bridge.buttons.open-window', pairing: null, request: openMatterWindow, args: [] },
       {
@@ -283,7 +278,6 @@ describe('MatterBridgePage', () => {
       expect(openMatterWindow).toHaveBeenCalledTimes(1);
     });
 
-    // The dialog closes once the fabric is gone: a window that failed to open is said at its button.
     it.each([
       { request: unpairFabric, failed: 'refused-unpair', inDialog: true },
       { request: openMatterWindow, failed: 'refused-pair', inDialog: false },

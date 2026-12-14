@@ -32,13 +32,11 @@ export const Section = ({ title, children }: DetailsSectionProps) => (
   </section>
 );
 
-/** Where any row has a sign, every name keeps its place, so the names stay in one column. */
 export const Facts = ({ rows }: DetailsFactsProps) => {
   const hasSigns = rows.some(([, , status]) => status);
   return (
     <dl className="matterBridge-facts">
       {rows.map(([name, value, status], order) => (
-        // With its place: two commands of one second carry the same label.
         <div className="matterBridge-fact" key={`${String(name)}-${order}`}>
           <dt>{hasSigns ? <StatusLine status={status ?? 'ok'}>{name}</StatusLine> : name}</dt>
           <dd>{value}</dd>

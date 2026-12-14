@@ -6,18 +6,15 @@ import type {
 } from '@/stores/matter-bridge';
 import { MINUTE, NOW } from '@/stores/matter-bridge/fixtures';
 
-// Local time: a day and a minute shown read the same in any time zone.
 export const localTime = (year: number, month: number, day: number, hours = 0, minutes = 0) => (
   new Date(year, month, day, hours, minutes).getTime()
 );
 
-// Dids differ only in the tail, `n`: a failing test says which device it was.
 export const tailOf = (n: number) => String(n).padStart(12, '0');
 export const shortIdOf = (n: number, pid: number): MatterBridgeShortId => `${tailOf(n)}/${pid}`;
 export const didOf = (n: number) => `c57426fe-261203144000-4d914145-f5d9-4ad9-b366-${tailOf(n)}`;
 export const keyOf = (n: number, pid: number): MatterBridgePartKey => `${didOf(n)}/${pid}`;
 
-/** The vendor id of Yandex: the one the page has a word of its own for (vendor-4911). */
 export const YANDEX = 0x132F;
 
 export const makeOverview = (over: Partial<MatterBridgeFabricOverview> = {}): MatterBridgeFabricOverview => ({
@@ -83,7 +80,6 @@ export const makeReading = (
   word: string | null, value: string | null = null, unit: string | null = null,
 ): MatterBridgeReading => ({ word, value, unit });
 
-/** A channel that sends its value, with the text the bridge makes of the reading. */
 export const makeChannel = (
   role: string, control: string, reading: MatterBridgeReading, over: Partial<MatterBridgePassedChannel> = {},
 ): MatterBridgePassedChannel => ({
@@ -105,7 +101,6 @@ export const makeCommand = (over: Partial<MatterBridgeCommand> = {}): MatterBrid
   ...over,
 });
 
-/** Fields of `device` a test does not set keep their defaults. */
 const partFields = (
   n: number, pid: number, device: Partial<MatterBridgeConfigDevice> = {},
 ): MatterBridgePartFields => ({
@@ -145,7 +140,6 @@ export const makePart = (
     variant: 'switch',
     device_type: { id: 0x010a, name: 'OnOffPlugInUnit' },
     model: 'Switch',
-    // Short enough for Matter: the name the bridge would write is the name itself.
     name: over.name ?? partFields(n, pid, device).name,
     name_cut: false,
     name_of: 'part',

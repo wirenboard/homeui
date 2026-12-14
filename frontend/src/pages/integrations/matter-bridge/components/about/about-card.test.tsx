@@ -7,7 +7,6 @@ import type { AboutCardProps } from './types';
 
 const MADE_AT = localTime(2026, 10, 25, 23, 48);
 
-/** An element, not text: the value holds more than text. */
 const valueOf = (term: string) => {
   const place = screen.getAllByRole('term').findIndex((one) => one.textContent === term);
   return screen.getAllByRole('definition')[place];

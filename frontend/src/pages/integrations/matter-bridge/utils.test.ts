@@ -8,7 +8,6 @@ import {
   partsByDevice, replacedLabelText, timeLeft,
 } from './utils';
 
-// A real i18next: a key with no words falls back to its default value, as it does on the page.
 const i18n = i18next.createInstance();
 void i18n.init({
   lng: 'ru',
@@ -45,7 +44,6 @@ describe('inPageLanguage', () => {
 describe('groupManualCode', () => {
   it.each([
     { code: '23331712339', grouped: '2333-171-2339' },
-    // A longer code carries a vendor and a product, and the apps group it otherwise.
     { code: '641286075300001000016', grouped: '641286075300001000016' },
   ])('groups $code as $grouped', ({ code, grouped }) => {
     expect(groupManualCode(code)).toBe(grouped);

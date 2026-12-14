@@ -43,7 +43,6 @@ describe('FabricParts', () => {
     expect(lineOf('matter-bridge.labels.parts-missing')).toBe('problem');
   });
 
-  // An app that passes no part by, or subscribes with no endpoint named, says nothing of the parts.
   it('shows nothing when the bridge has no warning about the parts', () => {
     const { container } = render(<FabricParts fabric={makeFabric(2, 'Aqara')} />);
 
@@ -68,7 +67,6 @@ describe('FabricParts', () => {
       expect(screen.queryByRole('button', { name: 'matter-bridge.buttons.advice' })).not.toBeInTheDocument();
     });
 
-    // An advice about another line, or about no line, belongs elsewhere.
     it.each([
       { advice: [] },
       { advice: [{ ...ADVICE, line: 'link' as const }] },

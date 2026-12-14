@@ -93,7 +93,6 @@ describe('PartDetails', () => {
       power: null,
       endpoint: null,
       zone: null,
-      // Not "unknown" for the power: the bridge says nothing of the power of a device it knows nothing about.
       facts: [
         ['matter-bridge.labels.fact-matter-type', 'DimmableLight (0x0101)'],
         ['matter-bridge.labels.fact-matter-model', 'Kitchen lamp'],

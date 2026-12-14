@@ -32,7 +32,6 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.unpair-why')}</p>
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.unpair-code')}</p>
       <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-here-note')}</p>
-      {/* Off the network only, not merely unanswered: then the app hears no Leave. */}
       {matterBridgeStore.status?.network_error && (
         <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-offline')}</p>
       )}

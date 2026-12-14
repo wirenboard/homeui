@@ -16,7 +16,6 @@ vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-a
 
 beforeEach(resetMatterBridgeApi);
 
-// `refused`: where the store keeps the refusal.
 const ACTIONS = [
   { action: 'unpair', args: [3], request: unpairFabric, busy: { unpairingIndex: 3 }, refused: 'unpair' },
   {
@@ -73,10 +72,8 @@ describe('MatterBridgeStore', () => {
       expect(await store[action](...args)).toBe(false);
 
       const refusal = { code: 'not_started', error: 'the Matter node has not started' };
-      // A check is refused for its fabric alone.
       expect(store.refused).toEqual({ [refused]: refused === 'check' ? { 3: refusal } : refusal });
       expect(store).toMatchObject(IDLE);
-      // A refused request reads the state again too: /status is the truth, not the answer.
       expect(getMatterBridgeStatus).toHaveBeenCalledTimes(1);
       expect(await store[action](...args)).toBe(true);
       expect(store).toMatchObject(CLEAN);
@@ -89,7 +86,6 @@ describe('MatterBridgeStore', () => {
       await refuseEach(store);
       await poll(store, makeStatus({ pairing: makePairing({ closes_at: NOW }) }));
       await poll(store, makeStatus());
-      // Pairing and cancelling share one place, and the later of the two stands.
       expect(Object.keys(store.refused).sort())
         .toEqual(['check', 'close', 'label', 'new_code', 'reset', 'settings', 'unpair']);
       expect(store.hasWindowExpired).toBe(true);
@@ -162,7 +158,6 @@ describe('MatterBridgeStore', () => {
 
     it('takes the code from /status alone, never from the answer of openWindow', async () => {
       const store = makeStore();
-      // As if the answer of POST /pair carried a code: not typed, so it can.
       const answer = { ok: true, closes_at: NOW + 15 * MINUTE, manual_code: '11111111111' };
       (openMatterWindow as Mock).mockResolvedValueOnce(answer);
 

@@ -18,7 +18,6 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
 
-// A bridge of another version, with a field the page reads renamed: nothing of it may be read.
 const foreign = (version?: unknown) => {
   const { fabrics: _fabrics, status_version: _version, ...rest } = makeStatus({
     fabrics: [makeFabric(1, 'Aqara')], pairing: makePairing(),

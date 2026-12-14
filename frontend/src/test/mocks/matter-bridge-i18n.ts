@@ -1,7 +1,5 @@
 import type { Mock } from 'vitest';
 
-// Like the shared mock in setup-components.ts, but a sentence shows what it was given: 'key(name=value|…)'.
-// A key of what to do (`*-do`) carries the markup of its link, as the real words do.
 const t = (key: string, params: Record<string, unknown> = {}) => {
   const given = Object.entries(params)
     .filter(([name]) => name !== 'defaultValue')

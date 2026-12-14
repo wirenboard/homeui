@@ -3,7 +3,6 @@ import WarnIcon from '@/assets/icons/warn.svg';
 import type { NamedLineProps, StatusLineProps } from './types';
 import './styles.css';
 
-/** In a table the sign stands in the margin of `matterBridge-linesCell`. */
 export const StatusLine = ({ status, children }: StatusLineProps) => (
   <span className={classNames('matterBridge-line', { 'matterBridge-lineQuiet': status === 'off' })}>
     {status === 'error'

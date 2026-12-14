@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { getLanguage } from '@/i18n/languages';
 import { copyToClipboard } from '@/utils/clipboard';
 
-/** "Ago" is counted from `now`, the controller's clock, which the browser's may be hours away from. */
 export const useTimes = (now: number) => {
   const { i18n } = useTranslation();
   const { dateLocale: locale, dateFormat: dayFormat } = getLanguage(i18n.language);
@@ -40,7 +39,6 @@ export const useCopy = (text: () => string) => {
   return [isCopied, copy] as const;
 };
 
-/** By the id of a row and not by its place: a row that leaves must not hand its open details to the one below it. */
 export const useOpened = <Id extends number | string>() => {
   const [opened, setOpened] = useState<Id[]>([]);
   const toggle = (id: Id) => setOpened((before) => (
@@ -50,7 +48,6 @@ export const useOpened = <Id extends number | string>() => {
   return [(id: Id) => opened.includes(id), toggle] as const;
 };
 
-// Re-renders the one who calls it once a second, so a countdown moves between the polls.
 export const useSecondTicks = () => {
   const [, setTick] = useState(0);
   useEffect(() => {
