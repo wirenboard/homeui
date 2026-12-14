@@ -126,8 +126,9 @@ export const classify = (meta: ControlMeta): Classification => {
       return { cls: meta.readonly ? 'bin_r' : 'bin_rw' };
     case 'alarm':
       return { cls: 'bin_r' };
+    // A rule's button can be pressed and still stand for a physical one: its press is a press all the same.
     case 'pushbutton':
-      return meta.readonly ? { cls: 'press' } : { cls: 'none', why: 'cmd' };
+      return { cls: 'press' };
     case 'range':
       if (units === '%' || units === 'K' || (!units && LEVEL_SCALES.has(meta.max ?? 100))) {
         return { cls: 'level' };

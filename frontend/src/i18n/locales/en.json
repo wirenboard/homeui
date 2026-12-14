@@ -1539,11 +1539,10 @@
          "energy": "Energy metering"
       },
       "why": {
-         "enum": "Mode with a list of values, no type for it",
-         "cmd": "Command button, no type for it",
+         "enum": "A list of modes: the apps have no device for such a channel",
          "color_only": "Fits only as a light color",
          "text": "Text channel",
-         "none": "No suitable type",
+         "none": "The apps have no suitable device",
          "battery": "Attached to another channel of the device as its battery level",
          "availability": "Service channel: device availability",
          "service": "Service channel of the device"

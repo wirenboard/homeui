@@ -52,6 +52,11 @@ describe('classify', () => {
       .toEqual({ cls: 'press' });
   });
 
+  it('takes a pushbutton for a press whether it can be pressed or only read', () => {
+    expect([classify({ type: 'pushbutton' }), classify({ type: 'pushbutton', readonly: true })])
+      .toEqual([{ cls: 'press' }, { cls: 'press' }]);
+  });
+
   it('turns any number without its own type into a numeric sensor or setting with units', () => {
     expect(classify({ id: 'occupancy_level', type: 'value', readonly: true })).toEqual({ cls: 'number', units: '' });
     expect(classify({ type: 'value', readonly: true, units: 'V' })).toEqual({ cls: 'number', units: 'V' });
