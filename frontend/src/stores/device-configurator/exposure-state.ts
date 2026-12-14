@@ -178,12 +178,6 @@ export default class ExposureState {
     return refusedOf(body, written, outcome, this);
   }
 
-  // Save failed after sending: adapters may have taken the switches regardless of the answer.
-  async recover(outcome: AdapterExposure[] = []) {
-    this.take(outcome);
-    await this.read();
-  }
-
   private _dropAccepted() {
     Object.entries(this._edits).forEach(([adapterId, edits]) => {
       const read = this.of(adapterId);
