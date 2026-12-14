@@ -82,7 +82,7 @@ export const AddDialog = observer(({
     .filter((channel) => channel.types.length && !channel.isUsed && channel.choice.checked)
     .map((channel) => ({ ...channel, deviceId: id })));
   const partsCount = (target?.rows.length ?? 0) + chosen.length;
-  const isOverLimit = partsCount > MAX_PARTS;
+  const isDeviceOverLimit = partsCount > MAX_PARTS;
   const pickedCount = (id: string) => chosen.filter((channel) => channel.deviceId === id).length;
 
   const check = (types: string[]): PickedChannel => ({ checked: true, type: types[0] });
@@ -178,7 +178,7 @@ export const AddDialog = observer(({
               )}
               <Button
                 label={t(target ? 'configurator.buttons.add-parts' : 'configurator.buttons.add-device')}
-                disabled={!chosen.length || isOverLimit || !chosen.every((channel) => channel.choice.type)}
+                disabled={!chosen.length || isDeviceOverLimit || !chosen.every((channel) => channel.choice.type)}
                 onClick={addChosen}
               />
             </>
@@ -324,7 +324,7 @@ export const AddDialog = observer(({
           <p className="configurator-pickedSummary">
             {t('configurator.labels.selected-count', { ...UNESCAPED, count: chosen.length })}
           </p>
-          {isOverLimit && (
+          {isDeviceOverLimit && (
             <Alert variant="danger" size="small" className="configurator-alertInline">
               {t('configurator.labels.pick-over-limit', { count: partsCount, max: MAX_PARTS })}
             </Alert>

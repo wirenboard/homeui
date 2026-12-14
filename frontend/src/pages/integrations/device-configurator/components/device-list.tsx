@@ -37,9 +37,9 @@ export const DeviceList = observer(({
 
   const item = (device: Device): TreeItem => {
     const isIncomplete = !!incompleteChannels([device]).length;
-    const isOverLimit = configuratorStore.partLimits.overDevices.has(device.id);
+    const isDeviceOverLimit = configuratorStore.partLimits.overDevices.has(device.id);
     const problems = [
-      isOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }),
+      isDeviceOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }),
       isIncomplete && t('configurator.labels.incomplete'),
       hasLostBinding(device) && t('configurator.labels.not-found'),
       configuratorStore.nameConflicts.has(device.id) && t('configurator.labels.name-duplicate'),
@@ -56,7 +56,7 @@ export const DeviceList = observer(({
             <Tooltip text={problems}>
               <WarnIcon
                 className={classNames('configurator-warnIcon', {
-                  'configurator-warnIconDanger': isIncomplete || isOverLimit,
+                  'configurator-warnIconDanger': isIncomplete || isDeviceOverLimit,
                 })}
                 role="img"
                 aria-hidden={false}

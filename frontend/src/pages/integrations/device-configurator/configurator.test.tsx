@@ -21,7 +21,7 @@ const { storeMock, checkMock } = vi.hoisted(() => ({
     selected: undefined,
     nameConflicts: new Set(),
     nameless: new Set(),
-    partLimits: { isOverTotal: false, overDevices: new Set() },
+    partLimits: { isOver: false, isOverTotal: false, overDevices: new Set() },
     load: vi.fn(async () => {}),
     importConfig: vi.fn(),
     save: vi.fn(),
