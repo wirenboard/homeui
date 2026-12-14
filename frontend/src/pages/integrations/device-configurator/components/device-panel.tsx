@@ -21,7 +21,7 @@ import {
 import { devicesStore, type Cell } from '@/stores/devices';
 import type { DevicePanelProps } from '../types';
 import {
-  classifyCell, defaultName, deviceControls, listDevices, liveControls,
+  classifyCell, defaultName, deviceControls, listDevices, liveControls, MAX_NAME_LENGTH,
   typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
@@ -131,6 +131,7 @@ export const DevicePanel = observer(({
             title={t('configurator.labels.device-name')}
             value={item.name}
             placeholder={t('configurator.labels.new-device')}
+            maxLength={MAX_NAME_LENGTH}
             error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
               || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
               || undefined}
@@ -219,6 +220,7 @@ export const DevicePanel = observer(({
                         value={row.name}
                         placeholder={hint || inheritedName(item, row)}
                         ariaLabel={t('configurator.labels.name-in-apps')}
+                        maxLength={MAX_NAME_LENGTH}
                         isInvalid={isNameMissing}
                         autoFocus
                         onChange={(name) => configuratorStore.updateRow(row, { name: String(name) })}
