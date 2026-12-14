@@ -36,21 +36,21 @@ export const TYPE_CATEGORIES: TypeCategory[] = ['control', 'sensors', 'energy'];
 
 export const DEVICE_TYPES: DeviceTypeDef[] = [
   { id: 'switch', category: 'control', roles: [['on_off', true]] },
-  { id: 'outlet', category: 'control', roles: [['on_off', true]] },
+  { id: 'socket', category: 'control', roles: [['on_off', true]] },
   {
     id: 'light',
     category: 'control',
     roles: [['on_off', true], ['brightness', false], ['color_temperature', false], ['color', false]],
   },
-  { id: 'cover', category: 'control', roles: [['position', true], ['on_off', false]] },
+  { id: 'openable.curtain', category: 'control', roles: [['position', true], ['on_off', false]] },
   { id: 'setting.number', category: 'control', roles: [['setting', true]], hidden: true },
   { id: 'sensor.button', category: 'control', roles: [['press', true], ['battery', false]] },
   { id: 'sensor.temperature', category: 'sensors', roles: [['temperature', true], ['battery', false]] },
   { id: 'sensor.humidity', category: 'sensors', roles: [['humidity', true], ['battery', false]] },
   { id: 'sensor.co2', category: 'sensors', roles: [['co2', true], ['battery', false]] },
-  { id: 'sensor.illuminance', category: 'sensors', roles: [['illuminance', true], ['battery', false]] },
-  { id: 'sensor.leak', category: 'sensors', roles: [['leak', true], ['battery', false]] },
-  { id: 'sensor.contact', category: 'sensors', roles: [['contact', true], ['battery', false]] },
+  { id: 'sensor.illumination', category: 'sensors', roles: [['illuminance', true], ['battery', false]] },
+  { id: 'sensor.water_leak', category: 'sensors', roles: [['leak', true], ['battery', false]] },
+  { id: 'sensor.open', category: 'sensors', roles: [['contact', true], ['battery', false]] },
   { id: 'sensor.motion', category: 'sensors', roles: [['motion', true], ['battery', false]] },
   { id: 'sensor.occupancy', category: 'sensors', roles: [['occupancy', true], ['battery', false]], hidden: true },
   { id: 'sensor.smoke', category: 'sensors', roles: [['smoke', true], ['battery', false]], hidden: true },
@@ -60,16 +60,16 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
 ];
 
 export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {
-  bin_rw: { fits: ['on_off'], types: ['switch', 'outlet', 'light'] },
+  bin_rw: { fits: ['on_off'], types: ['switch', 'socket', 'light'] },
   bin_r: {
     fits: ['contact', 'leak', 'motion', 'occupancy', 'smoke'],
-    types: ['sensor.contact', 'sensor.leak', 'sensor.motion', 'sensor.occupancy', 'sensor.smoke'],
+    types: ['sensor.open', 'sensor.water_leak', 'sensor.motion', 'sensor.occupancy', 'sensor.smoke'],
   },
-  level: { fits: ['brightness', 'position', 'color_temperature'], types: ['light', 'cover'] },
+  level: { fits: ['brightness', 'position', 'color_temperature'], types: ['light', 'openable.curtain'] },
   temp: { fits: ['temperature'], types: ['sensor.temperature'] },
   hum: { fits: ['humidity'], types: ['sensor.humidity'] },
   co2: { fits: ['co2'], types: ['sensor.co2'] },
-  lux: { fits: ['illuminance'], types: ['sensor.illuminance'] },
+  lux: { fits: ['illuminance'], types: ['sensor.illumination'] },
   power: { fits: ['power'], types: ['sensor.power'] },
   energy: { fits: ['energy'], types: ['sensor.energy'] },
   press: { fits: ['press'], types: ['sensor.button'] },

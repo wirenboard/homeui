@@ -246,7 +246,7 @@ describe('ConfiguratorStore editing', () => {
   it('changes the row type keeping the binding on the primary role and dropping roles the new type lacks', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
-      { type: 'cover', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
+      { type: 'openable.curtain', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
       { type: 'sensor.number', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
       { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
     ]);

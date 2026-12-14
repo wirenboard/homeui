@@ -26,7 +26,7 @@ const RECIPES: WbRecipe[] = [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
       { type: 'sensor.co2', bind: { co2: 'CO2' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -34,7 +34,7 @@ const RECIPES: WbRecipe[] = [
     channels: [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -69,7 +69,7 @@ const RECIPES: WbRecipe[] = [
     channels: [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -121,14 +121,14 @@ const RECIPES: WbRecipe[] = [
     controlNames: true,
     byChannel: true,
     channels: [
-      { type: 'sensor.leak', bind: { leak: 'Leakage Mode' } },
+      { type: 'sensor.water_leak', bind: { leak: 'Leakage Mode' } },
       {
-        type: 'sensor.leak',
+        type: 'sensor.water_leak',
         bind: { leak: 'Input F{n}' },
         condition: 'isDefined(in{n}_mode)==0||in{n}_mode==5',
       },
       // Input 6 is a plain input by default; it is a leak sensor only by setting.
-      { type: 'sensor.leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
+      { type: 'sensor.water_leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
       { type: 'switch', bind: { on_off: 'Output K{n}' } },
       { type: 'switch', bind: { on_off: 'Cleaning Mode' } },
       { type: 'sensor.number', bind: { number: 'P{n} Volume' } },

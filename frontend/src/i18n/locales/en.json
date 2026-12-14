@@ -1463,17 +1463,19 @@
             "name": "Switch",
             "short": "Switch"
          },
-         "outlet": {
-            "name": "Outlet",
-            "short": "Outlet"
+         "socket": {
+            "name": "Socket",
+            "short": "Socket"
          },
          "light": {
             "name": "Light",
             "short": "Light"
          },
-         "cover": {
-            "name": "Cover",
-            "short": "Cover"
+         "openable": {
+            "curtain": {
+               "name": "Curtains",
+               "short": "Curtains"
+            }
          },
          "setting": {
             "number": {
@@ -1498,15 +1500,15 @@
                "name": "CO₂ sensor",
                "short": "CO₂"
             },
-            "illuminance": {
+            "illumination": {
                "name": "Illuminance sensor",
                "short": "Illuminance"
             },
-            "leak": {
-               "name": "Leak sensor",
-               "short": "Leak"
+            "water_leak": {
+               "name": "Water leak sensor",
+               "short": "Water leak"
             },
-            "contact": {
+            "open": {
                "name": "Contact sensor",
                "short": "Contact"
             },

@@ -156,12 +156,27 @@ const toRow = (part: ConfigPart): DeviceRow => {
   return { pid: part.pid, type: part.type, name: part.name || '', bind, ...(unit ? { unit } : {}) };
 };
 
+// TODO(INT-1287): temporary, remove a month or a few releases after 0.0.11.
+// Part types renamed after Alice, for an exported file saved before.
+const RENAMED_TYPES = new Map([
+  ['outlet', 'socket'], ['cover', 'openable.curtain'], ['sensor.leak', 'sensor.water_leak'],
+  ['sensor.contact', 'sensor.open'], ['sensor.illuminance', 'sensor.illumination'],
+]);
+
+const renamedType = (part: ConfigPart) => (RENAMED_TYPES.has(part?.type)
+  ? { ...part, type: RENAMED_TYPES.get(part.type) }
+  : part);
+
+const withRenamedTypes = (device: ConfigDevice) => (Array.isArray(device?.parts)
+  ? { ...device, parts: device.parts.map(renamedType) }
+  : device);
+
 // Config -> model: devices with an unrecognized part go to raw whole.
 export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
   const devices: Device[] = [];
   const raw: unknown[] = [];
   const orig: ParsedConfig['orig'] = {};
-  const list = Array.isArray(config?.devices) ? config.devices : [];
+  const list = (Array.isArray(config?.devices) ? config.devices : []).map(withRenamedTypes);
   const zones: Zone[] = (Array.isArray(config?.zones) ? config.zones : [])
     .filter((zone) => typeof zone?.id === 'string' && typeof zone?.name === 'string')
     .map(({ id, name }) => ({ id, name }));

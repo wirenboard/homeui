@@ -14,7 +14,7 @@ describe('Parts of one type in a device', () => {
     const store = new ConfiguratorStore();
     const panel = store.addDevice('Щит', [
       ...switches(10),
-      ...Array.from({ length: 5 }, (_, index) => part('outlet', 'on_off', `o/K${index}`)),
+      ...Array.from({ length: 5 }, (_, index) => part('socket', 'on_off', `o/K${index}`)),
       { type: 'switch', name: 'Черновик', bind: {} },
     ]);
 

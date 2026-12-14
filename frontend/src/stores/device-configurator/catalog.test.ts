@@ -2,7 +2,7 @@ import { rebind } from './catalog';
 
 describe('rebind', () => {
   it('moves the first bound channel to the given role and keeps the other roles the new type has', () => {
-    expect(rebind({ contact: 'z/contact', battery: 'z/battery' }, 'sensor.contact', 'sensor.leak', 'leak'))
+    expect(rebind({ contact: 'z/contact', battery: 'z/battery' }, 'sensor.open', 'sensor.water_leak', 'leak'))
       .toEqual({ leak: 'z/contact', battery: 'z/battery' });
   });
 
@@ -12,6 +12,6 @@ describe('rebind', () => {
   });
 
   it('gives an empty binding for a row with nothing bound', () => {
-    expect(rebind({}, 'sensor.contact', 'sensor.leak', 'leak')).toEqual({});
+    expect(rebind({}, 'sensor.open', 'sensor.water_leak', 'leak')).toEqual({});
   });
 });

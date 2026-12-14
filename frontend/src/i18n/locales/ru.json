@@ -1491,20 +1491,22 @@
       },
       "types": {
          "switch": {
-            "name": "Реле",
-            "short": "Реле"
+            "name": "Выключатель",
+            "short": "Выключатель"
          },
-         "outlet": {
+         "socket": {
             "name": "Розетка",
             "short": "Розетка"
          },
          "light": {
-            "name": "Лампа",
-            "short": "Лампа"
+            "name": "Свет",
+            "short": "Свет"
          },
-         "cover": {
-            "name": "Привод штор",
-            "short": "Привод штор"
+         "openable": {
+            "curtain": {
+               "name": "Шторы",
+               "short": "Шторы"
+            }
          },
          "setting": {
             "number": {
@@ -1529,15 +1531,15 @@
                "name": "Датчик CO₂",
                "short": "CO₂"
             },
-            "illuminance": {
+            "illumination": {
                "name": "Датчик освещённости",
                "short": "Освещённость"
             },
-            "leak": {
+            "water_leak": {
                "name": "Датчик протечки",
                "short": "Протечка"
             },
-            "contact": {
+            "open": {
                "name": "Датчик открытия",
                "short": "Открытие"
             },

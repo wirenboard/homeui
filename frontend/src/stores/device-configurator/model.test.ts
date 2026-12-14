@@ -92,7 +92,7 @@ describe('catalog roles', () => {
   it('picks the role the channel class fits', () => {
     expect(primaryRole('light', 'level')).toBe('brightness');
     expect(primaryRole('light', 'bin_rw')).toBe('on_off');
-    expect(primaryRole('cover')).toBe('position');
+    expect(primaryRole('openable.curtain')).toBe('position');
   });
 
   it('requires brightness once a light has a color', () => {
@@ -105,10 +105,10 @@ describe('inheritedName / rowName', () => {
   const row = (pid: number, type: string, name = ''): DeviceRow => ({ pid, type, name, bind: {} });
 
   it('names the first channel after the device and the rest by type, numbering a repeated type', () => {
-    const outlets = device({ name: 'Розетки', rows: [row(1, 'outlet'), row(2, 'outlet'), row(3, 'light')] });
+    const outlets = device({ name: 'Розетки', rows: [row(1, 'socket'), row(2, 'socket'), row(3, 'light')] });
     const [first, second, third] = outlets.rows;
     expect(inheritedName(outlets, first)).toBe('Розетки');
-    expect(inheritedName(outlets, second)).toBe('Розетки configurator.types.outlet.short 2');
+    expect(inheritedName(outlets, second)).toBe('Розетки configurator.types.socket.short 2');
     expect(inheritedName(outlets, third)).toBe('Розетки configurator.types.light.short');
   });
 
@@ -166,7 +166,7 @@ describe('fromConfig / toConfig', () => {
     const outlet = {
       did: 'd13', name: 'Розетка',
       parts: [{
-        pid: 1, type: 'outlet', properties: [
+        pid: 1, type: 'socket', properties: [
           { role: 'on_off', binding: { state: '/devices/d/controls/K1' } },
           { role: 'power', binding: { state: '/devices/d/controls/P' } },
         ],
@@ -230,7 +230,7 @@ describe('fromConfig / toConfig', () => {
         device({
           id: 'Шторы', name: 'Шторы',
           rows: [
-            { pid: 1, type: 'cover', name: '', bind: { position: 'dimmer/Level' } },
+            { pid: 1, type: 'openable.curtain', name: '', bind: { position: 'dimmer/Level' } },
             { pid: 2, type: 'light', name: 'Подсветка', bind: { brightness: 'dimmer/Level' } },
           ],
         }),
