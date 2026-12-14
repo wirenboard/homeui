@@ -79,7 +79,8 @@ describe('ConfiguratorStore.load', () => {
 
     await store.load();
 
-    expect(store.devices[0].rows[0]).toMatchObject({ pid: 1, type: 'switch', bind: { on_off: 'wb-gpio/A1_OUT' } });
+    expect(store.devices[0].rows[0])
+      .toMatchObject({ pid: 1, type: 'switch.relay', bind: { on_off: 'wb-gpio/A1_OUT' } });
     expect(store.raw).toHaveLength(1);
     expect(store.isDirty).toBe(false);
   });
@@ -134,7 +135,7 @@ describe('ConfiguratorStore.save', () => {
 
   it('throws and posts nothing while device names conflict', async () => {
     const { store, posts } = await loaded(1, { status: [status({ modified_at: 1 })] });
-    store.addDevice('Другое', [{ type: 'switch', name: 'K2', bind: { on_off: 'wb-gpio/A2_OUT' } }]);
+    store.addDevice('Другое', [{ type: 'switch.relay', name: 'K2', bind: { on_off: 'wb-gpio/A2_OUT' } }]);
     store.setName(store.devices[1], 'wb-gpio');
 
     await expect(store.save(live, async () => true)).rejects.toThrow();
@@ -170,7 +171,7 @@ describe('ConfiguratorStore.save', () => {
 
   it('keeps a draft part unsaved after saving without it, with the ids of the written parts', async () => {
     const { store, posts } = await loaded(1, { status: [status({ modified_at: 1 })] });
-    store.addRows(store.devices[0], [{ type: 'switch', name: 'Черновик', bind: {} }]);
+    store.addRows(store.devices[0], [{ type: 'switch.relay', name: 'Черновик', bind: {} }]);
 
     await store.save(live, async () => true);
 
@@ -183,7 +184,7 @@ describe('ConfiguratorStore.save', () => {
 });
 
 describe('ConfiguratorStore editing', () => {
-  const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
+  const relay = (key: string) => ({ type: 'switch.relay', name: key, bind: { on_off: key } });
 
   it('marks devices over 25 parts and a config over 254 parts and refuses to save them', async () => {
     const posts = stubBackend({ status: [status({ modified_at: 1 })] });
@@ -209,7 +210,7 @@ describe('ConfiguratorStore editing', () => {
     store.importConfig(json);
     expect(store.partLimits.count).toBe(2);
 
-    store.addDevice('Черновик', [{ type: 'switch', name: 'K1', bind: {} }]);
+    store.addDevice('Черновик', [{ type: 'switch.relay', name: 'K1', bind: {} }]);
     expect(store.partLimits.count).toBe(2);
   });
 
@@ -246,18 +247,18 @@ describe('ConfiguratorStore editing', () => {
   it('changes the row type keeping the binding on the primary role and dropping roles the new type lacks', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
-      { type: 'cover', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
+      { type: 'openable.curtain', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
       { type: 'sensor.number', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
       { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
     ]);
     store.changeType(device.rows[0], 'light', 'brightness', 'Свет');
     store.changeType(device.rows[1], 'sensor.temperature', 'temperature', 'Температура');
-    store.changeType(device.rows[2], 'switch', 'on_off', 'Кнопка');
+    store.changeType(device.rows[2], 'switch.relay', 'on_off', 'Кнопка');
 
     expect(device.rows).toEqual([
       { type: 'light', name: 'Свет', bind: { brightness: 'dimmer/Level', on_off: 'dimmer/K1' } },
       { type: 'sensor.temperature', name: 'Температура', bind: { temperature: 'msw/level', battery: 'msw/battery' } },
-      { type: 'switch', name: 'Кнопка', bind: { on_off: 'b/a' } },
+      { type: 'switch.relay', name: 'Кнопка', bind: { on_off: 'b/a' } },
     ]);
   });
 

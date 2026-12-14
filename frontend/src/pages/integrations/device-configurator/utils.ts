@@ -28,19 +28,19 @@ import type { IncompleteChannel } from './types';
 const t = i18n.t.bind(i18n);
 
 export const TYPE_ICONS: Record<string, FC<SVGProps<SVGSVGElement>>> = {
-  switch: TypeSwitchIcon,
-  outlet: TypeOutletIcon,
+  'switch.relay': TypeSwitchIcon,
+  socket: TypeOutletIcon,
   light: TypeLightIcon,
-  cover: TypeCoverIcon,
+  'openable.curtain': TypeCoverIcon,
   'setting.number': SettingsIcon,
   'sensor.number': StatsIcon,
   'sensor.button': TypeButtonIcon,
   'sensor.temperature': TypeTemperatureIcon,
   'sensor.humidity': TypeHumidityIcon,
   'sensor.co2': TypeCo2Icon,
-  'sensor.illuminance': TypeIlluminanceIcon,
-  'sensor.leak': TypeLeakIcon,
-  'sensor.contact': TypeContactIcon,
+  'sensor.illumination': TypeIlluminanceIcon,
+  'sensor.water_leak': TypeLeakIcon,
+  'sensor.open': TypeContactIcon,
   'sensor.motion': TypeMotionIcon,
   'sensor.occupancy': TypeOccupancyIcon,
   'sensor.smoke': TypeSmokeIcon,
@@ -121,6 +121,14 @@ export const formatValue = (cell: Cell | undefined): string => {
   const units = cell.units || classifyCell(cell).units;
   return units ? `${value} ${t(`units.${units}`, units)}` : value;
 };
+
+// Matter takes 32 bytes of UTF-8: 16 Russian letters, counted as characters for any script.
+export const MAX_NAME_LENGTH = 16;
+
+// As the field counts against its maxLength: spaces at the ends included.
+export const nameLength = (name: string) => Array.from(name).length;
+
+export const cutName = (name: string) => Array.from(name.trim()).slice(0, MAX_NAME_LENGTH).join('').trimEnd();
 
 export const typeName = (typeId: string) => t(`configurator.types.${typeId}.name`);
 

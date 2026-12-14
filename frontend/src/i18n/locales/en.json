@@ -1346,6 +1346,10 @@
          "names-duplicate": "Duplicate device names",
          "too-many-parts-total": "More than {{max}} parts in the config, remove the extra ones",
          "too-many-parts": "A device has more than {{max}} parts, remove the extra ones",
+         "name-limit": "{{max}} characters at most: apps may cut a longer name",
+         "name-long":"Long name: apps may cut it to \"{{name}}\"",
+         "too-many-same-type":"A device has more than {{max}} parts of one type, remove the extra ones",
+         "too-many-of-type": "More than {{max}} parts of the type \"{{type}}\": Matter cannot tell that many alike apart, remove the extra ones",
          "parts-limit": "The device already has {{max}} parts, the maximum",
          "parts-total-limit": "The config already has {{max}} parts, the maximum",
          "choose-type": "Choose the part type",
@@ -1457,20 +1461,24 @@
       },
       "types": {
          "switch": {
-            "name": "Switch",
-            "short": "Switch"
+            "relay": {
+               "name": "Relay",
+               "short": "Relay"
+            }
          },
-         "outlet": {
-            "name": "Outlet",
-            "short": "Outlet"
+         "socket": {
+            "name": "Socket",
+            "short": "Socket"
          },
          "light": {
             "name": "Light",
             "short": "Light"
          },
-         "cover": {
-            "name": "Cover",
-            "short": "Cover"
+         "openable": {
+            "curtain": {
+               "name": "Curtains",
+               "short": "Curtains"
+            }
          },
          "setting": {
             "number": {
@@ -1495,15 +1503,15 @@
                "name": "CO₂ sensor",
                "short": "CO₂"
             },
-            "illuminance": {
+            "illumination": {
                "name": "Illuminance sensor",
                "short": "Illuminance"
             },
-            "leak": {
-               "name": "Leak sensor",
-               "short": "Leak"
+            "water_leak": {
+               "name": "Water leak sensor",
+               "short": "Water leak"
             },
-            "contact": {
+            "open": {
                "name": "Contact sensor",
                "short": "Contact"
             },
@@ -1539,11 +1547,10 @@
          "energy": "Energy metering"
       },
       "why": {
-         "enum": "Mode with a list of values, no type for it",
-         "cmd": "Command button, no type for it",
+         "enum": "A list of modes: the apps have no device for such a channel",
          "color_only": "Fits only as a light color",
          "text": "Text channel",
-         "none": "No suitable type",
+         "none": "The apps have no suitable device",
          "battery": "Attached to another channel of the device as its battery level",
          "availability": "Service channel: device availability",
          "service": "Service channel of the device"

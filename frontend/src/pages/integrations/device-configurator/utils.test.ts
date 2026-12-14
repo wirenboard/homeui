@@ -41,7 +41,7 @@ describe('formatValue', () => {
 describe('hasLostBinding', () => {
   const card = (key: string): Device => ({
     id: 'd', name: 'd', zoneId: '',
-    rows: [{ pid: 1, name: 'K1', type: 'switch', bind: { on_off: key } }],
+    rows: [{ pid: 1, name: 'K1', type: 'switch.relay', bind: { on_off: key } }],
   });
 
   afterEach(() => {
@@ -109,7 +109,7 @@ describe('matchesQuery', () => {
     });
     const device = {
       id: 'd', name: 'Щит', zoneId: 'z',
-      rows: [{ pid: 1, name: 'Насос', type: 'switch', bind: { on_off: 'wb-mr6c_1/K1' } }],
+      rows: [{ pid: 1, name: 'Насос', type: 'switch.relay', bind: { on_off: 'wb-mr6c_1/K1' } }],
     } as Device;
 
     expect([' насос ', 'MR6C_1/k1', ' коридор ', '', 'лампа'].map((query) => matchesQuery(device, query)))

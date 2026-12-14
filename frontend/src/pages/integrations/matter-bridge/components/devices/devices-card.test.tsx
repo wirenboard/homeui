@@ -17,8 +17,8 @@ const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {
 );
 
 const BOARD = { name: 'Board', zone: { id: 'z1', name: 'Switchboard' } };
-const FIRST = makePart(1, 1, { name: 'Board', as_device: true, type: 'outlet', device: { ...BOARD, last: false } });
-const SECOND = makePart(1, 2, { name: 'Socket 2', type: 'outlet', device: BOARD });
+const FIRST = makePart(1, 1, { name: 'Board', as_device: true, type: 'socket', device: { ...BOARD, last: false } });
+const SECOND = makePart(1, 2, { name: 'Socket 2', type: 'socket', device: BOARD });
 const PROBE = makePart(2, 1, { name: 'Probe', type: 'sensor.temperature', device: { name: 'Sensor' } });
 const NAMELESS = makePart(3, 2, {
   name: `Device ${tailOf(3)} 2`, derived: true, device: { name: `Device ${tailOf(3)}`, derived: true, first: true },
@@ -40,10 +40,10 @@ describe('DevicesCard', () => {
       name: row.querySelector('.matterBridge-rowName')?.textContent ?? null,
       type: [...row.querySelectorAll('.matterBridge-rowLine')].pop().textContent,
     }))).toEqual([
-      { device: 'Board · Switchboard', name: null, type: typeName('outlet') },
-      { device: null, name: 'Socket 2', type: typeName('outlet') },
+      { device: 'Board · Switchboard', name: null, type: typeName('socket') },
+      { device: null, name: 'Socket 2', type: typeName('socket') },
       { device: 'Sensor', name: 'Probe', type: typeName('sensor.temperature') },
-      { device: unnamed, name: `${unnamed} 2`, type: typeName('outlet') },
+      { device: unnamed, name: `${unnamed} 2`, type: typeName('socket') },
     ]);
   });
 

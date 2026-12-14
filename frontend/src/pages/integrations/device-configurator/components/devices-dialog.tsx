@@ -15,9 +15,10 @@ import { DeviceType, devicesStore } from '@/stores/devices';
 import type { BoundChannel, DevicesDialogProps, RoleBinds, ControllerUnit } from '../types';
 import { plainUnits, recipeUnits, retype } from '../units';
 import {
-  deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, UNESCAPED,
+  deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, MAX_NAME_LENGTH, roleLabel, UNESCAPED,
 } from '../utils';
 import { DeviceFold } from './device-fold';
+import { NameLength } from './name-length';
 import { TypeChoice } from './type-choice';
 import { UnitRoles } from './unit-roles';
 
@@ -249,12 +250,16 @@ export const DevicesDialog = observer(({
                           value={names[unit.key] ?? unit.name}
                           ariaLabel={t('configurator.labels.devices-name', { ...UNESCAPED, label: unit.name })}
                           isInvalid={checked.includes(unit.key) && isBadName(unit)}
+                          maxLength={MAX_NAME_LENGTH}
                           isFullWidth
                           onChange={(value) => setNames({ ...names, [unit.key]: String(value) })}
                         />
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
                         <p className="configurator-devicesNameError">{nameError(unit)}</p>
+                      )}
+                      {checked.includes(unit.key) && (
+                        <NameLength name={names[unit.key] ?? unit.name} isCounterShown={false} />
                       )}
                       {unit.choices.length > 1 && (
                         <TypeChoice

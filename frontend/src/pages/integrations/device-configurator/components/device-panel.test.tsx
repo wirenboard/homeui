@@ -5,7 +5,7 @@ import { act, render, screen, waitFor } from '@/test/render';
 import { DevicePanel } from './device-panel';
 
 const SENSOR: Device = {
-  id: 'new:1', name: 'Leak sensor', zoneId: '', rows: [{ name: '', type: 'sensor.leak', bind: {} }],
+  id: 'new:1', name: 'Leak sensor', zoneId: '', rows: [{ name: '', type: 'sensor.water_leak', bind: {} }],
 };
 
 const show = (isJustAdded?: boolean) => {

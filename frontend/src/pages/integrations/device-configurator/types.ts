@@ -84,6 +84,11 @@ export interface UnsupportedChannelsProps {
   items: UnsupportedChannel[];
 }
 
+export interface NameLengthProps {
+  name: string;
+  isCounterShown?: boolean;
+}
+
 export interface ImportFile {
   name: string;
   text: string;

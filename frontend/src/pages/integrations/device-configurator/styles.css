@@ -333,6 +333,24 @@
     margin-left: auto;
 }
 
+.configurator-nameLength {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    color: var(--gray-color);
+    font-size: var(--font-size-small);
+}
+
+.configurator-nameLengthOver {
+    color: var(--danger-color);
+}
+
+.configurator-nameCount {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
 .configurator-devicesNameError {
     margin: 4px 0 0;
     color: var(--danger-color);
@@ -368,6 +386,33 @@
 
 .configurator-tree .tree-itemButton:has(> .configurator-treeGroup) {
     background: var(--border-color);
+}
+
+.configurator-treeOverview {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.configurator-treeOverviewIcon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+.configurator-tree .tree-item:has(> .tree-itemButton > .configurator-treeOverview) {
+    margin-bottom: 9px;
+    overflow: visible;
+}
+
+.configurator-tree .tree-item:has(> .tree-itemButton > .configurator-treeOverview)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -5px;
+    left: 0;
+    border-bottom: 1px solid var(--input-border-color);
 }
 
 .configurator-list,

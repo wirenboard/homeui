@@ -26,7 +26,7 @@ const RECIPES: WbRecipe[] = [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
       { type: 'sensor.co2', bind: { co2: 'CO2' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -34,14 +34,14 @@ const RECIPES: WbRecipe[] = [
     channels: [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
     models: { 'wb-mrps6': 'WB-MRPS6', 'wb-mr6lv': 'WB-MR6LV', 'wb-mr3lv': 'WB-MR3LV' },
     repeat: 6,
     split: 'index',
-    channels: [{ type: 'switch', suggest: 'light', bind: { on_off: 'K{n}' } }],
+    channels: [{ type: 'switch.relay', suggest: 'light', bind: { on_off: 'K{n}' } }],
   },
   {
     models: {
@@ -56,7 +56,7 @@ const RECIPES: WbRecipe[] = [
     split: 'index',
     // Output pairs in curtain mode are excluded: the drive controls them, their K is read-only.
     channels: [{
-      type: 'switch',
+      type: 'switch.relay',
       suggest: 'light',
       bind: { on_off: 'K{n}' },
       condition: 'isDefined(curtain{pair}_mode)==0||curtain{pair}_mode==0',
@@ -69,7 +69,7 @@ const RECIPES: WbRecipe[] = [
     channels: [
       { type: 'sensor.temperature', bind: { temperature: 'Temperature' } },
       { type: 'sensor.humidity', bind: { humidity: 'Humidity' } },
-      { type: 'sensor.illuminance', bind: { illuminance: 'Illuminance' } },
+      { type: 'sensor.illumination', bind: { illuminance: 'Illuminance' } },
     ],
   },
   {
@@ -121,16 +121,16 @@ const RECIPES: WbRecipe[] = [
     controlNames: true,
     byChannel: true,
     channels: [
-      { type: 'sensor.leak', bind: { leak: 'Leakage Mode' } },
+      { type: 'sensor.water_leak', bind: { leak: 'Leakage Mode' } },
       {
-        type: 'sensor.leak',
+        type: 'sensor.water_leak',
         bind: { leak: 'Input F{n}' },
         condition: 'isDefined(in{n}_mode)==0||in{n}_mode==5',
       },
       // Input 6 is a plain input by default; it is a leak sensor only by setting.
-      { type: 'sensor.leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
-      { type: 'switch', bind: { on_off: 'Output K{n}' } },
-      { type: 'switch', bind: { on_off: 'Cleaning Mode' } },
+      { type: 'sensor.water_leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
+      { type: 'switch.relay', bind: { on_off: 'Output K{n}' } },
+      { type: 'switch.relay', bind: { on_off: 'Cleaning Mode' } },
       { type: 'sensor.number', bind: { number: 'P{n} Volume' } },
     ],
   },
@@ -140,7 +140,7 @@ const RECIPES: WbRecipe[] = [
     split: 'index',
     controlNames: true,
     channels: [
-      { type: 'switch', suggest: 'light', bind: { on_off: 'K{n}' } },
+      { type: 'switch.relay', suggest: 'light', bind: { on_off: 'K{n}' } },
       { type: 'sensor.power', bind: { power: 'P L{n}' } },
       { type: 'sensor.energy', bind: { energy: 'AP energy L{n}' } },
     ],

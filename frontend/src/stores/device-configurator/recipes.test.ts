@@ -17,7 +17,7 @@ describe('recipeRows', () => {
     expect(binds('wb-msw-v4_90', ['Temperature', 'Humidity', 'Illuminance', 'Buzzer'])).toEqual([
       ['sensor.temperature', { temperature: 'wb-msw-v4_90/Temperature' }, null],
       ['sensor.humidity', { humidity: 'wb-msw-v4_90/Humidity' }, null],
-      ['sensor.illuminance', { illuminance: 'wb-msw-v4_90/Illuminance' }, null],
+      ['sensor.illumination', { illuminance: 'wb-msw-v4_90/Illuminance' }, null],
     ]);
   });
 
@@ -135,21 +135,22 @@ describe('WB-MWAC v.2 recipe', () => {
 
   it('makes the leak flag, the leak inputs, the valves, the cleaning mode and the water meters, in groups', () => {
     expect(made({})).toEqual([
-      'sensor.leak Leakage Mode',
-      'sensor.leak Input F1', 'sensor.leak Input F2', 'sensor.leak Input F3', 'sensor.leak Input F4',
-      'sensor.leak Input F5',
-      'switch Output K1', 'switch Output K2',
-      'switch Cleaning Mode',
+      'sensor.water_leak Leakage Mode',
+      'sensor.water_leak Input F1', 'sensor.water_leak Input F2', 'sensor.water_leak Input F3',
+      'sensor.water_leak Input F4', 'sensor.water_leak Input F5',
+      'switch.relay Output K1', 'switch.relay Output K2',
+      'switch.relay Cleaning Mode',
       'sensor.number P1 Volume', 'sensor.number P2 Volume',
     ]);
   });
 
   it('takes only the inputs that the config sets as leak sensors, the sixth one included', () => {
     const leaks = made({ in1_mode: 6, in2_mode: 3, in3_mode: 5, in6_mode: 5 })
-      .filter((row) => row.startsWith('sensor.leak Input'));
+      .filter((row) => row.startsWith('sensor.water_leak Input'));
 
     expect(leaks).toEqual([
-      'sensor.leak Input F3', 'sensor.leak Input F4', 'sensor.leak Input F5', 'sensor.leak Input S6',
+      'sensor.water_leak Input F3', 'sensor.water_leak Input F4', 'sensor.water_leak Input F5',
+      'sensor.water_leak Input S6',
     ]);
   });
 });

@@ -102,8 +102,8 @@ describe('DeviceList actions', () => {
         id: 'd3',
         name: 'Торшер',
         rows: [
-          { pid: 1, name: '', type: 'switch', bind: {} },
-          { pid: 2, name: '', type: 'switch', bind: { on_off: 'ghost/K1' } },
+          { pid: 1, name: '', type: 'switch.relay', bind: {} },
+          { pid: 2, name: '', type: 'switch.relay', bind: { on_off: 'ghost/K1' } },
         ],
       }];
     });

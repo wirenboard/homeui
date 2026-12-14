@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('ConfiguratorStore adapter switches', () => {
   const MATTER = 'matter-bridge';
-  const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
+  const relay = (key: string) => ({ type: 'switch.relay', name: key, bind: { on_off: key } });
   const okMatter = (devices: object = { d10: { enabled: true } }, isNewOn = true) => ({
     id: MATTER, state: 'ok', expose_new_devices: isNewOn, devices,
   });

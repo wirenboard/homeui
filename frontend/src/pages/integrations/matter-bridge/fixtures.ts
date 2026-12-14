@@ -109,7 +109,7 @@ const partFields = (
   pid,
   name: `Part ${n}/${pid}`,
   as_device: false,
-  type: 'outlet',
+  type: 'socket',
   channels: [],
   device: {
     did: didOf(n),

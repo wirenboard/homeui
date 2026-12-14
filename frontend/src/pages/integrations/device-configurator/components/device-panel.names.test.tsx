@@ -16,6 +16,7 @@ vi.mock('./role-select', () => ({
     <button type="button" onClick={() => onChange('relay/K1')}>{`bind ${role}`}</button>
   ),
 }));
+vi.mock('./zone-field', () => ({ ZoneField: () => null }));
 vi.mock('./type-choice', () => ({
   TypeChoice: ({ types, onChange }: any) => types.map((typeId: string) => (
     <button key={typeId} type="button" onClick={() => onChange(typeId)}>{`type ${typeId}`}</button>
@@ -44,10 +45,11 @@ afterEach(() => {
 
 describe('DevicePanel part names', () => {
   it.each([
-    ['names a part with the type name after its channel', typeName('switch'), defaultName('switch', K1, 'bin_rw')],
+    ['names a part with the type name after its channel', typeName('switch.relay'),
+      defaultName('switch.relay', K1, 'bin_rw')],
     ['keeps a typed name', 'Насос', 'Насос'],
   ])('on binding the main role %s', (_title, name, expected) => {
-    const row = show({ type: 'switch', name, bind: {} });
+    const row = show({ type: 'switch.relay', name, bind: {} });
 
     fireEvent.click(screen.getByRole('button', { name: 'bind on_off' }));
 
@@ -55,11 +57,11 @@ describe('DevicePanel part names', () => {
   });
 
   it.each([
-    ['renames a part with the default name of the old type', defaultName('switch', K1, 'bin_rw'),
+    ['renames a part with the default name of the old type', defaultName('switch.relay', K1, 'bin_rw'),
       defaultName('light', K1, 'bin_rw')],
     ['keeps a typed name', 'Насос', 'Насос'],
   ])('on a type change %s', (_title, name, expected) => {
-    const row = show({ type: 'switch', name, bind: { on_off: K1.id } });
+    const row = show({ type: 'switch.relay', name, bind: { on_off: K1.id } });
 
     fireEvent.click(screen.getByRole('button', { name: 'type light' }));
 

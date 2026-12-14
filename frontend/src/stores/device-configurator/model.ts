@@ -25,6 +25,8 @@ export const SCHEMA_VERSION = '0.7';
 // The backend checks the same limits on save.
 export const MAX_PARTS_TOTAL = 254;
 export const MAX_PARTS = 25;
+// Matter 1.4 tells parts of one type apart by Common Number tags, of which there are ten.
+export const MAX_SAME_TYPE = 10;
 
 export const topicOf = (deviceId: string, controlId: string) => `/devices/${deviceId}/controls/${controlId}`;
 
@@ -62,16 +64,25 @@ export const deviceName = (device: Pick<Device, 'name'>) => device.name.trim();
 
 // Parts that go into the config: non-draft rows and parts of unrecognized records.
 export const partLimits = (devices: Device[], raw: unknown[]) => {
-  const written = (device: Device) => device.rows.filter((row) => !rowProperties(row).missing.length).length;
+  const writtenRows = (device: Device) => device.rows.filter((row) => !rowProperties(row).missing.length);
+  const written = (device: Device) => writtenRows(device).length;
+  const crowded = (device: Device) => {
+    const types = writtenRows(device).map((row) => row.type);
+    return Array.from(new Set(types))
+      .filter((typeId) => types.filter((one) => one === typeId).length > MAX_SAME_TYPE);
+  };
   const rawCount = raw.reduce<number>((sum, entry) => {
     const parts = (entry as ConfigDevice)?.parts;
     return sum + (Array.isArray(parts) ? parts.length : 0);
   }, 0);
   const count = devices.reduce((sum, device) => sum + written(device), rawCount);
+  const isOverTotal = count > MAX_PARTS_TOTAL;
+  const overDevices = new Set(devices.filter((device) => written(device) > MAX_PARTS).map(({ id }) => id));
+  const crowdedTypes = new Map(devices
+    .map((device): [string, string[]] => [device.id, crowded(device)])
+    .filter(([, types]) => types.length));
   return {
-    count,
-    isOverTotal: count > MAX_PARTS_TOTAL,
-    overDevices: new Set(devices.filter((device) => written(device) > MAX_PARTS).map(({ id }) => id)),
+    count, isOverTotal, overDevices, crowdedTypes, isOver: isOverTotal || !!overDevices.size || !!crowdedTypes.size,
   };
 };
 
@@ -145,12 +156,27 @@ const toRow = (part: ConfigPart): DeviceRow => {
   return { pid: part.pid, type: part.type, name: part.name || '', bind, ...(unit ? { unit } : {}) };
 };
 
+// TODO(INT-1287): temporary, remove a month or a few releases after 0.0.11.
+// Part types renamed after Alice, for an exported file saved before.
+const RENAMED_TYPES = new Map([
+  ['switch', 'switch.relay'], ['outlet', 'socket'], ['cover', 'openable.curtain'], ['sensor.leak', 'sensor.water_leak'],
+  ['sensor.contact', 'sensor.open'], ['sensor.illuminance', 'sensor.illumination'],
+]);
+
+const renamedType = (part: ConfigPart) => (RENAMED_TYPES.has(part?.type)
+  ? { ...part, type: RENAMED_TYPES.get(part.type) }
+  : part);
+
+const withRenamedTypes = (device: ConfigDevice) => (Array.isArray(device?.parts)
+  ? { ...device, parts: device.parts.map(renamedType) }
+  : device);
+
 // Config -> model: devices with an unrecognized part go to raw whole.
 export const fromConfig = (config: Partial<Config> | null): ParsedConfig => {
   const devices: Device[] = [];
   const raw: unknown[] = [];
   const orig: ParsedConfig['orig'] = {};
-  const list = Array.isArray(config?.devices) ? config.devices : [];
+  const list = (Array.isArray(config?.devices) ? config.devices : []).map(withRenamedTypes);
   const zones: Zone[] = (Array.isArray(config?.zones) ? config.zones : [])
     .filter((zone) => typeof zone?.id === 'string' && typeof zone?.name === 'string')
     .map(({ id, name }) => ({ id, name }));

@@ -10,7 +10,7 @@ export const config = {
       name: 'wb-gpio',
       parts: [{
         pid: 1,
-        type: 'switch',
+        type: 'switch.relay',
         name: 'Реле',
         properties: [{ role: 'on_off', binding: { state: '/devices/wb-gpio/controls/A1_OUT' } }],
       }],

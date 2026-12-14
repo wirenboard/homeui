@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
+import ListIcon from '@/assets/icons/list.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
 import { Button } from '@/components/button';
@@ -123,7 +124,12 @@ export const DeviceList = observer(({
     : shown.map(item);
   const overview: TreeItem[] = onOverview && devices.length ? [{
     id: OVERVIEW_ID,
-    label: t('devices.labels.all-devices'),
+    label: (
+      <span className="configurator-treeOverview">
+        <ListIcon className="configurator-treeOverviewIcon" />
+        {t('devices.labels.all-devices')}
+      </span>
+    ),
   }] : [];
 
   return (

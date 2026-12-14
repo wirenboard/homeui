@@ -275,7 +275,7 @@ export const AddDialog = observer(({
                           <div className="configurator-channelHead">
                             <Checkbox
                               checked={choice.checked}
-                              title={cell.name}
+                              title={`${cell.name} [${cell.id}]`}
                               ariaLabel={t('configurator.labels.pick-channel', { ...UNESCAPED, name: cell.name })}
                               isDisabled={isUsed}
                               onChange={(checked) => pick(
@@ -304,7 +304,7 @@ export const AddDialog = observer(({
                     </ul>
                     <UnsupportedChannels
                       items={unsupported.map(({ cell, classification }) => ({
-                        id: cell.controlId, name: cell.name, reason: whyText(classification),
+                        id: cell.controlId, name: `${cell.name} [${cell.id}]`, reason: whyText(classification),
                       }))}
                     />
                   </>

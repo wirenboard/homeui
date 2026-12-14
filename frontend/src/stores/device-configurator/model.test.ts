@@ -12,7 +12,7 @@ const device = (fields: Partial<Device>): Device =>
   ({ id: 'd', name: 'd', zoneId: '', rows: [], ...fields });
 
 const onOff = (pid: number, state: string, fields: Partial<ConfigPart> = {}): ConfigPart => ({
-  pid, type: 'switch', properties: [{ role: 'on_off', binding: { state } }], ...fields,
+  pid, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state } }], ...fields,
 });
 
 const relayConfig: Config = {
@@ -24,7 +24,7 @@ const relayConfig: Config = {
     zone: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93',
     parts: [{
       pid: 1,
-      type: 'switch',
+      type: 'switch.relay',
       properties: [{
         role: 'on_off',
         binding: {
@@ -50,6 +50,11 @@ describe('classify', () => {
     expect(classify({ id: 'battery_temperature', type: 'value', readonly: true, units: 'deg C' }).cls).toBe('temp');
     expect(classify({ type: 'text', readonly: true, isEnum: true, enumKeys: ['single', 'double', 'long'] }))
       .toEqual({ cls: 'press' });
+  });
+
+  it('takes a pushbutton for a press whether it can be pressed or only read', () => {
+    expect([classify({ type: 'pushbutton' }), classify({ type: 'pushbutton', readonly: true })])
+      .toEqual([{ cls: 'press' }, { cls: 'press' }]);
   });
 
   it('turns any number without its own type into a numeric sensor or setting with units', () => {
@@ -87,7 +92,7 @@ describe('catalog roles', () => {
   it('picks the role the channel class fits', () => {
     expect(primaryRole('light', 'level')).toBe('brightness');
     expect(primaryRole('light', 'bin_rw')).toBe('on_off');
-    expect(primaryRole('cover')).toBe('position');
+    expect(primaryRole('openable.curtain')).toBe('position');
   });
 
   it('requires brightness once a light has a color', () => {
@@ -100,10 +105,10 @@ describe('inheritedName / rowName', () => {
   const row = (pid: number, type: string, name = ''): DeviceRow => ({ pid, type, name, bind: {} });
 
   it('names the first channel after the device and the rest by type, numbering a repeated type', () => {
-    const outlets = device({ name: 'Розетки', rows: [row(1, 'outlet'), row(2, 'outlet'), row(3, 'light')] });
+    const outlets = device({ name: 'Розетки', rows: [row(1, 'socket'), row(2, 'socket'), row(3, 'light')] });
     const [first, second, third] = outlets.rows;
     expect(inheritedName(outlets, first)).toBe('Розетки');
-    expect(inheritedName(outlets, second)).toBe('Розетки configurator.types.outlet.short 2');
+    expect(inheritedName(outlets, second)).toBe('Розетки configurator.types.socket.short 2');
     expect(inheritedName(outlets, third)).toBe('Розетки configurator.types.light.short');
   });
 
@@ -148,7 +153,7 @@ describe('fromConfig / toConfig', () => {
       did: 'd11', name: 'A',
       parts: [
         onOff(1, '/devices/d/controls/a'),
-        { pid: 2, type: 'switch', properties: [{ role: 'rotate', binding: { state: '/devices/d/controls/c' } }] },
+        { pid: 2, type: 'switch.relay', properties: [{ role: 'rotate', binding: { state: '/devices/d/controls/c' } }] },
       ],
     };
     const badTopic = { did: 'd12', name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
@@ -161,7 +166,7 @@ describe('fromConfig / toConfig', () => {
     const outlet = {
       did: 'd13', name: 'Розетка',
       parts: [{
-        pid: 1, type: 'outlet', properties: [
+        pid: 1, type: 'socket', properties: [
           { role: 'on_off', binding: { state: '/devices/d/controls/K1' } },
           { role: 'power', binding: { state: '/devices/d/controls/P' } },
         ],
@@ -205,9 +210,9 @@ describe('fromConfig / toConfig', () => {
     const built = toConfig({
       raw: [],
       devices: [
-        device({ name: ' Щит ', rows: [{ pid: 1, name: '', type: 'switch', bind: { on_off: 'r/K1' } }] }),
+        device({ name: ' Щит ', rows: [{ pid: 1, name: '', type: 'switch.relay', bind: { on_off: 'r/K1' } }] }),
         device({
-          id: 'x', did: 'd11', name: '', rows: [{ pid: 1, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } }],
+          id: 'x', did: 'd11', name: '', rows: [{ pid: 1, name: 'B', type: 'switch.relay', bind: { on_off: 'r/K2' } }],
         }),
       ],
     }, liveOf({}), {});
@@ -225,7 +230,7 @@ describe('fromConfig / toConfig', () => {
         device({
           id: 'Шторы', name: 'Шторы',
           rows: [
-            { pid: 1, type: 'cover', name: '', bind: { position: 'dimmer/Level' } },
+            { pid: 1, type: 'openable.curtain', name: '', bind: { position: 'dimmer/Level' } },
             { pid: 2, type: 'light', name: 'Подсветка', bind: { brightness: 'dimmer/Level' } },
           ],
         }),

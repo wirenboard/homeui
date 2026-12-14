@@ -33,7 +33,7 @@ describe('AddDialog on a phone', () => {
     expect(channelBoxes()).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Dimmer/ }));
-    expect(screen.queryByRole('button', { name: /Relay/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Relay\s/ })).toBeNull();
     fireEvent.click(channelBoxes()[0]);
 
     fireEvent.click(screen.getByRole('button', { name: 'configurator.buttons.to-controller-devices' }));

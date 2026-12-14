@@ -127,7 +127,8 @@ describe('AddDialog channel selection', () => {
     search('/devices/relay/controls/K2');
     expect(devicesShown()).toEqual([expect.stringMatching(/^Relay.*configurator\.labels\.found-count/)]);
     expect(channelBoxes()).toHaveLength(1);
-    expect([screen.queryByText('K1'), screen.queryByText('K2')].map(Boolean)).toEqual([false, true]);
+    expect([screen.queryByText('K1 [relay/K1]'), screen.queryByText('K2 [relay/K2]')].map(Boolean))
+      .toEqual([false, true]);
 
     search('nothing');
     expect(screen.getAllByText('common.labels.empty-search').length).toBeGreaterThan(0);

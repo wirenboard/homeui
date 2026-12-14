@@ -13,7 +13,7 @@ import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
-  primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
+  MAX_SAME_TYPE, primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -21,10 +21,11 @@ import {
 import { devicesStore, type Cell } from '@/stores/devices';
 import type { DevicePanelProps } from '../types';
 import {
-  classifyCell, defaultName, deviceControls, listDevices, liveControls,
+  classifyCell, defaultName, deviceControls, listDevices, liveControls, MAX_NAME_LENGTH,
   typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
+import { NameLength } from './name-length';
 import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
@@ -82,8 +83,10 @@ export const DevicePanel = observer(({
     }
   });
 
-  // An optional role is shown only if some controller channel fits it.
-  const hasFit = (role: RoleId) => devices.some((deviceId) => deviceControls(deviceId)
+  // An optional role is shown only if some controller channel fits it; a battery only on the part's own devices.
+  const hasFit = (role: RoleId, row: DeviceRow) => (role === 'battery'
+    ? Object.values(row.bind).filter(Boolean).map((key) => splitKey(key)[0])
+    : devices).some((deviceId) => deviceControls(deviceId)
     .some((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].fits.includes(role)));
 
   const bindRole = (row: DeviceRow, role: RoleId, key: string | null) => {
@@ -123,15 +126,19 @@ export const DevicePanel = observer(({
   return (
     <div className="configurator-panel">
       <div ref={fieldsRef} className="configurator-fields">
-        <StringField
-          title={t('configurator.labels.device-name')}
-          value={item.name}
-          placeholder={t('configurator.labels.new-device')}
-          error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
-            || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
-            || undefined}
-          onChange={(name) => configuratorStore.setName(item, String(name))}
-        />
+        <div>
+          <StringField
+            title={t('configurator.labels.device-name')}
+            value={item.name}
+            placeholder={t('configurator.labels.new-device')}
+            maxLength={MAX_NAME_LENGTH}
+            error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
+              || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
+              || undefined}
+            onChange={(name) => configuratorStore.setName(item, String(name))}
+          />
+          <NameLength name={item.name} />
+        </div>
         <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
 
@@ -170,11 +177,16 @@ export const DevicePanel = observer(({
             {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
           </Alert>
         )}
+        {configuratorStore.partLimits.crowdedTypes.get(item.id)?.map((typeId) => (
+          <Alert key={typeId} variant="danger" size="small" className="configurator-alertInline">
+            {t('configurator.labels.too-many-of-type', { ...UNESCAPED, type: typeName(typeId), max: MAX_SAME_TYPE })}
+          </Alert>
+        ))}
         {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.parts-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {
             const roles = findType(row.type).roles
-              .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role));
+              .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role, row));
             const isCollapsed = collapsed.includes(rowKey(row));
             const title = rowName(item, row) || typeName(row.type);
             const isNameMissing = unnamed.has(row);
@@ -208,6 +220,7 @@ export const DevicePanel = observer(({
                         value={row.name}
                         placeholder={hint || inheritedName(item, row)}
                         ariaLabel={t('configurator.labels.name-in-apps')}
+                        maxLength={MAX_NAME_LENGTH}
                         isInvalid={isNameMissing}
                         autoFocus
                         onChange={(name) => configuratorStore.updateRow(row, { name: String(name) })}
@@ -243,6 +256,7 @@ export const DevicePanel = observer(({
                     onClick={() => configuratorStore.removeRow(item, row)}
                   />
                 </div>
+                <NameLength name={row.name} isCounterShown={editedName === rowKey(row)} />
                 {!isCollapsed && (
                   <div className="configurator-channelBody configurator-cardBody">
                     {hasUnit(row.type) && (
