@@ -1,3 +1,4 @@
+import { MAX_PARTS } from './model';
 import {
   recipeModelTitle, recipeRows, recipeSkipped, serialDeviceId,
 } from './recipes';
@@ -133,15 +134,18 @@ describe('WB-MWAC v.2 recipe', () => {
     recipeRows('WB-MWAC', controls, new Set(), () => true, { deviceType: 'WB-MWAC-v2 ver2', params })
       .map(({ row }) => `${row.type} ${Object.values(row.bind)[0].split('/')[1]}`);
 
-  it('makes the leak flag, the leak inputs, the valves, the cleaning mode and the water meters, in groups', () => {
+  it('makes the leak flag, the leak inputs, the valves and the cleaning mode, in groups, but no water meters', () => {
     expect(made({})).toEqual([
       'sensor.water_leak Leakage Mode',
       'sensor.water_leak Input F1', 'sensor.water_leak Input F2', 'sensor.water_leak Input F3',
       'sensor.water_leak Input F4', 'sensor.water_leak Input F5',
       'switch.relay Output K1', 'switch.relay Output K2',
       'switch.relay Cleaning Mode',
-      'sensor.number P1 Volume', 'sensor.number P2 Volume',
     ]);
+  });
+
+  it('fits into one device with every input set as a leak sensor', () => {
+    expect(made({ in6_mode: 5 })).toHaveLength(MAX_PARTS);
   });
 
   it('takes only the inputs that the config sets as leak sensors, the sixth one included', () => {

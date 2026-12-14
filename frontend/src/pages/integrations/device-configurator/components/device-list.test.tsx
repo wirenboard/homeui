@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore } from '@/stores/device-configurator';
+import { configuratorStore, MAX_PARTS } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { DeviceList } from './device-list';
 
@@ -113,6 +113,23 @@ describe('DeviceList actions', () => {
       'configurator.labels.name-duplicate',
       'configurator.labels.name-duplicate',
       'configurator.labels.incomplete, configurator.labels.not-found',
+    ]);
+  });
+
+  it('marks the device with more parts than a device takes, so it is found without opening each one', () => {
+    const parts = (count: number) => Array.from({ length: count }, (_, index) => ({
+      pid: index + 1, name: `K${index}`, type: 'switch.relay', bind: { on_off: `ghost/K${index}` },
+    }));
+    runInAction(() => {
+      configuratorStore.devices = [
+        { ...lamp, rows: parts(MAX_PARTS) }, { ...lamp, id: 'd1', name: 'Щит', rows: parts(MAX_PARTS + 1) },
+      ];
+    });
+    render(<DeviceList onSelect={vi.fn()} />);
+
+    expect(screen.getAllByRole('img').map((icon) => icon.getAttribute('aria-label'))).toEqual([
+      'configurator.labels.not-found',
+      'configurator.labels.too-many-parts, configurator.labels.not-found',
     ]);
   });
 });

@@ -6,12 +6,13 @@ import { useMediaQuery } from 'react-responsive';
 import ArrowLeftIcon from '@/assets/icons/arrow-left.svg';
 import CloseIcon from '@/assets/icons/close.svg';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
+import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Checkbox } from '@/components/checkbox';
 import { Confirm } from '@/components/confirm';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, splitKey, type NewDeviceRow,
+  CHANNEL_CLASSES, configuratorStore, MAX_PARTS, splitKey, type NewDeviceRow,
 } from '@/stores/device-configurator';
 import type { Cell } from '@/stores/devices';
 import type { AddDialogProps, PickedChannel } from '../types';
@@ -80,6 +81,8 @@ export const AddDialog = observer(({
   const chosen = pickedDevices.flatMap((id) => channelsOf(id)
     .filter((channel) => channel.types.length && !channel.isUsed && channel.choice.checked)
     .map((channel) => ({ ...channel, deviceId: id })));
+  const partsCount = (target?.rows.length ?? 0) + chosen.length;
+  const isDeviceOverLimit = partsCount > MAX_PARTS;
   const pickedCount = (id: string) => chosen.filter((channel) => channel.deviceId === id).length;
 
   const check = (types: string[]): PickedChannel => ({ checked: true, type: types[0] });
@@ -175,7 +178,7 @@ export const AddDialog = observer(({
               )}
               <Button
                 label={t(target ? 'configurator.buttons.add-parts' : 'configurator.buttons.add-device')}
-                disabled={!chosen.length || !chosen.every((channel) => channel.choice.type)}
+                disabled={!chosen.length || isDeviceOverLimit || !chosen.every((channel) => channel.choice.type)}
                 onClick={addChosen}
               />
             </>
@@ -321,6 +324,11 @@ export const AddDialog = observer(({
           <p className="configurator-pickedSummary">
             {t('configurator.labels.selected-count', { ...UNESCAPED, count: chosen.length })}
           </p>
+          {isDeviceOverLimit && (
+            <Alert variant="danger" size="small" className="configurator-alertInline">
+              {t('configurator.labels.pick-over-limit', { count: partsCount, max: MAX_PARTS })}
+            </Alert>
+          )}
           {!!chosen.length && (
             <ul className="configurator-pickedItems" aria-label={t('configurator.labels.picked-channels')}>
               {chosen.map(({ cell, deviceId, choice }) => {

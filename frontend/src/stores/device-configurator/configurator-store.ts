@@ -2,7 +2,7 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
 import { hasUnit, rebind } from './catalog';
 import {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, BackendVersionError,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
 } from './errors';
 import ExposureState from './exposure-state';
 import {
@@ -214,7 +214,7 @@ export default class ConfiguratorStore {
       return { ...built, refused: [...unasked, ...await this.exposure.refusedAfter(body, built.written, outcome)] };
     } catch (error) {
       if (isSent) {
-        await this.exposure.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
+        await this.exposure.read();
       }
       throw error;
     } finally {

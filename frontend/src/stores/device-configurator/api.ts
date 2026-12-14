@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios';
 import { request } from '@/utils/request';
-import { BackendVersionError, ConfigInvalidError, ConfigSaveError, ConfigVersionError } from './errors';
+import { BackendVersionError, ConfigInvalidError, ConfigVersionError } from './errors';
 import type { Adapter, AdapterExposure, BackendStatus, Config, SaveBody } from './types';
 
 const CONFIG_URL = '/device-configurator/config';
@@ -38,15 +38,14 @@ export const fetchExposure = async (): Promise<AdapterExposure[] | null> => {
 const toOutcome = (exposure: unknown): AdapterExposure[] =>
   (Array.isArray(exposure) ? exposure.map(checked) : []);
 
-// A write failure after sending switches carries what the adapters did.
 const saveError = (status: number, answer: any) => {
   if (answer?.code === 'version') {
     return new BackendVersionError(answer.expected);
   }
   if (typeof answer?.error === 'string') {
-    return new ConfigSaveError(answer.error, Array.isArray(answer.exposure) ? toOutcome(answer.exposure) : undefined);
+    return new Error(answer.error);
   }
-  return new ConfigSaveError(`${status} ${typeof answer === 'string' ? answer : JSON.stringify(answer) ?? ''}`);
+  return new Error(`${status} ${typeof answer === 'string' ? answer : JSON.stringify(answer) ?? ''}`);
 };
 
 export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExposure[] }> => {

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore, type Device } from '@/stores/device-configurator';
+import { configuratorStore, MAX_PARTS, type Device } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { AddDialog } from './add-dialog';
 
@@ -109,6 +109,26 @@ describe('AddDialog channel selection', () => {
     fireEvent.click(screen.getByRole('button', { name: /Dimmer/ }));
     expect(checkedCount()).toBe(0);
     expect(screen.queryByRole('list', { name: 'configurator.labels.picked-channels' })).toBeNull();
+  });
+
+  it('stops at the parts a device takes, the ones it has included, and goes on once a channel is cleared', () => {
+    const rows = Array.from({ length: MAX_PARTS - 1 }, (_, index) => ({
+      pid: index + 1, name: `P${index}`, type: 'light', bind: {},
+    }));
+    const button = () => addButton('configurator.buttons.add-parts');
+    const warning = () => screen.queryByText('configurator.labels.pick-over-limit');
+    const target = { id: 'd', name: 'd', zoneId: '', rows };
+    render(<AddDialog target={target} isOpened onAdded={vi.fn()} onClose={vi.fn()} />);
+
+    fireEvent.click(channelBoxes()[0]);
+    expect([button().disabled, warning()]).toEqual([false, null]);
+
+    fireEvent.click(channelBoxes()[1]);
+    expect(button().disabled).toBe(true);
+    expect(warning()).toBeTruthy();
+
+    fireEvent.click(channelBoxes()[1]);
+    expect([button().disabled, warning()]).toEqual([false, null]);
   });
 
   it('finds devices by name and channels by name or MQTT topic, opening the first device found', () => {

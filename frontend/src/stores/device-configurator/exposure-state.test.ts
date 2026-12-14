@@ -235,21 +235,18 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(posts[0].exposure).toEqual({});
   });
 
-  it('takes the adapters of a 500 answer that failed to write the file, rereads and throws the reason', async () => {
+  it('keeps the switch unsaved and throws the reason when the backend could not write the file', async () => {
     const { store, device } = await opened({
-      exposure: [exposureOf(okMatter()), respond(null, false, 404)],
-      post: respond(
-        { ok: false, error: 'No space left', exposure: [okMatter({ d10: { enabled: false } })] }, false, 500,
-      ),
+      exposure: [exposureOf(okMatter()), exposureOf(okMatter())],
+      post: respond({ ok: false, error: 'No space left' }, false, 500),
     });
     store.switchExposure(device, { [MATTER]: false });
 
     await expect(store.save(live, async () => true)).rejects.toThrow(/^No space left$/);
 
     expect(exposureReads()).toBe(2);
-    expect(store.exposure.reading).toBe('failed');
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
-    expect(store.exposure.pending).toEqual({});
+    expect(store.exposure.pending).toEqual({ [MATTER]: { [device.id]: false } });
   });
 
   it('rereads the switches when saving fails in the network, and the adapter shows what it holds', async () => {

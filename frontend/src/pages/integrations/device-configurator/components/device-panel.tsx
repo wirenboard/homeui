@@ -13,7 +13,7 @@ import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
-  MAX_SAME_TYPE, primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
+  primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -177,11 +177,6 @@ export const DevicePanel = observer(({
             {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
           </Alert>
         )}
-        {configuratorStore.partLimits.crowdedTypes.get(item.id)?.map((typeId) => (
-          <Alert key={typeId} variant="danger" size="small" className="configurator-alertInline">
-            {t('configurator.labels.too-many-of-type', { ...UNESCAPED, type: typeName(typeId), max: MAX_SAME_TYPE })}
-          </Alert>
-        ))}
         {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.parts-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {
