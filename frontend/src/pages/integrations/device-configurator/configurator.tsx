@@ -12,7 +12,7 @@ import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
   checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
-  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, unnamedRows,
+  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, MAX_SAME_TYPE, unnamedRows,
   type Device,
 } from '@/stores/device-configurator';
 import { downloadFile } from '@/utils/download';
@@ -58,8 +58,8 @@ const ConfiguratorPage = observer(() => {
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
   const hasNameless = !!configuratorStore.nameless.size;
   const hasUnnamedParts = !!unnamedRows(configuratorStore.devices).size;
-  const { isOverTotal, overDevices } = configuratorStore.partLimits;
-  const isOverLimit = isOverTotal || !!overDevices.size;
+  const { isOverTotal, overDevices, crowdedTypes } = configuratorStore.partLimits;
+  const isOverLimit = isOverTotal || !!overDevices.size || !!crowdedTypes.size;
   const isPanelMode = isMobile && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
   // Admin only, as the /device-configurator/ location of nginx.
@@ -197,7 +197,8 @@ const ConfiguratorPage = observer(() => {
         || (hasNameless && t('configurator.labels.names-missing'))
         || (hasUnnamedParts && t('configurator.labels.part-names-missing'))
         || (isOverTotal && t('configurator.labels.too-many-parts-total', { max: MAX_PARTS_TOTAL }))
-        || (isOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
+        || (!!overDevices.size && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
+        || (isOverLimit && t('configurator.labels.too-many-same-type', { max: MAX_SAME_TYPE }))
         || undefined}
       isLoading={isSaving}
       onClick={() => save()}

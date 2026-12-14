@@ -170,7 +170,7 @@ export default class ConfiguratorStore {
     if (this.nameless.size) {
       throw new Error('A device has no name');
     }
-    if (this.partLimits.isOverTotal || this.partLimits.overDevices.size || unnamedRows(this.devices).size) {
+    if (this.partLimits.isOver || unnamedRows(this.devices).size) {
       throw new Error('Too many parts or a part without a name');
     }
     if (this.emptied.size) {
