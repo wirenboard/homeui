@@ -17,7 +17,9 @@ const fileWithZones = () => JSON.stringify({
   zones: [{ id: KITCHEN, name: 'Кухня' }, { id: EMPTY, name: 'Антресоль' }],
   devices: [{
     did: 'd10', name: 'Свет', zone: KITCHEN,
-    parts: [{ pid: 1, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K1' } }] }],
+    parts: [{
+      pid: 1, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K1' } }],
+    }],
   }],
 });
 

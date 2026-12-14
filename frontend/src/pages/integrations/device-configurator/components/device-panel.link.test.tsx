@@ -4,7 +4,7 @@ import { configuratorStore, type Device } from '@/stores/device-configurator';
 import { act, render } from '@/test/render';
 import { DevicePanel } from './device-panel';
 
-const row = (pid: number, name: string) => ({ pid, name, type: 'switch', bind: {} });
+const row = (pid: number, name: string) => ({ pid, name, type: 'switch.relay', bind: {} });
 const LAMP: Device = { id: 'did:d1', did: 'd1', name: 'Лампа', zoneId: '', rows: [row(1, 'Свет'), row(2, 'Ночник')] };
 
 const show = (pid?: number) => {

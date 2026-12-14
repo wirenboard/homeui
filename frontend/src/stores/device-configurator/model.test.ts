@@ -12,7 +12,7 @@ const device = (fields: Partial<Device>): Device =>
   ({ id: 'd', name: 'd', zoneId: '', rows: [], ...fields });
 
 const onOff = (pid: number, state: string, fields: Partial<ConfigPart> = {}): ConfigPart => ({
-  pid, type: 'switch', properties: [{ role: 'on_off', binding: { state } }], ...fields,
+  pid, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state } }], ...fields,
 });
 
 const relayConfig: Config = {
@@ -24,7 +24,7 @@ const relayConfig: Config = {
     zone: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93',
     parts: [{
       pid: 1,
-      type: 'switch',
+      type: 'switch.relay',
       properties: [{
         role: 'on_off',
         binding: {
@@ -153,7 +153,7 @@ describe('fromConfig / toConfig', () => {
       did: 'd11', name: 'A',
       parts: [
         onOff(1, '/devices/d/controls/a'),
-        { pid: 2, type: 'switch', properties: [{ role: 'rotate', binding: { state: '/devices/d/controls/c' } }] },
+        { pid: 2, type: 'switch.relay', properties: [{ role: 'rotate', binding: { state: '/devices/d/controls/c' } }] },
       ],
     };
     const badTopic = { did: 'd12', name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
@@ -210,9 +210,9 @@ describe('fromConfig / toConfig', () => {
     const built = toConfig({
       raw: [],
       devices: [
-        device({ name: ' Щит ', rows: [{ pid: 1, name: '', type: 'switch', bind: { on_off: 'r/K1' } }] }),
+        device({ name: ' Щит ', rows: [{ pid: 1, name: '', type: 'switch.relay', bind: { on_off: 'r/K1' } }] }),
         device({
-          id: 'x', did: 'd11', name: '', rows: [{ pid: 1, name: 'B', type: 'switch', bind: { on_off: 'r/K2' } }],
+          id: 'x', did: 'd11', name: '', rows: [{ pid: 1, name: 'B', type: 'switch.relay', bind: { on_off: 'r/K2' } }],
         }),
       ],
     }, liveOf({}), {});

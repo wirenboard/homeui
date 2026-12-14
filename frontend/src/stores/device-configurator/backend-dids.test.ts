@@ -7,7 +7,7 @@ vi.mock('i18next', () => ({ default: { t: (key: string) => key } }));
 vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 const live: LiveControls = { meta: () => ({ type: 'switch' }) };
-const relay = (key: string) => ({ type: 'switch', name: key, bind: { on_off: key } });
+const relay = (key: string) => ({ type: 'switch.relay', name: key, bind: { on_off: key } });
 const noConfig = respond({ has_config: false });
 
 afterEach(() => {
@@ -22,7 +22,7 @@ describe('did and pid given out by the backend', () => {
       devices: [{
         did: 'd12', name: 'Щит',
         parts: [{
-          pid: 2, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+          pid: 2, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
         }],
       }],
     }));
@@ -45,7 +45,7 @@ describe('did and pid given out by the backend', () => {
       devices: [{
         did: 'd12', name: 'Щит', last_pid: 7,
         parts: [{
-          pid: 2, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+          pid: 2, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
         }],
       }],
     });
@@ -61,7 +61,7 @@ const backend = () => stubBackend({
 });
 
 const savedPart = (pid: number) => ({
-  pid, type: 'switch', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
+  pid, type: 'switch.relay', properties: [{ role: 'on_off', binding: { state: '/devices/r/controls/K0' } }],
 });
 
 describe('save response applied to the page', () => {
@@ -79,7 +79,7 @@ describe('save response applied to the page', () => {
       ],
     }));
     const [saved] = store.devices;
-    store.addRows(saved, [relay('r/K3'), { type: 'switch', name: '', bind: {} }]);
+    store.addRows(saved, [relay('r/K3'), { type: 'switch.relay', name: '', bind: {} }]);
     const device = store.addDevice('Свет', [relay('r/K1')]);
 
     await store.save(live, async () => true);
@@ -126,7 +126,7 @@ describe('save response applied to the page', () => {
         devices: [{ did: 'd12', name: 'Щит', parts: [savedPart(1)] }],
       }));
       const [saved] = store.devices;
-      store.addDevice('Свет', [{ type: 'switch', name: 'Свет', bind: {} }]);
+      store.addDevice('Свет', [{ type: 'switch.relay', name: 'Свет', bind: {} }]);
 
       store.bindRole(saved.rows[0], 'on_off', null);
 

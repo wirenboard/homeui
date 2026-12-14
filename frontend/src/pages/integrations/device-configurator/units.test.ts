@@ -21,7 +21,7 @@ const summary = (id: string, controlIds: string[], used: string[] = []) =>
 describe('plainUnits', () => {
   it('makes a device of every output and one of the sensors, skipping used channels and settings', () => {
     expect(summary('gpio', ['K1', 'K2', 'Input', 'temperature', 'offset'], ['gpio/K2'])).toEqual([
-      ['K1', [['switch', { on_off: 'gpio/K1' }]]],
+      ['K1', [['switch.relay', { on_off: 'gpio/K1' }]]],
       ['GPIO', [
         ['sensor.open', { contact: 'gpio/Input' }],
         ['sensor.temperature', { temperature: 'gpio/temperature' }],

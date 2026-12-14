@@ -5,7 +5,7 @@ vi.mock('@/utils/request', () => import('@/test/mocks/request'));
 
 const part = (type: string, role: string, key: string) => ({ type, name: key, bind: { [role]: key } });
 const switches = (count: number) =>
-  Array.from({ length: count }, (_, index) => part('switch', 'on_off', `r/K${index}`));
+  Array.from({ length: count }, (_, index) => part('switch.relay', 'on_off', `r/K${index}`));
 
 describe('Parts of one type in a device', () => {
   it('marks a device over 10 parts of one type and refuses to save it, '
@@ -15,13 +15,13 @@ describe('Parts of one type in a device', () => {
     const panel = store.addDevice('Щит', [
       ...switches(10),
       ...Array.from({ length: 5 }, (_, index) => part('socket', 'on_off', `o/K${index}`)),
-      { type: 'switch', name: 'Черновик', bind: {} },
+      { type: 'switch.relay', name: 'Черновик', bind: {} },
     ]);
 
     expect(store.partLimits.crowdedTypes.size).toBe(0);
 
-    store.addRows(panel, [part('switch', 'on_off', 'r/K10')]);
-    expect(Array.from(store.partLimits.crowdedTypes)).toEqual([[panel.id, ['switch']]]);
+    store.addRows(panel, [part('switch.relay', 'on_off', 'r/K10')]);
+    expect(Array.from(store.partLimits.crowdedTypes)).toEqual([[panel.id, ['switch.relay']]]);
     await expect(store.save(live, async () => true)).rejects.toThrow('Too many');
     expect(posts).toEqual([]);
   });

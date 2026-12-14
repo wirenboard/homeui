@@ -1460,8 +1460,10 @@
       },
       "types": {
          "switch": {
-            "name": "Switch",
-            "short": "Switch"
+            "relay": {
+               "name": "Relay",
+               "short": "Relay"
+            }
          },
          "socket": {
             "name": "Socket",

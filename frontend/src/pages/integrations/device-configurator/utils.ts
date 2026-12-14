@@ -28,7 +28,7 @@ import type { IncompleteChannel } from './types';
 const t = i18n.t.bind(i18n);
 
 export const TYPE_ICONS: Record<string, FC<SVGProps<SVGSVGElement>>> = {
-  switch: TypeSwitchIcon,
+  'switch.relay': TypeSwitchIcon,
   socket: TypeOutletIcon,
   light: TypeLightIcon,
   'openable.curtain': TypeCoverIcon,

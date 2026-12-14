@@ -159,7 +159,7 @@ const toRow = (part: ConfigPart): DeviceRow => {
 // TODO(INT-1287): temporary, remove a month or a few releases after 0.0.11.
 // Part types renamed after Alice, for an exported file saved before.
 const RENAMED_TYPES = new Map([
-  ['outlet', 'socket'], ['cover', 'openable.curtain'], ['sensor.leak', 'sensor.water_leak'],
+  ['switch', 'switch.relay'], ['outlet', 'socket'], ['cover', 'openable.curtain'], ['sensor.leak', 'sensor.water_leak'],
   ['sensor.contact', 'sensor.open'], ['sensor.illuminance', 'sensor.illumination'],
 ]);
 

@@ -35,7 +35,7 @@ export const ROLES: Record<RoleId, RoleDef> = {
 export const TYPE_CATEGORIES: TypeCategory[] = ['control', 'sensors', 'energy'];
 
 export const DEVICE_TYPES: DeviceTypeDef[] = [
-  { id: 'switch', category: 'control', roles: [['on_off', true]] },
+  { id: 'switch.relay', category: 'control', roles: [['on_off', true]] },
   { id: 'socket', category: 'control', roles: [['on_off', true]] },
   {
     id: 'light',
@@ -60,7 +60,7 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
 ];
 
 export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {
-  bin_rw: { fits: ['on_off'], types: ['switch', 'socket', 'light'] },
+  bin_rw: { fits: ['on_off'], types: ['switch.relay', 'socket', 'light'] },
   bin_r: {
     fits: ['contact', 'leak', 'motion', 'occupancy', 'smoke'],
     types: ['sensor.open', 'sensor.water_leak', 'sensor.motion', 'sensor.occupancy', 'sensor.smoke'],

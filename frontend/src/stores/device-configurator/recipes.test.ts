@@ -138,8 +138,8 @@ describe('WB-MWAC v.2 recipe', () => {
       'sensor.water_leak Leakage Mode',
       'sensor.water_leak Input F1', 'sensor.water_leak Input F2', 'sensor.water_leak Input F3',
       'sensor.water_leak Input F4', 'sensor.water_leak Input F5',
-      'switch Output K1', 'switch Output K2',
-      'switch Cleaning Mode',
+      'switch.relay Output K1', 'switch.relay Output K2',
+      'switch.relay Cleaning Mode',
       'sensor.number P1 Volume', 'sensor.number P2 Volume',
     ]);
   });

@@ -174,7 +174,7 @@ describe('ConfiguratorPage load and import errors', () => {
 });
 
 describe('ConfiguratorPage dialogs', () => {
-  const draft = { id: 'd', name: 'Lamp', zoneId: '', rows: [{ type: 'switch', name: 'K1', bind: {} }] };
+  const draft = { id: 'd', name: 'Lamp', zoneId: '', rows: [{ type: 'switch.relay', name: 'K1', bind: {} }] };
 
   beforeEach(() => {
     Object.assign(storeMock, { devices: [draft], emptied: new Set() });

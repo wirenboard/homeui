@@ -7,7 +7,7 @@ describe('rebind', () => {
   });
 
   it('takes the first bound channel in the order of the old type roles and drops roles the new type lacks', () => {
-    expect(rebind({ brightness: 'd/level', on_off: 'd/K1' }, 'light', 'switch', 'on_off'))
+    expect(rebind({ brightness: 'd/level', on_off: 'd/K1' }, 'light', 'switch.relay', 'on_off'))
       .toEqual({ on_off: 'd/K1' });
   });
 
