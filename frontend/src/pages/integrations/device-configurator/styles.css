@@ -333,6 +333,24 @@
     margin-left: auto;
 }
 
+.configurator-nameLength {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    color: var(--gray-color);
+    font-size: var(--font-size-small);
+}
+
+.configurator-nameLengthOver {
+    color: var(--danger-color);
+}
+
+.configurator-nameCount {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
 .configurator-devicesNameError {
     margin: 4px 0 0;
     color: var(--danger-color);

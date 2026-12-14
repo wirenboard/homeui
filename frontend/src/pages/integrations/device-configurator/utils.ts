@@ -122,6 +122,23 @@ export const formatValue = (cell: Cell | undefined): string => {
   return units ? `${value} ${t(`units.${units}`, units)}` : value;
 };
 
+// The shortest name limit of the apps: Matter takes 32 bytes of UTF-8.
+export const MAX_NAME_BYTES = 32;
+
+const utf8 = new TextEncoder();
+
+export const nameBytes = (name: string) => utf8.encode(name.trim()).length;
+
+// Cut as the Matter bridge cuts: whole characters, no trailing space.
+export const cutName = (name: string) => {
+  let bytes = 0;
+  const kept = Array.from(name.trim()).filter((char) => {
+    bytes += utf8.encode(char).length;
+    return bytes <= MAX_NAME_BYTES;
+  });
+  return kept.join('').trimEnd();
+};
+
 export const typeName = (typeId: string) => t(`configurator.types.${typeId}.name`);
 
 export const typeShortName = (typeId: string) => t(`configurator.types.${typeId}.short`);

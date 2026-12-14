@@ -18,6 +18,7 @@ import {
   deviceControls, deviceTitle, formatValue, isSystemDevice, listDevices, roleLabel, UNESCAPED,
 } from '../utils';
 import { DeviceFold } from './device-fold';
+import { NameLength } from './name-length';
 import { TypeChoice } from './type-choice';
 import { UnitRoles } from './unit-roles';
 
@@ -255,6 +256,9 @@ export const DevicesDialog = observer(({
                       </div>
                       {checked.includes(unit.key) && isBadName(unit) && (
                         <p className="configurator-devicesNameError">{nameError(unit)}</p>
+                      )}
+                      {checked.includes(unit.key) && (
+                        <NameLength name={names[unit.key] ?? unit.name} isCounterShown={false} />
                       )}
                       {unit.choices.length > 1 && (
                         <TypeChoice

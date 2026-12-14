@@ -25,6 +25,7 @@ import {
   typeName, UNESCAPED,
 } from '../utils';
 import { AdapterSwitches } from './adapter-switches';
+import { NameLength } from './name-length';
 import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
 import { UnitField } from './unit-field';
@@ -125,15 +126,18 @@ export const DevicePanel = observer(({
   return (
     <div className="configurator-panel">
       <div ref={fieldsRef} className="configurator-fields">
-        <StringField
-          title={t('configurator.labels.device-name')}
-          value={item.name}
-          placeholder={t('configurator.labels.new-device')}
-          error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
-            || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
-            || undefined}
-          onChange={(name) => configuratorStore.setName(item, String(name))}
-        />
+        <div>
+          <StringField
+            title={t('configurator.labels.device-name')}
+            value={item.name}
+            placeholder={t('configurator.labels.new-device')}
+            error={(configuratorStore.nameConflicts.has(item.id) && t('configurator.labels.name-taken'))
+              || (configuratorStore.nameless.has(item.id) && t('configurator.labels.name-required'))
+              || undefined}
+            onChange={(name) => configuratorStore.setName(item, String(name))}
+          />
+          <NameLength name={item.name} />
+        </div>
         <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
 
@@ -250,6 +254,7 @@ export const DevicePanel = observer(({
                     onClick={() => configuratorStore.removeRow(item, row)}
                   />
                 </div>
+                <NameLength name={row.name} isCounterShown={editedName === rowKey(row)} />
                 {!isCollapsed && (
                   <div className="configurator-channelBody configurator-cardBody">
                     {hasUnit(row.type) && (
