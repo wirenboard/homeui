@@ -82,8 +82,10 @@ export const DevicePanel = observer(({
     }
   });
 
-  // An optional role is shown only if some controller channel fits it.
-  const hasFit = (role: RoleId) => devices.some((deviceId) => deviceControls(deviceId)
+  // An optional role is shown only if some controller channel fits it; a battery only on the part's own devices.
+  const hasFit = (role: RoleId, row: DeviceRow) => (role === 'battery'
+    ? Object.values(row.bind).filter(Boolean).map((key) => splitKey(key)[0])
+    : devices).some((deviceId) => deviceControls(deviceId)
     .some((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].fits.includes(role)));
 
   const bindRole = (row: DeviceRow, role: RoleId, key: string | null) => {
@@ -174,7 +176,7 @@ export const DevicePanel = observer(({
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {
             const roles = findType(row.type).roles
-              .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role));
+              .filter(([role, isRequired]) => isRequired || row.bind[role] || hasFit(role, row));
             const isCollapsed = collapsed.includes(rowKey(row));
             const title = rowName(item, row) || typeName(row.type);
             const isNameMissing = unnamed.has(row);
