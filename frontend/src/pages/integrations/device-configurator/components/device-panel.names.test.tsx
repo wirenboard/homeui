@@ -16,6 +16,7 @@ vi.mock('./role-select', () => ({
     <button type="button" onClick={() => onChange('relay/K1')}>{`bind ${role}`}</button>
   ),
 }));
+vi.mock('./zone-field', () => ({ ZoneField: () => null }));
 vi.mock('./type-choice', () => ({
   TypeChoice: ({ types, onChange }: any) => types.map((typeId: string) => (
     <button key={typeId} type="button" onClick={() => onChange(typeId)}>{`type ${typeId}`}</button>
