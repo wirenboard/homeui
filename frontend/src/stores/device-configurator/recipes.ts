@@ -131,7 +131,6 @@ const RECIPES: WbRecipe[] = [
       { type: 'sensor.water_leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
       { type: 'switch.relay', bind: { on_off: 'Output K{n}' } },
       { type: 'switch.relay', bind: { on_off: 'Cleaning Mode' } },
-      { type: 'sensor.number', bind: { number: 'P{n} Volume' } },
     ],
   },
   {
