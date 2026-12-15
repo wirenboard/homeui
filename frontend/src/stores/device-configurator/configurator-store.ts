@@ -2,16 +2,16 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
 import { hasUnit, rebind } from './catalog';
 import {
-  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigSaveError, ConfigVersionError, BackendVersionError,
+  ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
 } from './errors';
 import ExposureState from './exposure-state';
 import {
-  deviceName, exposureBody, fillNames, fromConfig, partLimits, renameDevice, rowProperties, SCHEMA_VERSION, stable,
-  toConfig, unnamedRows,
+  deviceName, emptied, exposureBody, fillNames, fromConfig, nameConflicts, nameless, partLimits, renameDevice,
+  SCHEMA_VERSION, stable, takeIds, toConfig, unnamedRows, usedKeys,
 } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
-  Adapter,
+  Connector,
   BackendState,
   BuiltConfig,
   Config,
@@ -32,15 +32,6 @@ import { findZone, newZoneId, zoneNameError } from './zones';
 
 export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError };
 
-const takeIds = (device: Device, rows: DeviceRow[], given: ConfigDevice) => {
-  device.did = given.did;
-  device.lastPid = given.last_pid;
-  delete device.isCreated;
-  rows.forEach((row, index) => {
-    row.pid = given.parts[index].pid;
-  });
-};
-
 export default class ConfiguratorStore {
   devices: Device[] = [];
   zones: Zone[] = [];
@@ -49,7 +40,7 @@ export default class ConfiguratorStore {
   selection: Selection = null;
   isOverview = true;
   backendState: BackendState = 'checking';
-  adapters: Adapter[] = [];
+  connectors: Connector[] = [];
   exposure = new ExposureState(() => this.devices);
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
@@ -75,22 +66,11 @@ export default class ConfiguratorStore {
   }
 
   get usedKeys(): Set<string> {
-    const used = new Set<string>();
-    this.devices.forEach((device) => device.rows.forEach((row) => {
-      Object.values(row.bind).forEach((key) => used.add(key));
-    }));
-    return used;
+    return usedKeys(this.devices);
   }
 
   get nameConflicts(): Set<string> {
-    const byName = new Map<string, string[]>();
-    this.devices.forEach((device) => {
-      const name = deviceName(device);
-      if (name) {
-        byName.set(name, [...(byName.get(name) ?? []), device.id]);
-      }
-    });
-    return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
+    return nameConflicts(this.devices);
   }
 
   get partLimits() {
@@ -98,17 +78,11 @@ export default class ConfiguratorStore {
   }
 
   get nameless(): Set<string> {
-    return new Set(this.devices
-      .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
-      .map(({ id }) => id));
+    return nameless(this.devices);
   }
 
-  // Saved devices with only draft parts: the save would drop them from the controller.
   get emptied(): Set<string> {
-    return new Set(this.devices
-      .filter((device) => device.did !== undefined && device.rows.length
-        && device.rows.every((row) => rowProperties(row).missing.length))
-      .map(({ id }) => id));
+    return emptied(this.devices);
   }
 
   build(live: LiveControls): BuiltConfig {
@@ -122,7 +96,7 @@ export default class ConfiguratorStore {
   async load() {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
-    // Not awaited: an adapter may take seconds to answer.
+    // Not awaited: a connector may take seconds to answer.
     this.exposure.read(true);
     try {
       const status = await fetchStatus();
@@ -133,7 +107,7 @@ export default class ConfiguratorStore {
         if (isIncompatible) {
           this.backendState = 'incompatible';
         }
-        this.adapters = registry ?? [];
+        this.connectors = registry ?? [];
       });
       if (isIncompatible) {
         throw new BackendVersionError(status.schema_version);
@@ -193,8 +167,11 @@ export default class ConfiguratorStore {
         await this.exposure.read();
       }
       this.exposure.recordCreated();
-      const unasked = this.exposure.unaskedFor(this.adapters.map(({ id }) => id));
-      const body: SaveBody = { config: built.config, exposure: exposureBody(built.written, this.exposure.pending) };
+      const unasked = this.exposure.unaskedFor(this.connectors.map(({ id }) => id));
+      const body: SaveBody = {
+        config: built.config,
+        connectors: exposureBody(built.written, this.exposure.pending),
+      };
       isSent = true;
       const { config, outcome } = await postConfig(body);
       const saved = await fetchStatus();
@@ -214,7 +191,7 @@ export default class ConfiguratorStore {
       return { ...built, refused: [...unasked, ...await this.exposure.refusedAfter(body, built.written, outcome)] };
     } catch (error) {
       if (isSent) {
-        await this.exposure.recover(error instanceof ConfigSaveError ? error.outcome : undefined);
+        await this.exposure.read();
       }
       throw error;
     } finally {
@@ -232,7 +209,7 @@ export default class ConfiguratorStore {
     }
     this.selection = null;
     this.isConfigLoadFailed = false;
-    // The file has no switches: the adapters' ones stay.
+    // The file has no switches: the connectors' ones stay.
     this._setModel(fromConfig(config));
     return config.devices.length;
   }
@@ -346,7 +323,7 @@ export default class ConfiguratorStore {
   }
 
   switchExposure(target: Device, settings: Record<string, boolean>) {
-    Object.entries(settings).forEach(([adapterId, value]) => this.exposure.edit(target, adapterId, value));
+    Object.entries(settings).forEach(([connectorId, value]) => this.exposure.edit(target, connectorId, value));
   }
 
   updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name' | 'unit'>>) {

@@ -1,21 +1,21 @@
 // @vitest-environment happy-dom
 import { runInAction } from 'mobx';
-import { configuratorStore, type Adapter, type AdapterExposure, type Device } from '@/stores/device-configurator';
+import { configuratorStore, type Connector, type ConnectorExposure, type Device } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { exposureReason } from '../utils';
 import { Overview } from './overview';
 
-const matter: Adapter = { id: 'matter', title: { en: 'Matter' } };
-const okMatter: AdapterExposure = {
+const matter: Connector = { id: 'matter', title: { en: 'Matter' } };
+const okMatter: ConnectorExposure = {
   id: 'matter', state: 'ok', expose_new_devices: true,
-  devices: { a: { enabled: true }, b: { enabled: false }, c: { enabled: true } },
+  devices: { a: { exposure_enabled: true }, b: { exposure_enabled: false }, c: { exposure_enabled: true } },
 };
 
 const card = (did: string, name: string, zoneId = ''): Device => ({ id: `did:${did}`, did, name, zoneId, rows: [] });
 
-const setUp = (devices: Device[], read: AdapterExposure[] | null = [okMatter], adapters = [matter]) => {
+const setUp = (devices: Device[], read: ConnectorExposure[] | null = [okMatter], connectors = [matter]) => {
   runInAction(() => {
-    configuratorStore.adapters = adapters;
+    configuratorStore.connectors = connectors;
     configuratorStore.exposure.states = Object.fromEntries((read ?? []).map((item) => [item.id, item]));
     configuratorStore.exposure.reading = read ? 'read' : 'loading';
     configuratorStore.zones = [
@@ -25,7 +25,7 @@ const setUp = (devices: Device[], read: AdapterExposure[] | null = [okMatter], a
   });
 };
 
-const show = (read: AdapterExposure[] | null = [okMatter], onSelect = vi.fn()) => {
+const show = (read: ConnectorExposure[] | null = [okMatter], onSelect = vi.fn()) => {
   setUp([card('a', 'Розетка'), card('b', 'Лампа', 'Коридор')], read);
   render(<Overview onSelect={onSelect} />);
   return onSelect;
@@ -34,7 +34,7 @@ const show = (read: AdapterExposure[] | null = [okMatter], onSelect = vi.fn()) =
 const rows = () => screen.getAllByRole('button').filter((row) => row.tagName === 'TR').map((row) => row.textContent);
 
 describe('Overview', () => {
-  it('lists devices by zone with the exposure switch of each, by the record of the adapter', () => {
+  it('lists devices by zone with the exposure switch of each, by the record of the connector', () => {
     show();
 
     expect(screen.getByRole('columnheader', { name: 'Matter' })).toBeTruthy();
@@ -44,20 +44,20 @@ describe('Overview', () => {
     ]);
   });
 
-  it.each<[string, AdapterExposure[] | null, [string, string | null]]>([
-    ['a dash with the reason when the adapter did not answer', [{ id: 'matter', state: 'stopped' }],
+  it.each<[string, ConnectorExposure[] | null, [string, string | null]]>([
+    ['a dash with the reason when the connector did not answer', [{ id: 'matter', state: 'stopped' }],
       [`—${exposureReason({ state: 'stopped' })}`, exposureReason({ state: 'stopped' })]],
-    ['empty cells, without a loader, while the adapters have not answered', null, ['', null]],
+    ['empty cells, without a loader, while the connectors have not answered', null, ['', null]],
   ])('shows %s', (_title, read, cell) => {
     show(read);
 
-    expect(Array.from(document.querySelectorAll('.configurator-adapterState'))
+    expect(Array.from(document.querySelectorAll('.configurator-connectorState'))
       .map((state) => [state.textContent, state.getAttribute('title')]))
       .toEqual(Array(2).fill(cell));
     expect(screen.queryByRole('status', { hidden: true })).toBeNull();
   });
 
-  it('has no column for an adapter without the api', () => {
+  it('has no column for a connector without the api', () => {
     show([{ id: 'matter', state: 'no_api' }]);
 
     expect(screen.queryByRole('columnheader', { name: 'Matter' })).toBeNull();
@@ -71,11 +71,14 @@ describe('Overview', () => {
     expect(onSelect).toHaveBeenCalledWith('did:b');
   });
 
-  it('sorts by the clicked column, adapters as on then off, and reverses on the second click, '
+  it('sorts by the clicked column, connectors as on then off, and reverses on the second click, '
     + 'empty zones stay at the bottom', () => {
     setUp(
       [card('a', 'Бра', 'Спальня'), card('b', 'Акустика'), card('c', 'Вентилятор', 'Кухня')],
-      [{ ...okMatter, devices: { a: { enabled: false }, b: { enabled: true }, c: { enabled: true } } }],
+      [{
+        ...okMatter,
+        devices: { a: { exposure_enabled: false }, b: { exposure_enabled: true }, c: { exposure_enabled: true } },
+      }],
     );
     render(<Overview onSelect={vi.fn()} />);
     const names = () => screen.getAllByRole('button')

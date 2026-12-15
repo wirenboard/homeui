@@ -8,7 +8,7 @@ import ConfiguratorPage from './configurator';
 const { storeMock } = vi.hoisted(() => ({
   storeMock: {
     devices: [] as unknown[],
-    adapters: [],
+    connectors: [],
     isDirty: false,
     isSaving: false,
     isLoading: false,
@@ -19,7 +19,7 @@ const { storeMock } = vi.hoisted(() => ({
     selection: null as unknown,
     nameConflicts: new Set(),
     nameless: new Set(),
-    partLimits: { isOverTotal: false, overDevices: new Set(), crowdedTypes: new Map() },
+    partLimits: { isOver: false, isOverTotal: false, overDevices: new Set() },
     load: vi.fn(async () => {}),
     select: vi.fn(),
     showOverview: vi.fn(),

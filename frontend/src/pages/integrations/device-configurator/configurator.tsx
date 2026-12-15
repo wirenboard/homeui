@@ -12,7 +12,7 @@ import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {
   checkConfig, ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
-  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, MAX_SAME_TYPE, unnamedRows,
+  configuratorStore, MAX_PARTS, MAX_PARTS_TOTAL, unnamedRows,
   type Device,
 } from '@/stores/device-configurator';
 import { downloadFile } from '@/utils/download';
@@ -58,8 +58,7 @@ const ConfiguratorPage = observer(() => {
   const hasNameConflicts = !!configuratorStore.nameConflicts.size;
   const hasNameless = !!configuratorStore.nameless.size;
   const hasUnnamedParts = !!unnamedRows(configuratorStore.devices).size;
-  const { isOverTotal, overDevices, crowdedTypes } = configuratorStore.partLimits;
-  const isOverLimit = isOverTotal || !!overDevices.size || !!crowdedTypes.size;
+  const { isOver, isOverTotal } = configuratorStore.partLimits;
   const isPanelMode = isMobile && isPanelShown && !!selected;
   const openLink = useDeviceLink(() => setStatus({ variant: 'warn', text: t('configurator.labels.link-missing') }));
   // Admin only, as the /device-configurator/ location of nginx.
@@ -191,14 +190,13 @@ const ConfiguratorPage = observer(() => {
       size={buttonSize}
       label={t('common.buttons.save')}
       disabled={!isDirty || backendState !== 'available' || hasNameConflicts || hasNameless || hasUnnamedParts
-        || isOverLimit
+        || isOver
         || isConfigLoadFailed}
       title={(hasNameConflicts && t('configurator.labels.names-duplicate'))
         || (hasNameless && t('configurator.labels.names-missing'))
         || (hasUnnamedParts && t('configurator.labels.part-names-missing'))
         || (isOverTotal && t('configurator.labels.too-many-parts-total', { max: MAX_PARTS_TOTAL }))
-        || (!!overDevices.size && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
-        || (isOverLimit && t('configurator.labels.too-many-same-type', { max: MAX_SAME_TYPE }))
+        || (isOver && t('configurator.labels.too-many-parts', { max: MAX_PARTS }))
         || undefined}
       isLoading={isSaving}
       onClick={() => save()}

@@ -13,7 +13,7 @@ import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
-  MAX_SAME_TYPE, primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
+  primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
   type ChannelClass,
   type DeviceRow,
   type RoleId,
@@ -24,7 +24,7 @@ import {
   classifyCell, defaultName, deviceControls, listDevices, liveControls, MAX_NAME_LENGTH,
   typeName, UNESCAPED,
 } from '../utils';
-import { AdapterSwitches } from './adapter-switches';
+import { ConnectorSwitches } from './connector-switches';
 import { NameLength } from './name-length';
 import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
@@ -142,7 +142,7 @@ export const DevicePanel = observer(({
         <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
 
-      <AdapterSwitches target={item} />
+      <ConnectorSwitches target={item} />
 
       <section className="configurator-section">
         <div className="configurator-sectionHead">
@@ -177,11 +177,6 @@ export const DevicePanel = observer(({
             {t('configurator.labels.too-many-parts', { max: MAX_PARTS })}
           </Alert>
         )}
-        {configuratorStore.partLimits.crowdedTypes.get(item.id)?.map((typeId) => (
-          <Alert key={typeId} variant="danger" size="small" className="configurator-alertInline">
-            {t('configurator.labels.too-many-of-type', { ...UNESCAPED, type: typeName(typeId), max: MAX_SAME_TYPE })}
-          </Alert>
-        ))}
         {!item.rows.length && <p className="configurator-empty">{t('configurator.labels.parts-none')}</p>}
         <ul ref={listRef} className="configurator-channels configurator-cards">
           {item.rows.map((row) => {

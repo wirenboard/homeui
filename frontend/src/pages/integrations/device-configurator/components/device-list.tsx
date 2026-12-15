@@ -12,7 +12,7 @@ import { FormField } from '@/components/form/form-field';
 import { Input } from '@/components/input';
 import { Tooltip } from '@/components/tooltip';
 import { Tree, type TreeItem } from '@/components/tree';
-import { configuratorStore, zoneNameError, type Device, type Zone } from '@/stores/device-configurator';
+import { configuratorStore, MAX_PARTS, zoneNameError, type Device, type Zone } from '@/stores/device-configurator';
 import type { DeviceListProps } from '../types';
 import { deviceLabel, hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';
 
@@ -37,7 +37,9 @@ export const DeviceList = observer(({
 
   const item = (device: Device): TreeItem => {
     const isIncomplete = !!incompleteChannels([device]).length;
+    const isDeviceOverLimit = configuratorStore.partLimits.overDevices.has(device.id);
     const problems = [
+      isDeviceOverLimit && t('configurator.labels.too-many-parts', { max: MAX_PARTS }),
       isIncomplete && t('configurator.labels.incomplete'),
       hasLostBinding(device) && t('configurator.labels.not-found'),
       configuratorStore.nameConflicts.has(device.id) && t('configurator.labels.name-duplicate'),
@@ -53,7 +55,9 @@ export const DeviceList = observer(({
           {!!problems && (
             <Tooltip text={problems}>
               <WarnIcon
-                className={classNames('configurator-warnIcon', { 'configurator-warnIconDanger': isIncomplete })}
+                className={classNames('configurator-warnIcon', {
+                  'configurator-warnIconDanger': isIncomplete || isDeviceOverLimit,
+                })}
                 role="img"
                 aria-hidden={false}
                 aria-label={problems}

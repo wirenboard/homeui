@@ -18,8 +18,8 @@ import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
 import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
-  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowProperties, splitKey, type Adapter,
-  type AdapterExposure, type ChannelClass,
+  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowProperties, splitKey, type Connector,
+  type ConnectorExposure, type ChannelClass,
   type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExposure,
 } from '@/stores/device-configurator';
 import { devicesStore, DeviceType, type Cell } from '@/stores/devices';
@@ -149,13 +149,13 @@ export const defaultName = (typeId: string, cell: Cell | undefined, cls: Channel
     : `${typeName(typeId)} ${cell?.name ?? ''}`.trim();
 };
 
-export const adapterLabel = (adapter: Adapter, language: string) =>
-  adapter.title?.[language as 'ru' | 'en'] || adapter.title?.en || adapter.id;
+export const connectorLabel = (connector: Connector, language: string) =>
+  connector.title?.[language as 'ru' | 'en'] || connector.title?.en || connector.id;
 
-export const isSwitchedOnFor = (device: Device, adapter: Adapter) =>
-  configuratorStore.exposure.switchOf(device, adapter.id);
+export const isSwitchedOnFor = (device: Device, connector: Connector) =>
+  configuratorStore.exposure.switchOf(device, connector.id);
 
-export const exposureReason = ({ state, error, isBackendSilent }: Omit<AdapterExposure, 'id'>) => {
+export const exposureReason = ({ state, error, isBackendSilent }: Omit<ConnectorExposure, 'id'>) => {
   if (isBackendSilent) {
     return t('configurator.labels.exposure-silent');
   }
@@ -179,7 +179,7 @@ export const exposureReason = ({ state, error, isBackendSilent }: Omit<AdapterEx
 export const refusedText = (refused: RefusedExposure[], language: string) => {
   const titled = refused.map((item) => ({
     ...item,
-    title: adapterLabel(configuratorStore.adapters.find(({ id }) => id === item.id) ?? { id: item.id }, language),
+    title: connectorLabel(configuratorStore.connectors.find(({ id }) => id === item.id) ?? { id: item.id }, language),
   }));
   return [
     t('configurator.labels.exposure-refused', {

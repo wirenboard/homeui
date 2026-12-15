@@ -6,21 +6,21 @@ import { Alert } from '@/components/alert';
 import { Loader } from '@/components/loader';
 import { Switch } from '@/components/switch';
 import { configuratorStore } from '@/stores/device-configurator';
-import type { AdapterSwitchesProps } from '../types';
-import { adapterLabel, exposureReason, isSwitchedOnFor } from '../utils';
+import type { ConnectorSwitchesProps } from '../types';
+import { connectorLabel, exposureReason, isSwitchedOnFor } from '../utils';
 
-export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
+export const ConnectorSwitches = observer(({ target }: ConnectorSwitchesProps) => {
   const { t, i18n } = useTranslation();
   const labelId = useId();
 
-  const shown = configuratorStore.adapters
-    .map((adapter) => {
-      const read = configuratorStore.exposure.of(adapter.id);
+  const shown = configuratorStore.connectors
+    .map((connector) => {
+      const read = configuratorStore.exposure.of(connector.id);
       return {
-        ...adapter,
-        label: adapterLabel(adapter, i18n.language),
+        ...connector,
+        label: connectorLabel(connector, i18n.language),
         read,
-        isOn: isSwitchedOnFor(target, adapter),
+        isOn: isSwitchedOnFor(target, connector),
         isUnknown: !!read && read.state !== 'ok' && read.state !== 'no_api',
       };
     });
@@ -33,7 +33,7 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
   const pageLink = (url?: string) => url && (
     <>
       {' '}
-      <Link to={`/${url}`}>{t('configurator.labels.adapter-page')}</Link>
+      <Link to={`/${url}`}>{t('configurator.labels.connector-page')}</Link>
     </>
   );
 
@@ -70,14 +70,16 @@ export const AdapterSwitches = observer(({ target }: AdapterSwitchesProps) => {
         ))}
       </div>
       {shown.filter(({ read }) => read?.state === 'no_api').map(({ id, label, url }) => (
-        <p key={id} className="configurator-adapterNote">
-          {t('configurator.labels.adapter-problem', { title: label, reason: t('configurator.labels.exposure-no-api') })}
+        <p key={id} className="configurator-connectorNote">
+          {t('configurator.labels.connector-problem', {
+            title: label, reason: t('configurator.labels.exposure-no-api'),
+          })}
           {pageLink(url)}
         </p>
       ))}
       {shown.filter(({ isUnknown }) => isUnknown).map(({ id, label, url, read }) => (
         <Alert key={id} id={noteId(id)} variant="warn" size="small" className="configurator-alertInline">
-          {t('configurator.labels.adapter-problem', { title: label, reason: exposureReason(read) })}
+          {t('configurator.labels.connector-problem', { title: label, reason: exposureReason(read) })}
           {!read.isBackendSilent && read.state !== 'unsupported' && pageLink(url)}
         </Alert>
       ))}
