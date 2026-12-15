@@ -1456,7 +1456,7 @@
          "energy": "Energy",
          "press": "Press",
          "battery": "Battery level",
-         "setting": "Numeric setting",
+         "setting": "Number control",
          "number": "Numeric value"
       },
       "types": {
@@ -1482,8 +1482,8 @@
          },
          "setting": {
             "number": {
-               "name": "Numeric setting",
-               "short": "Setting"
+               "name": "Number control",
+               "short": "Control"
             }
          },
          "sensor": {

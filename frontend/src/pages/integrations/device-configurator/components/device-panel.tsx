@@ -194,7 +194,7 @@ export const DevicePanel = observer(({
               || (isUnnamed(item, row) && t('configurator.labels.part-name-hint')) || '';
             const primary = primaryChannel(row);
             const classTypes = primary ? CHANNEL_CLASSES[primary.cls].types : [];
-            const types = !classTypes.length || classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
+            const types = classTypes.includes(row.type) ? classTypes : [row.type, ...classTypes];
             return (
               <li
                 key={rowKey(row)}
@@ -267,14 +267,12 @@ export const DevicePanel = observer(({
                         />
                       </div>
                     )}
-                    {types.length > 1 && (
-                      <TypeChoice
-                        types={types}
-                        value={row.type}
-                        ariaLabel={`${t('configurator.labels.type')}: ${title}`}
-                        onChange={(typeId) => changeType(row, primary.cell, primary.cls, typeId)}
-                      />
-                    )}
+                    <TypeChoice
+                      types={types}
+                      value={row.type}
+                      ariaLabel={`${t('configurator.labels.type')}: ${title}`}
+                      onChange={(typeId) => changeType(row, primary.cell, primary.cls, typeId)}
+                    />
                     {roles.map(([role, isRequired]) => (
                       <RoleSelect
                         key={role}
