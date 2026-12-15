@@ -8,7 +8,7 @@ import ConfiguratorPage from './configurator';
 const { storeMock } = vi.hoisted(() => ({
   storeMock: {
     devices: [] as unknown[],
-    adapters: [],
+    connectors: [],
     isDirty: false,
     isSaving: false,
     isLoading: false,

@@ -13,13 +13,13 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe('ConfiguratorStore adapter switches', () => {
+describe('ConfiguratorStore connector switches', () => {
   const MATTER = 'matter-bridge';
   const relay = (key: string) => ({ type: 'switch.relay', name: key, bind: { on_off: key } });
-  const okMatter = (devices: object = { d10: { enabled: true } }, isNewOn = true) => ({
+  const okMatter = (devices: object = { d10: { exposure_enabled: true } }, isNewOn = true) => ({
     id: MATTER, state: 'ok', expose_new_devices: isNewOn, devices,
   });
-  const exposureOf = (...adapters: unknown[]) => respond({ adapters });
+  const exposureOf = (...connectors: unknown[]) => respond({ connectors });
 
   // Reads the config, then the switches, as the page does; other routes answer the save.
   const opened = async (routes: Parameters<typeof stubBackend>[0]) => {
@@ -33,7 +33,7 @@ describe('ConfiguratorStore adapter switches', () => {
   // Number of /exposure reads, including the initial one.
   const exposureReads = () => request.get.mock.calls.filter(([url]) => String(url).endsWith('/exposure')).length;
 
-  it('waits for the switches, then takes the record of the adapter, and its setting for a created device', async () => {
+  it('waits for the switches, takes the record of the connector, and its setting for a created device', async () => {
     let answer: (_value: unknown) => void;
     stubBackend({
       status: [status({ modified_at: 1 })],
@@ -49,7 +49,7 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.exposure.of(MATTER)).toBeNull();
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
 
-    answer(exposureOf(okMatter({ d10: { enabled: false } }), { id: 'alice', state: 'no_api' }));
+    answer(exposureOf(okMatter({ d10: { exposure_enabled: false } }), { id: 'alice', state: 'no_api' }));
     await vi.waitFor(() => expect(store.exposure.reading).toBe('read'));
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
     expect(store.exposure.of('alice')).toEqual({ id: 'alice', state: 'no_api' });
@@ -60,8 +60,8 @@ describe('ConfiguratorStore adapter switches', () => {
 
   it.each([
     { what: 'a saved device with no record', devices: {}, isNewOn: true },
-    { what: 'a device of an imported file without did', devices: { d10: { enabled: true } }, isNewOn: true },
-  ])('shows $what switched off: an adapter exposes nothing it has no record of', async ({ devices, isNewOn }) => {
+    { what: 'a device of an imported file without did', devices: { d10: { exposure_enabled: true } }, isNewOn: true },
+  ])('shows $what switched off: a connector exposes nothing it has no record of', async ({ devices, isNewOn }) => {
     const { store } = await opened({ exposure: [exposureOf(okMatter(devices, isNewOn))] });
     if (Object.keys(devices).length) {
       const { did: _did, ...noDid } = JSON.parse(json).devices[0];
@@ -71,29 +71,30 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.exposure.switchOf(store.devices[0], MATTER)).toBe(false);
   });
 
-  it.each([true, false])('sends a created device untouched as the setting of the adapter says: %s', async (isNewOn) => {
+  it.each([true, false])('sends a created device untouched as the connector setting says: %s', async (isNewOn) => {
     const { store, posts } = await opened({
       exposure: [exposureOf(okMatter(undefined, isNewOn))],
-      saved: [okMatter({ d10: { enabled: true }, n1: { enabled: isNewOn } }, isNewOn)],
+      saved: [okMatter({ d10: { exposure_enabled: true }, n1: { exposure_enabled: isNewOn } }, isNewOn)],
     });
     store.addDevice('Лампа', [relay('r/K9')]);
 
     await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: isNewOn } } } });
+    expect(posts[0].connectors)
+      .toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { exposure_enabled: isNewOn } } } });
     expect(store.isDirty).toBe(false);
   });
 
-  it('tells of a created device an adapter that did not answer will not expose', async () => {
+  it('tells of a created device a connector that did not answer will not expose', async () => {
     const { store, posts } = await opened({
-      adapters: respond([{ id: MATTER }]),
+      connectors: respond([{ id: MATTER }]),
       exposure: [exposureOf({ id: MATTER, state: 'stopped' })],
     });
     store.addDevice('Лампа', [relay('r/K9')]);
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({});
+    expect(posts[0].connectors).toEqual({});
     expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'], isUnasked: true }]);
   });
 
@@ -114,16 +115,16 @@ describe('ConfiguratorStore adapter switches', () => {
     answer(exposureOf(okMatter()));
     await saving;
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].connectors).toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { exposure_enabled: true } } } });
   });
 
-  it('takes an adapter that answers ok without the setting for new devices as unsupported', async () => {
+  it('takes a connector that answers ok without the setting for new devices as unsupported', async () => {
     const { store } = await opened({ exposure: [exposureOf({ id: MATTER, state: 'ok', default: true, devices: {} })] });
 
     expect(store.exposure.of(MATTER)).toEqual({ id: MATTER, state: 'unsupported' });
   });
 
-  it('marks every adapter unreachable when the backend does not answer /exposure, the switch off', async () => {
+  it('marks every connector unreachable when the backend does not answer /exposure, the switch off', async () => {
     const { store, device } = await opened({ exposure: [respond('<html>', false, 404)] });
 
     expect(store.exposure.reading).toBe('failed');
@@ -161,23 +162,24 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.exposure.switchOf(store.devices[0], MATTER)).toBe(true);
   });
 
-  it('sends only the changed switch of a saved device by did and takes the answer of the adapter', async () => {
+  it('sends only the changed switch of a saved device by did and takes the answer of the connector', async () => {
     const { store, posts, device } = await opened({
       exposure: [exposureOf(okMatter())],
-      saved: [okMatter({ d10: { enabled: false } })],
+      saved: [okMatter({ d10: { exposure_enabled: false } })],
     });
     store.switchExposure(device, { [MATTER]: false });
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: { d10: { enabled: false } }, new: {} } });
+    expect(posts[0].connectors)
+      .toEqual({ [MATTER]: { devices: { d10: { exposure_enabled: false } }, new_devices: {} } });
     expect(saved.refused).toEqual([]);
     expect(store.isDirty).toBe(false);
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
     expect(exposureReads()).toBe(1);
   });
 
-  it('sends a new device by its index, keeps it unsaved when the adapter times out and rereads', async () => {
+  it('sends a new device by its index, keeps it unsaved when the connector times out and rereads', async () => {
     const { store, posts } = await opened({
       exposure: [exposureOf(okMatter()), exposureOf(okMatter())],
       saved: [{ id: MATTER, state: 'timeout' }],
@@ -186,7 +188,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].connectors).toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { exposure_enabled: true } } } });
     expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Лампа'] }]);
     expect(exposureReads()).toBe(2);
     expect(lamp.did).toBe('n1');
@@ -194,13 +196,13 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(true);
 
     await store.save(live, async () => true);
-    expect(posts[1].exposure).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new: {} } });
+    expect(posts[1].connectors).toEqual({ [MATTER]: { devices: { n1: { exposure_enabled: true } }, new_devices: {} } });
   });
 
-  it('reports an adapter that refused with its reason and an adapter missing from the answer', async () => {
+  it('reports a connector that refused with its reason and a connector missing from the answer', async () => {
     const registry = [{ id: MATTER }, { id: 'alice' }];
     const { store } = await opened({
-      adapters: respond(registry),
+      connectors: respond(registry),
       exposure: [exposureOf(okMatter(), { ...okMatter(), id: 'alice' })],
       saved: [{ id: MATTER, state: 'error', error: 'disk full' }],
     });
@@ -217,22 +219,22 @@ describe('ConfiguratorStore adapter switches', () => {
   it('throws with the reason of the backend when it refuses the switches and keeps them unsaved', async () => {
     const { store } = await opened({
       exposure: [exposureOf(okMatter())],
-      post: respond({ ok: false, error: 'unknown adapter alice', code: 'exposure' }, false, 400),
+      post: respond({ ok: false, error: 'unknown connector alice', code: 'connectors' }, false, 400),
     });
     store.switchExposure(store.devices[0], { [MATTER]: false });
 
-    await expect(store.save(live, async () => true)).rejects.toThrow(/^unknown adapter alice$/);
+    await expect(store.save(live, async () => true)).rejects.toThrow(/^unknown connector alice$/);
     expect(store.isDirty).toBe(true);
   });
 
-  it('never sends a switch to an adapter without the api', async () => {
+  it('never sends a switch to a connector without the api', async () => {
     const { store, posts, device } = await opened({ exposure: [exposureOf({ id: MATTER, state: 'no_api' })] });
     store.switchExposure(device, { [MATTER]: false });
     store.setName(device, 'Насос');
 
     await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({});
+    expect(posts[0].connectors).toEqual({});
   });
 
   it('keeps the switch unsaved and throws the reason when the backend could not write the file', async () => {
@@ -249,9 +251,9 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.exposure.pending).toEqual({ [MATTER]: { [device.id]: false } });
   });
 
-  it('rereads the switches when saving fails in the network, and the adapter shows what it holds', async () => {
+  it('rereads the switches when saving fails in the network, and the connector shows what it holds', async () => {
     const { store, device } = await opened({
-      exposure: [exposureOf(okMatter()), exposureOf(okMatter({ d10: { enabled: false } }))],
+      exposure: [exposureOf(okMatter()), exposureOf(okMatter({ d10: { exposure_enabled: false } }))],
     });
     request.post.mockRejectedValue(new AxiosError('Network Error', AxiosError.ERR_NETWORK));
     store.switchExposure(device, { [MATTER]: false });
@@ -264,13 +266,14 @@ describe('ConfiguratorStore adapter switches', () => {
   });
 
   it.each([
-    ['drops the adapter when it holds every sent switch', { n2: { enabled: true } }, [], false],
-    ['keeps the adapter with only the new devices switched on it does not hold', {},
+    ['drops the connector when it holds every sent switch', { n2: { exposure_enabled: true } }, [], false],
+    ['keeps the connector with only the new devices switched on it does not hold', {},
       [{ id: MATTER, state: 'timeout', newOn: ['Фен'] }], true],
-  ])('after a timeout of an adapter and a reread %s', async (_title, held, refused, isDirty) => {
+  ])('after a timeout of a connector and a reread %s', async (_title, held, refused, isDirty) => {
     const { store } = await opened({
       exposure: [
-        exposureOf(okMatter()), exposureOf(okMatter({ d10: { enabled: false }, n1: { enabled: true }, ...held })),
+        exposureOf(okMatter()),
+        exposureOf(okMatter({ d10: { exposure_enabled: false }, n1: { exposure_enabled: true }, ...held })),
       ],
       saved: [{ id: MATTER, state: 'timeout' }],
     });
@@ -291,13 +294,13 @@ describe('ExposureState reading against a saving answer', () => {
 
   // /exposure answers once, when the test resolves it.
   const deferredExposure = () => {
-    let answer: (_adapters: unknown[]) => void;
+    let answer: (_connectors: unknown[]) => void;
     stubBackend({
       exposure: [new Promise((resolve) => {
-        answer = (adapters) => resolve(respond({ adapters }));
+        answer = (connectors) => resolve(respond({ connectors }));
       })],
     });
-    return (adapters: unknown[]) => answer(adapters);
+    return (connectors: unknown[]) => answer(connectors);
   };
 
   it('ignores an answer of a read sent before the saving answer was taken', async () => {
@@ -309,14 +312,16 @@ describe('ExposureState reading against a saving answer', () => {
     });
 
     const late = exposure.read();
-    exposure.take([{ id: MATTER, state: 'ok', expose_new_devices: true, devices: { d10: { enabled: false } } }]);
-    answer([{ id: MATTER, state: 'ok', expose_new_devices: true, devices: { d10: { enabled: true } } }]);
+    exposure.take([
+      { id: MATTER, state: 'ok', expose_new_devices: true, devices: { d10: { exposure_enabled: false } } },
+    ]);
+    answer([{ id: MATTER, state: 'ok', expose_new_devices: true, devices: { d10: { exposure_enabled: true } } }]);
     await late;
 
     expect(exposure.switchOf(device, MATTER)).toBe(false);
   });
 
-  it('fills a first reading overtaken by a saving answer only with the adapters it does not name', async () => {
+  it('fills a first reading overtaken by a saving answer only with the connectors it does not name', async () => {
     const answer = deferredExposure();
     const exposure = new ExposureState(() => [device]);
 

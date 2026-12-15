@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { findType, requiredRoles, ROLES, typeRoles } from './catalog';
 import type {
-  AdapterExposure,
+  ConnectorExposure,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -72,6 +72,45 @@ export const partLimits = (devices: Device[], raw: unknown[]) => {
   const isOverTotal = count > MAX_PARTS_TOTAL;
   const overDevices = new Set(devices.filter((device) => written(device) > MAX_PARTS).map(({ id }) => id));
   return { count, isOverTotal, overDevices, isOver: isOverTotal || !!overDevices.size };
+};
+
+export const usedKeys = (devices: Device[]): Set<string> => {
+  const used = new Set<string>();
+  devices.forEach((device) => device.rows.forEach((row) => {
+    Object.values(row.bind).forEach((key) => used.add(key));
+  }));
+  return used;
+};
+
+export const nameConflicts = (devices: Device[]): Set<string> => {
+  const byName = new Map<string, string[]>();
+  devices.forEach((device) => {
+    const name = deviceName(device);
+    if (name) {
+      byName.set(name, [...(byName.get(name) ?? []), device.id]);
+    }
+  });
+  return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
+};
+
+export const nameless = (devices: Device[]): Set<string> => new Set(devices
+  .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
+  .map(({ id }) => id));
+
+// Saved devices with only draft parts: the save would drop them from the controller.
+export const emptied = (devices: Device[]): Set<string> => new Set(devices
+  .filter((device) => device.did !== undefined && device.rows.length
+    && device.rows.every((row) => rowProperties(row).missing.length))
+  .map(({ id }) => id));
+
+// Takes the did and pids the backend gave out into the device and its rows.
+export const takeIds = (device: Device, rows: DeviceRow[], given: ConfigDevice): void => {
+  device.did = given.did;
+  device.lastPid = given.last_pid;
+  delete device.isCreated;
+  rows.forEach((row, index) => {
+    row.pid = given.parts[index].pid;
+  });
 };
 
 export const origKey = (did: string, pid: number) => `${did}/${pid}`;
@@ -313,13 +352,13 @@ export const toConfig = (
 };
 
 // The switch of a device before any edit here, the one place of the contract on the page: only a record saying
-// enabled exposes a device. A device created here starts as the adapter's setting; one without a record - imported,
-// made before the adapter or while it was down - is not exposed.
-export const exposureBeforeEdit = (read: AdapterExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
+// exposure_enabled exposes a device. A device created here starts as the connector's setting; one without a record - imported,
+// made before the connector or while it was down - is not exposed.
+export const exposureBeforeEdit = (read: ConnectorExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
   if (device.did === undefined) {
     return device.isCreated === true && read.expose_new_devices === true;
   }
-  return read.devices?.[device.did]?.enabled === true;
+  return read.devices?.[device.did]?.exposure_enabled === true;
 };
 
 export const exposureBody = (
@@ -327,16 +366,16 @@ export const exposureBody = (
 ): Record<string, ExposureChange> => {
   const body: Record<string, ExposureChange> = {};
   written.forEach(({ device }, index) => {
-    Object.entries(pending).forEach(([adapterId, edits]) => {
+    Object.entries(pending).forEach(([connectorId, edits]) => {
       if (!Object.prototype.hasOwnProperty.call(edits, device.id)) {
         return;
       }
-      body[adapterId] ??= { devices: {}, new: {} };
-      const record = { enabled: edits[device.id] };
+      body[connectorId] ??= { devices: {}, new_devices: {} };
+      const record = { exposure_enabled: edits[device.id] };
       if (device.did === undefined) {
-        body[adapterId].new[String(index)] = record;
+        body[connectorId].new_devices[String(index)] = record;
       } else {
-        body[adapterId].devices[device.did] = record;
+        body[connectorId].devices[device.did] = record;
       }
     });
   });

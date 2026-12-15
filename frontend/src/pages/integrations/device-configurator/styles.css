@@ -518,7 +518,7 @@
     text-align: center;
 }
 
-.configurator-adapterNote {
+.configurator-connectorNote {
     margin: 8px 0 0;
     opacity: 0.7;
 }
@@ -532,17 +532,17 @@
     cursor: pointer;
 }
 
-.configurator-adapterState {
+.configurator-connectorState {
     display: inline-flex;
     min-height: 20px;
 }
 
-.configurator-adapterCheck {
+.configurator-connectorCheck {
     width: 20px;
     height: 20px;
 }
 
-.configurator-adapterCheckOn {
+.configurator-connectorCheckOn {
     color: var(--primary-color);
 }
 

@@ -160,7 +160,7 @@ export interface Device {
   zoneId: string;
   lastPid?: number;
   rows: DeviceRow[];
-  // made with the add button and not saved yet: its switches start as the adapters' setting for new devices
+  // made with the add button and not saved yet: its switches start as the connectors' setting for new devices
   isCreated?: boolean;
 }
 
@@ -240,7 +240,7 @@ export type Selection = { id: string; pid?: number } | null;
 
 export type BackendState = 'checking' | 'available' | 'unavailable' | 'incompatible';
 
-export interface Adapter {
+export interface Connector {
   id: string;
   title?: { ru?: string; en?: string };
   url?: string;
@@ -254,19 +254,19 @@ export interface BackendStatus {
   schema_version?: string;
 }
 
-// ok - the adapter answered; any other state - its switches are unknown.
-export type AdapterState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
+// ok - the connector answered; any other state - its switches are unknown.
+export type ConnectorState = 'ok' | 'stopped' | 'unreachable' | 'timeout' | 'error' | 'unsupported' | 'no_api';
 
 // Other fields of the record are not read by the page.
 export interface ExposureRecord {
-  enabled?: boolean;
+  exposure_enabled?: boolean;
 }
 
-// Item of /device-configurator/exposure and of exposure in the save answer.
-export interface AdapterExposure {
+// Item of connectors in the answers of /device-configurator/exposure and of the save.
+export interface ConnectorExposure {
   id: string;
-  state: AdapterState;
-  // the adapter's setting: where the switch of a device created on this page starts; only with ok
+  state: ConnectorState;
+  // the connector's setting: where the switch of a device created on this page starts; only with ok
   expose_new_devices?: boolean;
   devices?: Record<string, ExposureRecord>;
   error?: string;
@@ -276,28 +276,28 @@ export interface AdapterExposure {
 
 export type ExposureReading = 'loading' | 'read' | 'failed';
 
-// Switch edits by adapter id, then by device id on the page.
+// Switch edits by connector id, then by device id on the page.
 export type ExposureEdits = Record<string, Record<string, boolean>>;
 
-// Switches of one adapter in the save body: devices by did, new ones by index in config.devices.
+// Switches of one connector in the save body: devices by did, new ones by index in config.devices.
 export interface ExposureChange {
   devices: Record<string, ExposureRecord>;
-  new: Record<string, ExposureRecord>;
+  new_devices: Record<string, ExposureRecord>;
 }
 
 export interface SaveBody {
   config: Config;
-  exposure: Record<string, ExposureChange>;
+  connectors: Record<string, ExposureChange>;
 }
 
-// newOn - names of new devices switched on that the adapter did not take, with isUnasked of all the new ones:
+// newOn - names of new devices switched on that the connector did not take, with isUnasked of all the new ones:
 // it does not expose them.
 export interface RefusedExposure {
   id: string;
-  state: AdapterState;
+  state: ConnectorState;
   error?: string;
   newOn: string[];
-  // the adapter did not answer before the save: it was not asked about newOn
+  // the connector did not answer before the save: it was not asked about newOn
   isUnasked?: boolean;
 }
 

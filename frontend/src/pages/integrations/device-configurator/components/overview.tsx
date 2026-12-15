@@ -4,50 +4,50 @@ import { useTranslation } from 'react-i18next';
 import CheckIcon from '@/assets/icons/check.svg';
 import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/components/table';
 import { Tag } from '@/components/tag';
-import { configuratorStore, type Adapter, type Device } from '@/stores/device-configurator';
+import { configuratorStore, type Connector, type Device } from '@/stores/device-configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
 import {
-  adapterLabel, deviceLabel, exposureReason, hasLostBinding, isSwitchedOnFor, matchesQuery, UNESCAPED,
+  connectorLabel, deviceLabel, exposureReason, hasLostBinding, isSwitchedOnFor, matchesQuery, UNESCAPED,
 } from '../utils';
 
 export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
   const { t, i18n } = useTranslation();
-  // Adapters without the api are switched on their own page: no column.
-  const adapters = configuratorStore.adapters
+  // Connectors without the api are switched on their own page: no column.
+  const connectors = configuratorStore.connectors
     .filter(({ id }) => configuratorStore.exposure.of(id)?.state !== 'no_api');
 
   const [column, setColumn] = useState<OverviewColumn>('zone');
   const [direction, setDirection] = useState<TableCellSortDirection>('asc');
 
-  // Adapter state for the device: 0 switched on, 1 unknown or pending, 2 off.
-  const rank = (device: Device, adapter: Adapter) => {
-    if (configuratorStore.exposure.of(adapter.id)?.state !== 'ok') {
+  // Connector state for the device: 0 switched on, 1 unknown or pending, 2 off.
+  const rank = (device: Device, connector: Connector) => {
+    if (configuratorStore.exposure.of(connector.id)?.state !== 'ok') {
       return 1;
     }
-    return isSwitchedOnFor(device, adapter) ? 0 : 2;
+    return isSwitchedOnFor(device, connector) ? 0 : 2;
   };
 
-  // Check: switched on; empty: off or pending; dash: the adapter did not answer.
-  const stateOf = (device: Device, adapter: Adapter): ReactNode => {
-    const read = configuratorStore.exposure.of(adapter.id);
+  // Check: switched on; empty: off or pending; dash: the connector did not answer.
+  const stateOf = (device: Device, connector: Connector): ReactNode => {
+    const read = configuratorStore.exposure.of(connector.id);
     if (!read) {
-      return <span className="configurator-adapterState" />;
+      return <span className="configurator-connectorState" />;
     }
     if (read.state !== 'ok') {
       const reason = exposureReason(read);
       return (
-        <span className="configurator-adapterState" title={reason}>
+        <span className="configurator-connectorState" title={reason}>
           <span aria-hidden="true">—</span>
           <span className="sr-only">{reason}</span>
         </span>
       );
     }
-    const isOn = isSwitchedOnFor(device, adapter);
+    const isOn = isSwitchedOnFor(device, connector);
     const text = t(`configurator.labels.${isOn ? 'exposure-on' : 'exposure-off'}`);
     return (
-      <span className="configurator-adapterState" title={text}>
+      <span className="configurator-connectorState" title={text}>
         {isOn && (
-          <CheckIcon className="configurator-adapterCheck configurator-adapterCheckOn" aria-hidden="true" />
+          <CheckIcon className="configurator-connectorCheck configurator-connectorCheckOn" aria-hidden="true" />
         )}
         <span className="sr-only">{text}</span>
       </span>
@@ -69,8 +69,8 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     if (column === 'channels') {
       return sign * (a.rows.length - b.rows.length) || a.name.localeCompare(b.name);
     }
-    const adapter = adapters.find(({ id }) => `adapter:${id}` === column);
-    return adapter ? sign * (rank(a, adapter) - rank(b, adapter)) || a.name.localeCompare(b.name) : 0;
+    const connector = connectors.find(({ id }) => `connector:${id}` === column);
+    return connector ? sign * (rank(a, connector) - rank(b, connector)) || a.name.localeCompare(b.name) : 0;
   };
   const sorted = configuratorStore.devices.filter((device) => matchesQuery(device, query)).sort(compare);
 
@@ -98,7 +98,8 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
           {heading('name', t('configurator.labels.device'))}
           {heading('zone', t('configurator.labels.zone'))}
           {heading('channels', t('configurator.labels.parts'))}
-          {adapters.map((adapter) => heading(`adapter:${adapter.id}`, adapterLabel(adapter, i18n.language)))}
+          {connectors.map((connector) =>
+            heading(`connector:${connector.id}`, connectorLabel(connector, i18n.language)))}
         </TableRow>
 
         {sorted.map((device) => (
@@ -119,7 +120,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
             </TableCell>
             <TableCell>{configuratorStore.zoneName(device.zoneId)}</TableCell>
             <TableCell>{device.rows.length}</TableCell>
-            {adapters.map((adapter) => <TableCell key={adapter.id}>{stateOf(device, adapter)}</TableCell>)}
+            {connectors.map((connector) => <TableCell key={connector.id}>{stateOf(device, connector)}</TableCell>)}
           </TableRow>
         ))}
       </Table>

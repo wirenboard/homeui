@@ -13,7 +13,7 @@ export interface TypeChoiceProps {
   onChange: (_typeId: string) => void;
 }
 
-export interface AdapterSwitchesProps {
+export interface ConnectorSwitchesProps {
   target: Device;
 }
 
@@ -154,7 +154,7 @@ export interface UnitRolesProps {
   onBind: (_at: number, _role: RoleId, _key: string | null) => void;
 }
 
-export type OverviewColumn = 'name' | 'zone' | 'channels' | `adapter:${string}`;
+export type OverviewColumn = 'name' | 'zone' | 'channels' | `connector:${string}`;
 
 export interface OverviewProps {
   query?: string;
