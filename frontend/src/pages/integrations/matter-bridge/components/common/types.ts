@@ -39,7 +39,7 @@ export interface DetailsSectionProps {
 export type DetailsFact = readonly [name: ReactNode, value: ReactNode, outcome?: MatterBridgeOutcome];
 
 export interface DetailsFactsProps {
-  rows: ReadonlyArray<DetailsFact>;
+  rows: readonly DetailsFact[];
 }
 
 export interface CopiedStatusProps {

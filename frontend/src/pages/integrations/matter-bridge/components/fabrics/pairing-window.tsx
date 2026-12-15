@@ -93,7 +93,7 @@ export const PairingWindow = ({
   if (isOpening) {
     note = t('matter-bridge.labels.window-opening');
   }
-  let nothingExposedNote = null;
+  let nothingExposedNote: string | null = null;
   if (hasNoFabrics && exposedCount === 0 && !hasExpired && !isBridgeOffline) {
     nothingExposedNote = t('matter-bridge.labels.window-none-exposed');
     if (configuredCount === 0) {

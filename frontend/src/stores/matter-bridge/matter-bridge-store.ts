@@ -279,7 +279,7 @@ export default class MatterBridgeStore {
   }
 
   #noteWindowEnd(next: MatterBridgeStatus) {
-    if (!next || !this.status) {
+    if (!this.status) {
       return;
     }
     if (next.pairing || next.fabrics.length > this.status.fabrics.length) {
