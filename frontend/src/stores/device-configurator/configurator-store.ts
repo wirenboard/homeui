@@ -6,8 +6,8 @@ import {
 } from './errors';
 import ExposureState from './exposure-state';
 import {
-  deviceName, exposureBody, fillNames, fromConfig, partLimits, renameDevice, rowProperties, SCHEMA_VERSION, stable,
-  toConfig, unnamedRows,
+  deviceName, emptied, exposureBody, fillNames, fromConfig, nameConflicts, nameless, partLimits, renameDevice,
+  SCHEMA_VERSION, stable, takeIds, toConfig, unnamedRows, usedKeys,
 } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
@@ -31,15 +31,6 @@ import type {
 import { findZone, newZoneId, zoneNameError } from './zones';
 
 export { ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError };
-
-const takeIds = (device: Device, rows: DeviceRow[], given: ConfigDevice) => {
-  device.did = given.did;
-  device.lastPid = given.last_pid;
-  delete device.isCreated;
-  rows.forEach((row, index) => {
-    row.pid = given.parts[index].pid;
-  });
-};
 
 export default class ConfiguratorStore {
   devices: Device[] = [];
@@ -75,22 +66,11 @@ export default class ConfiguratorStore {
   }
 
   get usedKeys(): Set<string> {
-    const used = new Set<string>();
-    this.devices.forEach((device) => device.rows.forEach((row) => {
-      Object.values(row.bind).forEach((key) => used.add(key));
-    }));
-    return used;
+    return usedKeys(this.devices);
   }
 
   get nameConflicts(): Set<string> {
-    const byName = new Map<string, string[]>();
-    this.devices.forEach((device) => {
-      const name = deviceName(device);
-      if (name) {
-        byName.set(name, [...(byName.get(name) ?? []), device.id]);
-      }
-    });
-    return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
+    return nameConflicts(this.devices);
   }
 
   get partLimits() {
@@ -98,17 +78,11 @@ export default class ConfiguratorStore {
   }
 
   get nameless(): Set<string> {
-    return new Set(this.devices
-      .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
-      .map(({ id }) => id));
+    return nameless(this.devices);
   }
 
-  // Saved devices with only draft parts: the save would drop them from the controller.
   get emptied(): Set<string> {
-    return new Set(this.devices
-      .filter((device) => device.did !== undefined && device.rows.length
-        && device.rows.every((row) => rowProperties(row).missing.length))
-      .map(({ id }) => id));
+    return emptied(this.devices);
   }
 
   build(live: LiveControls): BuiltConfig {
@@ -194,7 +168,10 @@ export default class ConfiguratorStore {
       }
       this.exposure.recordCreated();
       const unasked = this.exposure.unaskedFor(this.adapters.map(({ id }) => id));
-      const body: SaveBody = { config: built.config, exposure: exposureBody(built.written, this.exposure.pending) };
+      const body: SaveBody = {
+        config: built.config,
+        exposure_settings: exposureBody(built.written, this.exposure.pending),
+      };
       isSent = true;
       const { config, outcome } = await postConfig(body);
       const saved = await fetchStatus();

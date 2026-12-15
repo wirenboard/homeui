@@ -330,7 +330,7 @@ describe('adapter switches', () => {
     const written = [{ device: saved, rows: [] }, { device: other, rows: [] }, { device: fresh, rows: [] }];
 
     expect(exposureBody(written, { 'matter-bridge': { 'did:a': true, 'new:1': false }, alice: { 'new:9': true } }))
-      .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new: { 2: { enabled: false } } } });
+      .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new_devices: { 2: { enabled: false } } } });
   });
 });
 

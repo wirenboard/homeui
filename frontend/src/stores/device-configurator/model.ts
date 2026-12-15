@@ -74,6 +74,45 @@ export const partLimits = (devices: Device[], raw: unknown[]) => {
   return { count, isOverTotal, overDevices, isOver: isOverTotal || !!overDevices.size };
 };
 
+export const usedKeys = (devices: Device[]): Set<string> => {
+  const used = new Set<string>();
+  devices.forEach((device) => device.rows.forEach((row) => {
+    Object.values(row.bind).forEach((key) => used.add(key));
+  }));
+  return used;
+};
+
+export const nameConflicts = (devices: Device[]): Set<string> => {
+  const byName = new Map<string, string[]>();
+  devices.forEach((device) => {
+    const name = deviceName(device);
+    if (name) {
+      byName.set(name, [...(byName.get(name) ?? []), device.id]);
+    }
+  });
+  return new Set(Array.from(byName.values()).filter((ids) => ids.length > 1).flat());
+};
+
+export const nameless = (devices: Device[]): Set<string> => new Set(devices
+  .filter((device) => device.rows.length && device.did === undefined && !deviceName(device))
+  .map(({ id }) => id));
+
+// Saved devices with only draft parts: the save would drop them from the controller.
+export const emptied = (devices: Device[]): Set<string> => new Set(devices
+  .filter((device) => device.did !== undefined && device.rows.length
+    && device.rows.every((row) => rowProperties(row).missing.length))
+  .map(({ id }) => id));
+
+// Takes the did and pids the backend gave out into the device and its rows.
+export const takeIds = (device: Device, rows: DeviceRow[], given: ConfigDevice): void => {
+  device.did = given.did;
+  device.lastPid = given.last_pid;
+  delete device.isCreated;
+  rows.forEach((row, index) => {
+    row.pid = given.parts[index].pid;
+  });
+};
+
 export const origKey = (did: string, pid: number) => `${did}/${pid}`;
 
 const rowKeys = new WeakMap<DeviceRow, number>();
@@ -331,10 +370,10 @@ export const exposureBody = (
       if (!Object.prototype.hasOwnProperty.call(edits, device.id)) {
         return;
       }
-      body[adapterId] ??= { devices: {}, new: {} };
+      body[adapterId] ??= { devices: {}, new_devices: {} };
       const record = { enabled: edits[device.id] };
       if (device.did === undefined) {
-        body[adapterId].new[String(index)] = record;
+        body[adapterId].new_devices[String(index)] = record;
       } else {
         body[adapterId].devices[device.did] = record;
       }

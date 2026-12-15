@@ -59,7 +59,7 @@ export const converted = (body: SaveBody, exposure: unknown[], {
         parts: device.parts.map((part, partIndex) => ({ pid: firstPid + partIndex, ...part })),
       })),
     },
-    exposure,
+    exposure_settings: exposure,
   });
 };
 

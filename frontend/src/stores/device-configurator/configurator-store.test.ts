@@ -103,7 +103,7 @@ describe('ConfiguratorStore.save', () => {
 
     expect(confirm).not.toHaveBeenCalled();
     expect(posts[0].config.devices[0].parts[0].name).toBe('Насос');
-    expect(posts[0].exposure).toEqual({});
+    expect(posts[0].exposure_settings).toEqual({});
     expect(built.config.devices).toHaveLength(2);
     expect(built.refused).toEqual([]);
     expect(store.isDirty).toBe(false);

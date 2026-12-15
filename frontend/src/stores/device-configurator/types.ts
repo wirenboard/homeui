@@ -282,12 +282,12 @@ export type ExposureEdits = Record<string, Record<string, boolean>>;
 // Switches of one adapter in the save body: devices by did, new ones by index in config.devices.
 export interface ExposureChange {
   devices: Record<string, ExposureRecord>;
-  new: Record<string, ExposureRecord>;
+  new_devices: Record<string, ExposureRecord>;
 }
 
 export interface SaveBody {
   config: Config;
-  exposure: Record<string, ExposureChange>;
+  exposure_settings: Record<string, ExposureChange>;
 }
 
 // newOn - names of new devices switched on that the adapter did not take, with isUnasked of all the new ones:

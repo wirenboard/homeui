@@ -14,7 +14,7 @@ const own = <T>(record: Record<string, T>, key: string): T | undefined =>
 const refusedOf = (
   body: SaveBody, written: BuiltConfig['written'], outcome: AdapterExposure[], reread?: ExposureState,
 ) =>
-  Object.entries(body.exposure).flatMap(([adapterId, change]): RefusedExposure[] => {
+  Object.entries(body.exposure_settings).flatMap(([adapterId, change]): RefusedExposure[] => {
     const answer = outcome.find(({ id }) => id === adapterId) ?? { id: adapterId, state: 'error' as const };
     if (answer.state === 'ok') {
       return [];
@@ -23,12 +23,12 @@ const refusedOf = (
       !reread || reread.of(adapterId)?.state !== 'ok' || own(reread.pending[adapterId] ?? {}, device.id) !== undefined;
     const sent = [
       ...Object.keys(change.devices).map((did) => written.find(({ device }) => device.did === did)?.device),
-      ...Object.keys(change.new).map((index) => written[Number(index)].device),
+      ...Object.keys(change.new_devices).map((index) => written[Number(index)].device),
     ];
     if (reread && !sent.some((device) => device && isLeft(device))) {
       return [];
     }
-    const newOn = Object.entries(change.new)
+    const newOn = Object.entries(change.new_devices)
       .filter(([index, record]) => record.enabled === true && isLeft(written[Number(index)].device))
       .map(([index]) => deviceName(written[Number(index)].device));
     return [{ id: adapterId, state: answer.state, ...(answer.error ? { error: answer.error } : {}), newOn }];

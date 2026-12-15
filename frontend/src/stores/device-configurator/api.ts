@@ -50,8 +50,8 @@ const saveError = (status: number, answer: any) => {
 
 export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExposure[] }> => {
   try {
-    const { data: { config, exposure } } = await request.post(CONFIG_URL, body);
-    return { config, outcome: toOutcome(exposure) };
+    const { data } = await request.post(CONFIG_URL, body);
+    return { config: data.config, outcome: toOutcome(data.exposure_settings) };
   } catch (error) {
     throw isAxiosError(error) && error.response ? saveError(error.response.status, error.response.data) : error;
   }

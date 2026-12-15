@@ -80,7 +80,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: isNewOn } } } });
+    expect(posts[0].exposure_settings).toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { enabled: isNewOn } } } });
     expect(store.isDirty).toBe(false);
   });
 
@@ -93,7 +93,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({});
+    expect(posts[0].exposure_settings).toEqual({});
     expect(saved.refused).toEqual([{ id: MATTER, state: 'stopped', newOn: ['Лампа'], isUnasked: true }]);
   });
 
@@ -114,7 +114,7 @@ describe('ConfiguratorStore adapter switches', () => {
     answer(exposureOf(okMatter()));
     await saving;
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].exposure_settings).toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { enabled: true } } } });
   });
 
   it('takes an adapter that answers ok without the setting for new devices as unsupported', async () => {
@@ -170,7 +170,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: { d10: { enabled: false } }, new: {} } });
+    expect(posts[0].exposure_settings).toEqual({ [MATTER]: { devices: { d10: { enabled: false } }, new_devices: {} } });
     expect(saved.refused).toEqual([]);
     expect(store.isDirty).toBe(false);
     expect(store.exposure.switchOf(device, MATTER)).toBe(false);
@@ -186,7 +186,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     const saved = await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({ [MATTER]: { devices: {}, new: { 1: { enabled: true } } } });
+    expect(posts[0].exposure_settings).toEqual({ [MATTER]: { devices: {}, new_devices: { 1: { enabled: true } } } });
     expect(saved.refused).toEqual([{ id: MATTER, state: 'timeout', newOn: ['Лампа'] }]);
     expect(exposureReads()).toBe(2);
     expect(lamp.did).toBe('n1');
@@ -194,7 +194,7 @@ describe('ConfiguratorStore adapter switches', () => {
     expect(store.isDirty).toBe(true);
 
     await store.save(live, async () => true);
-    expect(posts[1].exposure).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new: {} } });
+    expect(posts[1].exposure_settings).toEqual({ [MATTER]: { devices: { n1: { enabled: true } }, new_devices: {} } });
   });
 
   it('reports an adapter that refused with its reason and an adapter missing from the answer', async () => {
@@ -217,7 +217,7 @@ describe('ConfiguratorStore adapter switches', () => {
   it('throws with the reason of the backend when it refuses the switches and keeps them unsaved', async () => {
     const { store } = await opened({
       exposure: [exposureOf(okMatter())],
-      post: respond({ ok: false, error: 'unknown adapter alice', code: 'exposure' }, false, 400),
+      post: respond({ ok: false, error: 'unknown adapter alice', code: 'exposure_settings' }, false, 400),
     });
     store.switchExposure(store.devices[0], { [MATTER]: false });
 
@@ -232,7 +232,7 @@ describe('ConfiguratorStore adapter switches', () => {
 
     await store.save(live, async () => true);
 
-    expect(posts[0].exposure).toEqual({});
+    expect(posts[0].exposure_settings).toEqual({});
   });
 
   it('keeps the switch unsaved and throws the reason when the backend could not write the file', async () => {
