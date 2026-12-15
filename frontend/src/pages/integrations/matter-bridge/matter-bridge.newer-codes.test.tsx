@@ -64,11 +64,11 @@ describe('the words of a code of a newer bridge', () => {
     expect(screen.getByRole('heading', { level: 5 }).textContent).toBe(`unknown (new_name) — ${said}`);
   });
 
-  it('says a lock of a setting of a newer bridge as the plain "not yet"', () => {
+  it('says a lock of a setting of a newer bridge as the plain "unavailable for now"', () => {
     const { settings } = makeStatus();
     render(<SettingsCard settings={settings} locked={{ name_in_model: newer(NEW) }} onChange={vi.fn()} />);
 
-    expect(screen.getByText(/Cannot be changed yet\./u)).toBeInTheDocument();
+    expect(screen.getByText(/Unavailable for now\./u)).toBeInTheDocument();
   });
 
   it('says a structure of a newer bridge as unknown, with the code', () => {
@@ -78,7 +78,7 @@ describe('the words of a code of a newer bridge', () => {
   });
 
   it('says a type the configurator does not know yet by its key, as unknown', () => {
-    render(<PartName part={makePart(1, 1, { type: 'sensor.from_the_future' })} />);
+    render(<PartName part={makePart(1, 1, { configurator_type: 'sensor.from_the_future' })} />);
 
     expect(screen.getByText('unknown (sensor.from_the_future)')).toBeInTheDocument();
   });

@@ -24,6 +24,8 @@ export const makeStatus = (over: Partial<MatterBridgeStatus> = {}): MatterBridge
   },
   settings_locked: {},
   settings_error: null,
+  matter_type_choices: {},
+  matter_type_locked: null,
   ...over,
 });
 

@@ -34,8 +34,9 @@ describe('the refusals of a request', () => {
   // REFUSALS of the bridge, kept by hand, less those said by its own phrase, by setting-locked-* or by network-*.
   const REFUSAL_CODES = [
     'not_started', 'window_busy', 'pairing_now', 'window_open', 'no_app', 'no_stable_id', 'failed',
+    'part_unknown', 'matter_type_unknown', 'device_metadata_unread',
   ];
-  const ACTIONS = ['unpair', 'label', 'check', 'pair', 'close', 'new_code', 'reset', 'settings'];
+  const ACTIONS = ['unpair', 'label', 'check', 'pair', 'close', 'new_code', 'reset', 'settings', 'matter-type'];
 
   it.each(LANGUAGES)('keeps one small $language phrase per code of a refusal, with no dash or full stop', ({
     bundle,

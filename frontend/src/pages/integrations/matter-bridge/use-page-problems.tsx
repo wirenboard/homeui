@@ -7,101 +7,99 @@ import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
 import type { PageProblemsOptions } from './types';
 
-const ONE_SENTENCE_CODES = new Set<string>([MatterBridgeNetworkErrorCode.NoIpv6]);
+const KNOWN_NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
 const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
-  MatterBridgeNetworkErrorCode.ConfigUnread,
   MatterBridgeNetworkErrorCode.ConfigMissing,
   MatterBridgeNetworkErrorCode.NothingToExpose,
 ]);
+
+const CONFIGURATOR = '/integrations/device-configurator';
 
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
   const { t } = useTranslation();
   const { status, isUnreachable } = matterBridgeStore;
   const { minute } = useTimes(Date.now());
+  const label = (key: string, params: Record<string, unknown> = {}) => t(`matter-bridge.labels.${key}`, params);
+
+  // Every message is a short head - what happened - and what to do under it.
+  const problem = (variant: string, key: string, todo: string = label(`${key}-do`), to?: string): ErrorInfo => ({
+    variant, text: <ProblemLines head={label(key)} todo={todo} to={to} />,
+  });
 
   const brokenFileCopyNote = (error: MatterBridgeDeviceMetadataError | null) => (
     error?.bad_path && Number.isFinite(error.bad_at)
-      ? ` ${t('matter-bridge.labels.device-metadata-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
+      ? ` ${label('device-metadata-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
       : ''
   );
 
   if (isMenuLoaded && !isInstalled) {
-    return [{ variant: 'danger', text: t('matter-bridge.labels.unavailable') }];
+    return [problem('danger', 'unavailable')];
   }
   if (matterBridgeStore.isStarting) {
-    return [{ variant: 'info', text: t('matter-bridge.labels.starting') }];
+    return [problem('info', 'starting')];
   }
   if (isUnreachable) {
-    return [{ variant: 'danger', text: t('matter-bridge.labels.unreachable') }];
+    return [problem('danger', 'unreachable')];
   }
   if (matterBridgeStore.packageToUpdate) {
-    return [{
-      variant: 'danger',
-      text: t('matter-bridge.labels.version-mismatch', { package: matterBridgeStore.packageToUpdate }),
-    }];
+    const older = matterBridgeStore.packageToUpdate === 'wb-mqtt-homeui' ? 'page' : 'bridge';
+    return [problem('danger', `version-mismatch-${older}-older`)];
   }
 
   const errors: ErrorInfo[] = [];
-  const isConfigMissing = status?.network_error?.code === MatterBridgeNetworkErrorCode.ConfigMissing;
-  const isDeviceMetadataUnread = status?.network_error?.code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread;
+  const networkCode = status?.network_error?.code;
+  const isConfigUnread = networkCode === MatterBridgeNetworkErrorCode.ConfigUnread;
   if (status?.network_error) {
-    const { code } = status.network_error;
+    const { code, reason } = status.network_error;
     const isNothingToExpose = code === MatterBridgeNetworkErrorCode.NothingToExpose;
     const isPaired = status.fabrics.length > 0;
-    let text: ErrorInfo['text'] = t('matter-bridge.labels.network-error', { reason: status.network_error.reason });
-    if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
-      text = (
-        <ProblemLines
-          head={t(`matter-bridge.labels.network-${code}`)}
-          todo={[
-            t(`matter-bridge.labels.network-${code}-do`),
-            isNothingToExpose && isPaired && t('matter-bridge.labels.network-nothing_to_expose-paired'),
-          ].filter(Boolean).join(' ')}
-          to="/integrations/device-configurator"
-        />
-      );
-    } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
-      const isRewritable = status.device_metadata_error?.held === true;
-      const todo = `matter-bridge.labels.network-device_metadata_unread-do${isRewritable ? '-held' : ''}`;
-      text = (
-        <ProblemLines
-          head={t(
-            'matter-bridge.labels.network-device_metadata_unread', { path: status.device_metadata_error?.path ?? '' },
-          )}
-          todo={t(todo) + brokenFileCopyNote(status.device_metadata_error)}
-          to={isRewritable ? '/integrations/device-configurator' : undefined}
-        />
-      );
-    } else if (ONE_SENTENCE_CODES.has(code)) {
-      text = t(`matter-bridge.labels.network-${code}`);
-    }
     let variant = 'danger';
     if (isNothingToExpose) {
       variant = isPaired ? 'warn' : 'info';
     }
-    errors.push({ variant, text });
+    if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
+      const todo = [
+        label(`network-${code}-do`), isNothingToExpose && isPaired && label('network-nothing_to_expose-paired'),
+      ].filter(Boolean).join(' ');
+      errors.push(problem(variant, `network-${code}`, todo, CONFIGURATOR));
+    } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
+      const error = status.device_metadata_error;
+      const isRewritable = error?.held === true;
+      const todo = label(`network-device_metadata_unread-do${isRewritable ? '-held' : ''}`, { path: error?.path ?? '' })
+        + brokenFileCopyNote(error);
+      errors.push(problem(variant, 'network-device_metadata_unread', todo, isRewritable ? CONFIGURATOR : undefined));
+    } else if (isConfigUnread) {
+      const why = status.parts.config_error ? `${label('problem-reason', { reason: status.parts.config_error })} ` : '';
+      errors.push(problem(variant, 'network-config_unread', why + label('network-config_unread-do')));
+    } else if (KNOWN_NETWORK_CODES.has(code)) {
+      errors.push(problem(variant, `network-${code}`));
+    } else {
+      const why = label('problem-reason', { reason });
+      errors.push(problem(variant, 'network-error', `${why} ${label('network-error-do')}`));
+    }
   }
   if (status?.broker_error) {
-    errors.push({ variant: 'danger', text: t('matter-bridge.labels.broker-lost') });
+    errors.push(problem('danger', 'broker-lost'));
   }
-  if (status?.parts.config_error && !isConfigMissing) {
-    errors.push({
-      variant: 'warn', text: t('matter-bridge.labels.config-error', { error: status.parts.config_error }),
-    });
+  const isConfigMissing = networkCode === MatterBridgeNetworkErrorCode.ConfigMissing;
+  if (status?.parts.config_error && !isConfigMissing && !isConfigUnread) {
+    const why = label('problem-reason', { reason: status.parts.config_error });
+    errors.push(problem('warn', 'config-error', `${why} ${label('config-error-do')}`));
   }
-  if (status?.device_metadata_error && !isDeviceMetadataUnread) {
+  if (status?.device_metadata_error && networkCode !== MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
     const { path, reason } = status.device_metadata_error;
-    errors.push({ variant: 'warn', text: t('matter-bridge.labels.device-metadata-error', { path, reason }) });
+    const file = label('problem-file', { path, reason });
+    errors.push(problem('warn', 'device-metadata-error', `${file} ${label('device-metadata-error-do')}`));
   }
   if (status?.settings_error) {
     const { code, path, reason } = status.settings_error;
-    errors.push({
-      variant: 'warn',
-      text: t(`matter-bridge.labels.settings-error-${code}`, {
-        path, reason, defaultValue: t('matter-bridge.labels.settings-error', { path, reason }),
-      }),
-    });
+    const head = t(`matter-bridge.labels.settings-error-${code}`, { defaultValue: label('settings-error') });
+    const consequence = t(
+      `matter-bridge.labels.settings-error-${code}-do`, { defaultValue: label('settings-error-do') },
+    );
+    const todo = `${label('problem-file', { path, reason })} ${consequence}`;
+    errors.push({ variant: 'warn', text: <ProblemLines head={head} todo={todo} /> });
   }
   return errors;
 };

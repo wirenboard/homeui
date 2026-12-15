@@ -23,6 +23,7 @@ const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [ma
 const DIMMABLE = {
   variant: 'dimmable_light',
   device_type: { id: 0x0101, name: 'DimmableLight' },
+  device_types: [{ id: 0x0101, name: 'DimmableLight' }],
   name: 'Kitchen lamp',
   name_cut: false,
   name_of: 'part' as const,

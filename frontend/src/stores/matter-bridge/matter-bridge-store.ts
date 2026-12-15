@@ -1,12 +1,12 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
-  refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, unpairFabric,
+  refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, setPartMatterType, unpairFabric,
 } from './api';
 import { STATUS_VERSION } from './status-version';
 import {
-  type MatterBridgeAction, MatterBridgeNetworkErrorCode, type MatterBridgeRefusal, type MatterBridgeSettings,
-  type MatterBridgeStatus,
+  type MatterBridgeAction, type MatterBridgeMatterTypeRefusal, MatterBridgeNetworkErrorCode, type MatterBridgePart,
+  type MatterBridgeRefusal, type MatterBridgeSettings, type MatterBridgeStatus,
 } from './types';
 
 export const STARTING_MS = 120_000;
@@ -37,6 +37,8 @@ export default class MatterBridgeStore {
   isResetting = false;
   hasWindowExpired = false;
   savingSettings: Partial<MatterBridgeSettings> = {};
+  changingMatterTypeOf: MatterBridgePart['key'] | null = null;
+  matterTypeRefusal: MatterBridgeMatterTypeRefusal | null = null;
   clockOffset = 0;
 
   #settingsInLine: Promise<unknown> = Promise.resolve();
@@ -160,6 +162,19 @@ export default class MatterBridgeStore {
       this.labellingIndex = null;
       this.#note('label', refusal);
     });
+  }
+
+  async setMatterType(part: MatterBridgePart, matterType: string) {
+    this.changingMatterTypeOf = part.key;
+    this.matterTypeRefusal = null;
+    return this.#askThenReread(() => setPartMatterType(part.device.did, part.pid, matterType), (refusal) => {
+      this.changingMatterTypeOf = null;
+      this.matterTypeRefusal = refusal ? { key: part.key, refusal } : null;
+    });
+  }
+
+  forgetMatterTypeRefusal() {
+    this.matterTypeRefusal = null;
   }
 
   async setSettings(settings: Partial<MatterBridgeSettings>) {

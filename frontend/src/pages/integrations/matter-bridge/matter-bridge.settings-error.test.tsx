@@ -18,11 +18,16 @@ describe('MatterBridgePage', () => {
     it.each([
       { code: 'settings_unread', reason: 'it is not json: Unexpected end of JSON input' },
       { code: 'settings_unwritten', reason: 'EACCES: permission denied' },
-    ] as const)('warns over the page of $code, with the file and the reason', async ({ code, reason }) => {
+    ] as const)('warns over the page of $code, the file, the reason and what follows under it', async ({
+      code, reason,
+    }) => {
       await renderMatterBridgePage(makeStatus({ settings_error: { code, path: PATH, reason } }));
 
       expect(problems()).toEqual([{
-        variant: 'warn', head: `matter-bridge.labels.settings-error-${code}(path=${PATH}|reason=${reason})`,
+        variant: 'warn',
+        head: `matter-bridge.labels.settings-error-${code}`,
+        todo: `matter-bridge.labels.problem-file(path=${PATH}|reason=${reason})`
+          + ` matter-bridge.labels.settings-error-${code}-do`,
       }]);
     });
 

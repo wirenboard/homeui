@@ -30,15 +30,17 @@ const foreign = (version?: unknown) => {
 describe('MatterBridgePage', () => {
   describe('a bridge whose /status is of another version', () => {
     it.each([
-      { case: 'older', version: STATUS_VERSION - 1, update: 'wb-mqtt-matter-bridge' },
-      { case: 'without a version', version: undefined, update: 'wb-mqtt-matter-bridge' },
-      { case: 'newer', version: STATUS_VERSION + 1, update: 'wb-mqtt-homeui' },
-    ])('shows no card, no code, and which package to update when the bridge is $case', async ({ version, update }) => {
+      { case: 'older', version: STATUS_VERSION - 1, older: 'bridge' },
+      { case: 'without a version', version: undefined, older: 'bridge' },
+      { case: 'newer', version: STATUS_VERSION + 1, older: 'page' },
+    ])('shows no card, no code, and which side to update when the bridge is $case', async ({ version, older }) => {
       await renderMatterBridgePage(foreign(version));
 
-      expect(problems()).toEqual([
-        { variant: 'danger', head: `matter-bridge.labels.version-mismatch(package=${update})` },
-      ]);
+      expect(problems()).toEqual([{
+        variant: 'danger',
+        head: `matter-bridge.labels.version-mismatch-${older}-older`,
+        todo: `matter-bridge.labels.version-mismatch-${older}-older-do`,
+      }]);
       expect(screen.queryAllByRole('heading', { level: 4 })).toEqual([]);
       expect(document.body.innerHTML).not.toContain('2333');
     });

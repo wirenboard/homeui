@@ -30,6 +30,11 @@ afterEach(async () => {
   await act(() => matterBridgeStore.fetch());
 });
 
+/** A message over the page: its head and what to do under it. */
+const shown = (variant: string, key: string) => ({
+  variant, head: `matter-bridge.labels.${key}`, todo: `matter-bridge.labels.${key}-do`,
+});
+
 const buttons = () => {
   fireEvent.click(screen.getByRole('button', { name: /^matter-bridge\.buttons\.fabric-details/ }));
   return Object.fromEntries(['open-window', 'new-code', 'check-link', 'reset']
@@ -44,7 +49,7 @@ describe('MatterBridgePage', () => {
 
     expect(getMatterBridgeStatus).not.toHaveBeenCalled();
     expect(screen.getByTestId('page-error')).toBeInTheDocument();
-    expect(problems()).toEqual([{ variant: 'danger', head: 'matter-bridge.labels.unavailable' }]);
+    expect(problems()).toEqual([shown('danger', 'unavailable')]);
   });
 
   it('asks no status and shows the spinner while the menu has not come', () => {
@@ -77,18 +82,18 @@ describe('MatterBridgePage', () => {
       vi.setSystemTime(NOW);
       vi.mocked(getMatterBridgeStatus).mockRejectedValue(new Error('502'));
       await renderMatterBridgePage();
-      expect(problems()).toEqual([{ variant: 'info', head: 'matter-bridge.labels.starting' }]);
+      expect(problems()).toEqual([shown('info', 'starting')]);
 
       vi.setSystemTime(NOW + 3 * MINUTE);
       await act(() => matterBridgeStore.fetch());
-      expect(problems()).toEqual([{ variant: 'danger', head: 'matter-bridge.labels.unreachable' }]);
+      expect(problems()).toEqual([shown('danger', 'unreachable')]);
     });
 
     it('shows a bridge that builds its node as starting and no card, then the cards once it is up', async () => {
       const starting = { code: MatterBridgeNetworkErrorCode.Starting, reason: 'the bridge is starting', detail: null };
       await renderMatterBridgePage(makeStatus({ network_error: starting }));
 
-      expect(problems()).toEqual([{ variant: 'info', head: 'matter-bridge.labels.starting' }]);
+      expect(problems()).toEqual([shown('info', 'starting')]);
       expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
 
       vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus());

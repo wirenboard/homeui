@@ -49,38 +49,37 @@ describe('refusalText', () => {
   it.each([
     {
       action: 'pair', code: 'pairing_now',
-      said: 'Начать подключение не получилось: к мосту прямо сейчас подключается приложение, попробуйте через минуту',
+      said: 'Не удалось начать подключение: к мосту прямо сейчас подключается приложение, попробуйте через минуту',
     },
     {
       action: 'reset', code: 'failed',
-      said: 'Сбросить мост не получилось: ошибка моста, подробности в системном журнале, сервис wb-mqtt-matter-bridge',
+      said: 'Не удалось сбросить мост: сбой в мосте, подробности в системном журнале, сервис wb-mqtt-matter-bridge',
     },
     {
       action: 'settings', code: 'paired',
-      said: 'Сохранить настройку не получилось. Не меняется, пока к мосту подключены приложения: отвяжите все '
-        + 'фабрики, смените структуру и подключите приложения заново.',
+      said: 'Не удалось сохранить настройку. Недоступно, пока к мосту подключены приложения: структуру меняют '
+        + 'до их подключения.',
     },
     {
       action: 'pair', code: 'device_metadata_unread',
-      said: `Начать подключение не получилось. Мост не в сети: не читается файл ${PATH}, в котором записано, какие `
-        + 'устройства отдавать в Matter.',
+      said: 'Не удалось начать подключение. Мост не в сети: не читается файл выключателей.',
     },
-    { action: 'label', code: 'bad_request', said: 'Сохранить название не получилось: the name is too long' },
+    { action: 'label', code: 'bad_request', said: 'Не удалось сохранить название: the name is too long' },
   ] as const)('says the refusal $code of $action in the words of the page', ({ action, code, said }) => {
     expect(refusalText(action, { code, error: 'the name is too long' }, STATUS, t)).toBe(said);
   });
 
   it('says the code itself when the bridge gave no phrase for a code the page does not know', () => {
     expect(refusalText('unpair', { code: 'something_new', error: null }, null, t))
-      .toBe('Отвязать не получилось: something_new');
+      .toBe('Не удалось отвязать фабрику: something_new');
   });
 });
 
 describe('lockText', () => {
-  it('says why a setting is locked, and the plain "not yet" for a reason of a newer bridge', () => {
+  it('says why a setting is locked, and the plain "unavailable for now" for a reason of a newer bridge', () => {
     const t = i18n.getFixedT('ru');
 
-    expect(lockText('paired', t)).toMatch(/^Не меняется, пока к мосту подключены приложения/);
-    expect(lockText('held_by_a_newer_bridge', t)).toBe('Пока не меняется.');
+    expect(lockText('paired', t)).toMatch(/^Недоступно, пока к мосту подключены приложения/);
+    expect(lockText('held_by_a_newer_bridge', t)).toBe('Пока недоступно.');
   });
 });

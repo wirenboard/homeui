@@ -97,6 +97,7 @@ export interface PairingWindowProps {
   refusal?: string | null;
   hasExpired: boolean;
   isBridgeOffline: boolean;
+  hasMatterTypeChoice?: boolean;
   onAdd: () => void;
   onClose: () => void;
 }

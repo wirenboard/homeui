@@ -17,9 +17,11 @@ const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {
 );
 
 const BOARD = { name: 'Board', zone: { id: 'z1', name: 'Switchboard' } };
-const FIRST = makePart(1, 1, { name: 'Board', as_device: true, type: 'socket', device: { ...BOARD, last: false } });
-const SECOND = makePart(1, 2, { name: 'Socket 2', type: 'socket', device: BOARD });
-const PROBE = makePart(2, 1, { name: 'Probe', type: 'sensor.temperature', device: { name: 'Sensor' } });
+const FIRST = makePart(1, 1, {
+  name: 'Board', as_device: true, configurator_type: 'socket', device: { ...BOARD, last: false },
+});
+const SECOND = makePart(1, 2, { name: 'Socket 2', configurator_type: 'socket', device: BOARD });
+const PROBE = makePart(2, 1, { name: 'Probe', configurator_type: 'sensor.temperature', device: { name: 'Sensor' } });
 const NAMELESS = makePart(3, 2, {
   name: `Device ${tailOf(3)} 2`, derived: true, device: { name: `Device ${tailOf(3)}`, derived: true, first: true },
 });

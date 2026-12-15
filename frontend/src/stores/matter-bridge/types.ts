@@ -129,10 +129,10 @@ export interface MatterBridgeDeviceType {
   name: string;
 }
 
-// TODO: the forms a part can take and the chosen one, once the bridge offers the choice again.
 export interface MatterBridgeEndpoint {
   variant: string;
   device_type: MatterBridgeDeviceType;
+  device_types: MatterBridgeDeviceType[];
   model: string | null;
   name: string | null;
   name_cut: boolean;
@@ -255,7 +255,9 @@ export interface MatterBridgePartFields {
   name: string;
   as_device: boolean;
   derived?: boolean;
-  type: string;
+  configurator_type: string;
+  matter_type: string | null;
+  has_matter_type_choice: boolean;
   device: MatterBridgeConfigDevice;
   channels: MatterBridgeChannel[];
 }
@@ -312,6 +314,25 @@ export interface MatterBridgeRefusalBody {
 
 export type MatterBridgeAction = 'unpair' | 'label' | 'check' | 'pair' | 'close' | 'new_code' | 'reset' | 'settings';
 
+export interface MatterBridgeMatterTypeChoice {
+  id: string;
+  default: boolean;
+  device_types: MatterBridgeDeviceType[];
+  label: MatterBridgeWords;
+}
+
+export type MatterBridgeMatterTypeLockCode = MatterBridgeSettingLockReason | 'not_started';
+
+export interface MatterBridgeMatterTypeLock {
+  code: MatterBridgeMatterTypeLockCode;
+  fabrics: number[];
+}
+
+export interface MatterBridgeMatterTypeRefusal {
+  key: MatterBridgePartKey;
+  refusal: MatterBridgeRefusal;
+}
+
 export interface MatterBridgeRefusal {
   code: string;
   error: string | null;
@@ -343,4 +364,6 @@ export interface MatterBridgeStatus {
   parts: MatterBridgeParts;
   settings: MatterBridgeSettings;
   settings_locked: Partial<Record<keyof MatterBridgeSettings, MatterBridgeSettingLockReason>>;
+  matter_type_choices: Record<string, MatterBridgeMatterTypeChoice[]>;
+  matter_type_locked: MatterBridgeMatterTypeLock | null;
 }

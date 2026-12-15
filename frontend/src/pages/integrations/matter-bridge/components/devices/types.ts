@@ -1,14 +1,24 @@
 import type { PropsWithChildren } from 'react';
 import type {
-  MatterBridgeDeviceStructure, MatterBridgeEndpoint, MatterBridgeFabric, MatterBridgePart, MatterBridgeParts,
+  MatterBridgeDeviceStructure, MatterBridgeEndpoint, MatterBridgeFabric, MatterBridgeMatterTypeChoice,
+  MatterBridgeMatterTypeLock, MatterBridgeMatterTypeRefusal, MatterBridgePart, MatterBridgePartKey, MatterBridgeParts,
   MatterBridgePassedChannel,
 } from '@/stores/matter-bridge';
+
+export interface MatterTypeChoiceState {
+  choices: Record<string, MatterBridgeMatterTypeChoice[]>;
+  locked: MatterBridgeMatterTypeLock | null;
+  changingOf: MatterBridgePartKey | null;
+  refusal: MatterBridgeMatterTypeRefusal | null;
+  onChange: (_part: MatterBridgePart, _matterType: string) => void;
+}
 
 export interface DevicesCardProps {
   parts: MatterBridgeParts;
   fabrics?: MatterBridgeFabric[];
   isUnread?: boolean;
   structure: MatterBridgeDeviceStructure;
+  matterTypes?: MatterTypeChoiceState;
 }
 
 export interface PartProps {
@@ -36,4 +46,10 @@ export interface PartMissedByProps extends PartProps {
   fabrics: MatterBridgeFabric[];
 }
 
-export type PartDetailsProps = PartMissedByProps;
+export interface PartDetailsProps extends PartMissedByProps {
+  matterTypes?: MatterTypeChoiceState;
+}
+
+export interface MatterTypeProps extends PartProps {
+  matterTypes: MatterTypeChoiceState;
+}

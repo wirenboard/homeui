@@ -75,6 +75,7 @@ const MatterBridgePage = observer(() => {
               refusal={windowRefusal}
               hasExpired={matterBridgeStore.hasWindowExpired}
               isBridgeOffline={isBridgeOffline}
+              hasMatterTypeChoice={status.parts.list.some((part) => part.exposed && part.has_matter_type_choice)}
               onAdd={() => matterBridgeStore.openWindow()}
               onClose={() => matterBridgeStore.closeWindow()}
             />
@@ -85,6 +86,13 @@ const MatterBridgePage = observer(() => {
             fabrics={status.fabrics}
             isUnread={Boolean(status.parts.config_error || (status.network_error && !isNothingToExpose))}
             structure={status.settings.matter_device_structure}
+            matterTypes={{
+              choices: status.matter_type_choices,
+              locked: status.matter_type_locked,
+              changingOf: matterBridgeStore.changingMatterTypeOf,
+              refusal: matterBridgeStore.matterTypeRefusal,
+              onChange: (part, matterType) => matterBridgeStore.setMatterType(part, matterType),
+            }}
           />
 
           <SettingsCard

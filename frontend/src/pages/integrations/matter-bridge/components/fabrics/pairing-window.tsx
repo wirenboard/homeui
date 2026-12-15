@@ -17,6 +17,7 @@ const Countdown = ({ closesAt, clockOffset }: CountdownProps) => {
 
 export const PairingWindow = ({
   pairing, hasNoFabrics, exposedCount, configuredCount, skippedCount = 0, clockOffset, openerName = null,
+  hasMatterTypeChoice = false,
   isAskingBridge, isOpening, refusal = null, hasExpired, isBridgeOffline, onAdd, onClose,
 }: PairingWindowProps) => {
   const { t } = useTranslation();
@@ -112,6 +113,9 @@ export const PairingWindow = ({
           </span>
           <span className="matterBridge-newFabricNote">{note}</span>
           {nothingExposedNote && <span className="matterBridge-newFabricNote">{nothingExposedNote}</span>}
+          {hasNoFabrics && hasMatterTypeChoice && !nothingExposedNote && (
+            <span className="matterBridge-newFabricNote">{t('matter-bridge.labels.window-matter-type')}</span>
+          )}
         </span>
         <Button
           variant="primary"

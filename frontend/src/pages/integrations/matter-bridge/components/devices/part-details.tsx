@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, bridgeWord, deviceTypeText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
+  appLabel, bridgeWord, deviceTypesText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
 } from '../common';
 import { ChannelReading } from './device-row';
+import { MatterType } from './matter-type';
 import type { PartDetailsProps } from './types';
 
-export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
+export const PartDetails = ({ part, fabrics, matterTypes }: PartDetailsProps) => {
   const { t, i18n } = useTranslation();
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
@@ -77,8 +78,12 @@ export const PartDetails = ({ part, fabrics }: PartDetailsProps) => {
         <Section title={t('matter-bridge.labels.section-exposed')}>
           <Facts
             rows={[
-              // TODO: a button "Change" beside the type and the forms the bridge offers, once it offers them again.
-              [label('matter-type'), deviceTypeText(matter.device_type)],
+              [
+                label('matter-type'),
+                matterTypes && part.has_matter_type_choice
+                  ? <MatterType part={part} matterTypes={matterTypes} />
+                  : deviceTypesText(matter.device_types),
+              ],
               [label('matter-model'), matter.model ?? unknown],
               [label('config-name'), partName(part, t)],
               [

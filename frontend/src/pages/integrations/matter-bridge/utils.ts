@@ -3,8 +3,9 @@ import { getLanguage } from '@/i18n/languages';
 import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
 import {
   type MatterBridgeAction, type MatterBridgeAnswer, type MatterBridgeConfigDevice, type MatterBridgeControllerRole,
-  type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, MatterBridgeNetworkErrorCode,
-  type MatterBridgeOutcome, type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
+  type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, type MatterBridgeMatterTypeLockCode,
+  MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
+  type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
   type MatterBridgeReading, type MatterBridgeRefusal, type MatterBridgeSettingLockReason, type MatterBridgeStatus,
   type MatterBridgeWords,
 } from '@/stores/matter-bridge/types';
@@ -156,12 +157,16 @@ const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode
 
 const LOCK_CODES = new Set<string>(['remaking', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
 
+const MATTER_TYPE_LOCK_CODES = new Set<string>(
+  ['remaking', 'paired', 'pairing', 'not_started'] satisfies MatterBridgeMatterTypeLockCode[],
+);
+
 export const refusalText = (
   action: MatterBridgeAction, { code, error }: MatterBridgeRefusal, status: MatterBridgeStatus | null, t: TFunction,
 ) => {
   const head = t(`matter-bridge.labels.refused-${action}`);
   if (NETWORK_CODES.has(code)) {
-    return `${head}. ${t(`matter-bridge.labels.network-${code}`, { path: status?.device_metadata_error?.path ?? '' })}`;
+    return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
   }
   if (LOCK_CODES.has(code)) {
     return `${head}. ${t(`matter-bridge.labels.setting-locked-${code}`)}`;
@@ -194,6 +199,21 @@ export const detailsText = (title: string, details: HTMLElement) => {
 export const matterIdHex = (id: number) => `0x${id.toString(16).toUpperCase().padStart(4, '0')}`;
 
 export const deviceTypeText = (type: MatterBridgeDeviceType) => `${type.name} (${matterIdHex(type.id)})`;
+
+export const deviceTypesText = (types: MatterBridgeDeviceType[]) => types.map(deviceTypeText).join(' + ');
+
+export const matterTypeLockText = (code: MatterBridgeMatterTypeLockCode, t: TFunction) => t(
+  `matter-bridge.labels.matter-type-locked-${code}`,
+  { defaultValue: t('matter-bridge.labels.matter-type-locked-unknown') },
+);
+
+export const matterTypeRefusalText = ({ code, error }: MatterBridgeRefusal, t: TFunction) => {
+  const head = t('matter-bridge.labels.refused-matter-type');
+  if (MATTER_TYPE_LOCK_CODES.has(code)) {
+    return `${head}. ${matterTypeLockText(code as MatterBridgeMatterTypeLockCode, t)}`;
+  }
+  return `${head}: ${t(`matter-bridge.labels.refusal-${code}`, { defaultValue: error ?? code })}`;
+};
 
 export const roleSaysKey = (role: MatterBridgeControllerRole, isDated: boolean) => {
   const key = `role-says-${role === 'paired_alone' ? 'paired' : role.replace(/_/g, '-')}`;

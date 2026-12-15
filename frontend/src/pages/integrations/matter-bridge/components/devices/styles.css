@@ -134,3 +134,77 @@
     box-shadow: var(--input-active-shadow);
     border-radius: var(--input-border-radius);
 }
+
+.matterBridge-matterType {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.matterBridge-matterTypeLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.matterBridge-matterTypeList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 70ch;
+}
+
+.matterBridge-matterTypeOption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.matterBridge-matterTypeChoice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.matterBridge-matterTypeChoice[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.matterBridge-matterTypeChoiceCurrent {
+    font-weight: 600;
+    cursor: default;
+}
+
+.matterBridge-matterTypeMark {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+}
+
+.matterBridge-matterTypeMark svg {
+    width: 16px;
+    height: 16px;
+}
+
+.matterBridge-matterTypeLocked {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.matterBridge-matterTypeLocked svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+}

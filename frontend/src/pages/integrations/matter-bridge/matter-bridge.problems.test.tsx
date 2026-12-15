@@ -32,25 +32,36 @@ describe('MatterBridgePage', () => {
     const BROKER = { code: 'broker_lost', reason: 'the bridge lost its connection to the MQTT broker' };
 
     it.each([
-      { over: { network_error: NO_IPV6 }, head: 'network-no_ipv6' },
+      { over: { network_error: NO_IPV6 }, head: 'network-no_ipv6', todo: 'network-no_ipv6-do' },
       {
         over: { network_error: { code: 'something_new', reason: 'a newer reason' } },
-        head: 'network-error(reason=a newer reason)',
+        head: 'network-error',
+        todo: 'problem-reason(reason=a newer reason) matter-bridge.labels.network-error-do',
       },
-      { over: { broker_error: BROKER }, head: 'broker-lost' },
-    ])('shows $head over the page as a danger', async ({ over, head }) => {
+      { over: { broker_error: BROKER }, head: 'broker-lost', todo: 'broker-lost-do' },
+    ])('shows $head over the page as a danger, with what to do under it', async ({ over, head, todo }) => {
       await renderMatterBridgePage(makeStatus(over));
 
-      expect(problems()).toEqual([{ variant: 'danger', head: `matter-bridge.labels.${head}` }]);
+      expect(problems()).toEqual([
+        { variant: 'danger', head: `matter-bridge.labels.${head}`, todo: `matter-bridge.labels.${todo}` },
+      ]);
     });
 
     it('shows every problem at once, in order', async () => {
       await renderMatterBridgePage(makeStatus({ network_error: NO_IPV6, broker_error: BROKER, parts: BROKEN_CONFIG }));
 
       expect(problems()).toEqual([
-        { variant: 'danger', head: 'matter-bridge.labels.network-no_ipv6' },
-        { variant: 'danger', head: 'matter-bridge.labels.broker-lost' },
-        { variant: 'warn', head: `matter-bridge.labels.config-error(error=${CANNOT_PARSE})` },
+        {
+          variant: 'danger',
+          head: 'matter-bridge.labels.network-no_ipv6',
+          todo: 'matter-bridge.labels.network-no_ipv6-do',
+        },
+        { variant: 'danger', head: 'matter-bridge.labels.broker-lost', todo: 'matter-bridge.labels.broker-lost-do' },
+        {
+          variant: 'warn',
+          head: 'matter-bridge.labels.config-error',
+          todo: `matter-bridge.labels.problem-reason(reason=${CANNOT_PARSE}) matter-bridge.labels.config-error-do`,
+        },
       ]);
     });
   });
@@ -129,8 +140,8 @@ describe('MatterBridgePage', () => {
 
       expect(problems()).toEqual([{
         variant: 'danger',
-        head: `matter-bridge.labels.network-device_metadata_unread(path=${PATH})`,
-        todo: `matter-bridge.labels.network-device_metadata_unread-do-held${said}`,
+        head: 'matter-bridge.labels.network-device_metadata_unread',
+        todo: `matter-bridge.labels.network-device_metadata_unread-do-held(path=${PATH})${said}`,
       }]);
     });
 
@@ -146,8 +157,8 @@ describe('MatterBridgePage', () => {
 
       expect(problems()).toEqual([{
         variant: 'danger',
-        head: `matter-bridge.labels.network-device_metadata_unread(path=${PATH})`,
-        todo: 'matter-bridge.labels.network-device_metadata_unread-do',
+        head: 'matter-bridge.labels.network-device_metadata_unread',
+        todo: `matter-bridge.labels.network-device_metadata_unread-do(path=${PATH})`,
       }]);
       expect(within(screen.getByTestId('page-error')).queryByRole('link')).not.toBeInTheDocument();
     });
@@ -159,12 +170,12 @@ describe('MatterBridgePage', () => {
 
       expect(problems()).toEqual([{
         variant: 'danger',
-        head: `matter-bridge.labels.network-device_metadata_unread(path=${PATH})`,
-        todo: `matter-bridge.labels.network-device_metadata_unread-do ${COPY_SAID}`,
+        head: 'matter-bridge.labels.network-device_metadata_unread',
+        todo: `matter-bridge.labels.network-device_metadata_unread-do(path=${PATH}) ${COPY_SAID}`,
       }]);
     });
 
-    it('warns of it briefly under a config that keeps the bridge off the network', async () => {
+    it('says the reason of an unread config in its one message, and warns of the file under it', async () => {
       await renderMatterBridgePage(makeStatus({
         network_error: CONFIG_UNREAD, device_metadata_error: WITH_COPY, parts: BROKEN_CONFIG,
       }));
@@ -173,10 +184,15 @@ describe('MatterBridgePage', () => {
         {
           variant: 'danger',
           head: 'matter-bridge.labels.network-config_unread',
-          todo: 'matter-bridge.labels.network-config_unread-do',
+          todo: `matter-bridge.labels.problem-reason(reason=${CANNOT_PARSE})`
+            + ' matter-bridge.labels.network-config_unread-do',
         },
-        { variant: 'warn', head: `matter-bridge.labels.config-error(error=${CANNOT_PARSE})` },
-        { variant: 'warn', head: `matter-bridge.labels.device-metadata-error(path=${PATH}|reason=${REASON})` },
+        {
+          variant: 'warn',
+          head: 'matter-bridge.labels.device-metadata-error',
+          todo: `matter-bridge.labels.problem-file(path=${PATH}|reason=${REASON})`
+            + ' matter-bridge.labels.device-metadata-error-do',
+        },
       ]);
     });
   });

@@ -73,7 +73,7 @@ export const PartName = ({ part }: PartProps) => {
           </Link>
         </MatterNamed>
       )}
-      <span className="matterBridge-rowLine">{partTypeName(part.type, t)}</span>
+      <span className="matterBridge-rowLine">{partTypeName(part.configurator_type, t)}</span>
     </>
   );
 };

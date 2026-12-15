@@ -43,6 +43,10 @@ export const setMatterBridgeSettings = async (settings: Partial<MatterBridgeSett
   await request.post('/matter-bridge/settings', settings);
 };
 
+export const setPartMatterType = async (did: string, pid: number, matterType: string) => {
+  await request.post('/matter-bridge/matter-type', { did, pid, matter_type: matterType });
+};
+
 export const refusalOf = (error: unknown): MatterBridgeRefusal => {
   const body = (error as { response?: { data?: Partial<MatterBridgeRefusalBody> } } | null)?.response?.data;
   if (typeof body?.code !== 'string') {
