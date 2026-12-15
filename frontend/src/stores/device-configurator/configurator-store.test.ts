@@ -103,7 +103,7 @@ describe('ConfiguratorStore.save', () => {
 
     expect(confirm).not.toHaveBeenCalled();
     expect(posts[0].config.devices[0].parts[0].name).toBe('Насос');
-    expect(posts[0].exposure_settings).toEqual({});
+    expect(posts[0].connectors).toEqual({});
     expect(built.config.devices).toHaveLength(2);
     expect(built.refused).toEqual([]);
     expect(store.isDirty).toBe(false);
@@ -291,18 +291,18 @@ describe('ConfiguratorStore editing', () => {
   });
 });
 
-describe('ConfiguratorStore adapters registry', () => {
-  it('takes the registry files from /adapters as they are, nothing about adapters from the status', async () => {
+describe('ConfiguratorStore connectors registry', () => {
+  it('takes the registry files from /connectors as they are, nothing about connectors from the status', async () => {
     const store = new ConfiguratorStore();
     const matter = { id: 'matter-bridge', manifest_version: 1, package: 'wb-mqtt-matter-bridge', extra: 'kept' };
     stubBackend({
-      adapters: respond([matter]),
-      status: [respond({ has_config: false, adapters: [{ id: 'matter-bridge', active: false }] })],
+      connectors: respond([matter]),
+      status: [respond({ has_config: false, connectors: [{ id: 'matter-bridge', active: false }] })],
     });
 
     await store.load();
 
-    expect(store.adapters).toEqual([matter]);
+    expect(store.connectors).toEqual([matter]);
   });
 
 });

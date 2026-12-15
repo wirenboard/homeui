@@ -11,7 +11,7 @@ const { storeMock, checkMock } = vi.hoisted(() => ({
   checkMock: vi.fn(async () => {}),
   storeMock: {
     devices: [],
-    adapters: [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }],
+    connectors: [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }],
     isDirty: true,
     isSaving: false,
     isLoading: false,
@@ -78,7 +78,7 @@ beforeEach(() => {
 });
 
 describe('ConfiguratorPage statuses', () => {
-  it('shows no alert after a save that every adapter took', async () => {
+  it('shows no alert after a save that every connector took', async () => {
     storeMock.save.mockResolvedValue(saved([]));
     render(<ConfiguratorPage />);
 
@@ -90,7 +90,7 @@ describe('ConfiguratorPage statuses', () => {
     expect(document.querySelector('.configurator-alert')).toBeNull();
   });
 
-  it('warns after saving when an adapter did not take a switch, naming the adapter', async () => {
+  it('warns after saving when a connector did not take a switch, naming the connector', async () => {
     storeMock.save.mockResolvedValue(saved([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'] }]));
     render(<ConfiguratorPage />);
 
@@ -101,7 +101,7 @@ describe('ConfiguratorPage statuses', () => {
   });
 
   it('shows the reason of the backend as an error when it refuses the switches', async () => {
-    storeMock.save.mockRejectedValue(new Error('unknown adapter alice'));
+    storeMock.save.mockRejectedValue(new Error('unknown connector alice'));
     render(<ConfiguratorPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));

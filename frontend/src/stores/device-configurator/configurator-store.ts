@@ -11,7 +11,7 @@ import {
 } from './model';
 import { loadSerialDevices } from './serial-devices';
 import type {
-  Adapter,
+  Connector,
   BackendState,
   BuiltConfig,
   Config,
@@ -40,7 +40,7 @@ export default class ConfiguratorStore {
   selection: Selection = null;
   isOverview = true;
   backendState: BackendState = 'checking';
-  adapters: Adapter[] = [];
+  connectors: Connector[] = [];
   exposure = new ExposureState(() => this.devices);
   serialDevices: Record<string, SerialDevice> = {};
   isLoading = false;
@@ -96,7 +96,7 @@ export default class ConfiguratorStore {
   async load() {
     this.isLoading = true;
     this.isConfigLoadFailed = false;
-    // Not awaited: an adapter may take seconds to answer.
+    // Not awaited: a connector may take seconds to answer.
     this.exposure.read(true);
     try {
       const status = await fetchStatus();
@@ -107,7 +107,7 @@ export default class ConfiguratorStore {
         if (isIncompatible) {
           this.backendState = 'incompatible';
         }
-        this.adapters = registry ?? [];
+        this.connectors = registry ?? [];
       });
       if (isIncompatible) {
         throw new BackendVersionError(status.schema_version);
@@ -167,10 +167,10 @@ export default class ConfiguratorStore {
         await this.exposure.read();
       }
       this.exposure.recordCreated();
-      const unasked = this.exposure.unaskedFor(this.adapters.map(({ id }) => id));
+      const unasked = this.exposure.unaskedFor(this.connectors.map(({ id }) => id));
       const body: SaveBody = {
         config: built.config,
-        exposure_settings: exposureBody(built.written, this.exposure.pending),
+        connectors: exposureBody(built.written, this.exposure.pending),
       };
       isSent = true;
       const { config, outcome } = await postConfig(body);
@@ -209,7 +209,7 @@ export default class ConfiguratorStore {
     }
     this.selection = null;
     this.isConfigLoadFailed = false;
-    // The file has no switches: the adapters' ones stay.
+    // The file has no switches: the connectors' ones stay.
     this._setModel(fromConfig(config));
     return config.devices.length;
   }
@@ -323,7 +323,7 @@ export default class ConfiguratorStore {
   }
 
   switchExposure(target: Device, settings: Record<string, boolean>) {
-    Object.entries(settings).forEach(([adapterId, value]) => this.exposure.edit(target, adapterId, value));
+    Object.entries(settings).forEach(([connectorId, value]) => this.exposure.edit(target, connectorId, value));
   }
 
   updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name' | 'unit'>>) {

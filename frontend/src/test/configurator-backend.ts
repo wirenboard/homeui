@@ -43,7 +43,7 @@ const settle = async (answer: unknown) => {
 
 export const status = (extra: object = {}) => respond({ has_config: true, parses: true, path: '/p.json', ...extra });
 
-// The backend assigns did and pid to new items and answers with the adapters from exposure.
+// The backend assigns did and pid to new items and answers with the connectors from exposure.
 export const converted = (body: SaveBody, exposure: unknown[], {
   didOf = (index: number) => `n${index}`, firstPid = 1, hasLastPid = false,
 } = {}) => {
@@ -59,22 +59,22 @@ export const converted = (body: SaveBody, exposure: unknown[], {
         parts: device.parts.map((part, partIndex) => ({ pid: firstPid + partIndex, ...part })),
       })),
     },
-    exposure_settings: exposure,
+    connectors: exposure,
   });
 };
 
 // Backend answers by URL; config POSTs go to posts. /status and /exposure answer in turn,
 // the last one repeats.
 export const stubBackend = (routes: {
-  status?: unknown[]; config?: unknown; post?: unknown; adapters?: unknown; exposure?: unknown[]; saved?: unknown[];
+  status?: unknown[]; config?: unknown; post?: unknown; connectors?: unknown; exposure?: unknown[]; saved?: unknown[];
   ids?: Parameters<typeof converted>[2];
 }) => {
   const statuses = [...(routes.status ?? [])];
   const exposure = [...(routes.exposure ?? [respond(null, false, 404)])];
   const posts: SaveBody[] = [];
   request.get.mockReset().mockImplementation(async (url: string) => {
-    if (url.endsWith('/adapters')) {
-      return settle(routes.adapters ?? respond(null, false));
+    if (url.endsWith('/connectors')) {
+      return settle(routes.connectors ?? respond(null, false));
     }
     if (url.endsWith('/exposure')) {
       return settle(exposure.length > 1 ? exposure.shift() : exposure[0]);

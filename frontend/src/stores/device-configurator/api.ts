@@ -1,11 +1,11 @@
 import { isAxiosError } from 'axios';
 import { request } from '@/utils/request';
 import { BackendVersionError, ConfigInvalidError, ConfigVersionError } from './errors';
-import type { Adapter, AdapterExposure, BackendStatus, Config, SaveBody } from './types';
+import type { Connector, ConnectorExposure, BackendStatus, Config, SaveBody } from './types';
 
 const CONFIG_URL = '/device-configurator/config';
 const STATUS_URL = '/device-configurator/status';
-const ADAPTERS_URL = '/device-configurator/adapters';
+const CONNECTORS_URL = '/device-configurator/connectors';
 const EXPOSURE_URL = '/device-configurator/exposure';
 const CHECK_URL = '/device-configurator/config/check';
 
@@ -20,22 +20,22 @@ const getJson = async (url: string): Promise<any> => {
   }
 };
 
-export const fetchRegistry = async (): Promise<Adapter[] | null> => {
-  const adapters = await getJson(ADAPTERS_URL);
-  return Array.isArray(adapters) ? adapters : null;
+export const fetchRegistry = async (): Promise<Connector[] | null> => {
+  const connectors = await getJson(CONNECTORS_URL);
+  return Array.isArray(connectors) ? connectors : null;
 };
 
 // A guard: the backend says "ok" only with the setting for new devices; without it the switches would be read wrong.
-const checked = (item: AdapterExposure): AdapterExposure => (
+const checked = (item: ConnectorExposure): ConnectorExposure => (
   item.state === 'ok' && typeof item.expose_new_devices !== 'boolean' ? { id: item.id, state: 'unsupported' } : item
 );
 
-export const fetchExposure = async (): Promise<AdapterExposure[] | null> => {
+export const fetchExposure = async (): Promise<ConnectorExposure[] | null> => {
   const answer = await getJson(EXPOSURE_URL);
-  return Array.isArray(answer?.adapters) ? answer.adapters.map(checked) : null;
+  return Array.isArray(answer?.connectors) ? answer.connectors.map(checked) : null;
 };
 
-const toOutcome = (exposure: unknown): AdapterExposure[] =>
+const toOutcome = (exposure: unknown): ConnectorExposure[] =>
   (Array.isArray(exposure) ? exposure.map(checked) : []);
 
 const saveError = (status: number, answer: any) => {
@@ -48,10 +48,10 @@ const saveError = (status: number, answer: any) => {
   return new Error(`${status} ${typeof answer === 'string' ? answer : JSON.stringify(answer) ?? ''}`);
 };
 
-export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: AdapterExposure[] }> => {
+export const postConfig = async (body: SaveBody): Promise<{ config: Config; outcome: ConnectorExposure[] }> => {
   try {
     const { data } = await request.post(CONFIG_URL, body);
-    return { config: data.config, outcome: toOutcome(data.exposure_settings) };
+    return { config: data.config, outcome: toOutcome(data.connectors) };
   } catch (error) {
     throw isAxiosError(error) && error.response ? saveError(error.response.status, error.response.data) : error;
   }

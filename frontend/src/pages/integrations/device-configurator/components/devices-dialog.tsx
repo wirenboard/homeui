@@ -286,7 +286,7 @@ export const DevicesDialog = observer(({
                         />
                       </div>
                       <div className="configurator-devicesControls">
-                        <ul className="configurator-adapterNote configurator-devicesBinds">
+                        <ul className="configurator-connectorNote configurator-devicesBinds">
                           {rowsOf(unit).flatMap(boundOf)
                             .filter((bound, at, all) => all.findIndex(({ role, topic }) => role === bound.role
                             && topic === bound.topic) === at)
@@ -323,7 +323,7 @@ export const DevicesDialog = observer(({
               </ul>
             )}
             {!isFolded(id) && !!curtains && (
-              <p className="configurator-adapterNote configurator-devicesCurtains">
+              <p className="configurator-connectorNote configurator-devicesCurtains">
                 {t('configurator.labels.devices-curtains', { count: curtains })}
               </p>
             )}

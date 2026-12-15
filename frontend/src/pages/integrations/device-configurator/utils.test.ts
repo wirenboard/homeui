@@ -58,7 +58,7 @@ describe('hasLostBinding', () => {
 });
 
 describe('exposureReason / refusedText', () => {
-  it('words why the switches of an adapter are not known, the backend not answering first', () => {
+  it('words why the switches of a connector are not known, the backend not answering first', () => {
     expect([
       exposureReason({ state: 'stopped' }),
       exposureReason({ state: 'timeout' }),
@@ -70,15 +70,15 @@ describe('exposureReason / refusedText', () => {
       'the service is not running',
       'starting or not answering',
       'refused: disk full',
-      'cannot read its file of exposure switches — see the page of the adapter',
+      'cannot read its file of exposure switches — see its page',
       'this version is not supported',
       'the configurator service did not answer',
     ]);
   });
 
-  it('lists the refusing adapters by title and tells about new devices switched on they do not expose', () => {
+  it('lists the refusing connectors by title and tells about new devices switched on they do not expose', () => {
     runInAction(() => {
-      configuratorStore.adapters = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
+      configuratorStore.connectors = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
     });
 
     expect(refusedText([
@@ -89,9 +89,9 @@ describe('exposureReason / refusedText', () => {
       + 'Until it is, it does not expose them - press Save again once Matter Bridge is running.');
   });
 
-  it('tells to switch the new devices on by hand for an adapter that did not answer before the save', () => {
+  it('tells to switch the new devices on by hand for a connector that did not answer before the save', () => {
     runInAction(() => {
-      configuratorStore.adapters = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
+      configuratorStore.connectors = [{ id: 'matter-bridge', title: { en: 'Matter Bridge' } }];
     });
 
     expect(refusedText([{ id: 'matter-bridge', state: 'stopped', newOn: ['Lamp'], isUnasked: true }], 'en'))

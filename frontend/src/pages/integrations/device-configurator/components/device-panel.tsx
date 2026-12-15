@@ -24,7 +24,7 @@ import {
   classifyCell, defaultName, deviceControls, listDevices, liveControls, MAX_NAME_LENGTH,
   typeName, UNESCAPED,
 } from '../utils';
-import { AdapterSwitches } from './adapter-switches';
+import { ConnectorSwitches } from './connector-switches';
 import { NameLength } from './name-length';
 import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
@@ -142,7 +142,7 @@ export const DevicePanel = observer(({
         <ZoneField value={item.zoneId} onChange={(zoneId) => configuratorStore.setZone(item, zoneId)} />
       </div>
 
-      <AdapterSwitches target={item} />
+      <ConnectorSwitches target={item} />
 
       <section className="configurator-section">
         <div className="configurator-sectionHead">

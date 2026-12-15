@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { findType, requiredRoles, ROLES, typeRoles } from './catalog';
 import type {
-  AdapterExposure,
+  ConnectorExposure,
   BuiltConfig,
   Config,
   ConfigDevice,
@@ -352,13 +352,13 @@ export const toConfig = (
 };
 
 // The switch of a device before any edit here, the one place of the contract on the page: only a record saying
-// enabled exposes a device. A device created here starts as the adapter's setting; one without a record - imported,
-// made before the adapter or while it was down - is not exposed.
-export const exposureBeforeEdit = (read: AdapterExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
+// exposure_enabled exposes a device. A device created here starts as the connector's setting; one without a record - imported,
+// made before the connector or while it was down - is not exposed.
+export const exposureBeforeEdit = (read: ConnectorExposure, device: Pick<Device, 'did' | 'isCreated'>): boolean => {
   if (device.did === undefined) {
     return device.isCreated === true && read.expose_new_devices === true;
   }
-  return read.devices?.[device.did]?.enabled === true;
+  return read.devices?.[device.did]?.exposure_enabled === true;
 };
 
 export const exposureBody = (
@@ -366,16 +366,16 @@ export const exposureBody = (
 ): Record<string, ExposureChange> => {
   const body: Record<string, ExposureChange> = {};
   written.forEach(({ device }, index) => {
-    Object.entries(pending).forEach(([adapterId, edits]) => {
+    Object.entries(pending).forEach(([connectorId, edits]) => {
       if (!Object.prototype.hasOwnProperty.call(edits, device.id)) {
         return;
       }
-      body[adapterId] ??= { devices: {}, new_devices: {} };
-      const record = { enabled: edits[device.id] };
+      body[connectorId] ??= { devices: {}, new_devices: {} };
+      const record = { exposure_enabled: edits[device.id] };
       if (device.did === undefined) {
-        body[adapterId].new_devices[String(index)] = record;
+        body[connectorId].new_devices[String(index)] = record;
       } else {
-        body[adapterId].devices[device.did] = record;
+        body[connectorId].devices[device.did] = record;
       }
     });
   });

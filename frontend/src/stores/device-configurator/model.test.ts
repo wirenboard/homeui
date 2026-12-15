@@ -311,15 +311,15 @@ describe('fromConfig / toConfig', () => {
   });
 });
 
-describe('adapter switches', () => {
-  const devices = { a: { enabled: false }, c: { enabled: true }, d: {} };
+describe('connector switches', () => {
+  const devices = { a: { exposure_enabled: false }, c: { exposure_enabled: true }, d: {} };
   const matter = { id: 'matter-bridge', state: 'ok' as const, expose_new_devices: true, devices };
 
   it.each([
     [{ did: 'c' }, {}, true], [{ did: 'a' }, {}, false], [{ did: 'b' }, {}, false], [{ did: 'd' }, {}, false],
     [{ isCreated: true }, {}, true], [{ isCreated: true }, { expose_new_devices: false }, false], [{}, {}, false],
-    [{ did: 'a' }, { devices: { a: { enabled: 'yes' } as never } }, false],
-  ])('switches %o on only by a record that says enabled, a created one by the setting', (device, over, isOn) => {
+    [{ did: 'a' }, { devices: { a: { exposure_enabled: 'yes' } as never } }, false],
+  ])('switches %o on only by exposure_enabled of a record, a created one by the setting', (device, over, isOn) => {
     expect(exposureBeforeEdit({ ...matter, ...over }, device)).toBe(isOn);
   });
 
@@ -330,7 +330,11 @@ describe('adapter switches', () => {
     const written = [{ device: saved, rows: [] }, { device: other, rows: [] }, { device: fresh, rows: [] }];
 
     expect(exposureBody(written, { 'matter-bridge': { 'did:a': true, 'new:1': false }, alice: { 'new:9': true } }))
-      .toEqual({ 'matter-bridge': { devices: { a: { enabled: true } }, new_devices: { 2: { enabled: false } } } });
+      .toEqual({
+        'matter-bridge': {
+          devices: { a: { exposure_enabled: true } }, new_devices: { 2: { exposure_enabled: false } },
+        },
+      });
   });
 });
 
