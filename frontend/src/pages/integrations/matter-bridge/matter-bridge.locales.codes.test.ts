@@ -3,12 +3,11 @@ import ru from '@/i18n/locales/ru.json';
 import type { MatterBridgeControllerRole } from '@/stores/matter-bridge';
 import { roleSaysKey } from './utils';
 
-// Codes of wb-mqtt-matter-bridge, another repository, kept by hand: a new one is added here first.
 const LANGUAGES = [{ language: 'ru', bundle: ru }, { language: 'en', bundle: en }];
 const labelsOf = (bundle: Record<string, any>) => Object.keys(bundle['matter-bridge'].labels as Record<string, string>);
 
+// Codes copied by hand from wb-mqtt-matter-bridge. When the bridge gets a new code, add it here first.
 const ROLES: MatterBridgeControllerRole[] = ['works', 'works_paired', 'paired', 'paired_alone', 'silent', 'idle'];
-const STRUCTURES = ['part_as_flat_device', 'part_as_nested_device', 'parts_as_composed_device'];
 
 const PLACES = [
   {
@@ -36,13 +35,6 @@ const PLACES = [
   {
     place: 'a setting that cannot be changed', start: 'setting-locked-',
     keys: ['paired', 'pairing', 'remaking', 'unknown'].map((lock) => `setting-locked-${lock}`),
-  },
-  {
-    place: 'the structure of devices in Matter', start: 'device-structure-',
-    keys: [
-      'device-structure-hint',
-      ...STRUCTURES.flatMap((one) => [`device-structure-${one}`, `device-structure-${one}-hint`]),
-    ],
   },
 ];
 

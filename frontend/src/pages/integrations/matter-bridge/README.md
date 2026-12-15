@@ -19,12 +19,12 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   (`version-mismatch`). The bridge keeps the number by a snapshot of the fields, `tests/status-shape-live.test.js`.
 - A code or an advice action the page has no words for comes from a newer bridge: say the bridge's own English
   sentence, show the action as words without a button. A code with no sentence of the bridge is "unknown (<code>)"
-  (`bridgeWord`); a lock of a setting, the plain "not yet"; a type the configurator does not know, its key.
+  (`bridgeWord`); a lock of a setting, the plain "unavailable for now"; a type the configurator does not know, its key.
 - Every answer of a request that is not 2xx is `{ error, code }`. The store keeps the refusal of each request
-  (`refused`), and the page says it as "<action> failed: <reason>" (`refusalText`): the reason by its code -
-  `refusal-*`, or the words the page already has for a code of `network_error` (`network-*`) and of a lock of the
-  structure (`setting-locked-*`); a fault of the bridge or no answer at all is `failed`, which sends the reader to
-  the system journal of `wb-mqtt-matter-bridge`.
+  (`refused`), and the page says it as "Could not <action>: <reason>" (`refusalText`), the reason by its code
+  `refusal-*`; for a code of `network_error` or a lock of a setting it says "Could not <action>. <sentence>." with
+  the words the page already has (`network-*`, `setting-locked-*`). A fault of the bridge or no answer at all is
+  `failed`, which sends the reader to the system journal of `wb-mqtt-matter-bridge`.
 - A value of a part and a write of a command come as `reading { word, value, unit }`, in the units of Matter, and
   are said by one function, `readingText`: a word by its key `reading-*`, a unit by the shared `units.*` of homeui
   and the few they lack in `matter-bridge.units`. No rule names a role. The raw value a command wrote to its control
@@ -50,10 +50,17 @@ For `STARTING_MS` a bridge that does not answer is shown as starting (a restart 
 The store is one for the whole app, so every visit starts clean: a loader until the first answer, nothing of the
 last visit on screen, the two minutes counted from this visit.
 
-## Hidden for now
+## Words of the page
 
-- The choice of how devices are exposed to Matter (`DeviceStructureChoice`): back where the TODO in `SettingsCard` stands.
-- The change of the Matter type of a part: TODOs in `part-details.tsx` and at `MatterBridgeEndpoint`.
+- A message over the page is a short bold head - what happened or what is unavailable - and under it what to do
+  (`ProblemLines`, `problem` in `use-page-problems.tsx`): the cause if it is known, then the action; a command or a
+  package name last. No "error" in the text.
+- A control that cannot be used says why, starting with the condition: "Unavailable while …".
+
+## Not on the page
+
+The choice of how devices are exposed to Matter (`matter_device_structure`) is set in the settings file of the bridge
+only; the component that chose it was removed on 15.12.2026 and is in the git history.
 
 ## Tests
 
@@ -63,3 +70,5 @@ last visit on screen, the two minutes counted from this visit.
   real words, `utils.bridge-words.test.ts` and `matter-bridge.newer-codes.test.tsx`; the first and
   `matter-bridge.locales.codes.test.ts` keep by hand the lists of the codes of the bridge the page has words for.
 - Free text goes into a translation as `{{- name}}`: i18next escapes it, and React escapes it again.
+- After `stopWatching` the store takes no answer until `startWatching`, and `resetMatterBridgeStore` does not undo
+  that: a test that calls `fetch()` without the page must call `startWatching()` first.

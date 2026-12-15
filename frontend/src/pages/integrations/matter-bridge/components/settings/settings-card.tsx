@@ -55,7 +55,6 @@ export const SettingsCard = ({
         isDisabled={isHeld('name_in_model')}
         onChange={(value) => onChange({ name_in_model: value })}
       />
-      {/* TODO: <DeviceStructureChoice> goes back here once the structures are proven in the apps. */}
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}
         hint={<>{t('matter-bridge.labels.detailed-journal-hint')}{lockOf('detailed_journal')}</>}

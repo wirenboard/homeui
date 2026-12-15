@@ -118,6 +118,15 @@ describe('the Matter type of a part', () => {
     );
   });
 
+  it('says a refusal with a code of the network by the words the page has for that code', () => {
+    const part = relay();
+    showChoice(part, { refusal: { key: part.key, refusal: { code: 'device_metadata_unread', error: null } } });
+
+    expect(typeStatus()).toHaveTextContent(
+      'matter-bridge.labels.refused-matter-type. matter-bridge.labels.network-device_metadata_unread.',
+    );
+  });
+
   it('shows no refusal given for another part', () => {
     const refusal = { code: 'matter_type_unknown', error: null };
     showChoice(relay(), { refusal: { key: makePart(2, 1).key, refusal } });

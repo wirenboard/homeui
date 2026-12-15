@@ -11,7 +11,7 @@ const wordsOf = (bundle: Record<string, any>) => [
 ];
 
 describe('the reasons a part is not exposed to Matter', () => {
-  // REASONS of the bridge, kept by hand, less exposure_off and exposure_unset: the page does not show those.
+  // Reason codes of the bridge, copied by hand. No exposure_off or exposure_unset: the page does not show them.
   const REASON_CODES = [
     'type_unsupported', 'type_held', 'role_missing', 'command_missing',
     'control_readonly',
@@ -31,10 +31,10 @@ describe('the reasons a part is not exposed to Matter', () => {
 });
 
 describe('the refusals of a request', () => {
-  // REFUSALS of the bridge, kept by hand, less those said by its own phrase, by setting-locked-* or by network-*.
+  // Refusal codes of the bridge, copied by hand. Codes with setting-locked-*, network-* or their own phrase are not here.
   const REFUSAL_CODES = [
     'not_started', 'window_busy', 'pairing_now', 'window_open', 'no_app', 'no_stable_id', 'failed',
-    'part_unknown', 'matter_type_unknown', 'device_metadata_unread',
+    'part_unknown', 'matter_type_unknown',
   ];
   const ACTIONS = ['unpair', 'label', 'check', 'pair', 'close', 'new_code', 'reset', 'settings', 'matter-type'];
 

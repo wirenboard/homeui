@@ -212,6 +212,9 @@ export const matterTypeRefusalText = ({ code, error }: MatterBridgeRefusal, t: T
   if (MATTER_TYPE_LOCK_CODES.has(code)) {
     return `${head}. ${matterTypeLockText(code as MatterBridgeMatterTypeLockCode, t)}`;
   }
+  if (NETWORK_CODES.has(code)) {
+    return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
+  }
   return `${head}: ${t(`matter-bridge.labels.refusal-${code}`, { defaultValue: error ?? code })}`;
 };
 

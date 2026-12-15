@@ -5,7 +5,7 @@ import MatterBridgeStore from './matter-bridge-store';
 import type { MatterBridgeStatus } from './types';
 import { matterBridgeStore } from './index';
 
-// Apart from fixtures.ts: the store imported there would load before its transport is mocked.
+// Keep this out of fixtures.ts: the store imported there would load before its API is mocked.
 export const makeStore = () => {
   const store = new MatterBridgeStore();
   onTestFinished(() => {

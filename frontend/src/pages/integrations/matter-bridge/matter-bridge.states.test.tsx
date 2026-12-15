@@ -25,12 +25,7 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
-afterEach(async () => {
-  vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus());
-  await act(() => matterBridgeStore.fetch());
-});
 
-/** A message over the page: its head and what to do under it. */
 const shown = (variant: string, key: string) => ({
   variant, head: `matter-bridge.labels.${key}`, todo: `matter-bridge.labels.${key}-do`,
 });

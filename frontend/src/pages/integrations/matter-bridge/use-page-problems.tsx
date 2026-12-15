@@ -22,7 +22,6 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const { minute } = useTimes(Date.now());
   const label = (key: string, params: Record<string, unknown> = {}) => t(`matter-bridge.labels.${key}`, params);
 
-  // Every message is a short head - what happened - and what to do under it.
   const problem = (variant: string, key: string, todo: string = label(`${key}-do`), to?: string): ErrorInfo => ({
     variant, text: <ProblemLines head={label(key)} todo={todo} to={to} />,
   });

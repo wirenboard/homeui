@@ -1,4 +1,4 @@
-// GET /status of wb-mqtt-matter-bridge; what each field means: pages/integrations/matter-bridge/README.md.
+// Types of the GET /status answer of wb-mqtt-matter-bridge. Field meanings: pages/integrations/matter-bridge/README.md.
 export type MatterBridgePairedVia =
   | { by: 'page' }
   | { by: 'app'; vendor_id: number; vendor_name: string | null };

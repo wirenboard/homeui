@@ -24,7 +24,7 @@ export default class MatterBridgeStore {
   isUnreachable = false;
   silentFor = 0;
   #silentSince: number | null = null;
-  // Kept apart: a refused label must not show in the unpair dialog.
+  // One field per action: a refused rename must not show in the unpair dialog.
   refused: Partial<Record<Exclude<MatterBridgeAction, 'check'>, MatterBridgeRefusal>> & {
     check?: Partial<Record<number, MatterBridgeRefusal>>;
   } = {};
@@ -43,11 +43,10 @@ export default class MatterBridgeStore {
 
   #settingsInLine: Promise<unknown> = Promise.resolve();
   #timer: ReturnType<typeof setInterval> | null = null;
-  // Numbered: a poll answered after the re-read that followed a change would put the old state back.
-  #sentNo = 0;
-  #shownNo = 0;
+  // Show only the newest answer: an older poll would bring back the state before an action.
+  #generation = 0;
+  #shownGeneration = 0;
   #openUntil: number | null = null;
-  // A request that ends after the page closed must not bring the code back.
   #isStopped = false;
 
   readonly #onVisibilityChange = () => {
@@ -62,41 +61,13 @@ export default class MatterBridgeStore {
   }
 
   async fetch() {
-    this.#sentNo += 1;
-    const sentNo = this.#sentNo;
     try {
-      const status = await getMatterBridgeStatus();
-      if (!this.#acceptAnswer(sentNo)) {
-        return;
+      const status = await this.#fetchNewest();
+      if (status) {
+        runInAction(() => this.#applyStatus(status));
       }
-      runInAction(() => {
-        this.isUnreachable = false;
-        this.silentFor = 0;
-        this.#silentSince = null;
-        this.isLoading = false;
-        if (status.status_version !== STATUS_VERSION) {
-          this.foreignStatus = { version: Number.isFinite(status.status_version) ? status.status_version : null };
-          this.#openUntil = null;
-          this.status = null;
-          return;
-        }
-        this.foreignStatus = null;
-        this.clockOffset = status.now - Date.now();
-        this.#noteWindowEnd(status);
-        this.#openUntil = this.#isStopped ? null : status.pairing?.closes_at ?? null;
-        this.status = this.#isStopped && status.pairing ? { ...status, pairing: null } : status;
-      });
     } catch {
-      if (!this.#acceptAnswer(sentNo)) {
-        return;
-      }
-      runInAction(() => {
-        this.#forgetCodeIfOver();
-        this.isUnreachable = true;
-        this.#silentSince ??= Date.now();
-        this.silentFor = Date.now() - this.#silentSince;
-        this.isLoading = false;
-      });
+      runInAction(() => this.#applyNoAnswer());
     }
   }
 
@@ -241,11 +212,10 @@ export default class MatterBridgeStore {
       this.#timer = null;
     }
     document.removeEventListener('visibilitychange', this.#onVisibilityChange);
-    // The pairing code is a credential: not kept for the next visitor.
-    this.#dropAnswersOnTheirWay();
+    // Forget the pairing code and drop answers still on the way: the next visitor must not see the code.
+    this.#stopTakingAnswers();
     this.#openUntil = null;
     this.#forgetCode();
-    this.#isStopped = true;
   }
 
   async #askThenReread(call: () => Promise<unknown>, done: (_refusal: MatterBridgeRefusal | null) => void) {
@@ -280,17 +250,57 @@ export default class MatterBridgeStore {
     }
   }
 
-  #acceptAnswer(sentNo: number) {
-    if (sentNo < this.#shownNo) {
+  async #fetchNewest(): Promise<MatterBridgeStatus | null> {
+    this.#generation += 1;
+    const generation = this.#generation;
+    try {
+      const status = await getMatterBridgeStatus();
+      return this.#takeIfNewest(generation) ? status : null;
+    } catch (error) {
+      if (this.#takeIfNewest(generation)) {
+        throw error;
+      }
+      return null;
+    }
+  }
+
+  #takeIfNewest(generation: number) {
+    if (this.#isStopped || generation < this.#shownGeneration) {
       return false;
     }
-    this.#shownNo = sentNo;
+    this.#shownGeneration = generation;
     return true;
   }
 
-  #dropAnswersOnTheirWay() {
-    this.#sentNo += 1;
-    this.#shownNo = this.#sentNo;
+  #stopTakingAnswers() {
+    this.#isStopped = true;
+    this.#shownGeneration = this.#generation + 1;
+  }
+
+  #applyStatus(status: MatterBridgeStatus) {
+    this.isUnreachable = false;
+    this.silentFor = 0;
+    this.#silentSince = null;
+    this.isLoading = false;
+    if (status.status_version !== STATUS_VERSION) {
+      this.foreignStatus = { version: Number.isFinite(status.status_version) ? status.status_version : null };
+      this.#openUntil = null;
+      this.status = null;
+      return;
+    }
+    this.foreignStatus = null;
+    this.clockOffset = status.now - Date.now();
+    this.#noteWindowEnd(status);
+    this.#openUntil = status.pairing?.closes_at ?? null;
+    this.status = status;
+  }
+
+  #applyNoAnswer() {
+    this.#forgetCodeIfOver();
+    this.isUnreachable = true;
+    this.#silentSince ??= Date.now();
+    this.silentFor = Date.now() - this.#silentSince;
+    this.isLoading = false;
   }
 
   #noteWindowEnd(next: MatterBridgeStatus) {

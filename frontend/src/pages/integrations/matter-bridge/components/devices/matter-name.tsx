@@ -4,7 +4,7 @@ import { Tooltip } from '@/components/tooltip';
 import type { MatterNamedProps, NameCutProps } from './types';
 import './styles.css';
 
-// A span, not a button: a button is an atomic box, and a wrapped name would leave the mark alone on a line.
+// Use a span, not a button: a line can break before a button, and the mark would stand alone on the next line.
 const NameCut = ({ fullName }: NameCutProps) => {
   const { t } = useTranslation();
   const hasNoHover = useMediaQuery({ query: '(hover: none)' });

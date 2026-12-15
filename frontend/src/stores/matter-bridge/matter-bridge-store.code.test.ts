@@ -28,7 +28,7 @@ describe('MatterBridgeStore', () => {
       expect(store.status).toEqual(makeStatus());
     });
 
-    it('drops the code brought by a request that ended after leaving', async () => {
+    it('keeps no status, and so no code, when a request ends after the page was left', async () => {
       const store = makeStore();
       const opening = held<void>();
       vi.mocked(openMatterWindow).mockReturnValueOnce(opening.promise);
@@ -38,7 +38,7 @@ describe('MatterBridgeStore', () => {
       store.stopWatching();
       opening.answer();
       await done;
-      expect(store.status.pairing).toBeNull();
+      expect(store.status).toBeNull();
 
       store.startWatching();
       await vi.waitFor(() => expect(store.status.pairing).toEqual(makePairing()));

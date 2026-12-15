@@ -15,7 +15,7 @@ export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
     onChoose(action);
   };
 
-  // A Popup draws through a portal: inside a cell `.wb-tableCell * { z-index: 1 }` puts the rows below over it.
+  // Draw the menu through a portal: inside a table cell, `.wb-tableCell * { z-index: 1 }` puts the next rows over it.
   return (
     <Popup
       isOpen={isOpen}

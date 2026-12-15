@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { ProblemLinesProps } from './types';
 import './styles.css';
 
-// Not Trans: the react-i18next mock of the tests drops its components, and the link would go untested.
+// Find <link> by hand, not with Trans: the test i18n mock drops Trans components, so the link would go untested.
 const LINKED = /^(.*)<link>(.*)<\/link>(.*)$/s;
 
 export const ProblemLines = ({ head, todo, to }: ProblemLinesProps) => {

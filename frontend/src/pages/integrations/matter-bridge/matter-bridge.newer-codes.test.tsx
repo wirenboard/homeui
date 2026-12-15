@@ -6,7 +6,6 @@ import { PartDetails } from './components/devices/part-details';
 import { FabricController } from './components/fabrics/fabric-controller';
 import { FabricDetails } from './components/fabrics/fabric-details';
 import { FabricStatus } from './components/fabrics/fabric-row';
-import { DeviceStructureChoice } from './components/settings/device-structure-choice';
 import { SettingsCard } from './components/settings/settings-card';
 import {
   makeCommand, makeController, makeFabric, makeOverview, makePart,
@@ -69,12 +68,6 @@ describe('the words of a code of a newer bridge', () => {
     render(<SettingsCard settings={settings} locked={{ name_in_model: newer(NEW) }} onChange={vi.fn()} />);
 
     expect(screen.getByText(/Unavailable for now\./u)).toBeInTheDocument();
-  });
-
-  it('says a structure of a newer bridge as unknown, with the code', () => {
-    render(<DeviceStructureChoice structure={newer(NEW)} isHeld={false} onChange={vi.fn()} />);
-
-    expect(screen.getByText(new RegExp(`^unknown \\(${NEW}\\)`, 'u'))).toBeInTheDocument();
   });
 
   it('says a type the configurator does not know yet by its key, as unknown', () => {

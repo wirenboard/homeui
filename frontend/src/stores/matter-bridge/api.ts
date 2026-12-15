@@ -8,7 +8,7 @@ export const getMatterBridgeStatus = async () => {
   return data;
 };
 
-/** The payload is a credential: the URL carries only the version of the picture. */
+/** Keep the pairing code out of the URL: it is a secret. The URL carries only the version of the picture. */
 export const pairingQrUrl = (version: string) => `/matter-bridge/pairing.svg?v=${encodeURIComponent(version)}`;
 
 export const openMatterWindow = async () => {

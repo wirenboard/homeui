@@ -15,7 +15,7 @@ import { openerName, refusalText } from './utils';
 
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
-  // buildMenu fills both at once: an empty menu means /ui/menu has not answered, not a missing module.
+  // Wait for /ui/menu before saying the bridge is not installed: buildMenu fills the menu and the modules at once.
   const isMenuLoaded = uiStore.menuItems.length > 0;
   const isInstalled = uiStore.modules.includes(MATTER_BRIDGE_MODULE_ID);
   const isAdmin = authStore.hasRights(UserRole.Admin);
@@ -23,7 +23,7 @@ const MatterBridgePage = observer(() => {
   const isBridgeStarting = status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting;
   const isNothingToExpose = status?.network_error?.code === MatterBridgeNetworkErrorCode.NothingToExpose;
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
-  // The state of a bridge that does not answer is stale, and a credential is not shown on that.
+  // Hide the pairing code while the bridge does not answer: the state is old, and the code is a secret.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
   const controllerNow = Date.now() + matterBridgeStore.clockOffset;
   const isAskingBridge = matterBridgeStore.isChangingWindow || matterBridgeStore.isRenewingCode;
