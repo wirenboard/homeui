@@ -13,7 +13,7 @@ const wordsOf = (bundle: Record<string, any>) => [
 describe('the reasons a part is not exposed to Matter', () => {
   // Reason codes of the bridge, copied by hand. No exposure_off or exposure_unset: the page does not show them.
   const REASON_CODES = [
-    'type_unsupported', 'type_held', 'role_missing', 'command_missing',
+    'type_unsupported', 'role_missing', 'command_missing',
     'control_readonly',
     'scale_broken', 'unit_unknown', 'build_failed', 'role_unused', 'role_needs_others', 'silent', 'control_gone',
     'tail_repeated', 'too_many_parts',
@@ -33,7 +33,7 @@ describe('the reasons a part is not exposed to Matter', () => {
 describe('the refusals of a request', () => {
   // Refusal codes of the bridge, copied by hand. Codes with setting-locked-*, network-* or their own phrase are not here.
   const REFUSAL_CODES = [
-    'not_started', 'window_busy', 'pairing_now', 'window_open', 'no_app', 'no_stable_id', 'failed',
+    'not_started', 'window_busy', 'pairing_now', 'window_open', 'no_fabric', 'no_stable_id', 'failed',
     'part_unknown', 'matter_type_unknown',
   ];
   const ACTIONS = ['unpair', 'label', 'check', 'pair', 'close', 'new_code', 'reset', 'settings', 'matter-type'];
@@ -57,7 +57,7 @@ describe('the refusals of a request', () => {
 
 describe('the readings of a part', () => {
   const WORDS = [
-    'on', 'off', 'closed', 'open', 'leak', 'dry', 'smoke', 'clear', 'motion', 'no_motion', 'occupied', 'empty',
+    'on', 'off', 'closed', 'open', 'leak', 'dry', 'motion', 'no_motion',
     'single', 'double', 'triple', 'long', 'not_pressed', 'open_by', 'below',
     'air_good', 'air_moderate', 'air_poor', 'air_unknown',
   ];
@@ -110,8 +110,10 @@ describe('the words of the page', () => {
 
     expect(['network-config_unread-do', 'network-device_metadata_unread-do']
       .filter((key) => labels[key].includes('<link>'))).toEqual([]);
-    expect(labels['network-device_metadata_unread-do-held']).toContain('<link>');
-    expect(['network-device_metadata_unread-do', 'network-device_metadata_unread-do-held', 'device-metadata-error']
+    expect(labels['network-device_metadata_unread-do-rewritable']).toContain('<link>');
+    expect([
+      'network-device_metadata_unread-do', 'network-device_metadata_unread-do-rewritable', 'device-metadata-error',
+    ]
       .filter((key) => labels[key].includes('.bad'))).toEqual([]);
   });
 

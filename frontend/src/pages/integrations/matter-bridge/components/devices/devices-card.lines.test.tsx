@@ -37,7 +37,6 @@ describe('DevicesCard', () => {
   });
 
   it.each([
-    { code: 'type_held', status: 'off', how: 'quiet' },
     { code: 'tail_repeated', status: 'error', how: 'problem' },
     { code: 'type_unsupported', status: null, how: 'quiet' },
   ] as const)('shows a part not exposed for $code grey, its reason in a $how line', ({ code, status, how }) => {
@@ -49,23 +48,27 @@ describe('DevicesCard', () => {
     expect(screen.getByText(`— matter-bridge.labels.reason-${code}`)).toBeInTheDocument();
   });
 
-  it('shows the apps that pass a part by in a problem line under its channels, in the same cell', () => {
+  it('shows the fabrics that pass a part by in a problem line under its channels, in the same cell', () => {
     showCard(makeParts([makePart(1, 1, {
       channels: [makeChannel('on_off', 'relay/K1', makeReading('on'))],
-      followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }, { index: 2, answer: 'wildcard' }] },
+      subscription_per_fabric: {
+        not_subscribed_fabrics: [1], answers: [{ index: 1, answer: 'no' }, { index: 2, answer: 'wildcard' }],
+      },
     })]), { fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')] });
-    const said = 'matter-bridge.labels.apps-no(names=Yandex)';
+    const said = 'matter-bridge.labels.fabrics-no(names=Yandex)';
 
     expect(lineOf(said)).toBe('problem');
     expect(screen.getByText(said).closest('td'))
       .toBe(screen.getByText('matter-bridge.labels.reading-on').closest('td'));
   });
 
-  it('says nothing of the apps beside a part no app passes by', () => {
+  it('says nothing of the fabrics beside a part no fabric passes by', () => {
     showCard(makeParts([makePart(1, 1, {
-      followed_by: { missed_by: [], answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'wildcard' }] },
+      subscription_per_fabric: {
+        not_subscribed_fabrics: [], answers: [{ index: 1, answer: 'yes' }, { index: 2, answer: 'wildcard' }],
+      },
     })]), { fabrics: [makeFabric(1, 'Yandex'), makeFabric(2, 'Aqara')] });
 
-    expect(screen.queryByText(/apps-no/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/fabrics-no/)).not.toBeInTheDocument();
   });
 });

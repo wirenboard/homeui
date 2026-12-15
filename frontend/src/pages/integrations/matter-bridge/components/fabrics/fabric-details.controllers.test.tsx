@@ -20,7 +20,7 @@ describe('FabricDetails', () => {
   describe('a controller', () => {
     it.each([
       {
-        controller: makeController({ heard_at: NOW - 5 * MINUTE }),
+        controller: makeController({ last_heard_at: NOW - 5 * MINUTE }),
         facts: [
           ['matter-bridge.labels.fact-subscriptions', '1'],
           ['matter-bridge.labels.fact-watching', 'matter-bridge.labels.watching-wildcard'],

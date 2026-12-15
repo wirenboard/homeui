@@ -22,10 +22,10 @@ const versionOf = (matter: { version: string | null; data_model_revision: number
 
 describe('FabricDetails', () => {
   it('says an app of an unknown vendor paired the fabric, its vendor id in brackets', () => {
-    showDetails(makeFabric(2, 'Aqara', { paired_via: { by: 'app', vendor_id: 0x1381, vendor_name: null } }));
+    showDetails(makeFabric(2, 'Aqara', { paired_via: { by: 'fabric', vendor_id: 0x1381, vendor_name: null } }));
 
     expect(factIn(sectionOf('matter-bridge.labels.section-pairing'), 'matter-bridge.labels.fact-paired-via'))
-      .toBe('matter-bridge.labels.via-app-unknown(id=0x1381)');
+      .toBe('matter-bridge.labels.via-fabric-unknown(id=0x1381)');
   });
 
   it.each([

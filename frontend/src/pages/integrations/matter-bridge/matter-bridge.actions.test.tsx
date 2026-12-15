@@ -5,7 +5,7 @@ import {
   setMatterBridgeSettings, unpairFabric,
 } from '@/stores/matter-bridge';
 import {
-  held, makePairing, makeStatus, refusedWith,
+  deferred, makePairing, makeStatus, refusedWith,
 } from '@/stores/matter-bridge/fixtures';
 import {
   act, fireEvent, screen, waitFor, within,
@@ -44,7 +44,7 @@ const RECONNECT: MatterBridgeAdvice = {
 };
 const ADVISED = makeStatus({
   fabrics: [makeFabric(3, 'Yandex', {
-    advice: [RECONNECT], overview: makeOverview({ parts: { status: 'error', missing: 1, of: 2 } }),
+    advice: [RECONNECT], overview: makeOverview({ parts: { status: 'error', not_subscribed_count: 1, total: 2 } }),
   })],
 });
 
@@ -163,7 +163,7 @@ describe('MatterBridgePage', () => {
     ] as const)('keeps the $dialog dialog open on Escape and on a press outside until the answer', async ({
       dialog, confirm,
     }) => {
-      const answer = held<void>();
+      const answer = deferred<void>();
       vi.mocked(DIALOGS[dialog].waited).mockReturnValue(answer.promise);
       await renderMatterBridgePage(DIALOGS[dialog].status);
       await DIALOGS[dialog].ask();
@@ -174,7 +174,7 @@ describe('MatterBridgePage', () => {
       fireEvent.pointerDown(document.querySelector('.dialog-overlay'));
       expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-      answer.answer();
+      answer.resolve();
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 

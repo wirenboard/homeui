@@ -25,9 +25,9 @@ export const PairingWindow = ({
   const failure = refusal && <Alert variant="danger" size="small">{refusal}</Alert>;
 
   if (pairing) {
-    const byApp = pairing.opened_by === 'app';
+    const byFabric = pairing.opened_by === 'fabric';
     let waiting = t('matter-bridge.labels.window-waiting');
-    if (byApp && !pairing.manual_code) {
+    if (byFabric && !pairing.manual_code) {
       waiting = openerName
         ? t('matter-bridge.labels.window-app-code', { app: openerName })
         : t('matter-bridge.labels.window-app-code-unknown');

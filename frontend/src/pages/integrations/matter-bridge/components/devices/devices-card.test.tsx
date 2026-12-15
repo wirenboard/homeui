@@ -18,12 +18,14 @@ const showCard = (parts: MatterBridgeParts, props: Partial<DevicesCardProps> = {
 
 const BOARD = { name: 'Board', zone: { id: 'z1', name: 'Switchboard' } };
 const FIRST = makePart(1, 1, {
-  name: 'Board', as_device: true, configurator_type: 'socket', device: { ...BOARD, last: false },
+  name: 'Board', name_is_device_name: true, configurator_type: 'socket', device: { ...BOARD, is_last_part: false },
 });
 const SECOND = makePart(1, 2, { name: 'Socket 2', configurator_type: 'socket', device: BOARD });
 const PROBE = makePart(2, 1, { name: 'Probe', configurator_type: 'sensor.temperature', device: { name: 'Sensor' } });
 const NAMELESS = makePart(3, 2, {
-  name: `Device ${tailOf(3)} 2`, derived: true, device: { name: `Device ${tailOf(3)}`, derived: true, first: true },
+  name: `Device ${tailOf(3)} 2`,
+  name_generated: true,
+  device: { name: `Device ${tailOf(3)}`, name_generated: true, is_first_part: true },
 });
 
 const toggle = (name: string) => (
@@ -76,7 +78,7 @@ describe('DevicesCard', () => {
     expect(screen.queryByText('matter-bridge.labels.fact-short-id')).not.toBeInTheDocument();
   });
 
-  it('shows the parts in four columns with an app paired, the apps said only beside a part they pass by', () => {
+  it('shows the parts in four columns with a fabric paired, the fabrics said only beside a part they pass by', () => {
     showCard(makeParts([makePart(1)]), { fabrics: [makeFabric(1, 'Yandex')] });
 
     expect(screen.getAllByRole('columnheader').map((column) => column.textContent)).toEqual([

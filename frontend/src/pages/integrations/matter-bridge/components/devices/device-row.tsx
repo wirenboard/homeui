@@ -6,12 +6,12 @@ import { Tag } from '@/components/tag';
 import i18n from '@/i18n/config';
 import { roleLabel, typeName } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText,
+  fabricLabel, configuratorLink, deviceName, partMatterName, partReason, partName, readingText, reasonText,
 } from '../../utils';
 import { NamedLine, StatusLine } from '../common';
-import { MatterNamed } from './matter-name';
+import { TruncatedName } from './truncated-name';
 import type {
-  ChannelProps, DeviceNameProps, PartMissedByProps, PartProps,
+  ChannelProps, DeviceNameProps, PartWithFabricsProps, PartProps,
 } from './types';
 import './styles.css';
 
@@ -25,7 +25,7 @@ const DeviceLink = ({ part, matterName }: DeviceNameProps) => {
   const { t } = useTranslation();
   const name = deviceName(part.device, t);
   return (
-    <MatterNamed matterName={matterName} fullName={name}>
+    <TruncatedName matterName={matterName} fullName={name}>
       <Link
         to={configuratorLink(part)}
         className="matterBridge-deviceName matterBridge-deviceLink"
@@ -33,7 +33,7 @@ const DeviceLink = ({ part, matterName }: DeviceNameProps) => {
       >
         {matterName?.name ?? name}
       </Link>
-    </MatterNamed>
+    </TruncatedName>
   );
 };
 
@@ -45,7 +45,7 @@ export const DeviceBand = ({ part, matterName }: DeviceNameProps) => (
 );
 
 export const DeviceName = ({ part, matterName }: DeviceNameProps) => {
-  if (!part.device.first) {
+  if (!part.device.is_first_part) {
     return null;
   }
   return (
@@ -61,17 +61,17 @@ export const PartName = ({ part }: PartProps) => {
   const matterName = partMatterName(part);
   return (
     <>
-      {!part.as_device && (
-        <MatterNamed matterName={matterName} fullName={part.name}>
+      {!part.name_is_device_name && (
+        <TruncatedName matterName={matterName} fullName={part.name}>
           <Link
             to={configuratorLink(part, true)}
             className={classNames('matterBridge-rowName matterBridge-partLink', {
-              'matterBridge-rowNameDerived': part.derived,
+              'matterBridge-rowNameDerived': part.name_generated,
             })}
           >
             {matterName?.name ?? partName(part, t)}
           </Link>
-        </MatterNamed>
+        </TruncatedName>
       )}
       <span className="matterBridge-rowLine">{partTypeName(part.configurator_type, t)}</span>
     </>
@@ -122,16 +122,18 @@ export const PartChannels = ({ part }: PartProps) => {
   );
 };
 
-export const PartMissedBy = ({ part, fabrics }: PartMissedByProps) => {
+export const PartNotSubscribedBy = ({ part, fabrics }: PartWithFabricsProps) => {
   const { t } = useTranslation();
-  const missedBy = part.followed_by?.missed_by ?? [];
-  if (missedBy.length === 0) {
+  const notSubscribedBy = part.subscription_per_fabric?.not_subscribed_fabrics ?? [];
+  if (notSubscribedBy.length === 0) {
     return null;
   }
   return (
     <StatusLine status="error">
       <span className="matterBridge-lineWhat">
-        {t('matter-bridge.labels.apps-no', { names: missedBy.map((index) => appLabel(fabrics, index, t)).join(', ') })}
+        {t('matter-bridge.labels.fabrics-no', {
+          names: notSubscribedBy.map((index) => fabricLabel(fabrics, index, t)).join(', '),
+        })}
       </span>
     </StatusLine>
   );

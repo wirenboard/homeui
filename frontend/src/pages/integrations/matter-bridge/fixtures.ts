@@ -35,7 +35,7 @@ export const makeFabric = (
   paired_at: NOW - 60 * MINUTE,
   paired_kind: 'dated',
   paired_via: { by: 'page' },
-  heard_at: NOW - 5000,
+  last_heard_at: NOW - 5000,
   overview: makeOverview(),
   advice: [],
   link: {},
@@ -44,13 +44,13 @@ export const makeFabric = (
 });
 
 export const watchingExplicit = (
-  followed: MatterBridgePartKey[], missing: MatterBridgePartKey[] = [], missingNames?: string[],
+  subscribed: MatterBridgePartKey[], notSubscribed: MatterBridgePartKey[] = [], notSubscribedNames?: string[],
 ): MatterBridgeWatching => ({
-  way: 'explicit',
-  of: followed.length + missing.length,
-  followed,
-  missing,
-  ...(missingNames ? { missing_names: missingNames } : {}),
+  mode: 'explicit',
+  total: subscribed.length + notSubscribed.length,
+  subscribed,
+  not_subscribed: notSubscribed,
+  ...(notSubscribedNames ? { not_subscribed_names: notSubscribedNames } : {}),
 });
 
 export const makeController = (over: Partial<MatterBridgeFabricController> = {}): MatterBridgeFabricController => ({
@@ -58,8 +58,8 @@ export const makeController = (over: Partial<MatterBridgeFabricController> = {})
   mac: '58:3b:d9:04:71:c2',
   address: 'fd00::7',
   subscriptions: 1,
-  watching: { way: 'wildcard' },
-  heard_at: NOW - 5000,
+  watching: { mode: 'wildcard' },
+  last_heard_at: NOW - 5000,
   matter: { version: '1.4.1', data_model_revision: 18, interaction_model_revision: 12 },
   role: 'works',
   role_name: 'controller',
@@ -108,20 +108,20 @@ const partFields = (
   short_id: shortIdOf(n, pid),
   pid,
   name: `Part ${n}/${pid}`,
-  as_device: false,
+  name_is_device_name: false,
   configurator_type: 'socket',
   matter_type: 'plug',
   has_matter_type_choice: false,
   channels: [],
   device: {
     did: didOf(n),
-    tail: tailOf(n),
+    did_tail: tailOf(n),
     name: `Device ${n}`,
-    derived: false,
+    name_generated: false,
     zone: null,
     exposure: 'on',
-    first: pid === 1,
-    last: true,
+    is_first_part: pid === 1,
+    is_last_part: true,
     ...device,
   },
 });
@@ -144,14 +144,13 @@ export const makePart = (
     device_types: [{ id: 0x010a, name: 'OnOffPlugInUnit' }],
     model: 'Switch',
     name: over.name ?? partFields(n, pid, device).name,
-    name_cut: false,
-    name_of: 'part',
-    not_offered: [],
+    name_truncated: false,
+    name_source: 'part',
+    left_out: [],
     parent_endpoint: null,
-    power: 'wired',
     endpoint: n,
   },
-  followed_by: null,
+  subscription_per_fabric: null,
   ...over,
 });
 
@@ -169,7 +168,7 @@ export const makeUnexposedPart = (
   reason: null,
   reason_status: status,
   matter: null,
-  followed_by: null,
+  subscription_per_fabric: null,
   ...over,
 });
 

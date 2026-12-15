@@ -21,23 +21,23 @@ describe('FabricStatus', () => {
     expect(screen.getByText(text)).toHaveClass(tag);
   });
 
-  it('shows when the app was last active under the chip by the clock of the controller', () => {
-    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { heard_at: NOW - 5 * MINUTE })} now={NOW} />);
+  it('shows when the fabric was last active under the chip by the clock of the controller', () => {
+    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { last_heard_at: NOW - 5 * MINUTE })} now={NOW} />);
 
     expect(screen.getByText('matter-bridge.labels.active-ago')).toBeInTheDocument();
   });
 
-  it('says the activity is unknown when the bridge has not heard the app', () => {
-    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { heard_at: null })} now={NOW} />);
+  it('says the activity is unknown when the bridge has not heard the fabric', () => {
+    render(<FabricStatus fabric={makeFabric(2, 'Aqara', { last_heard_at: null })} now={NOW} />);
 
     expect(screen.getByText('matter-bridge.labels.active-unknown')).toBeInTheDocument();
   });
 });
 
 describe('FabricParts', () => {
-  const PASSED_BY = { parts: { status: 'error', missing: 1, of: 2 } } as const;
+  const PASSED_BY = { parts: { status: 'error', not_subscribed_count: 1, total: 2 } } as const;
 
-  it('shows the parts an app passes by as a problem line', () => {
+  it('shows the parts a fabric passes by as a problem line', () => {
     render(<FabricParts fabric={makeFabric(2, 'Yandex', { overview: makeOverview(PASSED_BY) })} />);
 
     expect(lineOf('matter-bridge.labels.parts-missing')).toBe('problem');

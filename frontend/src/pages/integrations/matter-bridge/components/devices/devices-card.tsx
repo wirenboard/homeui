@@ -10,7 +10,7 @@ import { useOpened } from '../../hooks';
 import { deviceMatterName, isExposureOn, partName, partsByDevice } from '../../utils';
 import { DetailsToggle } from '../common';
 import {
-  DeviceBand, DeviceName, PartChannels, PartMissedBy, PartName,
+  DeviceBand, DeviceName, PartChannels, PartNotSubscribedBy, PartName,
 } from './device-row';
 import { PartDetails } from './part-details';
 import type { DevicesCardProps } from './types';
@@ -26,7 +26,7 @@ export const DevicesCard = ({
   const shownParts = parts.list.filter(({ device }) => isExposureOn(device));
   const devices = partsByDevice(shownParts);
   const hiddenDeviceCount = partsByDevice(parts.list).length - devices.length;
-  const deviceNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
+  const deviceMatterNames = new Map(devices.map((list) => [list[0].device.did, deviceMatterName(list)]));
   const isExposedPartByPart = structure !== 'parts_as_composed_device';
   const hasDeviceOfSeveralParts = devices.some((device) => device.length > 1);
   const saysPartsApart = isExposedPartByPart && hasDeviceOfSeveralParts;
@@ -41,7 +41,7 @@ export const DevicesCard = ({
 
   const rowClass = (part: MatterBridgePart) => classNames({ 'matterBridge-rowOff': !part.exposed });
   const tableRowClass = (part: MatterBridgePart) => (
-    classNames(rowClass(part), { 'matterBridge-rowInDevice': !part.device.last })
+    classNames(rowClass(part), { 'matterBridge-rowInDevice': !part.device.is_last_part })
   );
 
   const detailsOf = (part: MatterBridgePart) => (
@@ -63,7 +63,7 @@ export const DevicesCard = ({
     <div className="matterBridge-deviceList">
       {devices.map((list) => (
         <div className="matterBridge-device" key={list[0].device.did}>
-          <DeviceBand part={list[0]} matterName={deviceNames.get(list[0].device.did)} />
+          <DeviceBand part={list[0]} matterName={deviceMatterNames.get(list[0].device.did)} />
           <ul className="matterBridge-rows">
             {list.map((part) => (
               <li className={classNames('matterBridge-row', rowClass(part))} key={part.key}>
@@ -71,7 +71,7 @@ export const DevicesCard = ({
                   <PartName part={part} />
                   <div className="matterBridge-rowBlock">
                     <PartChannels part={part} />
-                    <PartMissedBy part={part} fabrics={fabrics} />
+                    <PartNotSubscribedBy part={part} fabrics={fabrics} />
                   </div>
                 </div>
                 <div className="matterBridge-rowAction">{toggleOf(part)}</div>
@@ -107,12 +107,12 @@ export const DevicesCard = ({
           {shownParts.flatMap((part) => [
             <TableRow key={part.key} className={tableRowClass(part)}>
               <TableCell className="matterBridge-deviceCell" verticalAlign="top">
-                <DeviceName part={part} matterName={deviceNames.get(part.device.did)} />
+                <DeviceName part={part} matterName={deviceMatterNames.get(part.device.did)} />
               </TableCell>
               <TableCell verticalAlign="top"><PartName part={part} /></TableCell>
               <TableCell className="matterBridge-linesCell" verticalAlign="top">
                 <PartChannels part={part} />
-                <PartMissedBy part={part} fabrics={fabrics} />
+                <PartNotSubscribedBy part={part} fabrics={fabrics} />
               </TableCell>
               <TableCell verticalAlign="top">{toggleOf(part)}</TableCell>
             </TableRow>,

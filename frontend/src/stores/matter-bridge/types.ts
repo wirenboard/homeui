@@ -1,22 +1,22 @@
 // Types of the GET /status answer of wb-mqtt-matter-bridge. Field meanings: pages/integrations/matter-bridge/README.md.
 export type MatterBridgePairedVia =
   | { by: 'page' }
-  | { by: 'app'; vendor_id: number; vendor_name: string | null };
+  | { by: 'fabric'; vendor_id: number; vendor_name: string | null };
 
 export type MatterBridgePartKey = `${string}/${number}`;
 
 export type MatterBridgeShortId = `${string}/${number}`;
 
-export type MatterBridgeSubscribeWay = 'explicit' | 'wildcard' | 'none';
+export type MatterBridgeSubscribeMode = 'explicit' | 'wildcard' | 'none';
 
 export type MatterBridgeWatching =
-  | { way: Exclude<MatterBridgeSubscribeWay, 'explicit'> }
+  | { mode: Exclude<MatterBridgeSubscribeMode, 'explicit'> }
   | {
-    way: 'explicit';
-    of: number;
-    followed: MatterBridgePartKey[];
-    missing: MatterBridgePartKey[];
-    missing_names?: string[];
+    mode: 'explicit';
+    total: number;
+    subscribed: MatterBridgePartKey[];
+    not_subscribed: MatterBridgePartKey[];
+    not_subscribed_names?: string[];
   };
 
 export interface MatterBridgeReading {
@@ -66,7 +66,7 @@ export interface MatterBridgeFabricController {
   address: string | null;
   subscriptions: number;
   watching?: MatterBridgeWatching;
-  heard_at?: number;
+  last_heard_at?: number;
   matter?: MatterBridgeControllerVersions;
   role: MatterBridgeControllerRole;
   role_name: MatterBridgeRoleName;
@@ -94,7 +94,7 @@ export type MatterBridgeCommandsLine = { status: 'ok'; last_at: number } | { sta
 
 export interface MatterBridgeFabricOverview {
   link: MatterBridgeLinkLine;
-  parts: { status: 'error'; missing: number; of: number } | null;
+  parts: { status: 'error'; not_subscribed_count: number; total: number } | null;
   commands: MatterBridgeCommandsLine;
 }
 
@@ -119,8 +119,8 @@ export type MatterBridgeChannel = MatterBridgePassedChannel | MatterBridgeStoppe
 
 export type MatterBridgeAnswer = 'yes' | 'no' | 'wildcard' | 'none';
 
-export interface MatterBridgeFollowedBy {
-  missed_by: number[];
+export interface MatterBridgeSubscriptionPerFabric {
+  not_subscribed_fabrics: number[];
   answers: { index: number; answer: MatterBridgeAnswer }[];
 }
 
@@ -135,10 +135,9 @@ export interface MatterBridgeEndpoint {
   device_types: MatterBridgeDeviceType[];
   model: string | null;
   name: string | null;
-  name_cut: boolean;
-  name_of: 'part' | 'device' | null;
-  power: 'wired' | 'battery' | null;
-  not_offered: MatterBridgeNotOffered[];
+  name_truncated: boolean;
+  name_source: 'part' | 'device' | null;
+  left_out: MatterBridgeLeftOut[];
   endpoint: number | null;
   parent_endpoint: number | null;
 }
@@ -155,7 +154,7 @@ export type MatterBridgeLink =
 
 export type MatterBridgeWords = Record<'ru' | 'en', string>;
 
-export interface MatterBridgeNotOffered {
+export interface MatterBridgeLeftOut {
   code: string;
   what: MatterBridgeWords;
   text: MatterBridgeWords;
@@ -184,7 +183,7 @@ export interface MatterBridgeFabric {
   advice: MatterBridgeAdvice[];
   vendor_name?: string | null;
   paired_via?: MatterBridgePairedVia;
-  heard_at?: number;
+  last_heard_at?: number;
   commands?: MatterBridgeCommands;
   controllers?: MatterBridgeFabricController[];
   link?: MatterBridgeLink;
@@ -201,16 +200,16 @@ export interface MatterBridgePageWindow extends MatterBridgePairingCode {
   closes_at: number;
 }
 
-export interface MatterBridgeAppWindow {
-  opened_by: 'app';
-  app: { index: number } | null;
+export interface MatterBridgeFabricWindow {
+  opened_by: 'fabric';
+  fabric: { index: number } | null;
   closes_at: null;
 }
 
 export type MatterBridgePairing =
   | MatterBridgePageWindow
-  | (MatterBridgeAppWindow & MatterBridgePairingCode)
-  | (MatterBridgeAppWindow & { manual_code?: undefined; qr_version?: undefined });
+  | (MatterBridgeFabricWindow & MatterBridgePairingCode)
+  | (MatterBridgeFabricWindow & { manual_code?: undefined; qr_version?: undefined });
 
 export interface MatterBridgeZone {
   id: string;
@@ -219,13 +218,13 @@ export interface MatterBridgeZone {
 
 export interface MatterBridgeConfigDevice {
   did: string;
-  tail: string;
+  did_tail: string;
   name: string;
-  derived: boolean;
+  name_generated: boolean;
   zone: MatterBridgeZone | null;
   exposure: 'on' | 'off' | 'unset';
-  first: boolean;
-  last: boolean;
+  is_first_part: boolean;
+  is_last_part: boolean;
 }
 
 export interface MatterBridgeExposedPart {
@@ -234,7 +233,7 @@ export interface MatterBridgeExposedPart {
   reason: null;
   reason_status: null;
   matter: MatterBridgeEndpoint;
-  followed_by: MatterBridgeFollowedBy;
+  subscription_per_fabric: MatterBridgeSubscriptionPerFabric;
 }
 
 export interface MatterBridgeUnexposedPart {
@@ -243,7 +242,7 @@ export interface MatterBridgeUnexposedPart {
   reason: string | null;
   reason_status: Exclude<MatterBridgeOutcome, 'ok'> | null;
   matter: null;
-  followed_by: null;
+  subscription_per_fabric: null;
 }
 
 export type MatterBridgePart = MatterBridgePartFields & (MatterBridgeExposedPart | MatterBridgeUnexposedPart);
@@ -253,8 +252,8 @@ export interface MatterBridgePartFields {
   short_id: MatterBridgeShortId;
   pid: number;
   name: string;
-  as_device: boolean;
-  derived?: boolean;
+  name_is_device_name: boolean;
+  name_generated?: boolean;
   configurator_type: string;
   matter_type: string | null;
   has_matter_type_choice: boolean;
@@ -272,7 +271,7 @@ export interface MatterBridgeParts {
 
 export type MatterBridgeDeviceStructure = 'part_as_flat_device' | 'part_as_nested_device' | 'parts_as_composed_device';
 
-export type MatterBridgeSettingLockReason = 'paired' | 'pairing' | 'remaking';
+export type MatterBridgeSettingLockReason = 'paired' | 'pairing' | 'rebuilding';
 
 export interface MatterBridgeSettings {
   name_in_model: boolean;
@@ -285,7 +284,7 @@ export interface MatterBridgeDeviceMetadataError {
   code: string;
   path: string;
   reason: string;
-  held: boolean;
+  has_last_good: boolean;
   bad_path: string | null;
   bad_at: number | null;
 }

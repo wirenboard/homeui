@@ -93,7 +93,7 @@ describe('FabricsCard', () => {
     });
 
     it('shows the parts a fabric passes by in its status cell, under the chip', () => {
-      const overview = makeOverview({ parts: { status: 'error', missing: 7, of: 43 } });
+      const overview = makeOverview({ parts: { status: 'error', not_subscribed_count: 7, total: 43 } });
       showCard([makeFabric(1, 'Yandex', { overview })]);
 
       const status = screen.getByText('matter-bridge.labels.status-online(ago=)').closest('td');
@@ -149,7 +149,8 @@ describe('FabricsCard', () => {
       mobile.is = true;
 
       showCard([makeFabric(1, 'Yandex', {
-        paired_kind: 'unknown', overview: makeOverview({ parts: { status: 'error', missing: 7, of: 43 } }),
+        paired_kind: 'unknown',
+        overview: makeOverview({ parts: { status: 'error', not_subscribed_count: 7, total: 43 } }),
       })]);
 
       expect(screen.queryByRole('table')).not.toBeInTheDocument();

@@ -41,7 +41,7 @@ describe('refusalText', () => {
   const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
   const STATUS = makeStatus({
     device_metadata_error: {
-      code: 'device_metadata_unread', path: PATH, reason: 'Unexpected end of JSON input', held: false,
+      code: 'device_metadata_unread', path: PATH, reason: 'Unexpected end of JSON input', has_last_good: false,
       bad_path: null, bad_at: null,
     },
   });

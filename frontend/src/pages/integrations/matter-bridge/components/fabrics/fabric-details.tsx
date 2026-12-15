@@ -30,10 +30,10 @@ export const FabricDetails = ({
     if (fabric.paired_via?.by === 'page') {
       return t('matter-bridge.labels.via-page');
     }
-    if (fabric.paired_via?.by === 'app') {
+    if (fabric.paired_via?.by === 'fabric') {
       return fabric.paired_via.vendor_name
-        ? t('matter-bridge.labels.via-app', { vendor: fabric.paired_via.vendor_name })
-        : t('matter-bridge.labels.via-app-unknown', { id: matterIdHex(fabric.paired_via.vendor_id) });
+        ? t('matter-bridge.labels.via-fabric', { vendor: fabric.paired_via.vendor_name })
+        : t('matter-bridge.labels.via-fabric-unknown', { id: matterIdHex(fabric.paired_via.vendor_id) });
     }
     return t('matter-bridge.labels.via-unknown');
   };
@@ -109,7 +109,9 @@ export const FabricDetails = ({
           <Facts
             rows={[[
               label('heard'),
-              Number.isFinite(fabric.heard_at) ? ago(fabric.heard_at) : t('matter-bridge.labels.heard-unknown'),
+              Number.isFinite(fabric.last_heard_at)
+                ? ago(fabric.last_heard_at)
+                : t('matter-bridge.labels.heard-unknown'),
             ]]}
           />
           {fabric.advice.map((one) => (

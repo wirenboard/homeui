@@ -23,7 +23,7 @@ useFloatingRoot();
 
 const LONG = 'Розетка у телевизора в гостиной';
 const CUT = 'Розетка у телевиз';
-const MARK = 'matter-bridge.labels.name-cut-mark';
+const MARK = 'matter-bridge.labels.name-truncated-mark';
 
 const named = (part: MatterBridgePart, name: Partial<MatterBridgeEndpoint>): MatterBridgePart => (
   part.exposed ? { ...part, matter: { ...part.matter, ...name } } : part
@@ -40,8 +40,8 @@ const linkTexts = () => screen.getAllByRole('link')
 describe('DevicesCard: the names the apps get', () => {
   it('names a part as the apps get it, cut, with a mark that tells why and the name in full', () => {
     showCard([
-      makePart(1, 1, { name: 'Board', as_device: true, device: { name: 'Board', last: false } }),
-      named(makePart(1, 2, { name: LONG, device: { name: 'Board' } }), { name: CUT, name_cut: true }),
+      makePart(1, 1, { name: 'Board', name_is_device_name: true, device: { name: 'Board', is_last_part: false } }),
+      named(makePart(1, 2, { name: LONG, device: { name: 'Board' } }), { name: CUT, name_truncated: true }),
     ]);
 
     expect(partRows()[1].querySelector('.matterBridge-rowName').textContent).toBe(CUT);
@@ -51,27 +51,30 @@ describe('DevicesCard: the names the apps get', () => {
 
   it('opens the reason when the pointer rests on the mark', async () => {
     vi.useFakeTimers();
-    showCard([named(makePart(1, 2, { name: LONG }), { name: CUT, name_cut: true })]);
+    showCard([named(makePart(1, 2, { name: LONG }), { name: CUT, name_truncated: true })]);
 
     fireEvent.mouseEnter(screen.getByRole('button', { name: MARK }).parentElement);
     await act(() => vi.advanceTimersByTimeAsync(500));
     vi.useRealTimers();
 
-    expect(screen.getByRole('tooltip')).toHaveTextContent(`matter-bridge.labels.name-cut(name=${LONG})`);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(`matter-bridge.labels.name-truncated(name=${LONG})`);
   });
 
   it('opens the reason by a tap on a screen with no hover', () => {
     screenOf.hasNoHover = true;
-    showCard([named(makePart(1, 2, { name: LONG }), { name: CUT, name_cut: true })]);
+    showCard([named(makePart(1, 2, { name: LONG }), { name: CUT, name_truncated: true })]);
 
     fireEvent.click(screen.getByRole('button', { name: MARK }));
 
-    expect(screen.getByRole('tooltip')).toHaveTextContent(`matter-bridge.labels.name-cut(name=${LONG})`);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(`matter-bridge.labels.name-truncated(name=${LONG})`);
   });
 
   it('names a device as the apps get it only where its name is the name of its first part', () => {
     showCard([
-      named(makePart(1, 1, { name: LONG, as_device: true, device: { name: LONG } }), { name: CUT, name_cut: true }),
+      named(
+        makePart(1, 1, { name: LONG, name_is_device_name: true, device: { name: LONG } }),
+        { name: CUT, name_truncated: true },
+      ),
       named(makePart(2, 1, { name: 'Probe', device: { name: LONG } }), { name: 'Probe' }),
     ]);
 
@@ -83,9 +86,9 @@ describe('DevicesCard: the names the apps get', () => {
   });
 
   it('names a device exposed whole as the apps get it, and its parts in full', () => {
-    const whole = { name: CUT, name_cut: true, name_of: 'device' } as const;
+    const whole = { name: CUT, name_truncated: true, name_source: 'device' } as const;
     showCard([
-      named(makePart(1, 1, { name: 'Socket by the window', device: { name: LONG, last: false } }), whole),
+      named(makePart(1, 1, { name: 'Socket by the window', device: { name: LONG, is_last_part: false } }), whole),
       named(makePart(1, 2, { name: LONG, device: { name: LONG } }), whole),
     ], 'parts_as_composed_device' as 'part_as_flat_device');
 
@@ -98,11 +101,13 @@ describe('DevicesCard: the names the apps get', () => {
     showCard([
       makePart(3, 1, {
         name: `Device ${tailOf(3)}`,
-        as_device: true,
-        device: { name: `Device ${tailOf(3)}`, derived: true, last: false },
+        name_is_device_name: true,
+        device: { name: `Device ${tailOf(3)}`, name_generated: true, is_last_part: false },
       }),
       makePart(3, 2, {
-        name: `Device ${tailOf(3)} 2`, derived: true, device: { name: `Device ${tailOf(3)}`, derived: true },
+        name: `Device ${tailOf(3)} 2`,
+        name_generated: true,
+        device: { name: `Device ${tailOf(3)}`, name_generated: true },
       }),
     ]);
 
@@ -114,7 +119,10 @@ describe('DevicesCard: the names the apps get', () => {
     screenOf.isMobile = true;
     screenOf.hasNoHover = true;
     showCard([
-      named(makePart(1, 1, { name: LONG, as_device: true, device: { name: LONG } }), { name: CUT, name_cut: true }),
+      named(
+        makePart(1, 1, { name: LONG, name_is_device_name: true, device: { name: LONG } }),
+        { name: CUT, name_truncated: true },
+      ),
     ]);
 
     const band = document.querySelector('.matterBridge-deviceBand');

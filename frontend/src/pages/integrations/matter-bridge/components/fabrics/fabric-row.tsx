@@ -41,8 +41,8 @@ export const FabricStatus = ({ fabric, now, onAdviceAction }: FabricLinesProps) 
         <Advice fabric={fabric} line="link" onAdviceAction={onAdviceAction} />
       </span>
       <span className="matterBridge-rowLine">
-        {Number.isFinite(fabric.heard_at)
-          ? t('matter-bridge.labels.active-ago', { ago: ago(fabric.heard_at) })
+        {Number.isFinite(fabric.last_heard_at)
+          ? t('matter-bridge.labels.active-ago', { ago: ago(fabric.last_heard_at) })
           : t('matter-bridge.labels.active-unknown')}
       </span>
     </div>
@@ -58,7 +58,7 @@ export const FabricParts = ({ fabric, onAdviceAction }: FabricPartsProps) => {
   return (
     <span className="matterBridge-lineRow">
       <StatusLine status={parts.status}>
-        {t('matter-bridge.labels.parts-missing', { count: parts.missing, of: parts.of })}
+        {t('matter-bridge.labels.parts-missing', { count: parts.not_subscribed_count, of: parts.total })}
       </StatusLine>
       <Advice fabric={fabric} line="parts" onAdviceAction={onAdviceAction} />
     </span>

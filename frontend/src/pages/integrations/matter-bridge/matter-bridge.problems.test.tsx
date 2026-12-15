@@ -22,10 +22,10 @@ const BROKEN_CONFIG = makeParts([], { config_error: CANNOT_PARSE });
 const PATH = '/etc/wb-mqtt-matter-bridge-devices.conf';
 const REASON = 'Unexpected end of JSON input';
 const BROKEN = {
-  code: 'device_metadata_unread', path: PATH, reason: REASON, held: true, bad_path: null, bad_at: null,
+  code: 'device_metadata_unread', path: PATH, reason: REASON, has_last_good: true, bad_path: null, bad_at: null,
 };
 const OFF_THE_NETWORK = { code: 'device_metadata_unread', reason: 'stays off the network until the file is read' };
-const AT_START = { ...BROKEN, held: false };
+const AT_START = { ...BROKEN, has_last_good: false };
 
 describe('MatterBridgePage', () => {
   describe('the network and the broker', () => {
@@ -88,7 +88,7 @@ describe('MatterBridgePage', () => {
     it.each([
       { title: 'calmly while nothing is paired', fabrics: [], variant: 'info', todo: NOTHING_DO },
       {
-        title: 'as a warning over paired apps, with what they will see',
+        title: 'as a warning over paired fabrics, with what they will see',
         fabrics: [makeFabric(1, 'Aqara')], variant: 'warn',
         todo: `${NOTHING_DO} matter-bridge.labels.network-nothing_to_expose-paired`,
       },
@@ -141,7 +141,7 @@ describe('MatterBridgePage', () => {
       expect(problems()).toEqual([{
         variant: 'danger',
         head: 'matter-bridge.labels.network-device_metadata_unread',
-        todo: `matter-bridge.labels.network-device_metadata_unread-do-held(path=${PATH})${said}`,
+        todo: `matter-bridge.labels.network-device_metadata_unread-do-rewritable(path=${PATH})${said}`,
       }]);
     });
 
@@ -165,7 +165,7 @@ describe('MatterBridgePage', () => {
 
     it('names the copy of a file unread at start in what to do', async () => {
       await renderMatterBridgePage(makeStatus({
-        network_error: OFF_THE_NETWORK, device_metadata_error: { ...WITH_COPY, held: false },
+        network_error: OFF_THE_NETWORK, device_metadata_error: { ...WITH_COPY, has_last_good: false },
       }));
 
       expect(problems()).toEqual([{

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { getMatterBridgeStatus } from '@/stores/matter-bridge/api';
 import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
-import { held, makeStatus } from './fixtures';
+import { deferred, makeStatus } from './fixtures';
 import { POLL_INTERVAL_MS, STARTING_MS } from './matter-bridge-store';
 import { makeStore, poll, setVisibility } from './test-helpers';
 import type { MatterBridgeStatus } from './types';
@@ -47,11 +47,11 @@ describe('MatterBridgeStore', () => {
       expect(store.isStarting).toBe(true);
     });
 
-    it.each(['answer', 'refuse'])('keeps the newer state when the bridge comes to %s an older poll after it', async (
+    it.each(['resolve', 'reject'])('keeps the newer state when the bridge comes to %s an older poll after it', async (
       reply,
     ) => {
       const store = makeStore();
-      const older = held<MatterBridgeStatus>();
+      const older = deferred<MatterBridgeStatus>();
       const newer = makeStatus({ version: '0.0.9' });
       vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(older.promise).mockResolvedValueOnce(newer);
       const polling = store.fetch();
@@ -106,7 +106,7 @@ describe('MatterBridgeStore', () => {
       store.startWatching();
       await vi.waitFor(() => expect(store.status).not.toBeNull());
       store.stopWatching();
-      vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(held<MatterBridgeStatus>().promise);
+      vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(deferred<MatterBridgeStatus>().promise);
 
       store.startWatching();
 

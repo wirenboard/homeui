@@ -64,8 +64,9 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       errors.push(problem(variant, `network-${code}`, todo, CONFIGURATOR));
     } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
       const error = status.device_metadata_error;
-      const isRewritable = error?.held === true;
-      const todo = label(`network-device_metadata_unread-do${isRewritable ? '-held' : ''}`, { path: error?.path ?? '' })
+      const isRewritable = error?.has_last_good === true;
+      const todoKey = `network-device_metadata_unread-do${isRewritable ? '-rewritable' : ''}`;
+      const todo = label(todoKey, { path: error?.path ?? '' })
         + brokenFileCopyNote(error);
       errors.push(problem(variant, 'network-device_metadata_unread', todo, isRewritable ? CONFIGURATOR : undefined));
     } else if (isConfigUnread) {

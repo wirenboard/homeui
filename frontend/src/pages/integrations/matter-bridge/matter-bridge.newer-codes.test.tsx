@@ -37,12 +37,13 @@ describe('the words of a code of a newer bridge', () => {
     expect(screen.getByText(said)).toBeInTheDocument();
   });
 
-  it('says what an app answers of a part, and its power, as unknown, with the code', () => {
-    const part = makePart(1, 1, { followed_by: { missed_by: [], answers: [{ index: 1, answer: newer(NEW) }] } });
-    part.matter.power = newer(NEW);
+  it('says what a fabric answers of a part as unknown, with the code', () => {
+    const part = makePart(1, 1, {
+      subscription_per_fabric: { not_subscribed_fabrics: [], answers: [{ index: 1, answer: newer(NEW) }] },
+    });
     render(<PartDetails part={part} fabrics={[makeFabric(1, 'Aqara')]} />);
 
-    expect(screen.getAllByText(said)).toHaveLength(2);
+    expect(screen.getAllByText(said)).toHaveLength(1);
   });
 
   it('says the answers of a check and a command as unknown, with the code', () => {

@@ -82,14 +82,14 @@ describe('FabricDetails', () => {
         vendor_name: null,
         vendor_id: 0x1349,
         label: { source: 'local', text: 'Hall', replaced: { source: 'admin', text: 'Home Assistant' } },
-        paired_via: { by: 'app', vendor_id: 0x1349, vendor_name: 'Apple Home' },
+        paired_via: { by: 'fabric', vendor_id: 0x1349, vendor_name: 'Apple Home' },
         certificate: { valid_from: NOON, valid_until: null },
       }));
 
       expect(pairingFacts()).toEqual([
         ['matter-bridge.labels.fact-vendor', 'matter-bridge.labels.unknown (0x1349)'],
         ['matter-bridge.labels.fact-app-label', 'Home Assistant'],
-        ['matter-bridge.labels.fact-paired-via', 'matter-bridge.labels.via-app(vendor=Apple Home)'],
+        ['matter-bridge.labels.fact-paired-via', 'matter-bridge.labels.via-fabric(vendor=Apple Home)'],
         ['matter-bridge.labels.fact-certificate', 'matter-bridge.labels.certificate-forever(from=15/01/2027)'],
       ]);
     });
@@ -146,7 +146,9 @@ describe('FabricDetails', () => {
 
     it('shows a part as its row does, in a command and in what a controller misses', () => {
       const part = makePart(15, 2, {
-        name: `Device ${tailOf(15)} 2`, derived: true, device: { name: `Device ${tailOf(15)}`, derived: true },
+        name: `Device ${tailOf(15)} 2`,
+        name_generated: true,
+        device: { name: `Device ${tailOf(15)}`, name_generated: true },
       });
       showDetails(makeFabric(2, 'Aqara', {
         commands: { count: 1, recent: [makeCommand({ part: part.key, name: part.name })] },
@@ -169,8 +171,8 @@ describe('FabricDetails', () => {
     } as const;
 
     it.each([
-      { over: { heard_at: NOW - 5 * MINUTE }, fact: 'heard', said: '5 minutes ago' },
-      { over: { heard_at: undefined }, fact: 'heard', said: 'matter-bridge.labels.heard-unknown' },
+      { over: { last_heard_at: NOW - 5 * MINUTE }, fact: 'heard', said: '5 minutes ago' },
+      { over: { last_heard_at: undefined }, fact: 'heard', said: 'matter-bridge.labels.heard-unknown' },
       { over: { link: CHECKED }, fact: 'checked', said: '1 minute ago' },
       { over: { link: CHECKED }, fact: 'in-network', said: 'matter-bridge.labels.reply-yes' },
       { over: { link: CHECKED }, fact: 'answers-bridge', said: 'matter-bridge.labels.reply-no' },

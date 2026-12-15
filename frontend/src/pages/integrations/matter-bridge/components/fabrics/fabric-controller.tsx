@@ -5,7 +5,7 @@ import { Facts } from '../common';
 import type { FabricControllerProps } from './types';
 import './styles.css';
 
-const MISSING_SHOWN = 3;
+const NOT_SUBSCRIBED_SHOWN = 3;
 
 export const FabricController = ({
   controller, parts = [], fabricPairedAt, now,
@@ -16,8 +16,8 @@ export const FabricController = ({
   const unknown = t('matter-bridge.labels.unknown');
   const none = t('matter-bridge.labels.none');
   const { matter, watching } = controller;
-  const explicit = watching?.way === 'explicit' ? watching : null;
-  const missesSome = explicit?.missing.length > 0;
+  const explicit = watching?.mode === 'explicit' ? watching : null;
+  const hasNotSubscribed = explicit?.not_subscribed.length > 0;
 
   const title = () => {
     const { role, role_name: roleName } = controller;
@@ -37,24 +37,26 @@ export const FabricController = ({
     );
   };
 
-  const follows = () => {
+  const subscribedText = () => {
     if (explicit) {
-      return missesSome
-        ? t('matter-bridge.labels.watching-some', { count: explicit.followed.length, of: explicit.of })
-        : t('matter-bridge.labels.watching-all', { of: explicit.of });
+      return hasNotSubscribed
+        ? t('matter-bridge.labels.watching-some', { count: explicit.subscribed.length, of: explicit.total })
+        : t('matter-bridge.labels.watching-all', { of: explicit.total });
     }
-    return watching?.way === 'wildcard'
+    return watching?.mode === 'wildcard'
       ? <span className="matterBridge-lineQuiet">{t('matter-bridge.labels.watching-wildcard')}</span>
       : t('matter-bridge.labels.watching-none');
   };
 
-  const missing = () => {
-    const names = explicit.missing.map((key, place) => partNameByKey(parts, key, explicit.missing_names?.[place], t));
-    const shown = names.slice(0, MISSING_SHOWN).join(', ');
+  const notSubscribedText = () => {
+    const names = explicit.not_subscribed.map(
+      (key, place) => partNameByKey(parts, key, explicit.not_subscribed_names?.[place], t),
+    );
+    const shown = names.slice(0, NOT_SUBSCRIBED_SHOWN).join(', ');
     return (
       <span className="matterBridge-detailsMissing">
-        {names.length > MISSING_SHOWN
-          ? t('matter-bridge.labels.missing-more', { names: shown, count: names.length - MISSING_SHOWN })
+        {names.length > NOT_SUBSCRIBED_SHOWN
+          ? t('matter-bridge.labels.missing-more', { names: shown, count: names.length - NOT_SUBSCRIBED_SHOWN })
           : shown}
       </span>
     );
@@ -86,11 +88,11 @@ export const FabricController = ({
       <Facts
         rows={[
           [label('subscriptions'), controller.subscriptions > 0 ? controller.subscriptions : none],
-          [label('watching'), follows(), missesSome ? 'error' : undefined],
-          ...(missesSome
-            ? [[label('not-watching'), missing(), 'error'] as const]
+          [label('watching'), subscribedText(), hasNotSubscribed ? 'error' : undefined],
+          ...(hasNotSubscribed
+            ? [[label('not-watching'), notSubscribedText(), 'error'] as const]
             : []),
-          [label('heard'), Number.isFinite(controller.heard_at) ? ago(controller.heard_at) : unknown],
+          [label('heard'), Number.isFinite(controller.last_heard_at) ? ago(controller.last_heard_at) : unknown],
         ]}
       />
       <h6 className="matterBridge-detailsControllerSubtitle">{t('matter-bridge.labels.controller-about')}</h6>

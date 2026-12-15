@@ -3,7 +3,7 @@ import {
   type MatterBridgeStatus, changeMatterCode, getMatterBridgeStatus, matterBridgeStore, openMatterWindow,
 } from '@/stores/matter-bridge';
 import {
-  MINUTE, NOW, held, makePairing, makeStatus, refusedWith,
+  MINUTE, NOW, deferred, makePairing, makeStatus, refusedWith,
 } from '@/stores/matter-bridge/fixtures';
 import {
   act, fireEvent, render, screen, waitFor, within,
@@ -56,7 +56,7 @@ describe('MatterBridgePage', () => {
       page.unmount();
       expect(matterBridgeStore.status.pairing).toBeNull();
 
-      vi.mocked(getMatterBridgeStatus).mockReturnValue(held<MatterBridgeStatus>().promise);
+      vi.mocked(getMatterBridgeStatus).mockReturnValue(deferred<MatterBridgeStatus>().promise);
       render(<MatterBridgePage />);
 
       expect(screen.getByTestId('loading')).toBeInTheDocument();
@@ -109,7 +109,7 @@ describe('MatterBridgePage', () => {
     });
 
     it('disables the new code and the reset while a window is asked', async () => {
-      vi.mocked(openMatterWindow).mockReturnValue(held<void>().promise);
+      vi.mocked(openMatterWindow).mockReturnValue(deferred<void>().promise);
       await renderMatterBridgePage(CLOSED);
       fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.open-window' }));
 
@@ -118,7 +118,7 @@ describe('MatterBridgePage', () => {
     });
 
     it('disables Add and the reset while a new code is asked', async () => {
-      vi.mocked(changeMatterCode).mockReturnValue(held<void>().promise);
+      vi.mocked(changeMatterCode).mockReturnValue(deferred<void>().promise);
       await renderMatterBridgePage(CLOSED);
       askToChangeCode();
       fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.new-code-confirm' }));

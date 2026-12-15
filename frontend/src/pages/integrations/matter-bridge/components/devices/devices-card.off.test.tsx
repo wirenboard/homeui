@@ -21,9 +21,9 @@ const showCard = (parts: MatterBridgeParts) => render(
 
 describe('DevicesCard', () => {
   describe('devices whose exposure is off', () => {
-    const off = makeUnexposedPart(2, 'exposure_off', 'off', { device: { exposure: 'off', last: false } });
+    const off = makeUnexposedPart(2, 'exposure_off', 'off', { device: { exposure: 'off', is_last_part: false } });
     const secondOff = makeUnexposedPart(2, 'exposure_off', 'off', {
-      key: `${off.device.did}/2`, pid: 2, name: 'Part 2/2', device: { exposure: 'off', first: false },
+      key: `${off.device.did}/2`, pid: 2, name: 'Part 2/2', device: { exposure: 'off', is_first_part: false },
     });
     const unset = makeUnexposedPart(3, 'exposure_unset', 'off', { device: { exposure: 'unset' } });
 
@@ -53,14 +53,14 @@ describe('DevicesCard', () => {
   });
 
   describe('on a phone', () => {
-    it('lists parts under a band of their device with its zone, each with channels and the apps passing it by', () => {
+    it('lists parts under a band of their device with its zone, each with channels and fabrics passing it by', () => {
       mobile.is = true;
       showCard(makeParts([
         makePart(1, 1, {
           name: 'Socket 1',
           channels: [makeChannel('power', 'wb-mr6c_1/Power', makeReading(null, '12', 'W'))],
-          followed_by: { missed_by: [1], answers: [{ index: 1, answer: 'no' }] },
-          device: { name: 'Board', zone: { id: 'z1', name: 'Hall' }, last: false },
+          subscription_per_fabric: { not_subscribed_fabrics: [1], answers: [{ index: 1, answer: 'no' }] },
+          device: { name: 'Board', zone: { id: 'z1', name: 'Hall' }, is_last_part: false },
         }),
         makePart(1, 2, { name: 'Socket 2', device: { name: 'Board' } }),
       ]));
@@ -70,7 +70,7 @@ describe('DevicesCard', () => {
       expect(band).toHaveTextContent('Hall');
       expect(partRowOf(band)).toBeNull();
       expect(partRowOf(screen.getByText('Socket 1')))
-        .toHaveTextContent(/Socket 1.*12 units\.W.*matter-bridge\.labels\.apps-no\(names=Yandex\)/);
+        .toHaveTextContent(/Socket 1.*12 units\.W.*matter-bridge\.labels\.fabrics-no\(names=Yandex\)/);
       expect(within(partRowOf(screen.getByText('Socket 2'))).queryByRole('link', { name: 'Board' }))
         .not.toBeInTheDocument();
     });

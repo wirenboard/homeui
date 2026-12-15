@@ -30,7 +30,7 @@ void i18n.init({
 });
 const t = i18n.getFixedT('ru');
 
-const NAMELESS = { name: `Device ${tailOf(15)}`, derived: true };
+const NAMELESS = { name: `Device ${tailOf(15)}`, name_generated: true };
 
 describe('inPageLanguage', () => {
   it.each([
@@ -53,11 +53,11 @@ describe('groupManualCode', () => {
 describe('partName', () => {
   it.each([
     {
-      part: makePart(15, 1, { name: `Device ${tailOf(15)}`, as_device: true, device: NAMELESS }),
+      part: makePart(15, 1, { name: `Device ${tailOf(15)}`, name_is_device_name: true, device: NAMELESS }),
       name: `Устройство ${tailOf(15)}`,
     },
     {
-      part: makePart(15, 2, { name: `Device ${tailOf(15)} 2`, derived: true, device: NAMELESS }),
+      part: makePart(15, 2, { name: `Device ${tailOf(15)} 2`, name_generated: true, device: NAMELESS }),
       name: `Устройство ${tailOf(15)} 2`,
     },
     { part: makePart(15, 3, { name: 'У двери', device: NAMELESS }), name: 'У двери' },
@@ -96,7 +96,7 @@ describe('fabricDisplayLabel', () => {
 });
 
 describe('openerName', () => {
-  const byApp = { opened_by: 'app', app: { index: 2 }, closes_at: null } as const;
+  const byFabric = { opened_by: 'fabric', fabric: { index: 2 }, closes_at: null } as const;
 
   it.each([
     {
@@ -115,7 +115,7 @@ describe('openerName', () => {
       name: null,
     },
   ] as const)('names $what', ({ fabric, name }) => {
-    expect(openerName(byApp, [makeFabric(2, '', fabric)], t)).toBe(name);
+    expect(openerName(byFabric, [makeFabric(2, '', fabric)], t)).toBe(name);
   });
 
   it('names nothing for the window of this page', () => {

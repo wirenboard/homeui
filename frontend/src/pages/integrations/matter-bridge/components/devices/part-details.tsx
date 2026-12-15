@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import {
-  appLabel, bridgeWord, deviceTypesText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
+  fabricLabel, bridgeWord, deviceTypesText, inPageLanguage, partName, partReason, reasonText, STATUS_OF_ANSWER,
 } from '../../utils';
 import {
   Details, type DetailsFactsProps, Facts, Section,
@@ -14,11 +14,11 @@ export const PartDetails = ({ part, fabrics, matterTypes }: PartDetailsProps) =>
   const { t, i18n } = useTranslation();
   const label = (name: string) => t(`matter-bridge.labels.fact-${name}`);
   const unknown = t('matter-bridge.labels.unknown');
-  const { matter, followed_by: followed, device: { zone } } = part;
+  const { matter, subscription_per_fabric: perFabric, device: { zone } } = part;
 
-  const appRows: DetailsFactsProps['rows'] = (followed?.answers ?? []).map(({ index, answer }) => [
-    appLabel(fabrics, index, t),
-    bridgeWord(`matter-bridge.labels.app-says-${answer}`, answer, t),
+  const fabricRows: DetailsFactsProps['rows'] = (perFabric?.answers ?? []).map(({ index, answer }) => [
+    fabricLabel(fabrics, index, t),
+    bridgeWord(`matter-bridge.labels.fabric-says-${answer}`, answer, t),
     STATUS_OF_ANSWER[answer] ?? 'off',
   ]);
 
@@ -31,7 +31,7 @@ export const PartDetails = ({ part, fabrics, matterTypes }: PartDetailsProps) =>
     channel.status,
   ]);
 
-  const notOfferedRows: DetailsFactsProps['rows'] = (matter?.not_offered ?? []).map(({ what, text }) => [
+  const leftOutRows: DetailsFactsProps['rows'] = (matter?.left_out ?? []).map(({ what, text }) => [
     inPageLanguage(what, i18n.language),
     inPageLanguage(text, i18n.language),
     'off',
@@ -53,10 +53,10 @@ export const PartDetails = ({ part, fabrics, matterTypes }: PartDetailsProps) =>
         </Section>
       )}
 
-      {appRows.length > 0 && (
-        <Section title={t('matter-bridge.labels.section-apps')}>
-          <Facts rows={appRows} />
-          {followed.missed_by.length > 0 && (
+      {fabricRows.length > 0 && (
+        <Section title={t('matter-bridge.labels.section-fabrics')}>
+          <Facts rows={fabricRows} />
+          {perFabric.not_subscribed_fabrics.length > 0 && (
             <div className="matterBridge-detailsAdvice">
               <span>{t('matter-bridge.labels.app-no-advice')}</span>
               <ul>
@@ -90,8 +90,7 @@ export const PartDetails = ({ part, fabrics, matterTypes }: PartDetailsProps) =>
                 label('matter-zone'),
                 zone ? t('matter-bridge.labels.zone-as-room', { zone: zone.name }) : t('matter-bridge.labels.none'),
               ],
-              [label('power'), bridgeWord(`matter-bridge.labels.power-${matter.power ?? 'none'}`, matter.power, t)],
-              ...notOfferedRows,
+              ...leftOutRows,
               [label('endpoint'), matter.endpoint ?? unknown],
               ...parentRows,
             ]}

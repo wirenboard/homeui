@@ -9,6 +9,7 @@ import {
   type MatterBridgeReading, type MatterBridgeRefusal, type MatterBridgeSettingLockReason, type MatterBridgeStatus,
   type MatterBridgeWords,
 } from '@/stores/matter-bridge/types';
+import type { MatterName } from './types';
 
 export const inPageLanguage = (words: MatterBridgeWords, language: string) => (
   words[getLanguage(language).code as keyof MatterBridgeWords] ?? words.en
@@ -27,12 +28,12 @@ export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.
 });
 
 export const deviceName = (device: MatterBridgeConfigDevice, t: TFunction) => (
-  device.derived ? t('matter-bridge.labels.device-unnamed', { tail: device.tail }) : device.name
+  device.name_generated ? t('matter-bridge.labels.device-unnamed', { tail: device.did_tail }) : device.name
 );
 
 const isNamedAfterNamelessDevice = ({
-  name, as_device: asDevice, derived, device,
-}: MatterBridgePart) => (asDevice || derived) && device.derived && name.startsWith(device.name);
+  name, name_is_device_name: asDevice, name_generated: isNameGenerated, device,
+}: MatterBridgePart) => (asDevice || isNameGenerated) && device.name_generated && name.startsWith(device.name);
 
 export const partName = (part: MatterBridgePart, t: TFunction) => (
   isNamedAfterNamelessDevice(part)
@@ -40,20 +41,20 @@ export const partName = (part: MatterBridgePart, t: TFunction) => (
     : part.name
 );
 
-export const partMatterName = ({ derived, matter }: MatterBridgePart) => (
-  !derived && matter?.name_of === 'part' && matter.name ? matter : null
+export const partMatterName = ({ name_generated: isNameGenerated, matter }: MatterBridgePart): MatterName | null => (
+  !isNameGenerated && matter?.name_source === 'part' && matter.name ? matter : null
 );
 
-export const deviceMatterName = (parts: MatterBridgePart[]) => {
+export const deviceMatterName = (parts: MatterBridgePart[]): MatterName | null => {
   const [first] = parts;
-  if (first.device.derived) {
+  if (first.device.name_generated) {
     return null;
   }
-  const whole = parts.find(({ matter }) => matter?.name_of === 'device' && matter.name);
+  const whole = parts.find(({ matter }) => matter?.name_source === 'device' && matter.name);
   if (whole) {
     return whole.matter;
   }
-  return first.as_device ? partMatterName(first) : null;
+  return first.name_is_device_name ? partMatterName(first) : null;
 };
 
 export const partNameByKey = (
@@ -102,10 +103,10 @@ export const fabricDisplayLabel = (fabric: MatterBridgeFabric, t: TFunction) => 
 );
 
 export const openerName = (pairing: MatterBridgePairing | null, fabrics: MatterBridgeFabric[], t: TFunction) => {
-  if (pairing?.opened_by !== 'app' || !pairing.app) {
+  if (pairing?.opened_by !== 'fabric' || !pairing.fabric) {
     return null;
   }
-  const fabric = fabrics.find(({ index }) => index === pairing.app?.index);
+  const fabric = fabrics.find(({ index }) => index === pairing.fabric?.index);
   if (!fabric?.vendor_name) {
     return null;
   }
@@ -125,7 +126,7 @@ export const replacedLabelText = (fabric: MatterBridgeFabric, t: TFunction) => {
   return replaced.source !== 'none' ? labelText(replaced, fabric, t) : t('matter-bridge.labels.none');
 };
 
-export const appLabel = (fabrics: MatterBridgeFabric[], index: number, t: TFunction) => {
+export const fabricLabel = (fabrics: MatterBridgeFabric[], index: number, t: TFunction) => {
   const fabric = fabrics.find((one) => one.index === index);
   return fabric ? fabricDisplayLabel(fabric, t) : `#${index}`;
 };
@@ -155,10 +156,10 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
 
 const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
-const LOCK_CODES = new Set<string>(['remaking', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
+const LOCK_CODES = new Set<string>(['rebuilding', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
 
 const MATTER_TYPE_LOCK_CODES = new Set<string>(
-  ['remaking', 'paired', 'pairing', 'not_started'] satisfies MatterBridgeMatterTypeLockCode[],
+  ['rebuilding', 'paired', 'pairing', 'not_started'] satisfies MatterBridgeMatterTypeLockCode[],
 );
 
 export const refusalText = (

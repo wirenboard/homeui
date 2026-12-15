@@ -1,9 +1,10 @@
 import type { PropsWithChildren } from 'react';
 import type {
-  MatterBridgeDeviceStructure, MatterBridgeEndpoint, MatterBridgeFabric, MatterBridgeMatterTypeChoice,
+  MatterBridgeDeviceStructure, MatterBridgeFabric, MatterBridgeMatterTypeChoice,
   MatterBridgeMatterTypeLock, MatterBridgeMatterTypeRefusal, MatterBridgePart, MatterBridgePartKey, MatterBridgeParts,
   MatterBridgePassedChannel,
 } from '@/stores/matter-bridge';
+import type { MatterName } from '../../types';
 
 export interface MatterTypeChoiceState {
   choices: Record<string, MatterBridgeMatterTypeChoice[]>;
@@ -26,15 +27,15 @@ export interface PartProps {
 }
 
 export interface DeviceNameProps extends PartProps {
-  matterName: MatterBridgeEndpoint | null;
+  matterName: MatterName | null;
 }
 
-export interface MatterNamedProps extends PropsWithChildren {
-  matterName: MatterBridgeEndpoint | null;
+export interface TruncatedNameProps extends PropsWithChildren {
+  matterName: MatterName | null;
   fullName: string;
 }
 
-export interface NameCutProps {
+export interface TruncationMarkProps {
   fullName: string;
 }
 
@@ -42,11 +43,11 @@ export interface ChannelProps {
   channel: MatterBridgePassedChannel;
 }
 
-export interface PartMissedByProps extends PartProps {
+export interface PartWithFabricsProps extends PartProps {
   fabrics: MatterBridgeFabric[];
 }
 
-export interface PartDetailsProps extends PartMissedByProps {
+export interface PartDetailsProps extends PartWithFabricsProps {
   matterTypes?: MatterTypeChoiceState;
 }
 

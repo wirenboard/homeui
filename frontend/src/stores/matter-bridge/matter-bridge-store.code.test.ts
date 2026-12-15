@@ -2,7 +2,7 @@
 import { getMatterBridgeStatus, openMatterWindow } from '@/stores/matter-bridge/api';
 import { resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
-  MINUTE, NOW, held, makePairing, makeStatus,
+  MINUTE, NOW, deferred, makePairing, makeStatus,
 } from './fixtures';
 import { makeStore, poll, setVisibility } from './test-helpers';
 import type { MatterBridgeStatus } from './types';
@@ -16,13 +16,13 @@ describe('MatterBridgeStore', () => {
     it('drops the code on leaving and takes none from an answer that comes after', async () => {
       const store = makeStore();
       await poll(store, makeStatus({ pairing: makePairing() }));
-      const late = held<MatterBridgeStatus>();
+      const late = deferred<MatterBridgeStatus>();
       vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(late.promise);
       const polling = store.fetch();
 
       store.stopWatching();
       expect(store.status).toEqual(makeStatus());
-      late.answer(makeStatus({ pairing: makePairing(), version: '0.0.9' }));
+      late.resolve(makeStatus({ pairing: makePairing(), version: '0.0.9' }));
       await polling;
 
       expect(store.status).toEqual(makeStatus());
@@ -30,13 +30,13 @@ describe('MatterBridgeStore', () => {
 
     it('keeps no status, and so no code, when a request ends after the page was left', async () => {
       const store = makeStore();
-      const opening = held<void>();
+      const opening = deferred<void>();
       vi.mocked(openMatterWindow).mockReturnValueOnce(opening.promise);
       vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus({ pairing: makePairing() }));
       const done = store.openWindow();
 
       store.stopWatching();
-      opening.answer();
+      opening.resolve();
       await done;
       expect(store.status).toBeNull();
 
@@ -73,7 +73,7 @@ describe('MatterBridgeStore', () => {
       await vi.waitFor(() => expect(store.isLoading).toBe(false));
 
       vi.setSystemTime(NOW + 16 * MINUTE);
-      const unanswered = held<MatterBridgeStatus>();
+      const unanswered = deferred<MatterBridgeStatus>();
       vi.mocked(getMatterBridgeStatus).mockClear();
       vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(unanswered.promise);
       setVisibility('visible');

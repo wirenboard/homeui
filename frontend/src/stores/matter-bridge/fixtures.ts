@@ -41,14 +41,18 @@ export const makePairing = (over: Partial<MatterBridgePageWindow> & { payload?: 
   return sent;
 };
 
-export const held = <T = unknown>() => {
-  let answer: (value: T) => void;
-  let refuse: (error: Error) => void;
+export const deferred = <T = unknown>() => {
+  let resolvePromise: (value: T) => void;
+  let rejectPromise: (error: Error) => void;
   const promise = new Promise<T>((resolve, reject) => {
-    answer = resolve;
-    refuse = reject;
+    resolvePromise = resolve;
+    rejectPromise = reject;
   });
-  return { promise, answer: (value?: T) => answer(value), refuse: (error = new Error('refused')) => refuse(error) };
+  return {
+    promise,
+    resolve: (value?: T) => resolvePromise(value),
+    reject: (error = new Error('refused')) => rejectPromise(error),
+  };
 };
 
 export const refusedWith = (code: string, status = 409, error = `refused with ${code}`) => {

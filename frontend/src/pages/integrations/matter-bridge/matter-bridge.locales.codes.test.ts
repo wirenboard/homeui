@@ -16,10 +16,9 @@ const PLACES = [
       .map((kind) => `status-${kind}`),
   },
   {
-    place: 'what an app answers of a part', start: 'app-says-',
-    keys: ['yes', 'no', 'wildcard', 'none'].map((answer) => `app-says-${answer}`),
+    place: 'what a fabric answers of a part', start: 'fabric-says-',
+    keys: ['yes', 'no', 'wildcard', 'none'].map((answer) => `fabric-says-${answer}`),
   },
-  { place: 'the power of a part', start: 'power-', keys: ['wired', 'battery', 'none'].map((kind) => `power-${kind}`) },
   {
     place: 'an answer of a check of the link', start: 'reply-',
     keys: ['yes', 'no', 'dropped', 'unknown'].map((answer) => `reply-${answer}`),
@@ -34,7 +33,7 @@ const PLACES = [
   { place: 'a command', start: 'asked-', keys: ['on', 'off'].map((action) => `asked-${action}`) },
   {
     place: 'a setting that cannot be changed', start: 'setting-locked-',
-    keys: ['paired', 'pairing', 'remaking', 'unknown'].map((lock) => `setting-locked-${lock}`),
+    keys: ['paired', 'pairing', 'rebuilding', 'unknown'].map((lock) => `setting-locked-${lock}`),
   },
 ];
 

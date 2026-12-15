@@ -6,7 +6,7 @@ import {
 } from '@/stores/matter-bridge/api';
 import { callsBesides, refuseEveryRequest, resetMatterBridgeApi } from '@/test/mocks/matter-bridge-api';
 import {
-  MINUTE, NOW, held, makePairing, makeStatus, refusedWith,
+  MINUTE, NOW, deferred, makePairing, makeStatus, refusedWith,
 } from './fixtures';
 import type MatterBridgeStore from './matter-bridge-store';
 import { makeStore, poll } from './test-helpers';
@@ -49,7 +49,7 @@ describe('MatterBridgeStore', () => {
       action, args, request, busy,
     }) => {
       const store = makeStore();
-      const reread = held<MatterBridgeStatus>();
+      const reread = deferred<MatterBridgeStatus>();
       vi.mocked(getMatterBridgeStatus).mockReturnValueOnce(reread.promise);
 
       const done = store[action](...args);
@@ -58,7 +58,7 @@ describe('MatterBridgeStore', () => {
       expect(store).toMatchObject(busy);
       expect(request).toHaveBeenCalledWith(...args);
       expect(callsBesides(request)).toEqual([]);
-      reread.answer(makeStatus());
+      reread.resolve(makeStatus());
       await done;
       expect(store).toMatchObject(IDLE);
     });
@@ -145,13 +145,13 @@ describe('MatterBridgeStore', () => {
       },
     ])('sets only its own busy flags while $action waits for its answer', async ({ action, request, busy }) => {
       const store = makeStore();
-      const call = held<void>();
+      const call = deferred<void>();
       vi.mocked(request).mockReturnValueOnce(call.promise);
 
       const done = store[action]();
 
       expect(store).toMatchObject(busy);
-      call.answer();
+      call.resolve();
       await done;
       expect(store).toMatchObject({ isChangingWindow: false, isRenewingCode: false, isOpeningWindow: false });
     });
@@ -168,13 +168,13 @@ describe('MatterBridgeStore', () => {
 
     it('frees the window and keeps its refusal when it comes after leaving and returning', async () => {
       const store = makeStore();
-      const call = held<void>();
+      const call = deferred<void>();
       vi.mocked(openMatterWindow).mockReturnValueOnce(call.promise);
       const opening = store.openWindow();
 
       store.stopWatching();
       store.startWatching();
-      call.refuse(refusedWith('pairing_now'));
+      call.reject(refusedWith('pairing_now'));
       await opening;
 
       expect({ busy: store.isChangingWindow, refused: store.refused.pair?.code })
@@ -205,13 +205,13 @@ describe('MatterBridgeStore', () => {
 
     it('opens no window when the page was left while the fabric was being unpaired', async () => {
       const store = makeStore();
-      const unpairing = held<void>();
+      const unpairing = deferred<void>();
       vi.mocked(unpairFabric).mockReturnValueOnce(unpairing.promise);
       store.startWatching();
 
       const reconnecting = store.reconnect(3);
       store.stopWatching();
-      unpairing.answer();
+      unpairing.resolve();
 
       expect(await reconnecting).toBe(false);
       expect(openMatterWindow).not.toHaveBeenCalled();
@@ -221,7 +221,7 @@ describe('MatterBridgeStore', () => {
   describe('setSettings', () => {
     it('shows every change at once and sends the next only after the bridge answered the one before', async () => {
       const store = makeStore();
-      const first = held<void>();
+      const first = deferred<void>();
       vi.mocked(setMatterBridgeSettings).mockReturnValueOnce(first.promise);
 
       const journal = store.setSettings({ detailed_journal: true });
@@ -230,7 +230,7 @@ describe('MatterBridgeStore', () => {
 
       expect(store.savingSettings).toEqual({ detailed_journal: true, name_in_model: false });
       expect(setMatterBridgeSettings).toHaveBeenCalledExactlyOnceWith({ detailed_journal: true });
-      first.refuse();
+      first.reject();
       await journal;
       expect(store.savingSettings).toEqual({ name_in_model: false });
 

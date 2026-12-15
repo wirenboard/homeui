@@ -79,14 +79,14 @@ describe('PairingWindow', () => {
     });
   });
 
-  describe('while an app has a window open over Matter', () => {
-    const BY_APP = {
-      pairing: { opened_by: 'app' as const, app: { index: 2 }, closes_at: null },
+  describe('while a fabric has a window open over Matter', () => {
+    const BY_FABRIC = {
+      pairing: { opened_by: 'fabric' as const, fabric: { index: 2 }, closes_at: null },
       openerName: 'Aqara',
     };
 
     it('names the app, says the code is in it and that it closes the window, with no code or picture of ours', () => {
-      showWindow(BY_APP);
+      showWindow(BY_FABRIC);
 
       expect(screen.getByText('matter-bridge.labels.window-app-code(app=Aqara)')).toBeInTheDocument();
       expect(screen.getByText('matter-bridge.labels.window-app-time')).toBeInTheDocument();
@@ -95,14 +95,14 @@ describe('PairingWindow', () => {
       expect(buttonState('matter-bridge.buttons.close-window')).toBe('enabled');
     });
 
-    it('says only that an app opened it when the bridge could not tell which', () => {
-      showWindow({ ...BY_APP, openerName: null });
+    it('says only that a fabric opened it when the bridge could not tell which', () => {
+      showWindow({ ...BY_FABRIC, openerName: null });
 
       expect(screen.getByText('matter-bridge.labels.window-app-code-unknown')).toBeInTheDocument();
     });
 
-    it('shows our code for a basic window an app opened, which stands on the code of the bridge', () => {
-      const basic = { ...WAITING.pairing, opened_by: 'app' as const, app: { index: 2 }, closes_at: null };
+    it('shows our code for a basic window a fabric opened, which stands on the code of the bridge', () => {
+      const basic = { ...WAITING.pairing, opened_by: 'fabric' as const, fabric: { index: 2 }, closes_at: null };
       showWindow({ pairing: basic, openerName: 'Aqara' });
 
       expect(screen.getByText('matter-bridge.labels.window-waiting')).toBeInTheDocument();

@@ -34,7 +34,7 @@ export const SettingsCard = ({
 }: SettingsCardProps) => {
   const { t } = useTranslation();
   const shown = { ...settings, ...saving };
-  const isHeld = (name: keyof MatterBridgeSettings) => Object.hasOwn(saving, name) || Boolean(locked[name]);
+  const isSwitchDisabled = (name: keyof MatterBridgeSettings) => Object.hasOwn(saving, name) || Boolean(locked[name]);
   const lockOf = (name: keyof MatterBridgeSettings) => (
     locked[name] && ` ${lockText(locked[name], t)}`
   );
@@ -45,21 +45,21 @@ export const SettingsCard = ({
         label={t('matter-bridge.labels.expose-new-devices')}
         hint={<>{t('matter-bridge.labels.expose-new-devices-hint')}{lockOf('expose_new_devices')}</>}
         value={shown.expose_new_devices}
-        isDisabled={isHeld('expose_new_devices')}
+        isDisabled={isSwitchDisabled('expose_new_devices')}
         onChange={(value) => onChange({ expose_new_devices: value })}
       />
       <SettingSwitch
         label={t('matter-bridge.labels.name-in-model')}
         hint={<>{t('matter-bridge.labels.name-in-model-hint')}{lockOf('name_in_model')}</>}
         value={shown.name_in_model}
-        isDisabled={isHeld('name_in_model')}
+        isDisabled={isSwitchDisabled('name_in_model')}
         onChange={(value) => onChange({ name_in_model: value })}
       />
       <SettingSwitch
         label={t('matter-bridge.labels.detailed-journal')}
         hint={<>{t('matter-bridge.labels.detailed-journal-hint')}{lockOf('detailed_journal')}</>}
         value={shown.detailed_journal}
-        isDisabled={isHeld('detailed_journal')}
+        isDisabled={isSwitchDisabled('detailed_journal')}
         onChange={(value) => onChange({ detailed_journal: value })}
       />
       {refusal && <p className="matterBridge-dialogError">{refusal}</p>}
