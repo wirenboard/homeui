@@ -14,7 +14,7 @@ describe('checkConfig', () => {
     ['its reason', { ok: false, error: 'devices/0/parts: is a required property' },
       new Error('devices/0/parts: is a required property')],
     ['ConfigVersionError for a file of another version',
-      { ok: false, code: 'version', version: '0.1', expected: '0.2' }, new ConfigVersionError('0.1', '0.2')],
+      { ok: false, code: 'version', version: '9', expected: '1' }, new ConfigVersionError('9', '1')],
   ])('posts the file text to the backend check and throws %s when the file is rejected', async (
     _title, answer, error,
   ) => {
@@ -49,19 +49,19 @@ describe('ConfiguratorStore and the config version', () => {
 
   it('throws ConfigVersionError for a stored file of another version and marks the load as failed '
     + 'so the file is not overwritten; an import lifts the mark', async () => {
-    const config = { ok: false, code: 'version', version: '0.1', expected: '0.2', error: 'x', path: '/p.json' };
+    const config = { ok: false, code: 'version', version: '9', expected: '1', error: 'x', path: '/p.json' };
     stubBackend({ status: [status()], config: respond(config, false, 422) });
     const store = new ConfiguratorStore();
 
-    await expect(store.load()).rejects.toEqual(new ConfigVersionError('0.1', '0.2', '/p.json'));
+    await expect(store.load()).rejects.toEqual(new ConfigVersionError('9', '1', '/p.json'));
     expect(store.isConfigLoadFailed).toBe(true);
 
-    store.importConfig('{"schema_version": "0.2", "devices": []}');
+    store.importConfig('{"schema_version": "9", "devices": []}');
     expect(store.isConfigLoadFailed).toBe(false);
   });
 
   it('refuses to save over a stored file it could not read', async () => {
-    const config = { ok: false, code: 'version', version: '0.1', expected: '0.2', error: 'x', path: '/p.json' };
+    const config = { ok: false, code: 'version', version: '9', expected: '1', error: 'x', path: '/p.json' };
     stubBackend({ status: [status()], config: respond(config, false, 422) });
     const store = new ConfiguratorStore();
     await store.load().catch(() => {});

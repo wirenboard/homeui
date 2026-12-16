@@ -27,7 +27,7 @@ describe('ConfiguratorStore.importConfig', () => {
   it('rejects a file without a devices list and keeps the model', () => {
     const store = new ConfiguratorStore();
 
-    expect(() => store.importConfig('{"schema_version": "0.2"}')).toThrow(ConfigFormatError);
+    expect(() => store.importConfig('{"schema_version": "9"}')).toThrow(ConfigFormatError);
     expect(store.isDirty).toBe(false);
   });
 
@@ -126,7 +126,7 @@ describe('ConfiguratorStore.save', () => {
   it.each([
     ['the reason of any refusal', { ok: false, error: 'duplicate did d12' }, new Error('duplicate did d12')],
     ['BackendVersionError when the backend works with another config version',
-      { ok: false, code: 'version', version: '0.7', expected: '0.8', error: 'x' }, new BackendVersionError('0.8')],
+      { ok: false, code: 'version', version: '1', expected: '9', error: 'x' }, new BackendVersionError('9')],
   ])('throws %s from the JSON answer of the backend', async (_title, answer, error) => {
     const { store } = await loaded(1, { status: [status({ modified_at: 1 })], post: respond(answer, false, 400) });
 

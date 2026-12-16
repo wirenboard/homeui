@@ -18,7 +18,7 @@ describe('did and pid given out by the backend', () => {
   it('builds a new device and new parts without numbers and lists them as written in config order', () => {
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [{
         did: 'd12', name: 'Щит',
         parts: [{
@@ -41,7 +41,7 @@ describe('did and pid given out by the backend', () => {
 
   it('reads last_pid of a device and writes it back unchanged', () => {
     const parsed = fromConfig({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [{
         did: 'd12', name: 'Щит', last_pid: 7,
         parts: [{
@@ -69,7 +69,7 @@ describe('save response applied to the page', () => {
     backend();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [
         {
           did: 'd12', name: 'Щит',
@@ -97,7 +97,7 @@ describe('save response applied to the page', () => {
     backend();
     const store = new ConfiguratorStore();
     store.importConfig(JSON.stringify({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [{
         did: 'd12', name: 'Щит',
         parts: [savedPart(1)],
@@ -122,7 +122,7 @@ describe('save response applied to the page', () => {
       backend();
       const store = new ConfiguratorStore();
       store.importConfig(JSON.stringify({
-        schema_version: '0.7',
+        schema_version: '1',
         devices: [{ did: 'd12', name: 'Щит', parts: [savedPart(1)] }],
       }));
       const [saved] = store.devices;
@@ -142,7 +142,7 @@ describe('save response applied to the page', () => {
 describe('devices without did in the file', () => {
   it('reads them under distinct ids and writes them back without did, keeping the pids', () => {
     const parsed = fromConfig({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [{ name: 'Первое', parts: [savedPart(1)] }, { name: 'Второе', parts: [savedPart(2)] }],
     });
 

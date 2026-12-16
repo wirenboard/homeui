@@ -25,7 +25,7 @@ const { storeMock, checkMock } = vi.hoisted(() => ({
     load: vi.fn(async () => {}),
     importConfig: vi.fn(),
     save: vi.fn(),
-    build: vi.fn(() => ({ config: { schema_version: '0.7', zones: [], devices: [] }, drafts: [], written: [] })),
+    build: vi.fn(() => ({ config: { schema_version: '1', zones: [], devices: [] }, drafts: [], written: [] })),
     toJson: vi.fn(() => '{}\n'),
     revert: vi.fn(),
     clearAll: vi.fn(),
@@ -68,7 +68,7 @@ vi.mock('./components/add-dialog', () => ({ AddDialog: () => null }));
 vi.mock('./components/devices-dialog', () => ({ DevicesDialog: () => null }));
 
 const saved = (refused: unknown[]) => ({
-  config: { schema_version: '0.7', zones: [], devices: [{}, {}] }, drafts: [], written: [], refused,
+  config: { schema_version: '1', zones: [], devices: [{}, {}] }, drafts: [], written: [], refused,
 });
 
 const alertOf = (text: string) => screen.getByText(text, { exact: false }).closest('[role="alert"]');
@@ -111,7 +111,7 @@ describe('ConfiguratorPage statuses', () => {
 
   it('tells to update the packages when the backend refuses the save for another config version', async () => {
     const { BackendVersionError } = await vi.importActual<typeof ConfiguratorModule>('@/stores/device-configurator');
-    storeMock.save.mockRejectedValue(new BackendVersionError('0.8'));
+    storeMock.save.mockRejectedValue(new BackendVersionError('9'));
     render(<ConfiguratorPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
@@ -145,8 +145,8 @@ describe('ConfiguratorPage load and import errors', () => {
 
   it.each([
     ['the stored file does not parse', new ConfigParseError('/p.json'), 'parse'],
-    ['the backend works with another config version', new BackendVersionError('0.8'), 'backend-version'],
-    ['the stored file is of another version', new ConfigVersionError('0.1', '0.8', '/p.json'), 'version'],
+    ['the backend works with another config version', new BackendVersionError('9'), 'backend-version'],
+    ['the stored file is of another version', new ConfigVersionError('9', '1', '/p.json'), 'version'],
     ['the stored file does not fit the schema', new ConfigInvalidError('/p.json', 'bad'), 'invalid'],
   ])('tells why the config was not loaded when %s', async (_title, error, key) => {
     storeMock.load.mockRejectedValueOnce(error);
@@ -159,7 +159,7 @@ describe('ConfiguratorPage load and import errors', () => {
     ['is not a config', () => storeMock.importConfig.mockImplementationOnce(() => {
       throw new ConfigFormatError();
     }), 'import-format'],
-    ['is of another version', () => checkMock.mockRejectedValueOnce(new ConfigVersionError('0.1', '0.8')),
+    ['is of another version', () => checkMock.mockRejectedValueOnce(new ConfigVersionError('9', '1')),
       'import-version'],
   ])('tells why an imported file was refused when it %s', async (_title, arrange, key) => {
     arrange();

@@ -16,7 +16,7 @@ const onOff = (pid: number, state: string, fields: Partial<ConfigPart> = {}): Co
 });
 
 const relayConfig: Config = {
-  schema_version: '0.7',
+  schema_version: '1',
   zones: [{ id: '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b0c93', name: 'Прихожая' }],
   devices: [{
     did: 'd10',
@@ -157,7 +157,7 @@ describe('fromConfig / toConfig', () => {
       ],
     };
     const badTopic = { did: 'd12', name: 'B', parts: [onOff(1, 'zigbee2mqtt/lamp/state')] };
-    const parsed = fromConfig({ schema_version: '0.7', devices: [badRole, badTopic] as Config['devices'] });
+    const parsed = fromConfig({ schema_version: '1', devices: [badRole, badTopic] as Config['devices'] });
     expect(parsed.devices).toEqual([]);
     expect(parsed.raw).toEqual([badRole, badTopic]);
   });
@@ -172,7 +172,7 @@ describe('fromConfig / toConfig', () => {
         ],
       }],
     };
-    const parsed = fromConfig({ schema_version: '0.7', devices: [outlet] as Config['devices'] });
+    const parsed = fromConfig({ schema_version: '1', devices: [outlet] as Config['devices'] });
 
     expect(parsed.devices).toEqual([]);
     expect(toConfig(parsed, liveOf({}), parsed.orig).config.devices).toEqual([outlet]);
@@ -270,7 +270,7 @@ describe('fromConfig / toConfig', () => {
 
   it('keeps the saved unit of a property whose control is not published now', () => {
     const parsed = fromConfig({
-      schema_version: '0.7',
+      schema_version: '1',
       devices: [{
         did: 'd10', name: 'Т',
         parts: [{

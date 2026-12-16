@@ -3,7 +3,7 @@ import type { ConfigDevice, SaveBody } from '@/stores/device-configurator/types'
 import { request } from '@/test/mocks/request';
 
 export const config = {
-  schema_version: '0.7',
+  schema_version: '1',
   devices: [
     {
       did: 'd10',
