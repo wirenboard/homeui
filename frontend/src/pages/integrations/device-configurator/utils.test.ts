@@ -17,10 +17,9 @@ describe('defaultName', () => {
   it('names a channel by the channel name, the role or both, depending on the type and the class', () => {
     expect([
       defaultName('', cell({ name: 'K1' }), 'bin_rw'),
-      defaultName('setting.number', cell({ name: 'LED Period' }), 'setting'),
       defaultName('sensor.temperature', cell({ name: 'Temp 1' }), 'temp'),
       defaultName('light', cell({ name: 'K1' }), 'bin_rw'),
-    ]).toEqual(['K1', 'LED Period', 'Temperature', 'Light K1']);
+    ]).toEqual(['K1', 'Temperature', 'Light K1']);
   });
 });
 

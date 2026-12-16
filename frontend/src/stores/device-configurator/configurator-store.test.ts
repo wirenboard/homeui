@@ -251,7 +251,7 @@ describe('ConfiguratorStore editing', () => {
     const store = new ConfiguratorStore();
     const device = store.addDevice('Щит', [
       { type: 'openable.curtain', name: 'Шторы', bind: { position: 'dimmer/Level', on_off: 'dimmer/K1' } },
-      { type: 'sensor.number', name: 'Уровень', unit: 'V', bind: { number: 'msw/level', battery: 'msw/battery' } },
+      { type: 'sensor.humidity', name: 'Влажность', bind: { humidity: 'msw/level', battery: 'msw/battery' } },
       { type: 'sensor.button', name: 'Кнопка', bind: { press: 'b/a', battery: 'b/bat' } },
     ]);
     store.changeType(device.rows[0], 'light', 'brightness', 'Свет');

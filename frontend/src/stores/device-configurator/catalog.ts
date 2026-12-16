@@ -22,17 +22,11 @@ export const ROLES: Record<RoleId, RoleDef> = {
   leak: { bool: true },
   contact: { bool: true },
   motion: { bool: true },
-  occupancy: { bool: true },
-  smoke: { bool: true },
-  power: {},
-  energy: {},
   press: {},
   battery: {},
-  setting: { rw: true, unit: true },
-  number: { unit: true },
 };
 
-export const TYPE_CATEGORIES: TypeCategory[] = ['control', 'sensors', 'energy'];
+export const TYPE_CATEGORIES: TypeCategory[] = ['control', 'sensors'];
 
 export const DEVICE_TYPES: DeviceTypeDef[] = [
   { id: 'switch.relay', category: 'control', roles: [['on_off', true]] },
@@ -43,7 +37,6 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
     roles: [['on_off', true], ['brightness', false], ['color_temperature', false], ['color', false]],
   },
   { id: 'openable.curtain', category: 'control', roles: [['position', true], ['on_off', false]] },
-  { id: 'setting.number', category: 'control', roles: [['setting', true]], hidden: true },
   { id: 'sensor.button', category: 'control', roles: [['press', true], ['battery', false]] },
   { id: 'sensor.temperature', category: 'sensors', roles: [['temperature', true], ['battery', false]] },
   { id: 'sensor.humidity', category: 'sensors', roles: [['humidity', true], ['battery', false]] },
@@ -52,36 +45,21 @@ export const DEVICE_TYPES: DeviceTypeDef[] = [
   { id: 'sensor.water_leak', category: 'sensors', roles: [['leak', true], ['battery', false]] },
   { id: 'sensor.open', category: 'sensors', roles: [['contact', true], ['battery', false]] },
   { id: 'sensor.motion', category: 'sensors', roles: [['motion', true], ['battery', false]] },
-  { id: 'sensor.occupancy', category: 'sensors', roles: [['occupancy', true], ['battery', false]], hidden: true },
-  { id: 'sensor.smoke', category: 'sensors', roles: [['smoke', true], ['battery', false]], hidden: true },
-  { id: 'sensor.number', category: 'sensors', roles: [['number', true], ['battery', false]], hidden: true },
-  { id: 'sensor.power', category: 'energy', roles: [['power', true]], hidden: true },
-  { id: 'sensor.energy', category: 'energy', roles: [['energy', true]], hidden: true },
 ];
 
 export const CHANNEL_CLASSES: Record<ChannelClass, ChannelClassDef> = {
   bin_rw: { fits: ['on_off'], types: ['switch.relay', 'socket', 'light'] },
-  bin_r: {
-    fits: ['contact', 'leak', 'motion', 'occupancy', 'smoke'],
-    types: ['sensor.open', 'sensor.water_leak', 'sensor.motion', 'sensor.occupancy', 'sensor.smoke'],
-  },
+  bin_r: { fits: ['contact', 'leak', 'motion'], types: ['sensor.open', 'sensor.water_leak', 'sensor.motion'] },
   level: { fits: ['brightness', 'position', 'color_temperature'], types: ['light', 'openable.curtain'] },
   temp: { fits: ['temperature'], types: ['sensor.temperature'] },
   hum: { fits: ['humidity'], types: ['sensor.humidity'] },
   co2: { fits: ['co2'], types: ['sensor.co2'] },
   lux: { fits: ['illuminance'], types: ['sensor.illumination'] },
-  power: { fits: ['power'], types: ['sensor.power'] },
-  energy: { fits: ['energy'], types: ['sensor.energy'] },
   press: { fits: ['press'], types: ['sensor.button'] },
   battery: { fits: ['battery'], types: [] },
-  setting: { fits: ['setting'], types: ['setting.number'] },
-  number: { fits: ['number'], types: ['sensor.number'] },
   color: { fits: ['color'], types: [] },
   none: { fits: [], types: [] },
 };
-
-// Units in trailing parentheses of the channel name: "LED Period (s)" -> "s".
-const unitsFromName = (id?: string) => /\(([^()]+)\)\s*$/.exec(id ?? '')?.[1] ?? '';
 
 // Unitless brightness and position scales (WB and zigbee lamps).
 const LEVEL_SCALES = new Set([100, 254, 255]);
@@ -92,21 +70,16 @@ const PRESS_VALUES = new Set(['single', 'double', 'triple', 'long', 'hold']);
 const SERVICE_IDS = /^(linkquality|modbus[ _]slave[ _]id|serial([ _]number)?)$/i;
 
 const UNITS_CLASS: Record<string, ChannelClass> = {
-  'deg C': 'temp', '%, RH': 'hum', ppm: 'co2', lx: 'lux', W: 'power', kWh: 'energy',
+  'deg C': 'temp', '%, RH': 'hum', ppm: 'co2', lx: 'lux',
 };
 
 const TYPE_CLASS: Record<string, ChannelClass> = {
   temperature: 'temp', rel_humidity: 'hum', concentration: 'co2', lux: 'lux',
-  power: 'power', power_consumption: 'energy',
 };
 
 export const classify = (meta: ControlMeta): Classification => {
   const type = meta.type || '';
   const units = meta.units || '';
-  const numeric = (): Classification => ({
-    cls: meta.readonly ? 'number' : 'setting',
-    units: units || unitsFromName(meta.id),
-  });
   // wb-mqtt-zigbee `available` is device connectivity, not a sensor.
   if (meta.readonly && meta.id === 'available') {
     return { cls: 'none', why: 'availability' };
@@ -133,26 +106,21 @@ export const classify = (meta: ControlMeta): Classification => {
       if (units === '%' || units === 'K' || (!units && LEVEL_SCALES.has(meta.max ?? 100))) {
         return { cls: 'level' };
       }
-      return numeric();
+      return { cls: 'none', why: 'none' };
     case 'rgb':
       return { cls: 'color', why: 'color_only' };
     case 'text':
       return { cls: 'none', why: 'text' };
     case 'value':
-      return UNITS_CLASS[units] ? { cls: UNITS_CLASS[units] } : numeric();
+      return UNITS_CLASS[units] ? { cls: UNITS_CLASS[units] } : { cls: 'none', why: 'none' };
     default:
-      if (TYPE_CLASS[type]) {
-        return { cls: TYPE_CLASS[type] };
-      }
-      return meta.valueType === 'number' ? numeric() : { cls: 'none', why: 'none' };
+      return TYPE_CLASS[type] ? { cls: TYPE_CLASS[type] } : { cls: 'none', why: 'none' };
   }
 };
 
 export const findType = (id: string): DeviceTypeDef | undefined => DEVICE_TYPES.find((type) => type.id === id);
 
 export const typeRoles = (typeId: string) => findType(typeId).roles.map(([role]) => role);
-
-export const hasUnit = (typeId: string) => !!ROLES[findType(typeId)?.roles[0][0]]?.unit;
 
 export const primaryRole = (typeId: string, cls?: ChannelClass): RoleId => {
   const type = findType(typeId);

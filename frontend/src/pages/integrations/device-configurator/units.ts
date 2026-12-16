@@ -1,16 +1,12 @@
 import {
-  CHANNEL_CLASSES, hasUnit, primaryRole, rebind, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
+  CHANNEL_CLASSES, primaryRole, rebind, recipeRows, recipeSplit, typeRoles, type NewDeviceRow, type RecipeFit,
   type RoleId, type SerialDevice,
 } from '@/stores/device-configurator';
 import { devicesStore, type Cell } from '@/stores/devices';
 import type { ControllerUnit } from './types';
-import { classifyCell, controlMeta, defaultName, deviceTitle, recipeRowName } from './utils';
+import { classifyCell, defaultName, deviceTitle, recipeRowName } from './utils';
 
-// Battery level also fits as a numeric reading, though the catalog maps it to the battery role.
-export const fits = (cell: Cell, role: RoleId) => {
-  const { cls } = classifyCell(cell);
-  return CHANNEL_CLASSES[cls].fits.includes(role) || (role === 'number' && cls === 'battery');
-};
+export const fits = (cell: Cell, role: RoleId) => CHANNEL_CLASSES[classifyCell(cell).cls].fits.includes(role);
 
 export const recipeUnits = (
   id: string,
@@ -30,16 +26,11 @@ export const recipeUnits = (
     const cell = cells.find(({ id: cellId }) => cellId === item.row.bind[primaryRole(item.row.type)]);
     const row: NewDeviceRow = {
       ...item.row,
-      name: item.byControl || hasUnit(item.row.type) ? cell.name : recipeRowName(item),
-      ...(hasUnit(item.row.type) ? { unit: controlMeta(cell).units } : {}),
+      name: item.byControl ? cell.name : recipeRowName(item),
     };
     const choices = CHANNEL_CLASSES[classifyCell(cell).cls].types;
     const key = split === 'index' ? `${id}#${item.index}` : `${id}#row${at}`;
-    const unit = split && units.find((other) => other.key === key);
-    if (unit) {
-      unit.rows.push(row);
-      unit.choices = [];
-    } else if (split || !units.length) {
+    if (split || !units.length) {
       units.push({
         key: split ? key : id,
         name: split ? (split === 'index' ? channelLabel(item.index) : row.name) : deviceTitle(id),
@@ -55,14 +46,13 @@ export const recipeUnits = (
 };
 
 export const plainRow = (cell: Cell, battery?: string, chosenType?: string): NewDeviceRow => {
-  const { cls, units } = classifyCell(cell);
+  const { cls } = classifyCell(cell);
   const type = chosenType ?? CHANNEL_CLASSES[cls].types[0];
   const takesBattery = battery && typeRoles(type).includes('battery');
   return {
     type,
     name: defaultName(type, cell, cls),
     bind: { [primaryRole(type, cls)]: cell.id, ...(takesBattery ? { battery } : {}) },
-    unit: units,
   };
 };
 
@@ -95,10 +85,8 @@ export const plainUnits = (id: string, cells: Cell[], used: Set<string>): Contro
     taken.push(cell.id);
     unit(`${id}#${cell.controlId}`, [plainRow(cell)], cell.name, CHANNEL_CLASSES[classifyCell(cell).cls].types);
   });
-  // Device settings (offsets, timeouts) are not end equipment.
   const sensors = free
-    .filter((cell) => !taken.includes(cell.id) && classifyCell(cell).cls !== 'setting'
-      && CHANNEL_CLASSES[classifyCell(cell).cls].types.length)
+    .filter((cell) => !taken.includes(cell.id) && CHANNEL_CLASSES[classifyCell(cell).cls].types.length)
     .map((cell) => plainRow(cell, battery));
   if (sensors.length) {
     const only = sensors.length === 1 && free.find((cell) => cell.id === Object.values(sensors[0].bind)[0]);

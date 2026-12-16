@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { recipeUnits } from './units';
 
-const CLASSES: [RegExp, string][] = [[/^Temperature|^External Sensor/, 'temp'], [/^Humidity/, 'hum'], [/^P /, 'power'],
-  [/energy/, 'energy']];
+const CLASSES: [RegExp, string][] = [[/^Temperature|^External Sensor/, 'temp'], [/^Humidity/, 'hum'],
+  [/^K\d/, 'bin_rw']];
 
 vi.mock('./utils', async (importOriginal) => ({
   ...await importOriginal() as Record<string, unknown>,
@@ -13,7 +13,7 @@ vi.mock('./utils', async (importOriginal) => ({
 
 const summary = (id: string, controlIds: string[]) => recipeUnits(
   id,
-  controlIds.map((controlId) => ({ id: `${id}/${controlId}`, controlId, name: controlId, units: 'W' })) as any[],
+  controlIds.map((controlId) => ({ id: `${id}/${controlId}`, controlId, name: controlId })) as any[],
   new Set(),
   undefined,
   (index) => `Channel ${index}`,
@@ -36,10 +36,12 @@ describe('recipeUnits', () => {
     ]);
   });
 
-  it('merges the rows of one channel number for an index split and drops the type choice of a merged device', () => {
-    expect(summary('wb-map6s_1', ['P 1', 'AP energy 1', 'P 2'])).toEqual([
-      ['wb-map6s_1#1', 'Channel 1', [{ power: 'wb-map6s_1/P 1' }, { energy: 'wb-map6s_1/AP energy 1' }], []],
-      ['wb-map6s_1#2', 'Channel 2', [{ power: 'wb-map6s_1/P 2' }], ['sensor.power']],
-    ]);
-  });
+  it('makes a device of every channel number for an index split, named after the number and keeping the type choice',
+    () => {
+      const choices = ['switch.relay', 'socket', 'light'];
+      expect(summary('wb-mrps6_1', ['K1', 'K2'])).toEqual([
+        ['wb-mrps6_1#1', 'Channel 1', [{ on_off: 'wb-mrps6_1/K1' }], choices],
+        ['wb-mrps6_1#2', 'Channel 2', [{ on_off: 'wb-mrps6_1/K2' }], choices],
+      ]);
+    });
 });

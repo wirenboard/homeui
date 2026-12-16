@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchConfig, fetchRegistry, fetchStatus, postConfig } from './api';
-import { hasUnit, rebind } from './catalog';
+import { rebind } from './catalog';
 import {
   ConfigFormatError, ConfigInvalidError, ConfigParseError, ConfigVersionError, BackendVersionError,
 } from './errors';
@@ -326,7 +326,7 @@ export default class ConfiguratorStore {
     Object.entries(settings).forEach(([connectorId, value]) => this.exposure.edit(target, connectorId, value));
   }
 
-  updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name' | 'unit'>>) {
+  updateRow(row: DeviceRow, patch: Partial<Pick<DeviceRow, 'name'>>) {
     Object.assign(row, patch);
   }
 
@@ -334,9 +334,6 @@ export default class ConfiguratorStore {
     row.bind = rebind(row.bind, row.type, type, role);
     row.type = type;
     row.name = name;
-    if (!hasUnit(type)) {
-      delete row.unit;
-    }
   }
 
   bindRole(row: DeviceRow, role: RoleId, key: string | null) {

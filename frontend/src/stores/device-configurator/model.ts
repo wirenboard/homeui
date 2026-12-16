@@ -179,8 +179,7 @@ const toRow = (part: ConfigPart): DeviceRow => {
     const topic = parseTopic(property.binding.state);
     bind[property.role as RoleId] = `${topic.dev}/${topic.ctl}`;
   });
-  const unit = part.properties.find((property) => ROLES[property.role as RoleId].unit)?.unit;
-  return { pid: part.pid, type: part.type, name: part.name || '', bind, ...(unit ? { unit } : {}) };
+  return { pid: part.pid, type: part.type, name: part.name || '', bind };
 };
 
 // Config -> model: devices with an unrecognized part go to raw whole.
@@ -239,7 +238,7 @@ const buildProperty = (
     return {
       role, binding: orig.binding,
       ...(orig.range ? { range: orig.range } : {}),
-      ...(orig.unit && !ROLES[role].unit ? { unit: orig.unit } : {}),
+      ...(orig.unit ? { unit: orig.unit } : {}),
     };
   }
   const binding: ConfigProperty['binding'] = { state: topic };
@@ -258,12 +257,9 @@ const buildProperty = (
     }
   }
   const service: ConfigProperty = { role, binding };
-  // Value units in MQTT; numeric roles take them from the part field.
-  if (meta?.units?.trim() && !ROLES[role].unit) {
+  // Value units in MQTT.
+  if (meta?.units?.trim()) {
     service.unit = meta.units.trim();
-  }
-  if (role === 'setting' && toNumber(meta?.max) !== undefined) {
-    service.range = { min: toNumber(meta.min) ?? 0, max: toNumber(meta.max), step: toNumber(meta.step) ?? 1 };
   }
   if (role === 'color_temperature') {
     const low = toNumber(meta?.min);
@@ -286,17 +282,13 @@ export const toConfig = (
   const written: BuiltConfig['written'] = [];
 
   const makePart = (device: Device, row: DeviceRow, list: { role: RoleId; key: string }[]): ConfigPart => {
-    const unit = row.unit?.trim();
     const name = row.name.trim();
     const own = device.did === undefined || row.pid === undefined ? undefined : orig[origKey(device.did, row.pid)];
     return {
       ...(row.pid === undefined ? {} : { pid: row.pid }),
       type: row.type,
       ...(name && (device.rows.length > 1 || name !== deviceName(device)) ? { name } : {}),
-      properties: list.map(({ role, key }) => {
-        const property = buildProperty(role, ...splitKey(key), live, own?.[role]);
-        return unit && ROLES[role].unit ? { ...property, unit } : property;
-      }),
+      properties: list.map(({ role, key }) => buildProperty(role, ...splitKey(key), live, own?.[role])),
     };
   };
 

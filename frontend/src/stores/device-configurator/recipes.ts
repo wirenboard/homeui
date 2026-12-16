@@ -1,21 +1,8 @@
 import { Conditions } from '@/stores/device-manager/device-tab/device-settings-editor/conditions';
 import { findType } from './catalog';
 import type {
-  NewDeviceRow, RecipeFit, RecipeRow, RoleId, SerialDevice, WbRecipe, WbRecipeChannel,
+  NewDeviceRow, RecipeFit, RecipeRow, RoleId, SerialDevice, WbRecipe,
 } from './types';
-
-const meterChannels = (prefix: string): WbRecipeChannel[] => [
-  { type: 'sensor.power', bind: { power: `${prefix}Total P` } },
-  { type: 'sensor.energy', bind: { energy: `${prefix}Total AP energy` } },
-  ...[1, 2, 3].flatMap((phase): WbRecipeChannel[] => [
-    { type: 'sensor.power', bind: { power: `${prefix}P L${phase}` }, unless: `${prefix}Total P` },
-    {
-      type: 'sensor.energy',
-      bind: { energy: `${prefix}AP energy L${phase}` },
-      unless: `${prefix}Total AP energy`,
-    },
-  ]),
-];
 
 // Channel sets of WB models; {n} in a control name is the channel number from 1 to repeat.
 // A channel that exists only in some mode has a condition on the device parameters.
@@ -94,28 +81,6 @@ const RECIPES: WbRecipe[] = [
     }],
   },
   {
-    models: { 'wb-map12e': 'WB-MAP12E fw2' },
-    repeat: 4,
-    split: 'index',
-    controlNames: true,
-    channels: meterChannels('Ch {n} '),
-  },
-  {
-    models: { 'wb-map3e': 'WB-MAP3E fw2', 'wb-map3et': 'WB-MAP3ET' },
-    controlNames: true,
-    channels: meterChannels(''),
-  },
-  {
-    models: { 'wb-map6s': 'WB-MAP6S fw2' },
-    repeat: 6,
-    split: 'index',
-    controlNames: true,
-    channels: [
-      { type: 'sensor.power', bind: { power: 'P {n}' } },
-      { type: 'sensor.energy', bind: { energy: 'AP energy {n}' } },
-    ],
-  },
-  {
     models: { 'wb-mwac-v2': 'WB-MWAC-v2 ver2' },
     repeat: 5,
     controlNames: true,
@@ -131,29 +96,6 @@ const RECIPES: WbRecipe[] = [
       { type: 'sensor.water_leak', bind: { leak: 'Input S6' }, condition: 'in6_mode==5' },
       { type: 'switch.relay', bind: { on_off: 'Output K{n}' } },
       { type: 'switch.relay', bind: { on_off: 'Cleaning Mode' } },
-    ],
-  },
-  {
-    models: { 'wb-mrwm2': 'WB-MRWM2' },
-    repeat: 2,
-    split: 'index',
-    controlNames: true,
-    channels: [
-      { type: 'switch.relay', suggest: 'light', bind: { on_off: 'K{n}' } },
-      { type: 'sensor.power', bind: { power: 'P L{n}' } },
-      { type: 'sensor.energy', bind: { energy: 'AP energy L{n}' } },
-    ],
-  },
-  {
-    // The UPS has nothing to control; only readings are sent to apps.
-    models: { wb_ups_v3: 'wb_ups_v3' },
-    controlNames: true,
-    channels: [
-      { type: 'sensor.number', bind: { number: 'battery_charge_level' } },
-      { type: 'sensor.number', bind: { number: 'input_voltage' } },
-      { type: 'sensor.number', bind: { number: 'output_voltage' } },
-      { type: 'sensor.number', bind: { number: 'charging_input_current' } },
-      { type: 'sensor.temperature', bind: { temperature: 'battery_temperature' } },
     ],
   },
   {
@@ -196,8 +138,6 @@ const TYPE_ALIASES: Record<string, string> = {
   'WB-M1W2 BUTTONS': 'WB-M1W2 v.3 MULTIPLE W1',
   'WB-MAO4': 'tpl1_wb_mao4',
   'WB-MAO4-since-fw-2.9': 'tpl1_wb_mao4',
-  'WB-MAP3E': 'WB-MAP3E fw2',
-  'WB-MAP6S': 'WB-MAP6S fw2',
   'WB-MWAC-v2': 'WB-MWAC-v2 ver2',
 };
 
@@ -206,16 +146,12 @@ const typeOf = (serial: SerialDevice) => TYPE_ALIASES[serial.deviceType] ?? seri
 // Product titles where the template type is unfit for display or shared by several products.
 const TITLES: Record<string, string> = {
   tpl1_wb_mdm3: 'WB-MDM3',
-  wb_ups_v3: 'WB-UPS v.3',
   'WB-MRM2-mini-NO-inputs': 'WB-MRM2-mini',
   'WB-MR6C': 'WB-MR6C v.2, WB-MR6LV/HV',
   'WB-MR3': 'WB-MR3LV/HV, WB-MRWL3',
   tpl1_wb_ms_v2: 'WB-MS v.2',
   'WB-M1W2 v.3 MULTIPLE W1': 'WB-M1W2 v.3',
   tpl1_wb_mao4: 'WB-MAO4',
-  'WB-MAP12E fw2': 'WB-MAP12E',
-  'WB-MAP3E fw2': 'WB-MAP3E',
-  'WB-MAP6S fw2': 'WB-MAP6S',
   'WB-MWAC-v2 ver2': 'WB-MWAC v.2',
 };
 
@@ -258,11 +194,8 @@ export const recipeRows = (
       .replace(/{n}/g, String(index))
       .replace(/{pair}/g, String(Math.ceil(index / 2)));
     recipe.channels.forEach(({
-      type, bind, condition, unless, suggest,
+      type, bind, condition, suggest,
     }, position) => {
-      if (unless && controlIds.includes(place(unless))) {
-        return;
-      }
       // A channel without a number in its control names is taken once.
       if (index > 1 && !Object.values(bind).some((controlId) => controlId.includes('{'))) {
         return;

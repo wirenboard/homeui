@@ -57,17 +57,14 @@ describe('classify', () => {
       .toEqual([{ cls: 'press' }, { cls: 'press' }]);
   });
 
-  it('turns any number without its own type into a numeric sensor or setting with units', () => {
-    expect(classify({ id: 'occupancy_level', type: 'value', readonly: true })).toEqual({ cls: 'number', units: '' });
-    expect(classify({ type: 'value', readonly: true, units: 'V' })).toEqual({ cls: 'number', units: 'V' });
-    expect(classify({ id: 'Noise Level (dBA)', type: 'value', readonly: true }))
-      .toEqual({ cls: 'number', units: 'dBA' });
-    expect(classify({ id: 'LED Period (s)', type: 'range', max: 10 })).toEqual({ cls: 'setting', units: 's' });
-    expect(classify({ id: 'noise_timeout', type: 'range', units: 's', max: 2000 }))
-      .toEqual({ cls: 'setting', units: 's' });
-    expect(classify({ type: 'value', units: 'V' })).toEqual({ cls: 'setting', units: 'V' });
-    expect(classify({ type: 'voltage', readonly: true, valueType: 'number', units: 'V' }))
-      .toEqual({ cls: 'number', units: 'V' });
+  it('leaves a number without its own type, a power or an energy reading out of the apps', () => {
+    const none = { cls: 'none', why: 'none' };
+    expect(classify({ type: 'value', readonly: true, units: 'V' })).toEqual(none);
+    expect(classify({ id: 'LED Period (s)', type: 'range', max: 10 })).toEqual(none);
+    expect(classify({ id: 'noise_timeout', type: 'range', units: 's', max: 2000 })).toEqual(none);
+    expect(classify({ type: 'voltage', readonly: true, valueType: 'number', units: 'V' })).toEqual(none);
+    expect(classify({ type: 'value', readonly: true, units: 'W' })).toEqual(none);
+    expect(classify({ type: 'power_consumption', readonly: true, units: 'kWh' })).toEqual(none);
   });
 
   it('keeps non-numeric legacy and unknown types out of numeric classes', () => {
@@ -168,7 +165,7 @@ describe('fromConfig / toConfig', () => {
       parts: [{
         pid: 1, type: 'socket', properties: [
           { role: 'on_off', binding: { state: '/devices/d/controls/K1' } },
-          { role: 'power', binding: { state: '/devices/d/controls/P' } },
+          { role: 'brightness', binding: { state: '/devices/d/controls/Level' } },
         ],
       }],
     };
@@ -244,28 +241,31 @@ describe('fromConfig / toConfig', () => {
       .toEqual({ type: 'scale', from: { min: 0, max: 255 }, to: { min: 0, max: 100 } });
   });
 
-  it('takes the unit of numeric properties from the part and of the others from MQTT, and skips a blank unit', () => {
+  it('takes the unit of a property from MQTT and skips a blank unit', () => {
     const live = liveOf({
-      'msw/level': { type: 'value', readonly: true },
+      'msw/Temperature': { type: 'value', readonly: true, units: 'deg C' },
       'msw/battery': { type: 'value', readonly: true, units: '%' },
-    });
-    const sensor = (pid: number, unit: string) => ({
-      pid, name: 'Уровень', type: 'sensor.number', unit,
-      bind: { number: 'msw/level', battery: 'msw/battery' },
+      'ms/Temperature': { type: 'temperature', readonly: true, units: '  ' },
     });
     const built = toConfig({
       raw: [],
-      devices: [device({ rows: [sensor(1, ' V '), sensor(2, '  ')] })],
+      devices: [device({
+        rows: [
+          {
+            pid: 1, name: 'Т', type: 'sensor.temperature',
+            bind: { temperature: 'msw/Temperature', battery: 'msw/battery' },
+          },
+          { pid: 2, name: 'Т2', type: 'sensor.temperature', bind: { temperature: 'ms/Temperature' } },
+        ],
+      })],
     }, live, {});
 
     const [withUnit, blank] = built.config.devices[0].parts;
     expect(withUnit.properties.map((property) => [property.role, property.unit])).toEqual([
-      ['number', 'V'],
+      ['temperature', 'deg C'],
       ['battery', '%'],
     ]);
     expect(blank.properties[0]).not.toHaveProperty('unit');
-    const parsed = fromConfig(built.config);
-    expect(parsed.devices[0].rows.map((row) => row.unit)).toEqual(['V', undefined]);
   });
 
   it('keeps the saved unit of a property whose control is not published now', () => {
@@ -286,29 +286,6 @@ describe('fromConfig / toConfig', () => {
     expect(built.config.devices[0].parts[0].properties[0].unit).toBe('deg C');
   });
 
-  it('writes a numeric setting with a command and the range from meta, filling its defaults, '
-    + 'and omits it without max', () => {
-    const setting = (pid: number, key: string) => ({
-      pid, name: key, type: 'setting.number', bind: { setting: key },
-    });
-    const built = toConfig({
-      raw: [],
-      devices: [device({ rows: [setting(1, 'msw/LED Period (s)'), setting(2, 'a/period'), setting(3, 'b/offset')] })],
-    }, liveOf({
-      'msw/LED Period (s)': { type: 'range', min: 1, max: 10, step: 0.5 },
-      'a/period': { type: 'range', max: 10 },
-      'b/offset': { type: 'value' },
-    }), {});
-
-    const [led, period, offset] = built.config.devices[0].parts;
-    expect(led.properties[0]).toEqual({
-      role: 'setting',
-      binding: { state: '/devices/msw/controls/LED Period (s)', command: '/devices/msw/controls/LED Period (s)/on' },
-      range: { min: 1, max: 10, step: 0.5 },
-    });
-    expect(period.properties[0].range).toEqual({ min: 0, max: 10, step: 1 });
-    expect(offset.properties[0]).not.toHaveProperty('range');
-  });
 });
 
 describe('connector switches', () => {

@@ -1388,9 +1388,7 @@
          "import-title": "Import config",
          "import-prompt": "Devices from the file will replace the current list. The controller gets the changes after saving.",
          "imported": "Devices imported: {{count}}. Check the list and press \"Save\".",
-         "unsupported": "Not suitable for apps ({{count}})",
-         "unit": "Units",
-         "unit-placeholder": "Choose or type"
+         "unsupported": "Not suitable for apps ({{count}})"
       },
       "buttons": {
          "keep-editing": "Keep editing",
@@ -1449,14 +1447,8 @@
          "leak": "Leak",
          "contact": "Contact",
          "motion": "Motion",
-         "occupancy": "Occupancy",
-         "smoke": "Smoke",
-         "power": "Power",
-         "energy": "Energy",
          "press": "Press",
-         "battery": "Battery level",
-         "setting": "Number control",
-         "number": "Numeric value"
+         "battery": "Battery level"
       },
       "types": {
          "switch": {
@@ -1477,12 +1469,6 @@
             "curtain": {
                "name": "Curtains",
                "short": "Curtains"
-            }
-         },
-         "setting": {
-            "number": {
-               "name": "Number control",
-               "short": "Control"
             }
          },
          "sensor": {
@@ -1517,33 +1503,12 @@
             "motion": {
                "name": "Motion sensor",
                "short": "Motion"
-            },
-            "occupancy": {
-               "name": "Occupancy sensor",
-               "short": "Occupancy"
-            },
-            "smoke": {
-               "name": "Smoke sensor",
-               "short": "Smoke"
-            },
-            "number": {
-               "name": "Numeric sensor",
-               "short": "Number"
-            },
-            "power": {
-               "name": "Power sensor",
-               "short": "Power"
-            },
-            "energy": {
-               "name": "Energy meter",
-               "short": "Energy"
             }
          }
       },
       "categories": {
          "control": "Control",
-         "sensors": "Sensors",
-         "energy": "Energy metering"
+         "sensors": "Sensors"
       },
       "why": {
          "enum": "A list of modes: the apps have no device for such a channel",

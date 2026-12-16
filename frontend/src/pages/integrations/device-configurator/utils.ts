@@ -1,24 +1,19 @@
 import type { FC, SVGProps } from 'react';
-import SettingsIcon from '@/assets/icons/settings.svg';
-import StatsIcon from '@/assets/icons/stats.svg';
 import TypeButtonIcon from '@/assets/icons/type-button.svg';
 import TypeCo2Icon from '@/assets/icons/type-co2.svg';
 import TypeContactIcon from '@/assets/icons/type-contact.svg';
 import TypeCoverIcon from '@/assets/icons/type-cover.svg';
-import TypeEnergyIcon from '@/assets/icons/type-energy.svg';
 import TypeHumidityIcon from '@/assets/icons/type-humidity.svg';
 import TypeIlluminanceIcon from '@/assets/icons/type-illuminance.svg';
 import TypeLeakIcon from '@/assets/icons/type-leak.svg';
 import TypeLightIcon from '@/assets/icons/type-light.svg';
 import TypeMotionIcon from '@/assets/icons/type-motion.svg';
-import TypeOccupancyIcon from '@/assets/icons/type-occupancy.svg';
 import TypeOutletIcon from '@/assets/icons/type-outlet.svg';
-import TypeSmokeIcon from '@/assets/icons/type-smoke.svg';
 import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
 import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
 import i18n from '@/i18n/config';
 import {
-  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, ROLES, rowName, rowProperties, splitKey, type Connector,
+  CHANNEL_CLASSES, classify, configuratorStore, primaryRole, rowName, rowProperties, splitKey, type Connector,
   type ConnectorExposure, type ChannelClass,
   type Classification, type ControlMeta, type Device, type LiveControls, type RecipeRow, type RefusedExposure,
 } from '@/stores/device-configurator';
@@ -32,8 +27,6 @@ export const TYPE_ICONS: Record<string, FC<SVGProps<SVGSVGElement>>> = {
   socket: TypeOutletIcon,
   light: TypeLightIcon,
   'openable.curtain': TypeCoverIcon,
-  'setting.number': SettingsIcon,
-  'sensor.number': StatsIcon,
   'sensor.button': TypeButtonIcon,
   'sensor.temperature': TypeTemperatureIcon,
   'sensor.humidity': TypeHumidityIcon,
@@ -42,10 +35,6 @@ export const TYPE_ICONS: Record<string, FC<SVGProps<SVGSVGElement>>> = {
   'sensor.water_leak': TypeLeakIcon,
   'sensor.open': TypeContactIcon,
   'sensor.motion': TypeMotionIcon,
-  'sensor.occupancy': TypeOccupancyIcon,
-  'sensor.smoke': TypeSmokeIcon,
-  'sensor.power': TypeEnergyIcon,
-  'sensor.energy': TypeEnergyIcon,
 };
 
 export const UNESCAPED = { interpolation: { escapeValue: false } };
@@ -118,8 +107,7 @@ export const formatValue = (cell: Cell | undefined): string => {
   if (cell.isEnum) {
     return cell.getEnumName(value);
   }
-  const units = cell.units || classifyCell(cell).units;
-  return units ? `${value} ${t(`units.${units}`, units)}` : value;
+  return cell.units ? `${value} ${t(`units.${cell.units}`, cell.units)}` : value;
 };
 
 // Matter takes 32 bytes of UTF-8: 16 Russian letters, counted as characters for any script.
@@ -138,10 +126,10 @@ export const roleLabel = (role: string) => t(`configurator.roles.${role}`, { def
 
 export const whyText = (classification: Classification) => t(`configurator.why.${classification.why ?? 'none'}`);
 
-// Channel name in apps: the channel name without a type or for numeric classes,
-// the role title for other unambiguous classes, else type and channel name.
+// Channel name in apps: the channel name without a type,
+// the role title for unambiguous classes, else type and channel name.
 export const defaultName = (typeId: string, cell: Cell | undefined, cls: ChannelClass) => {
-  if (!typeId || CHANNEL_CLASSES[cls]?.fits.some((role) => ROLES[role].unit)) {
+  if (!typeId) {
     return cell?.name ?? '';
   }
   return CHANNEL_CLASSES[cls]?.types.length === 1

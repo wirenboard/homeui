@@ -4,8 +4,7 @@ import { DEVICE_TYPES, TYPE_CATEGORIES, type TypeCategory } from '@/stores/devic
 import type { TypeTilesProps } from '../types';
 import { TYPE_ICONS, typeShortName } from '../utils';
 
-const shownTypes = (category: TypeCategory) =>
-  DEVICE_TYPES.filter((type) => type.category === category && !type.hidden);
+const shownTypes = (category: TypeCategory) => DEVICE_TYPES.filter((type) => type.category === category);
 
 export const TypeTiles = ({ onPick }: TypeTilesProps) => {
   const { t } = useTranslation();

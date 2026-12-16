@@ -11,32 +11,22 @@ export type RoleId =
   | 'leak'
   | 'contact'
   | 'motion'
-  | 'occupancy'
-  | 'smoke'
-  | 'power'
-  | 'energy'
   | 'press'
-  | 'battery'
-  | 'setting'
-  | 'number';
+  | 'battery';
 
 export interface RoleDef {
   rw?: boolean;
   bool?: boolean;
   scale?: boolean;
-  // the user sets the units; they are written to the property
-  unit?: boolean;
 }
 
-export type TypeCategory = 'control' | 'sensors' | 'energy';
+export type TypeCategory = 'control' | 'sensors';
 
 export interface DeviceTypeDef {
   id: string;
   category: TypeCategory;
   // [role, required]
   roles: [RoleId, boolean][];
-  // not offered when adding a device
-  hidden?: boolean;
 }
 
 export type ChannelClass =
@@ -47,12 +37,8 @@ export type ChannelClass =
   | 'hum'
   | 'co2'
   | 'lux'
-  | 'power'
-  | 'energy'
   | 'press'
   | 'battery'
-  | 'setting'
-  | 'number'
   | 'color'
   | 'none';
 
@@ -77,7 +63,6 @@ export interface ControlMeta {
 export interface Classification {
   cls: ChannelClass;
   why?: string;
-  units?: string;
 }
 
 export interface LiveControls {
@@ -147,7 +132,6 @@ export interface DeviceRow {
   pid?: number;
   name: string;
   type: string;
-  unit?: string;
   bind: Partial<Record<RoleId, string>>;
 }
 
@@ -170,8 +154,6 @@ export interface WbRecipeChannel {
   bind: Partial<Record<RoleId, string>>;
   // wb-mqtt-serial template condition over device params; without it the channel is always taken
   condition?: string;
-  // control whose presence makes the channel unneeded
-  unless?: string;
   suggest?: string;
 }
 

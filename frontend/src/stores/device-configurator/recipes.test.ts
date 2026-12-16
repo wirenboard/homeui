@@ -84,7 +84,6 @@ describe('recipe models', () => {
 
   it.each([
     ['WB-MDM3-since-fw-2.12', 'wb-mdm3', 'WB-MDM3'],
-    ['wb_ups_v3', 'wb_ups_v3', 'WB-UPS v.3'],
     ['WB-LED-since-fw-3.8', 'wb-led', 'WB-LED'],
   ])('serves the %s template as %s, titled %s by the id and under a renamed id', (deviceType, model, title) => {
     expect(serialDeviceId(deviceType, '7')).toBe(`${model}_7`);
@@ -94,9 +93,6 @@ describe('recipe models', () => {
 });
 
 describe('recipes of particular models', () => {
-  const controlsOf = (deviceId: string, controlIds: string[]) =>
-    recipeRows(deviceId, controlIds, new Set()).map(({ row }) => Object.values(row.bind)[0].split('/')[1]);
-
   it('makes a WB-LED RGB lamp and a white lamp in the RGB+W mode', () => {
     const key = (controlId: string) => `wb-led_42/${controlId}`;
     const controls = [
@@ -107,19 +103,6 @@ describe('recipes of particular models', () => {
     expect(recipeRows('wb-led_42', controls, new Set()).map(({ row }) => row.bind)).toEqual([
       { on_off: key('RGB Strip'), brightness: key('RGB Strip Brightness'), color: key('RGB Palette') },
       { on_off: key('Channel 4'), brightness: key('Channel 4 Brightness') },
-    ]);
-  });
-
-  it('takes the total power and energy of a WB-MAP12E channel unless it has none, then its phases', () => {
-    const controls = [
-      'Ch 1 Total P', 'Ch 1 Total AP energy', 'Ch 1 P L1', 'Ch 1 AP energy L1', 'Ch 1 Total Q', 'Urms L1',
-      'Ch 3 P L1', 'Ch 3 AP energy L1', 'Ch 3 P L2', 'Ch 3 AP energy L2', 'Ch 3 Total N', 'Ch 3 Irms L1',
-      'Ch 4 P L1', 'Ch 4 AP energy L1', 'Frequency',
-    ];
-
-    expect(controlsOf('wb-map12e_35', controls)).toEqual([
-      'Ch 1 Total P', 'Ch 1 Total AP energy',
-      'Ch 3 P L1', 'Ch 3 AP energy L1', 'Ch 3 P L2', 'Ch 3 AP energy L2', 'Ch 4 P L1', 'Ch 4 AP energy L1',
     ]);
   });
 });

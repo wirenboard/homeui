@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/alert';
-import { CHANNEL_CLASSES, configuratorStore, ROLES, splitKey } from '@/stores/device-configurator';
+import { CHANNEL_CLASSES, configuratorStore, splitKey } from '@/stores/device-configurator';
 import { classifyCell, deviceControls, isVirtualDevice, listDevices } from '../utils';
 
 const DISMISSED_KEY = 'configurator-dismissed-devices';
@@ -23,11 +23,7 @@ export const NewDevicesAlert = observer(() => {
   const devices = listDevices(false).filter((id) => !isVirtualDevice(id)
     && !configured.has(id)
     && !dismissed.includes(id)
-    && deviceControls(id).some((cell) => {
-      const { types, fits } = CHANNEL_CLASSES[classifyCell(cell).cls];
-      // A device with only numeric sensors and settings is not new.
-      return types.length && !fits.some((role) => ROLES[role].unit);
-    }));
+    && deviceControls(id).some((cell) => CHANNEL_CLASSES[classifyCell(cell).cls].types.length));
 
   if (configuratorStore.isLoading || !devices.length) {
     return null;

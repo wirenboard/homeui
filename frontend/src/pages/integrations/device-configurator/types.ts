@@ -94,11 +94,6 @@ export interface ImportFile {
   text: string;
 }
 
-export interface UnitFieldProps {
-  value: string;
-  onChange: (_unit: string) => void;
-}
-
 export interface ControllerUnit {
   key: string;
   name: string;

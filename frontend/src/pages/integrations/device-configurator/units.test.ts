@@ -3,7 +3,7 @@ import { plainUnits, retype } from './units';
 
 const CLASSES: Record<string, string> = {
   K1: 'bin_rw', K2: 'bin_rw', Input: 'bin_r', state: 'bin_rw', brightness: 'level', color_temp: 'level',
-  temperature: 'temp', humidity: 'hum', battery: 'battery', offset: 'setting',
+  temperature: 'temp', humidity: 'hum', battery: 'battery',
 };
 
 vi.mock('./utils', async (importOriginal) => ({

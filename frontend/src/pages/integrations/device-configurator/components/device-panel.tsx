@@ -12,7 +12,7 @@ import { Button } from '@/components/button';
 import { StringField } from '@/components/form';
 import { Input } from '@/components/input';
 import {
-  CHANNEL_CLASSES, configuratorStore, findType, hasUnit, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
+  CHANNEL_CLASSES, configuratorStore, findType, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
   primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,
   type ChannelClass,
   type DeviceRow,
@@ -28,7 +28,6 @@ import { ConnectorSwitches } from './connector-switches';
 import { NameLength } from './name-length';
 import { RoleSelect } from './role-select';
 import { TypeChoice } from './type-choice';
-import { UnitField } from './unit-field';
 import { ZoneField } from './zone-field';
 
 const LIT_MS = 2500;
@@ -92,12 +91,8 @@ export const DevicePanel = observer(({
   const bindRole = (row: DeviceRow, role: RoleId, key: string | null) => {
     const primary = primaryRole(row.type);
     const cell = key ? devicesStore.cells.get(key) : undefined;
-    if (cell && role === primary) {
-      const { cls, units } = classifyCell(cell);
-      configuratorStore.updateRow(row, {
-        ...(row.name === typeName(row.type) ? { name: defaultName(row.type, cell, cls) } : {}),
-        ...(hasUnit(row.type) && !row.unit ? { unit: units } : {}),
-      });
+    if (cell && role === primary && row.name === typeName(row.type)) {
+      configuratorStore.updateRow(row, { name: defaultName(row.type, cell, classifyCell(cell).cls) });
     }
     configuratorStore.bindRole(row, role, key);
   };
@@ -254,14 +249,6 @@ export const DevicePanel = observer(({
                 <NameLength name={row.name} isCounterShown={editedName === rowKey(row)} />
                 {!isCollapsed && (
                   <div className="configurator-channelBody configurator-cardBody">
-                    {hasUnit(row.type) && (
-                      <div className="configurator-fields">
-                        <UnitField
-                          value={row.unit ?? ''}
-                          onChange={(unit) => configuratorStore.updateRow(row, { unit })}
-                        />
-                      </div>
-                    )}
                     <TypeChoice
                       types={types}
                       value={row.type}
