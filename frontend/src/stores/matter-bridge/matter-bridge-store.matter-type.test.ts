@@ -17,9 +17,9 @@ describe('MatterBridgeStore', () => {
       const call = deferred<void>();
       vi.mocked(setPartMatterType).mockReturnValueOnce(call.promise);
 
-      const done = store.setMatterType(part, 'light');
+      const done = store.setMatterType(part, 'OnOffLight');
       expect(store.changingMatterTypeOf).toBe(part.key);
-      expect(setPartMatterType).toHaveBeenCalledWith(part.device.did, 2, 'light');
+      expect(setPartMatterType).toHaveBeenCalledWith(part.device.did, 2, 'OnOffLight');
 
       call.resolve();
       expect(await done).toBe(true);
@@ -33,12 +33,12 @@ describe('MatterBridgeStore', () => {
       const part = makePart(1, 1);
       vi.mocked(setPartMatterType).mockRejectedValueOnce(refusedWith('paired'));
 
-      expect(await store.setMatterType(part, 'light')).toBe(false);
+      expect(await store.setMatterType(part, 'OnOffLight')).toBe(false);
       expect(store.matterTypeRefusal).toEqual({
         key: part.key, refusal: { code: 'paired', error: 'refused with paired' },
       });
 
-      await store.setMatterType(part, 'light');
+      await store.setMatterType(part, 'OnOffLight');
       expect(store.matterTypeRefusal).toBeNull();
     });
   });

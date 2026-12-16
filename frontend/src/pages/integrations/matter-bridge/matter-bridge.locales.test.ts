@@ -15,7 +15,8 @@ describe('the reasons a part is not exposed to Matter', () => {
   const REASON_CODES = [
     'type_unsupported', 'role_missing', 'command_missing',
     'control_readonly',
-    'scale_broken', 'unit_unknown', 'build_failed', 'role_unused', 'role_needs_others', 'silent', 'control_gone',
+    'scale_broken', 'unit_unknown', 'build_failed', 'role_unused', 'role_needs_others', 'capability_not_chosen',
+    'silent', 'control_gone',
     'tail_repeated', 'too_many_parts',
   ];
 

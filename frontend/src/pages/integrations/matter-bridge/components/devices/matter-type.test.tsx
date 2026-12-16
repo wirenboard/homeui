@@ -15,16 +15,16 @@ const LIGHT = { id: 0x0100, name: 'OnOffLight' };
 const CHOICES = {
   'switch.relay': [
     {
-      id: 'plug', default: true, device_types: [PLUG], label: { ru: 'Розетка', en: 'Plug' },
+      id: 'OnOffPlugInUnit', default: true, device_types: [PLUG], label: { ru: 'Розетка', en: 'Plug' },
     },
     {
-      id: 'light', default: false, device_types: [LIGHT], label: { ru: 'Лампа', en: 'Light' },
+      id: 'OnOffLight', default: false, device_types: [LIGHT], label: { ru: 'Лампа', en: 'Light' },
     },
   ],
 };
 
 const relay = () => makePart(1, 1, {
-  configurator_type: 'switch.relay', matter_type: 'plug', has_matter_type_choice: true,
+  configurator_type: 'switch.relay', matter_type: 'OnOffPlugInUnit', has_matter_type_choice: true,
 });
 
 const showChoice = (part: MatterBridgePart, over: Partial<MatterTypeChoiceState> = {}) => {
@@ -80,7 +80,7 @@ describe('the Matter type of a part', () => {
     fireEvent.click(choiceOf('Light'));
 
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ key: relay().key }), 'light');
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ key: relay().key }), 'OnOffLight');
   });
 
   it.each([

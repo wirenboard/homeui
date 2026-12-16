@@ -21,7 +21,7 @@ const showDetails = (part: MatterBridgePart, fabrics: MatterBridgeFabric[] = [ma
 );
 
 const DIMMABLE = {
-  variant: 'dimmable_light',
+  variant: 'DimmableLight[OnOff,LevelControl]',
   device_type: { id: 0x0101, name: 'DimmableLight' },
   device_types: [{ id: 0x0101, name: 'DimmableLight' }],
   name: 'Kitchen lamp',

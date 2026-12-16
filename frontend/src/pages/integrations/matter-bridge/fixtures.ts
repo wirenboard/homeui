@@ -110,7 +110,7 @@ const partFields = (
   name: `Part ${n}/${pid}`,
   name_is_device_name: false,
   configurator_type: 'socket',
-  matter_type: 'plug',
+  matter_type: 'OnOffPlugInUnit',
   has_matter_type_choice: false,
   channels: [],
   device: {
@@ -139,7 +139,7 @@ export const makePart = (
   reason: null,
   reason_status: null,
   matter: {
-    variant: 'switch',
+    variant: 'OnOffPlugInUnit[OnOff]',
     device_type: { id: 0x010a, name: 'OnOffPlugInUnit' },
     device_types: [{ id: 0x010a, name: 'OnOffPlugInUnit' }],
     model: 'Switch',
