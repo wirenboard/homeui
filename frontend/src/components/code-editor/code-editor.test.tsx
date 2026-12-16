@@ -63,7 +63,7 @@ describe('CodeEditor phrases', () => {
     expect(getView().state.phrase('Find')).toBe('Find');
   });
 
-  test('an open editor switches its strings when the UI language changes', async () => {
+  test('an open editor looks its strings up in the new language after a UI language change', async () => {
     i18nMock.language = 'en';
     const getView = renderEditor();
     await waitFor(() => expect(getView()).toBeDefined());
