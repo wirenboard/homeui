@@ -1,0 +1,75 @@
+// @vitest-environment happy-dom
+import type { MatterBridgeSettings } from '@/stores/matter-bridge';
+import { fireEvent, render, screen } from '@/test/render';
+import { SettingsCard } from './settings-card';
+import type { SettingsCardProps } from './types';
+
+const ALL_OFF: MatterBridgeSettings = {
+  name_in_model: false, expose_new_devices: false, matter_device_structure: 'part_as_flat_device',
+  detailed_journal: false,
+};
+
+const showCard = (over: Partial<SettingsCardProps> = {}) => render(
+  <SettingsCard
+    settings={ALL_OFF}
+    locked={{}}
+    onChange={vi.fn()}
+    {...over}
+  />,
+);
+
+const theSwitch = (name: string) => screen.getByRole('checkbox', { name });
+
+describe('SettingsCard', () => {
+  describe('the switches', () => {
+    const SWITCHES = [
+      { setting: 'expose_new_devices', name: 'matter-bridge.labels.expose-new-devices' },
+      { setting: 'name_in_model', name: 'matter-bridge.labels.name-in-model' },
+      { setting: 'detailed_journal', name: 'matter-bridge.labels.detailed-journal' },
+    ];
+
+    it.each(SWITCHES)('shows $setting on with its hint and calls onChange with it alone off', ({ setting, name }) => {
+      const onChange = vi.fn();
+      showCard({ settings: { ...ALL_OFF, [setting]: true }, onChange });
+
+      expect(theSwitch(name)).toBeChecked();
+      expect(theSwitch(name)).toHaveAccessibleDescription(`${name}-hint`);
+
+      fireEvent.click(theSwitch(name));
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: false });
+    });
+
+    it.each(SWITCHES)('calls onChange with $setting alone on', ({ setting, name }) => {
+      const onChange = vi.fn();
+      showCard({ onChange });
+
+      fireEvent.click(theSwitch(name));
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ [setting]: true });
+    });
+
+    it.each(SWITCHES)('shows $setting as asked and holds only it while it is on its way', ({ setting, name }) => {
+      showCard({ saving: { [setting]: true } });
+
+      expect(theSwitch(name)).toBeChecked();
+      expect(theSwitch(name)).toBeDisabled();
+      SWITCHES.filter((other) => other.setting !== setting).forEach((other) => {
+        expect(theSwitch(other.name)).not.toBeChecked();
+        expect(theSwitch(other.name)).toBeEnabled();
+      });
+    });
+
+    it('shows a locked setting disabled with the reason, the others enabled', () => {
+      showCard({ settings: { ...ALL_OFF, name_in_model: true }, locked: { name_in_model: 'paired' } });
+
+      expect(theSwitch('matter-bridge.labels.name-in-model')).toBeChecked();
+      expect(theSwitch('matter-bridge.labels.name-in-model')).toBeDisabled();
+      expect(theSwitch('matter-bridge.labels.name-in-model'))
+        .toHaveAccessibleDescription(
+          'matter-bridge.labels.name-in-model-hint matter-bridge.labels.setting-locked-paired',
+        );
+      expect(theSwitch('matter-bridge.labels.detailed-journal')).toBeEnabled();
+    });
+  });
+});
