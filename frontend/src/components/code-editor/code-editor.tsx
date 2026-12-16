@@ -1,8 +1,10 @@
-import { type EditorState } from '@codemirror/state';
+import { EditorState } from '@codemirror/state';
 import { type EditorView, keymap, lineNumbers } from '@codemirror/view';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getLanguage } from '@/i18n/languages';
 import { uiStore } from '@/stores/ui';
 import { breakpointState, customGutter, getGutterEffects } from './helpers';
 import { type CodeEditorProps } from './types';
@@ -21,6 +23,8 @@ export const CodeEditor = observer(({
 }: CodeEditorProps) => {
   const editor = useRef<ReactCodeMirrorRef>(null);
   const [allExtensions, setAllExtensions] = useState([]);
+  const { i18n } = useTranslation();
+  const { codeEditorPhrases } = getLanguage(i18n.language);
 
   const onEditorReInit = (view: EditorView, state: EditorState) => {
     if (withBreakpoints) {
@@ -43,6 +47,10 @@ export const CodeEditor = observer(({
 
   useEffect(() => {
     const settedExtensions = [...extensions, lineNumbers()];
+
+    if (codeEditorPhrases) {
+      settedExtensions.push(EditorState.phrases.of(codeEditorPhrases));
+    }
 
     if (withBreakpoints) {
       settedExtensions.push(customGutter, breakpointState);
@@ -68,7 +76,7 @@ export const CodeEditor = observer(({
     }
 
     setAllExtensions(settedExtensions);
-  }, [extensions, onSave, withBreakpoints]);
+  }, [extensions, onSave, withBreakpoints, codeEditorPhrases]);
 
   useEffect(() => {
     if (!withBreakpoints) {
