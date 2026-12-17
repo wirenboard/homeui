@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { redirect, type RouteObject } from 'react-router-dom';
 import { DefaultLayout } from '@/layouts/default';
+import { MATTER_BRIDGE_MODULE_ID } from '@/pages/integrations/matter-bridge/module-id';
 import { legacyParamRedirects, legacyStaticRedirects } from './legacy-redirects';
 import { authGuard, homeRedirect } from './middlewares';
 
@@ -11,7 +12,9 @@ const SvgDashboardPage = lazy(() => import('@/pages/dashboards/svg/[slug]/index'
 const EditSvgDashboardPage = lazy(() => import('@/pages/dashboards/svg/[slug]/edit'));
 const WidgetsPage = lazy(() => import('@/pages/dashboards/widgets'));
 const DevicesPage = lazy(() => import('@/pages/devices'));
+const ConfiguratorPage = lazy(() => import('@/pages/integrations/device-configurator'));
 const AlicePage = lazy(() => import('@/pages/integrations/alice'));
+const MatterBridgePage = lazy(() => import('@/pages/integrations/matter-bridge'));
 const HistoryPage = lazy(() => import('@/pages/history'));
 const RulesPage = lazy(() => import('@/pages/rules/index'));
 const RulePage = lazy(() => import('@/pages/rules/[rule]'));
@@ -83,6 +86,14 @@ export const routes: RouteObject[] = [
           {
             path: 'alice',
             element: <AlicePage />,
+          },
+          {
+            path: 'device-configurator/:did?',
+            element: <ConfiguratorPage />,
+          },
+          {
+            path: MATTER_BRIDGE_MODULE_ID,
+            element: <MatterBridgePage />,
           },
         ],
       },

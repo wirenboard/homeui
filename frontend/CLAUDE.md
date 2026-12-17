@@ -82,7 +82,7 @@ The app is a thin reactive layer over MQTT. Data flows: **MQTT ↔ services ↔ 
   integrations). **`src/components/`** — reusable presentational components. **`src/layouts/`** —
   app/default/page shells.
 - **`src/i18n/`** — i18next; translations in `src/i18n/locales/{en,ru}.json`. Each language is
-  described once in `src/i18n/languages/<code>.ts` (label, translations, date/chart/json-editor
+  described once in `src/i18n/languages/<code>.ts` (label, translations, date/chart/json-editor/code-editor
   locales, date format); code reads it via `languages` / `getLanguage()` from `@/i18n/languages`,
   never `i18n.language === 'ru'`. The `LANGUAGES` env var (`.env.default`: `en,ru`) picks the languages
   bundled into a build (`vite-plugin-languages.ts`); tests always use `.env.default`. Initial language:

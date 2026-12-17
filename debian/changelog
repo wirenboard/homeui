@@ -1,9 +1,30 @@
-wb-mqtt-homeui (2.296.2) stable; urgency=medium
+wb-mqtt-homeui (2.297.2) stable; urgency=medium
 
   * Fix the backend test of too deeply nested terminal messages failing on
     Python 3.14, where the JSON decoder no longer gives up on such nesting
 
- -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Thu, 10 Dec 2026 15:04:53 +0400
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Wed, 16 Dec 2026 23:04:53 +0400
+
+wb-mqtt-homeui (2.297.1) stable; urgency=medium
+
+  * Translate the code editor's search panel and other built-in texts
+  * Fix undo (Ctrl+Z) in the code editor
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Wed, 16 Dec 2026 22:22:18 +0400
+
+wb-mqtt-homeui (2.297.0) stable; urgency=medium
+
+  * Add the device configurator page (Integrations -> Device configurator)
+  * Add the Matter Bridge page (Integrations -> Matter Bridge)
+
+ -- Victor Fedorov <victor.fedorov@wirenboard.com>  Wed, 16 Dec 2026 10:53:24 +0300
+
+wb-mqtt-homeui (2.296.2) stable; urgency=medium
+
+  * Web UI no longer loses the connection every minute on pages without live
+    device data, such as the rules editor
+
+ -- Petr Krasnoshchekov <petr.krasnoshchekov@wirenboard.com>  Tue, 15 Dec 2026 11:20:00 +0500
 
 wb-mqtt-homeui (2.296.1) stable; urgency=medium
 
