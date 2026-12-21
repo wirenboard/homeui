@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.297.3) stable; urgency=medium
+
+  * Fix a page crash on navigation with the browser's page translation on
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Mon, 21 Dec 2026 17:17:00 +0300
+
 wb-mqtt-homeui (2.297.2) stable; urgency=medium
 
   * Fix the backend test of too deeply nested terminal messages failing on
