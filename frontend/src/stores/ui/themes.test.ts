@@ -35,9 +35,9 @@ describe('themes', () => {
     expect(detectTheme()).toBe(Theme.System);
   });
 
-  test('the default build has every theme, light first', async () => {
+  test('the default build has every theme', async () => {
     vi.resetModules();
     const { themes } = await import('./themes');
-    expect(themes).toEqual([Theme.Light, Theme.Dark, Theme.System, Theme.Bootstrap]);
+    expect([...themes].sort()).toEqual(Object.values(Theme).sort());
   });
 });

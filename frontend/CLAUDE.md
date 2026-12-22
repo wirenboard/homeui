@@ -89,9 +89,9 @@ The app is a thin reactive layer over MQTT. Data flows: **MQTT ↔ services ↔ 
   stored choice, else the first browser-preferred bundled one, else `en` (or the first bundled).
 - **Themes** — `Theme` enum in `src/stores/ui/types.ts`, stylesheets in `src/assets/styles/themes/`.
   The `THEMES` env var (`.env.default`: `light,dark,system,bootstrap`) picks the themes bundled into a
-  build (`vite-plugin-themes.ts`; `system` brings in the light and dark stylesheets); code reads them
-  via `themes` from `@/stores/ui`. Initial theme: stored choice if bundled, else `light` (or the first
-  bundled). With a single theme the theme setting is hidden.
+  build (`vite-plugin-themes.ts`; `system` brings in the light and dark stylesheets); tests always use
+  `.env.default`. Code reads them via `themes` from `@/stores/ui`. Initial theme: stored choice if
+  bundled, else `light` (or the first bundled). With a single theme the theme setting is hidden.
 
 Path alias: `@/` → `src/` (configured in `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`).
 
