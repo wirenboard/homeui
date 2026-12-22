@@ -1,3 +1,10 @@
+wb-mqtt-homeui (2.298.0) stable; urgency=medium
+
+  * Select the UI themes bundled into a build with the THEMES env var;
+    the theme setting is hidden when the build has only one theme
+
+ -- Nikolay Korotkiy <nikolay.korotkiy@wirenboard.com>  Tue, 22 Dec 2026 18:45:16 +0400
+
 wb-mqtt-homeui (2.297.3) stable; urgency=medium
 
   * Fix a page crash on navigation with the browser's page translation on

@@ -1,7 +1,3 @@
-@import 'themes/light.css';
-@import 'themes/dark.css';
-@import 'themes/bootstrap.css';
-
 :root {
     --font: 'Roboto', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
     --font-size-small: 13px;
