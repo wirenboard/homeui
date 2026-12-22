@@ -20,7 +20,16 @@
 }
 
 .deviceManagerPageTabs-list {
-    flex-grow: 1;
+    flex: 0 1 auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--container-border-radius);
+    background: var(--container-background);
+    overflow: hidden;
+}
+
+.deviceManagerPageTabs-list .tree {
+    border: none;
+    border-radius: 0;
 }
 
 .deviceManagerPageTabs-empty {
@@ -34,6 +43,7 @@
 
 .deviceManagerPageTabs-tab {
     border: 1px solid var(--border-color);
+    border-radius: var(--container-border-radius);
     background: var(--container-background-hover);
     overflow-y: auto;
     padding: 8px 18px;

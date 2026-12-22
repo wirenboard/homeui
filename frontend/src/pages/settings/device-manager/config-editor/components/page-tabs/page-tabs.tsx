@@ -85,14 +85,14 @@ export const PageTabs = observer(
       <div className="deviceManagerPageTabs-container">
         {!(mobileModeStore.inMobileMode && !mobileModeStore.tabsPanelIsActive) && (
           <div className="deviceManagerPageTabs-listWrapper">
+            {searchQuery && !hasMatchingPortsOrDevices && (
+              <div className="deviceManagerPageTabs-empty">{t('common.labels.empty-search')}</div>
+            )}
             <ScrollArea
               className={classNames('deviceManagerPageTabs-list', {
                 'deviceManagerPageTabs-listMobile': mobileModeStore.inMobileMode,
               })}
             >
-              {searchQuery && !hasMatchingPortsOrDevices && (
-                <div className="deviceManagerPageTabs-empty">{t('common.labels.empty-search')}</div>
-              )}
               <Tree
                 data={treeData}
                 ariaLabel={t('device-manager.labels.title')}

@@ -21,11 +21,22 @@
 .dali-list {
     width: 100%;
     flex-shrink: 0;
+    align-self: flex-start;
+    max-height: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--container-border-radius);
+    background: var(--container-background);
+    overflow: hidden;
 
     @media (--min-tablet-width) {
         width: 20%;
         max-width: 250px;
     }
+}
+
+.dali-list .tree {
+    border: none;
+    border-radius: 0;
 }
 
 .dali-content {

@@ -63,6 +63,10 @@
     border-top-right-radius: calc(var(--container-border-radius) - 1px);
 }
 
+.tree-itemButton:not(.tree-item:not(:last-child) *, :has(+ .tree-children)) {
+    border-bottom: none;
+}
+
 .tree-itemButton:not(.tree-item:not(:last-child) *, :has(+ .tree-children)):focus-visible {
     border-bottom-left-radius: calc(var(--container-border-radius) - 1px);
     border-bottom-right-radius: calc(var(--container-border-radius) - 1px);
