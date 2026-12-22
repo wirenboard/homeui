@@ -7,7 +7,7 @@ import { BooleanField, FormButtonGroup, FormFieldGroup, OptionsField, StringFiel
 import { languages } from '@/i18n/languages';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';
-import { Theme, uiStore } from '@/stores/ui';
+import { Theme, themes, uiStore } from '@/stores/ui';
 
 export const CommonSettings = observer(() => {
   const { t, i18n } = useTranslation();
@@ -23,12 +23,13 @@ export const CommonSettings = observer(() => {
 
   const languageOptions: Option<string>[] = languages.map(({ code, label }) => ({ label, value: code }));
 
-  const themeOptions: Option<Theme>[] = [
-    { label: t('web-ui-settings.labels.theme-light'), value: Theme.Light },
-    { label: t('web-ui-settings.labels.theme-dark'), value: Theme.Dark },
-    { label: t('web-ui-settings.labels.theme-system'), value: Theme.System },
-    { label: 'Bootstrap', value: Theme.Bootstrap },
-  ];
+  const themeLabels: Record<Theme, string> = {
+    [Theme.Light]: t('web-ui-settings.labels.theme-light'),
+    [Theme.Dark]: t('web-ui-settings.labels.theme-dark'),
+    [Theme.System]: t('web-ui-settings.labels.theme-system'),
+    [Theme.Bootstrap]: 'Bootstrap',
+  };
+  const themeOptions: Option<Theme>[] = themes.map((value) => ({ label: themeLabels[value], value }));
 
   const applyHandler = async () => {
     localStorage.setItem('show-system-devices', showSystemDevices ? 'yes' : 'no');
@@ -53,12 +54,14 @@ export const CommonSettings = observer(() => {
         />
       )}
 
-      <OptionsField
-        title={t('web-ui-settings.labels.theme')}
-        value={theme}
-        options={themeOptions}
-        onChange={setTheme}
-      />
+      {themes.length > 1 && (
+        <OptionsField
+          title={t('web-ui-settings.labels.theme')}
+          value={theme}
+          options={themeOptions}
+          onChange={setTheme}
+        />
+      )}
 
       {authStore.hasRights(UserRole.Operator) && (
         <StringField

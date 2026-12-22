@@ -18,6 +18,11 @@ declare module 'virtual:languages' {
   export default languages;
 }
 
+declare module 'virtual:themes' {
+  const themes: import('@/stores/ui/types').Theme[];
+  export default themes;
+}
+
 // json-editor reads window.DOMPurify to render HTML in descriptions.
 interface Window {
   DOMPurify: typeof import('dompurify').default;
