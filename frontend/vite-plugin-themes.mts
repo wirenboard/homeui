@@ -3,7 +3,7 @@ import { type Plugin } from 'vite';
 
 const VIRTUAL_ID = 'virtual:themes';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
-const THEMES_DIR = path.resolve(__dirname, 'src/assets/styles/themes');
+const THEMES_DIR = path.resolve(import.meta.dirname, 'src/assets/styles/themes');
 
 // The stylesheets each theme needs: "system" switches between light and dark after the OS.
 const THEME_STYLES: Record<string, string[]> = {
