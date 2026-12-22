@@ -20,7 +20,6 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
-  css: false,
   test: {
     globals: true,
     setupFiles: ['./src/test/setup-components.ts'],
