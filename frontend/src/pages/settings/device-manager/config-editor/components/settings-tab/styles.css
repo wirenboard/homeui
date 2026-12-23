@@ -5,22 +5,10 @@
     gap: 6px;
 }
 
-.settingsTab-icon {
-    margin-left: -5px;
-}
-
 .settingsTab-icon path {
     color: var(--gray-color);
 }
 
 .settingsTab-name {
     flex-grow: 1;
-}
-
-.deviceManagerPage li:has(.settingsTab) {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 3px;
-    background: var(--border-color) !important;
 }

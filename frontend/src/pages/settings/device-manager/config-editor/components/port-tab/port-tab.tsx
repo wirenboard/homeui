@@ -5,7 +5,6 @@ import DisconnectedIcon from '@/assets/icons/disconnected.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
-import { CollapseButton } from '@/components/collapse-button';
 import { Icon } from '@/components/icon';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
 import { Tooltip } from '@/components/tooltip';
@@ -20,12 +19,6 @@ export const PortTab = observer(({ tab }: PortTabProps) => {
         'portTab-error': tab.hasInvalidConfig,
       })}
     >
-      <CollapseButton
-        className="portTab-collapse"
-        state={tab.collapseButtonState}
-        isDisabled={!tab.hasChildren}
-        stopPropagation
-      />
       <span className="portTab-title">{tab.name}</span>
       {tab.data?.enabled === false ? (
         <Tooltip text={t('device-manager.labels.port-disabled')}>
