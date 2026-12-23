@@ -3,10 +3,10 @@ import path from 'path';
 import { parse } from 'dotenv';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
-import { languagesPlugin } from './vite-plugin-languages';
-import { themesPlugin } from './vite-plugin-themes';
+import { languagesPlugin } from './vite-plugin-languages.mts';
+import { themesPlugin } from './vite-plugin-themes.mts';
 
-const defaults = parse(readFileSync(path.resolve(__dirname, '.env.default')));
+const defaults = parse(readFileSync(path.resolve(import.meta.dirname, '.env.default')));
 
 export default defineConfig({
   plugins: [
@@ -17,10 +17,9 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
-  css: false,
   test: {
     globals: true,
     setupFiles: ['./src/test/setup-components.ts'],

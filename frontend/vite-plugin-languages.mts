@@ -4,7 +4,7 @@ import { type Plugin } from 'vite';
 
 const VIRTUAL_ID = 'virtual:languages';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
-const LANGUAGES_DIR = path.resolve(__dirname, 'src/i18n/languages');
+const LANGUAGES_DIR = path.resolve(import.meta.dirname, 'src/i18n/languages');
 
 // Generates `virtual:languages` importing only the listed languages,
 // so the unlisted ones (translations, date/chart/json-editor locales) never reach the bundle.
