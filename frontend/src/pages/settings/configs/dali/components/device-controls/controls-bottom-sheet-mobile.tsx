@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
+import { Icon } from '@/components/icon';
 import type Cell from '@/stores/devices/cell';
 import { isSelfLabelled, pinnedControlsLabel } from './pinned-controls-label';
 import { ControlId } from './types';
@@ -51,9 +52,7 @@ export const ControlsBottomSheetMobile = observer((
               </span>
             ))}
         </span>
-        {isSheetOpen
-          ? <ChevronDownIcon className="daliDeviceControls-peekChevron" />
-          : <ChevronUpIcon className="daliDeviceControls-peekChevron" />}
+        <Icon icon={isSheetOpen ? ChevronDownIcon : ChevronUpIcon} className="daliDeviceControls-peekChevron" />
       </button>
       {isSheetOpen && (
         <div className="daliDeviceControls-sheetBody">

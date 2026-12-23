@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MoreIcon from '@/assets/icons/more.svg';
+import { Icon } from '@/components/icon';
 import { Popup } from '@/components/popup';
 import { Tooltip } from '@/components/tooltip';
 import type { ConsoleMenuProps } from './types';
@@ -21,7 +22,7 @@ export const ConsoleMenu = ({ renderContent }: ConsoleMenuProps) => {
     >
       <Tooltip text={t('dali.buttons.menu')}>
         <button className="consolePanel-button" aria-label={t('dali.buttons.menu')}>
-          <MoreIcon className="consolePanel-icon" />
+          <Icon icon={MoreIcon} />
         </button>
       </Tooltip>
     </Popup>

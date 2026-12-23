@@ -10,6 +10,7 @@ import TrashIcon from '@/assets/icons/trash.svg';
 import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { StringField } from '@/components/form';
+import { Icon, IconSize } from '@/components/icon';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
@@ -156,7 +157,7 @@ export const DevicePanel = observer(({
             <Button
               size="small"
               variant="secondary"
-              icon={<PlusIcon />}
+              icon={PlusIcon}
               label={t('configurator.buttons.add-part')}
               aria-haspopup="dialog"
               disabled={isPartsFull || isConfigFull}
@@ -202,7 +203,7 @@ export const DevicePanel = observer(({
                         ? collapsed.filter((key) => key !== rowKey(row))
                         : [...collapsed, rowKey(row)])}
                     >
-                      {isCollapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+                      <Icon icon={isCollapsed ? ChevronRightIcon : ChevronDownIcon} size={IconSize.Small} />
                     </button>
                     {editedName === rowKey(row) ? (
                       <Input
@@ -230,7 +231,7 @@ export const DevicePanel = observer(({
                         <Button
                           size="small"
                           variant="secondary"
-                          icon={<EditSquareIcon />}
+                          icon={EditSquareIcon}
                           aria-label={t('configurator.buttons.edit-part-name', { ...UNESCAPED, name: title })}
                           isOutlined
                           onClick={() => setEditedName(rowKey(row))}
@@ -241,7 +242,7 @@ export const DevicePanel = observer(({
                   <Button
                     size="small"
                     variant="secondary"
-                    icon={<TrashIcon />}
+                    icon={TrashIcon}
                     aria-label={t('configurator.buttons.remove-part', { ...UNESCAPED, name: title })}
                     onClick={() => configuratorStore.removeRow(item, row)}
                   />

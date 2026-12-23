@@ -52,8 +52,6 @@
 }
 
 .deviceCell-periodErrorIcon {
-    width: 18px;
-    height: 18px;
     color: var(--danger-color);
 }
 
@@ -201,10 +199,10 @@
 }
 
 .deviceCell-historyLink {
-    display: block;
+    display: flex;
     width: 0;
     min-width: 0;
-    height: 18px;
+    overflow: hidden;
     transition: width ease 200ms, min-width ease 200ms;
     color: var(--primary-color);
     cursor: pointer;

@@ -3,6 +3,7 @@ import { useId } from 'react';
 import type { PropsWithChildren, MouseEvent, KeyboardEvent } from 'react';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
+import { Icon, IconSize } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import type { CardAction, CardProps } from './types';
 import './styles.css';
@@ -18,7 +19,7 @@ const CardActionUrl = ({ action, id }: { action: CardAction; id?: string }) => {
         className="card-action"
         onClick={(ev) => ev.stopPropagation()}
       >
-        <action.icon />
+        <Icon icon={action.icon} size={IconSize.Small} />
       </a>
     </Tooltip>
   );
@@ -39,7 +40,7 @@ const CardActionButton = ({ action, id }: { action: CardAction; id?: string }) =
         aria-haspopup={action.isPopupAction ? 'dialog' : null}
         disabled
       >
-        <action.icon />
+        <Icon icon={action.icon} size={IconSize.Small} />
       </button>
     );
   }
@@ -57,7 +58,7 @@ const CardActionButton = ({ action, id }: { action: CardAction; id?: string }) =
         aria-haspopup={action.isPopupAction ? 'dialog' : null}
         onClick={actionCall}
       >
-        <action.icon />
+        <Icon icon={action.icon} size={IconSize.Small} />
       </button>
     </Tooltip>
   );
@@ -86,8 +87,8 @@ const CardHeader = ({
           {indicator}
           {!!toggleBody && (
             isBodyVisible
-              ? <ChevronDownIcon className="card-toggle" aria-hidden="true" />
-              : <ChevronRightIcon className="card-toggle" aria-hidden="true" />
+              ? <Icon icon={ChevronDownIcon} size={IconSize.Small} className="card-toggle" />
+              : <Icon icon={ChevronRightIcon} size={IconSize.Small} className="card-toggle" />
           )}
         </div>
       )}

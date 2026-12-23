@@ -1,7 +1,8 @@
-import type { FunctionComponent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { type SvgIconComponent } from '@/components/icon';
 
 export interface ConsoleIconButtonProps {
-  icon: FunctionComponent<any>;
+  icon: SvgIconComponent;
   tooltip: string;
   active?: boolean;
   disabled?: boolean;

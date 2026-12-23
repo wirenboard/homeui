@@ -1,0 +1,4 @@
+.icon {
+    flex-shrink: 0;
+    max-inline-size: none;
+}

@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import { useId } from 'react';
 import SwitchCheckIcon from '@/assets/icons/switch-check.svg';
 import SwitchMinusIcon from '@/assets/icons/switch-minus.svg';
+import { Icon, IconSize } from '@/components/icon';
 import { type SwitchProps } from './types';
 import './styles.css';
 
@@ -43,7 +44,7 @@ export const Switch = ({
       />
       <span className="toggle">
         <span className="switch">
-          {value ? <SwitchCheckIcon className="switch-icon" /> : <SwitchMinusIcon className="switch-icon" />}
+          <Icon icon={value ? SwitchCheckIcon : SwitchMinusIcon} size={IconSize.XSmall} className="switch-icon" />
         </span>
       </span>
     </label>

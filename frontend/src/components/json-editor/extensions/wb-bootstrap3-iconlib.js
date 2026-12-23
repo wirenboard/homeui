@@ -1,25 +1,26 @@
 import { JSONEditor } from '@wirenboard/json-editor';
+import './wb-icons.css';
 
-const glyphiconIconPrefix = 'glyphicon glyphicon-';
-const glyphiconMapping = {
+const wbIconPrefix = 'wb-icon wb-icon-';
+const wbIconMapping = {
   collapse: 'chevron-down',
   expand: 'chevron-right',
   delete: 'trash',
-  edit: 'pencil',
+  edit: 'edit',
   add: 'plus',
   subtract: 'minus',
-  cancel: 'floppy-remove',
-  save: 'floppy-saved',
+  cancel: 'floppy-x',
+  save: 'floppy-check',
   moveup: 'arrow-up',
   moveright: 'arrow-right',
   movedown: 'arrow-down',
   moveleft: 'arrow-left',
-  copy: 'copy',
-  clear: 'remove-circle',
-  time: 'time',
+  copy: 'clipboard-copy',
+  clear: 'close-circle',
+  time: 'clock',
   calendar: 'calendar',
   edit_properties: 'list',
-  warning: 'exclamation-sign',
+  warning: 'danger',
 };
 
 const fontawesomeMapping = {
@@ -39,7 +40,7 @@ export function makeWbBootstrap3Iconlib() {
       if (fontawesomeMapping[key]) {
         return fontawesomeMapping[key];
       }
-      return glyphiconMapping[key] ? glyphiconIconPrefix + glyphiconMapping[key] : null;
+      return wbIconMapping[key] ? wbIconPrefix + wbIconMapping[key] : null;
     }
   };
 }

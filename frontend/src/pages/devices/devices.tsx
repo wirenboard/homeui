@@ -15,6 +15,7 @@ import { Cell } from '@/components/cell';
 import { ColumnsWrapper, useMaxColumns, MIN_COLUMN_WIDTH } from '@/components/columns-wrapper';
 import { Confirm } from '@/components/confirm';
 import { Dropdown, type Option } from '@/components/dropdown';
+import { Icon, IconSize } from '@/components/icon';
 import { SearchBar } from '@/components/search-bar';
 import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
@@ -106,10 +107,10 @@ const DeviceCard = observer(({ deviceId, actions }: DeviceCardProps) => {
         heading={device.name}
         indicator={
           <>
-            {device.type === DeviceType.Virtual && <CodeIcon className="devices-icon" />}
-            {device.type === DeviceType.System && <SystemDeviceIcon className="devices-icon" />}
-            {device.type === DeviceType.Modbus && <ModbusIcon className="devices-icon" />}
-            {device.type === DeviceType.Zigbee && <ZigbeeIcon className="devices-icon" />}
+            {device.type === DeviceType.Virtual && <Icon icon={CodeIcon} size={IconSize.Small} />}
+            {device.type === DeviceType.System && <Icon icon={SystemDeviceIcon} size={IconSize.Small} />}
+            {device.type === DeviceType.Modbus && <Icon icon={ModbusIcon} size={IconSize.Small} />}
+            {device.type === DeviceType.Zigbee && <Icon icon={ZigbeeIcon} size={IconSize.Small} />}
           </>
         }
         id={deviceId}
@@ -309,7 +310,7 @@ const DevicesPage = observer(() => {
               <Button
                 variant="secondary"
                 aria-label={devicesStore.hasOpenedDivices ? t('devices.labels.collapse') : t('devices.labels.expand')}
-                icon={devicesStore.hasOpenedDivices ? <CollapseIcon /> : <ExpandIcon />}
+                icon={devicesStore.hasOpenedDivices ? CollapseIcon : ExpandIcon}
                 onClick={devicesStore.toggleDevices}
               />
             </Tooltip>

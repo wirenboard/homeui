@@ -38,9 +38,9 @@ vi.mock('@/components/alert', () => ({
   ),
 }));
 vi.mock('@/components/button', () => ({
-  Button: ({ label, onClick, disabled, isLoading, icon, 'aria-label': ariaLabel }: any) => (
+  Button: ({ label, onClick, disabled, isLoading, 'aria-label': ariaLabel, ...rest }: any) => (
     <button aria-label={ariaLabel} disabled={disabled} data-loading={isLoading} onClick={onClick}>
-      {icon}{label}
+      {rest.icon && <rest.icon />}{label}
     </button>
   ),
 }));

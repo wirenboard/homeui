@@ -100,11 +100,7 @@ export const TableCell = ({
         })}
         variant="unaccented"
         size="small"
-        icon={
-          sort.direction === 'asc' || !sort.isActive
-            ? <SortAscIcon className="wb-tableCellSortIcon"/>
-            : <SortDescIcon className="wb-tableCellSortIcon"/>
-        }
+        icon={sort.direction === 'asc' || !sort.isActive ? SortAscIcon : SortDescIcon}
         aria-label={t('common.buttons.sort', { column: sort.label })}
         aria-describedby="sort-direction-type"
         isOutlined

@@ -49,7 +49,7 @@
 .button-loader {
     width: 20px !important;
     height: 20px !important;
-    fill: var(--button-text-color) !important;
+    color: var(--button-text-color) !important;
     position: absolute;
     margin: 0 auto;
     left: calc(50% - 10px);
@@ -78,7 +78,7 @@
 }
 
 .button-secondary .button-loader {
-    fill: var(--text-color) !important;
+    color: var(--text-color) !important;
 }
 
 .button-secondary:not(:disabled):not(.button-outlined):hover,
@@ -149,27 +149,6 @@
 
 .button-icon + .button-text {
     margin-left: 6px;
-}
-
-.button-l .button-icon {
-    width: 20px;
-    height: 20px;
-}
-
-.button-m .button-icon {
-    width: 14px;
-    height: 14px;
-    margin: 3px;
-}
-
-.button-s .button-icon {
-    width: 14px;
-    height: 14px;
-}
-
-.button-icon svg {
-    width: 100%;
-    height: 100%;
 }
 
 .button-outlined {

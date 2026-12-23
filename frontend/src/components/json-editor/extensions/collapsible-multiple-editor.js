@@ -171,8 +171,7 @@ export function makeCollapsibleMultipleEditor() {
             this.warnIcon = document.createElement('i');
             this.warnIcon.title = this.translateProperty(this.schema.options.wb.hidden_notice);
             this.warnIcon.classList.add('warning-sign');
-            this.warnIcon.classList.add('glyphicon');
-            this.warnIcon.classList.add('glyphicon-exclamation-sign');
+            this.warnIcon.classList.add(...this.iconlib.getIconClass('warning').split(' '));
             this.container.insertBefore(this.warnIcon, this.container.childNodes[1]);
           }
         }

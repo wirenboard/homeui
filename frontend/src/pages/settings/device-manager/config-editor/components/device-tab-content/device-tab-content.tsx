@@ -193,9 +193,7 @@ export const DeviceTabContent = observer(
                   className="deviceTab-templateMenuBtn"
                   disabled={templateOperationPending}
                 >
-                  {templateOperationPending && (
-                    <SpinnerIcon className="deviceTab-templateMenuBtnSpinner" />
-                  )}
+                  {templateOperationPending && <SpinnerIcon />}
                   {t('device-manager.buttons.template-actions')}
                 </button>
               </Popup>
@@ -207,7 +205,7 @@ export const DeviceTabContent = observer(
                 <Button
                   aria-label={t('device-manager.buttons.parameters')}
                   variant="secondary"
-                  icon={<SettingsIcon />}
+                  icon={SettingsIcon}
                   aria-haspopup="dialog"
                   onClick={() => openOptionalParamsSelectDialog(!optionalParamsSelectDialogIsOpen)}
                 />
@@ -216,7 +214,7 @@ export const DeviceTabContent = observer(
             <Tooltip text={t('device-manager.buttons.delete')}>
               <Button
                 aria-label={t('device-manager.buttons.delete')}
-                icon={<TrashIcon />}
+                icon={TrashIcon}
                 variant="danger"
                 aria-haspopup="dialog"
                 onClick={onDeleteTab}
@@ -226,7 +224,7 @@ export const DeviceTabContent = observer(
               <Tooltip text={t('device-manager.buttons.copy')}>
                 <Button
                   aria-label={t('device-manager.buttons.copy')}
-                  icon={<CopyIcon />}
+                  icon={CopyIcon}
                   aria-haspopup="dialog"
                   onClick={onCopyTab}
                 />
@@ -235,7 +233,7 @@ export const DeviceTabContent = observer(
             <Tooltip text={t('device-manager.buttons.move')}>
               <Button
                 aria-label={t('device-manager.buttons.move')}
-                icon={<MoveIcon />}
+                icon={MoveIcon}
                 aria-haspopup="dialog"
                 onClick={onMoveTab}
               />
@@ -243,7 +241,7 @@ export const DeviceTabContent = observer(
             <Tooltip text={t('device-manager.buttons.reread-config')}>
               <Button
                 aria-label={t('device-manager.buttons.reread-config')}
-                icon={<RefreshIcon />}
+                icon={RefreshIcon}
                 aria-haspopup="dialog"
                 onClick={() => onReadRegisters(tab, true)}
               />

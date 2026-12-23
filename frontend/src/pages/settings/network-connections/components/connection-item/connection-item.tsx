@@ -7,6 +7,7 @@ import EthernetIcon from '@/assets/icons/ethernet.svg';
 import SignalIcon from '@/assets/icons/signal.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
 import WifiIcon from '@/assets/icons/wifi.svg';
+import { Icon } from '@/components/icon';
 import { NetworkType } from '@/pages/settings/network-connections/stores/types';
 import { type ConnectionItemProps } from './types';
 import './styles.css';
@@ -15,27 +16,25 @@ export const ConnectionItem = observer(({ connection }: ConnectionItemProps) => 
   const { t } = useTranslation();
 
   const icon = useMemo(() => {
-    const className = 'connectionItem-icon';
-
     switch (connection.data.type) {
       case NetworkType.Wifi:
-        return <WifiIcon className={className} />;
+        return WifiIcon;
       case NetworkType.Modem:
-        return <SignalIcon className={className} />;
+        return SignalIcon;
       case NetworkType.Ethernet:
-        return <EthernetIcon className={className} />;
+        return EthernetIcon;
       case NetworkType.WifiAp:
-        return <AccessPointIcon className={className} />;
+        return AccessPointIcon;
       case NetworkType.Can:
-        return <CanIcon className={className} />;
+        return CanIcon;
       default:
-        return <WarnIcon className={className} />;
+        return WarnIcon;
     }
   }, [connection.data.type]);
 
   return (
     <div className={'connectionItem ' + connection.state}>
-      {icon}
+      <Icon icon={icon} className="connectionItem-icon" />
       <div>
         {!!connection.name && <b>{connection.name}</b>}
         {!!connection.description && <div>{t(connection.description)}</div>}

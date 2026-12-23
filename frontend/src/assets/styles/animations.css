@@ -29,13 +29,172 @@
     }
 }
 
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
+.spinnerArc {
+    animation: spinner-arc 6s linear infinite;
+}
+
+@keyframes spinner-arc {
+    0% { stroke-dasharray: 1 99; stroke-dashoffset: 0; }
+    0.63% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -2.04; }
+    1.25% { stroke-dasharray: 2.81 97.19; stroke-dashoffset: -4.47; }
+    1.88% { stroke-dasharray: 5.62 94.38; stroke-dashoffset: -7.47; }
+    2.5% { stroke-dasharray: 10.38 89.62; stroke-dashoffset: -11.25; }
+    3.13% { stroke-dasharray: 17.56 82.44; stroke-dashoffset: -16; }
+    3.75% { stroke-dasharray: 26.71 73.29; stroke-dashoffset: -21.53; }
+    4.38% { stroke-dasharray: 36 64; stroke-dashoffset: -27.12; }
+    5% { stroke-dasharray: 43.95 56.05; stroke-dashoffset: -32.18; }
+    5.63% { stroke-dasharray: 50.3 49.7; stroke-dashoffset: -36.59; }
+    6.25% { stroke-dasharray: 55.29 44.71; stroke-dashoffset: -40.47; }
+    6.88% { stroke-dasharray: 59.22 40.78; stroke-dashoffset: -43.91; }
+    7.5% { stroke-dasharray: 62.32 37.68; stroke-dashoffset: -47.03; }
+    8.13% { stroke-dasharray: 64.76 35.24; stroke-dashoffset: -49.88; }
+    8.75% { stroke-dasharray: 66.68 33.32; stroke-dashoffset: -52.52; }
+    9.38% { stroke-dasharray: 68.16 31.84; stroke-dashoffset: -54.99; }
+    10% { stroke-dasharray: 69.27 30.73; stroke-dashoffset: -57.31; }
+    10.63% { stroke-dasharray: 70.07 29.93; stroke-dashoffset: -59.5; }
+    11.25% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -61.59; }
+    11.88% { stroke-dasharray: 70.91 29.09; stroke-dashoffset: -63.59; }
+    12.5% { stroke-dasharray: 71 29; stroke-dashoffset: -65.5; }
+    13.13% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -67.79; }
+    13.75% { stroke-dasharray: 69.19 30.81; stroke-dashoffset: -71.11; }
+    14.38% { stroke-dasharray: 66.38 33.62; stroke-dashoffset: -75.87; }
+    15% { stroke-dasharray: 61.62 38.38; stroke-dashoffset: -82.64; }
+    15.63% { stroke-dasharray: 54.44 45.56; stroke-dashoffset: -91.91; }
+    16.25% { stroke-dasharray: 45.29 54.71; stroke-dashoffset: -103.2; }
+    16.88% { stroke-dasharray: 36 64; stroke-dashoffset: -114.62; }
+    17.5% { stroke-dasharray: 28.05 71.95; stroke-dashoffset: -124.68; }
+    18.13% { stroke-dasharray: 21.7 78.3; stroke-dashoffset: -133.08; }
+    18.75% { stroke-dasharray: 16.71 83.29; stroke-dashoffset: -140.09; }
+    19.38% { stroke-dasharray: 12.78 87.22; stroke-dashoffset: -146.01; }
+    20% { stroke-dasharray: 9.68 90.32; stroke-dashoffset: -151.07; }
+    20.63% { stroke-dasharray: 7.24 92.76; stroke-dashoffset: -155.46; }
+    21.25% { stroke-dasharray: 5.32 94.68; stroke-dashoffset: -159.3; }
+    21.88% { stroke-dasharray: 3.84 96.16; stroke-dashoffset: -162.7; }
+    22.5% { stroke-dasharray: 2.73 97.27; stroke-dashoffset: -165.72; }
+    23.13% { stroke-dasharray: 1.93 98.07; stroke-dashoffset: -168.42; }
+    23.75% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -170.84; }
+    24.38% { stroke-dasharray: 1.09 98.91; stroke-dashoffset: -173.03; }
+    25% { stroke-dasharray: 1 99; stroke-dashoffset: -175; }
+    25.63% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -177.04; }
+    26.25% { stroke-dasharray: 2.81 97.19; stroke-dashoffset: -179.47; }
+    26.88% { stroke-dasharray: 5.62 94.38; stroke-dashoffset: -182.47; }
+    27.5% { stroke-dasharray: 10.38 89.62; stroke-dashoffset: -186.25; }
+    28.13% { stroke-dasharray: 17.56 82.44; stroke-dashoffset: -191; }
+    28.75% { stroke-dasharray: 26.71 73.29; stroke-dashoffset: -196.53; }
+    29.38% { stroke-dasharray: 36 64; stroke-dashoffset: -202.13; }
+    30% { stroke-dasharray: 43.95 56.05; stroke-dashoffset: -207.18; }
+    30.63% { stroke-dasharray: 50.3 49.7; stroke-dashoffset: -211.59; }
+    31.25% { stroke-dasharray: 55.29 44.71; stroke-dashoffset: -215.47; }
+    31.88% { stroke-dasharray: 59.22 40.78; stroke-dashoffset: -218.91; }
+    32.5% { stroke-dasharray: 62.32 37.68; stroke-dashoffset: -222.03; }
+    33.13% { stroke-dasharray: 64.76 35.24; stroke-dashoffset: -224.88; }
+    33.75% { stroke-dasharray: 66.68 33.32; stroke-dashoffset: -227.52; }
+    34.38% { stroke-dasharray: 68.16 31.84; stroke-dashoffset: -229.99; }
+    35% { stroke-dasharray: 69.27 30.73; stroke-dashoffset: -232.31; }
+    35.63% { stroke-dasharray: 70.07 29.93; stroke-dashoffset: -234.5; }
+    36.25% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -236.59; }
+    36.88% { stroke-dasharray: 70.91 29.09; stroke-dashoffset: -238.59; }
+    37.5% { stroke-dasharray: 71 29; stroke-dashoffset: -240.5; }
+    38.13% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -242.79; }
+    38.75% { stroke-dasharray: 69.19 30.81; stroke-dashoffset: -246.11; }
+    39.38% { stroke-dasharray: 66.38 33.62; stroke-dashoffset: -250.87; }
+    40% { stroke-dasharray: 61.62 38.38; stroke-dashoffset: -257.64; }
+    40.63% { stroke-dasharray: 54.44 45.56; stroke-dashoffset: -266.91; }
+    41.25% { stroke-dasharray: 45.29 54.71; stroke-dashoffset: -278.2; }
+    41.88% { stroke-dasharray: 36 64; stroke-dashoffset: -289.63; }
+    42.5% { stroke-dasharray: 28.05 71.95; stroke-dashoffset: -299.68; }
+    43.13% { stroke-dasharray: 21.7 78.3; stroke-dashoffset: -308.08; }
+    43.75% { stroke-dasharray: 16.71 83.29; stroke-dashoffset: -315.09; }
+    44.38% { stroke-dasharray: 12.78 87.22; stroke-dashoffset: -321.01; }
+    45% { stroke-dasharray: 9.68 90.32; stroke-dashoffset: -326.07; }
+    45.63% { stroke-dasharray: 7.24 92.76; stroke-dashoffset: -330.46; }
+    46.25% { stroke-dasharray: 5.32 94.68; stroke-dashoffset: -334.3; }
+    46.88% { stroke-dasharray: 3.84 96.16; stroke-dashoffset: -337.7; }
+    47.5% { stroke-dasharray: 2.73 97.27; stroke-dashoffset: -340.72; }
+    48.13% { stroke-dasharray: 1.93 98.07; stroke-dashoffset: -343.42; }
+    48.75% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -345.84; }
+    49.38% { stroke-dasharray: 1.09 98.91; stroke-dashoffset: -348.03; }
+    50% { stroke-dasharray: 1 99; stroke-dashoffset: -350; }
+    50.63% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -352.04; }
+    51.25% { stroke-dasharray: 2.81 97.19; stroke-dashoffset: -354.47; }
+    51.88% { stroke-dasharray: 5.62 94.38; stroke-dashoffset: -357.47; }
+    52.5% { stroke-dasharray: 10.38 89.62; stroke-dashoffset: -361.25; }
+    53.13% { stroke-dasharray: 17.56 82.44; stroke-dashoffset: -366; }
+    53.75% { stroke-dasharray: 26.71 73.29; stroke-dashoffset: -371.53; }
+    54.38% { stroke-dasharray: 36 64; stroke-dashoffset: -377.13; }
+    55% { stroke-dasharray: 43.95 56.05; stroke-dashoffset: -382.18; }
+    55.63% { stroke-dasharray: 50.3 49.7; stroke-dashoffset: -386.59; }
+    56.25% { stroke-dasharray: 55.29 44.71; stroke-dashoffset: -390.47; }
+    56.88% { stroke-dasharray: 59.22 40.78; stroke-dashoffset: -393.91; }
+    57.5% { stroke-dasharray: 62.32 37.68; stroke-dashoffset: -397.03; }
+    58.13% { stroke-dasharray: 64.76 35.24; stroke-dashoffset: -399.88; }
+    58.75% { stroke-dasharray: 66.68 33.32; stroke-dashoffset: -402.52; }
+    59.38% { stroke-dasharray: 68.16 31.84; stroke-dashoffset: -404.99; }
+    60% { stroke-dasharray: 69.27 30.73; stroke-dashoffset: -407.31; }
+    60.63% { stroke-dasharray: 70.07 29.93; stroke-dashoffset: -409.5; }
+    61.25% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -411.59; }
+    61.88% { stroke-dasharray: 70.91 29.09; stroke-dashoffset: -413.59; }
+    62.5% { stroke-dasharray: 71 29; stroke-dashoffset: -415.5; }
+    63.13% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -417.79; }
+    63.75% { stroke-dasharray: 69.19 30.81; stroke-dashoffset: -421.11; }
+    64.38% { stroke-dasharray: 66.38 33.62; stroke-dashoffset: -425.87; }
+    65% { stroke-dasharray: 61.62 38.38; stroke-dashoffset: -432.64; }
+    65.63% { stroke-dasharray: 54.44 45.56; stroke-dashoffset: -441.91; }
+    66.25% { stroke-dasharray: 45.29 54.71; stroke-dashoffset: -453.2; }
+    66.88% { stroke-dasharray: 36 64; stroke-dashoffset: -464.63; }
+    67.5% { stroke-dasharray: 28.05 71.95; stroke-dashoffset: -474.68; }
+    68.13% { stroke-dasharray: 21.7 78.3; stroke-dashoffset: -483.08; }
+    68.75% { stroke-dasharray: 16.71 83.29; stroke-dashoffset: -490.09; }
+    69.38% { stroke-dasharray: 12.78 87.22; stroke-dashoffset: -496.01; }
+    70% { stroke-dasharray: 9.68 90.32; stroke-dashoffset: -501.07; }
+    70.63% { stroke-dasharray: 7.24 92.76; stroke-dashoffset: -505.46; }
+    71.25% { stroke-dasharray: 5.32 94.68; stroke-dashoffset: -509.3; }
+    71.88% { stroke-dasharray: 3.84 96.16; stroke-dashoffset: -512.7; }
+    72.5% { stroke-dasharray: 2.73 97.27; stroke-dashoffset: -515.72; }
+    73.13% { stroke-dasharray: 1.93 98.07; stroke-dashoffset: -518.42; }
+    73.75% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -520.84; }
+    74.38% { stroke-dasharray: 1.09 98.91; stroke-dashoffset: -523.03; }
+    75% { stroke-dasharray: 1 99; stroke-dashoffset: -525; }
+    75.63% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -527.04; }
+    76.25% { stroke-dasharray: 2.81 97.19; stroke-dashoffset: -529.47; }
+    76.88% { stroke-dasharray: 5.62 94.38; stroke-dashoffset: -532.47; }
+    77.5% { stroke-dasharray: 10.38 89.62; stroke-dashoffset: -536.25; }
+    78.13% { stroke-dasharray: 17.56 82.44; stroke-dashoffset: -541; }
+    78.75% { stroke-dasharray: 26.71 73.29; stroke-dashoffset: -546.53; }
+    79.38% { stroke-dasharray: 36 64; stroke-dashoffset: -552.13; }
+    80% { stroke-dasharray: 43.95 56.05; stroke-dashoffset: -557.18; }
+    80.63% { stroke-dasharray: 50.3 49.7; stroke-dashoffset: -561.59; }
+    81.25% { stroke-dasharray: 55.29 44.71; stroke-dashoffset: -565.47; }
+    81.88% { stroke-dasharray: 59.22 40.78; stroke-dashoffset: -568.91; }
+    82.5% { stroke-dasharray: 62.32 37.68; stroke-dashoffset: -572.03; }
+    83.13% { stroke-dasharray: 64.76 35.24; stroke-dashoffset: -574.88; }
+    83.75% { stroke-dasharray: 66.68 33.32; stroke-dashoffset: -577.52; }
+    84.38% { stroke-dasharray: 68.16 31.84; stroke-dashoffset: -579.99; }
+    85% { stroke-dasharray: 69.27 30.73; stroke-dashoffset: -582.31; }
+    85.63% { stroke-dasharray: 70.07 29.93; stroke-dashoffset: -584.5; }
+    86.25% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -586.59; }
+    86.88% { stroke-dasharray: 70.91 29.09; stroke-dashoffset: -588.59; }
+    87.5% { stroke-dasharray: 71 29; stroke-dashoffset: -590.5; }
+    88.13% { stroke-dasharray: 70.6 29.4; stroke-dashoffset: -592.79; }
+    88.75% { stroke-dasharray: 69.19 30.81; stroke-dashoffset: -596.11; }
+    89.38% { stroke-dasharray: 66.38 33.62; stroke-dashoffset: -600.87; }
+    90% { stroke-dasharray: 61.62 38.38; stroke-dashoffset: -607.64; }
+    90.63% { stroke-dasharray: 54.44 45.56; stroke-dashoffset: -616.91; }
+    91.25% { stroke-dasharray: 45.29 54.71; stroke-dashoffset: -628.2; }
+    91.88% { stroke-dasharray: 36 64; stroke-dashoffset: -639.63; }
+    92.5% { stroke-dasharray: 28.05 71.95; stroke-dashoffset: -649.68; }
+    93.13% { stroke-dasharray: 21.7 78.3; stroke-dashoffset: -658.08; }
+    93.75% { stroke-dasharray: 16.71 83.29; stroke-dashoffset: -665.09; }
+    94.38% { stroke-dasharray: 12.78 87.22; stroke-dashoffset: -671.01; }
+    95% { stroke-dasharray: 9.68 90.32; stroke-dashoffset: -676.07; }
+    95.63% { stroke-dasharray: 7.24 92.76; stroke-dashoffset: -680.46; }
+    96.25% { stroke-dasharray: 5.32 94.68; stroke-dashoffset: -684.3; }
+    96.88% { stroke-dasharray: 3.84 96.16; stroke-dashoffset: -687.7; }
+    97.5% { stroke-dasharray: 2.73 97.27; stroke-dashoffset: -690.72; }
+    98.13% { stroke-dasharray: 1.93 98.07; stroke-dashoffset: -693.42; }
+    98.75% { stroke-dasharray: 1.4 98.6; stroke-dashoffset: -695.84; }
+    99.38% { stroke-dasharray: 1.09 98.91; stroke-dashoffset: -698.03; }
+    100% { stroke-dasharray: 1 99; stroke-dashoffset: -700; }
 }
 
 @keyframes pulse {

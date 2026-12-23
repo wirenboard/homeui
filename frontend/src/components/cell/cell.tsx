@@ -10,6 +10,7 @@ import { CellRange } from '@/components/cell/cell-range';
 import { CellSwitch } from '@/components/cell/cell-switch';
 import { CellText } from '@/components/cell/cell-text';
 import { CellValue } from '@/components/cell/cell-value';
+import { Icon } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import { CellComponent } from '@/stores/devices';
 import { CellError } from '@/stores/devices/cell-type';
@@ -117,7 +118,7 @@ export const CellContent = observer((
                   text={t('widget.errors.poll')}
                   placement="top-start"
                 >
-                  <DangerIcon className="deviceCell-periodErrorIcon" />
+                  <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
                 </Tooltip>
               </Suspense>
             )}
@@ -143,7 +144,7 @@ export const CellContent = observer((
                     text={t('widget.errors.poll')}
                     placement="top-start"
                   >
-                    <DangerIcon className="deviceCell-periodErrorIcon" />
+                    <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
                   </Tooltip>
                 </Suspense>
               )}

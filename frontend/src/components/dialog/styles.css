@@ -41,6 +41,9 @@
     padding: 0;
     width: 30px;
     height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     cursor: pointer;
 }
@@ -53,11 +56,6 @@
     outline: var(--form-element-outline);
     outline-offset: var(--form-element-outline-offset);
     transition: var(--form-element-focus-transition);
-}
-
-.dialog-close svg {
-    width: 30px;
-    height: 30px;
 }
 
 .dialog-content {

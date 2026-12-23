@@ -87,12 +87,6 @@
     }
 }
 
-.configurator-fileButton .button-icon {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-}
-
 .configurator-addMenu .dropdown__menu {
     max-width: none !important;
 }
@@ -207,11 +201,6 @@
     border-radius: var(--input-border-radius);
 }
 
-.configurator-pickedItem .configurator-typeIcon {
-    width: 16px;
-    height: 16px;
-}
-
 .configurator-pickedRemove {
     display: inline-flex;
     padding: 2px;
@@ -220,11 +209,6 @@
     border: 0;
     border-radius: var(--input-border-radius);
     cursor: pointer;
-}
-
-.configurator-pickedRemove svg {
-    width: 12px;
-    height: 12px;
 }
 
 .configurator-devicesSections {
@@ -395,12 +379,6 @@
     font-weight: 600;
 }
 
-.configurator-treeOverviewIcon {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-}
-
 .configurator-tree .tree-item:has(> .tree-itemButton > .configurator-treeOverview) {
     margin-bottom: 9px;
     overflow: visible;
@@ -428,9 +406,6 @@
 }
 
 .configurator-warnIcon {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
     color: var(--warn-color);
 }
 
@@ -476,20 +451,10 @@
     }
 }
 
-.configurator-rowAction svg {
-    width: 14px;
-    height: 14px;
-}
-
 .configurator-collapse {
     color: inherit;
     background: transparent;
     border: 0;
-
-    svg {
-        width: 12px;
-        height: 12px;
-    }
 }
 
 .configurator-listTitle {
@@ -535,11 +500,6 @@
 .configurator-connectorState {
     display: inline-flex;
     min-height: 20px;
-}
-
-.configurator-connectorCheck {
-    width: 20px;
-    height: 20px;
 }
 
 .configurator-connectorCheckOn {
@@ -634,11 +594,6 @@
 .configurator-channelName {
     flex: 1;
     min-width: 0;
-}
-
-.configurator-typeIcon {
-    width: 20px;
-    height: 20px;
 }
 
 .configurator-tile {

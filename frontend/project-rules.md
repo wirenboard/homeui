@@ -40,6 +40,12 @@ Code-style rules for `frontend/`. The repo-wide **agent workflow rules** live in
   non-`forwardRef` mock), not just pass its assertions. `npm test`'s default reporter hides
   this output even when everything is green — see the verification pipeline in `CLAUDE.md`
   for how to check and fix. Don't silence the warning; fix the root cause.
+- **Icons only through `Icon`** — svgr components from `@/assets/icons` are rendered only via
+  `<Icon icon={…} />` from `@/components/icon` (components with an icon prop, like `Button` or
+  `Alert`, take the svgr component and render `Icon` themselves; `Button` picks 14 px with a label and 18 px for a bordered icon-only button). The size comes from the
+  `IconSize` scale (14 / 18 / 24, default 18; 12 only for glyphs inside small controls such as the switch knob) and is never set in CSS — no `.foo svg { width }`,
+  no `width`/`height` on an icon class; CSS on an icon is for colour, margins and animation only.
+  Spinners/loaders are the exception and keep their own sizes.
 - **No comments in CSS** — never write comments in `.css` files.
 - **Class member ordering** — within a class, order members as:
   1. `constructor` and other dunder-like setup (`makeAutoObservable`, etc.).

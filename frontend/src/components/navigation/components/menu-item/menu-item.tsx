@@ -13,6 +13,7 @@ import classNames from 'classnames';
 import { type ElementType, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { Icon } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import type { MenuItemProps } from './types';
 import './styles.css';
@@ -152,7 +153,7 @@ export const MenuItem = ({
           aria-expanded={item.children?.length ? isOpened : null}
         >
           {item?.icon && (
-            <item.icon className="menuItem-icon" />
+            <Icon icon={item.icon} />
           )}
 
           {!isMenuCompact && t(item.label)}

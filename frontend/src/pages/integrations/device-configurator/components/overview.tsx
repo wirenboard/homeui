@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckIcon from '@/assets/icons/check.svg';
+import { Icon } from '@/components/icon';
 import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/components/table';
 import { Tag } from '@/components/tag';
 import { configuratorStore, type Connector, type Device } from '@/stores/device-configurator';
@@ -47,7 +48,7 @@ export const Overview = observer(({ query = '', onSelect }: OverviewProps) => {
     return (
       <span className="configurator-connectorState" title={text}>
         {isOn && (
-          <CheckIcon className="configurator-connectorCheck configurator-connectorCheckOn" aria-hidden="true" />
+          <Icon icon={CheckIcon} className="configurator-connectorCheckOn" />
         )}
         <span className="sr-only">{text}</span>
       </span>

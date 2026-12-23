@@ -196,7 +196,7 @@ const DashboardPage = observer(() => {
                 placement="bottom-start"
               >
                 <Button
-                  icon={<SettingsIcon/>}
+                  icon={SettingsIcon}
                   variant="secondary"
                   aria-haspopup="dialog"
                   aria-label={t('dashboard.buttons.edit-dashboard')}
@@ -223,7 +223,7 @@ const DashboardPage = observer(() => {
                 placement="bottom-start"
               >
                 <Button
-                  icon={isFullscreen ? <FullScreenExitIcon/> : <FullScreenIcon/>}
+                  icon={isFullscreen ? FullScreenExitIcon : FullScreenIcon}
                   variant="secondary"
                   aria-label={isFullscreen ? t('dashboard.buttons.fullscreen-exit') : t('dashboard.buttons.fullscreen')}
                   onClick={() => toggleFullscreen()}

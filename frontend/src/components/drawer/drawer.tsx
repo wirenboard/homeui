@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import CloseIcon from '@/assets/icons/close-circle.svg';
 import { Confirm } from '@/components/confirm';
+import { Icon, IconSize } from '@/components/icon';
 import type { DrawerProps, ResponsiveWidth } from './types';
 import './styles.css';
 
@@ -128,7 +129,7 @@ export const Drawer = ({
             {headerActions}
             {showCloseButton && (
               <button className="drawer-close" aria-label={t('common.buttons.close')} onClick={attemptClose}>
-                <CloseIcon />
+                <Icon icon={CloseIcon} size={IconSize.Large} />
               </button>
             )}
           </div>

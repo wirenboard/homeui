@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import DisconnectedIcon from '@/assets/icons/disconnected.svg';
 import RefreshIcon from '@/assets/icons/refresh.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
+import { Icon } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import { type EmbeddedSoftware, type DeviceTabStore } from '@/stores/device-manager';
 import './styles.css';
@@ -12,12 +13,12 @@ const EmbeddedSoftwareUpdateIcon = observer(({ embeddedSoftware }: { embeddedSof
   const { t } = useTranslation();
 
   if (embeddedSoftware.isUpdating) {
-    return <RefreshIcon className="deviceTab-updateIcon deviceTab-updateIconAnimationRotate" />;
+    return <Icon icon={RefreshIcon} className="deviceTab-updateIcon deviceTab-updateIconAnimationRotate" />;
   }
   if (embeddedSoftware.hasUpdate) {
     return (
       <Tooltip text={t('device-manager.labels.has-firmware-updates')}>
-        <RefreshIcon className="deviceTab-updateIcon" />
+        <Icon icon={RefreshIcon} className="deviceTab-updateIcon" />
       </Tooltip>
     );
   }
@@ -42,12 +43,12 @@ export const DeviceTab = observer(({ tab }: { tab: DeviceTabStore }) => {
       <span className="deviceTab-title">{tab.name}</span>
       {tab.initialData.enabled === false ? (
         <Tooltip text={t('device-manager.labels.not-polled')}>
-          <DisconnectedIcon className="deviceTab-disconnectedIcon" />
+          <Icon icon={DisconnectedIcon} className="deviceTab-disconnectedIcon" />
         </Tooltip>
       ) : (
         <>
           <EmbeddedSoftwareUpdateIcon embeddedSoftware={tab.embeddedSoftware} />
-          {showSign && <WarnIcon className="deviceTab-warnIcon" />}
+          {showSign && <Icon icon={WarnIcon} className="deviceTab-warnIcon" />}
         </>
       )}
     </div>

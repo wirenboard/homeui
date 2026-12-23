@@ -1,3 +1,9 @@
+wb-mqtt-homeui (2.299.0) stable; urgency=medium
+
+  * Redraw the interface icons with one Icon component
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Wed, 23 Dec 2026 14:47:47 +0300
+
 wb-mqtt-homeui (2.298.1) stable; urgency=medium
 
   * Fix warnings of the frontend build: Vite config loader, unknown npm

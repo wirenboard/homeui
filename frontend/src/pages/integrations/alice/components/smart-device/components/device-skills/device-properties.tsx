@@ -346,7 +346,7 @@ export const DeviceProperties = observer(({ properties, onPropertyChange }: Devi
                   <Button
                     size="small"
                     type="button"
-                    icon={<TrashIcon />}
+                    icon={TrashIcon}
                     variant="secondary"
                     isOutlined
                     onClick={() => onPropertyChange(properties.filter((_item, i) => i !== key))}

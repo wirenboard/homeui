@@ -45,7 +45,7 @@ const SwitcherElement = ({ connection, moveLeft, moveRight }) => {
         <Button
           variant="secondary"
           aria-label={t('network-connections.buttons.priority-up')}
-          icon={<ArrowLeftIcon />}
+          icon={ArrowLeftIcon}
           onClick={onMoveLeft}
         />
       )}
@@ -56,7 +56,7 @@ const SwitcherElement = ({ connection, moveLeft, moveRight }) => {
         <Button
           variant="secondary"
           aria-label={t('network-connections.buttons.priority-up')}
-          icon={<ArrowUpIcon />}
+          icon={ArrowUpIcon}
           onClick={onMoveLeft}
         />
       )}
@@ -64,7 +64,7 @@ const SwitcherElement = ({ connection, moveLeft, moveRight }) => {
         <Button
           variant="secondary"
           aria-label={t('network-connections.buttons.priority-down')}
-          icon={showPrioritiesInRow ? <ArrowRightIcon /> : <ArrowDownIcon />}
+          icon={showPrioritiesInRow ? ArrowRightIcon : ArrowDownIcon}
           onClick={onMoveRight}
         />
       )}

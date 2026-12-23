@@ -1,11 +1,12 @@
-import type { FC, ReactElement, SVGProps } from 'react';
+import type { ReactElement } from 'react';
+import { type SvgIconComponent } from '@/components/icon';
 
 export interface CardAction {
   title: string;
   action?: (_args: unknown | unknown[]) => void;
   url?: (_id?: string) => string;
   isPopupAction?: boolean;
-  icon: FC<SVGProps<SVGSVGElement>>;
+  icon: SvgIconComponent;
   disabled?: boolean;
 }
 

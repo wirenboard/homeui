@@ -15,6 +15,7 @@ import { CodeEditor } from '@/components/code-editor';
 import { Drawer } from '@/components/drawer';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { BooleanField } from '@/components/form';
+import { Icon } from '@/components/icon';
 import { Input } from '@/components/input';
 import { Switch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -137,7 +138,7 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
         ? (
           <Button
             variant="secondary"
-            icon={<FilelistIcon className="widgetEdit-toggleViewIcon" />}
+            icon={FilelistIcon}
             aria-label={t('widget.buttons.editor')}
             size="large"
             isOutlined
@@ -147,7 +148,7 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
         : (
           <Button
             variant="secondary"
-            icon={<FileCodeIcon className="widgetEdit-toggleViewIcon"/>}
+            icon={FileCodeIcon}
             aria-label={t('widget.buttons.edit-json')}
             size="large"
             isOutlined
@@ -277,7 +278,7 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
                     {!showCellsStacked && (
                       <div className="widgetEdit-sort">
                         {widgetCells.length > 1 && (
-                          <MoveIcon className="widgetEdit-sortHandle widgetEdit-iconAction" />
+                          <Icon icon={MoveIcon} className="widgetEdit-sortHandle widgetEdit-iconAction" />
                         )}
                       </div>
                     )}
@@ -311,8 +312,9 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
                       />
                     </div>
                     <Button
+                      className="widgetEdit-remove"
                       variant="secondary"
-                      icon={<TrashIcon className="widgetEdit-iconAction widgetEdit-remove"/>}
+                      icon={TrashIcon}
                       aria-label={t('widget.buttons.delete-control')}
                       size="large"
                       isOutlined

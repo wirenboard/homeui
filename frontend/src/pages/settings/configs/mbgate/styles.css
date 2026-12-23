@@ -70,9 +70,6 @@
 }
 
 .mbgate-portTabWarn {
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
     color: var(--danger-color);
 }
 
@@ -92,13 +89,7 @@
     gap: 6px;
 }
 
-.mbgate-settingsTabIcon {
-    width: 16px;
-    height: 16px;
-}
-
 .mbgate-settingsTabIcon path {
-    fill: var(--gray-color);
     color: var(--gray-color);
 }
 

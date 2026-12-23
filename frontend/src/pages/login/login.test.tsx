@@ -80,8 +80,10 @@ vi.mock('@/components/password', () => ({
   ),
 }));
 vi.mock('@/components/button', () => ({
-  Button: ({ label, disabled, type, icon, onClick, 'aria-label': ariaLabel }: any) => (
-    <button aria-label={ariaLabel} disabled={disabled} type={type} onClick={onClick}>{icon}{label}</button>
+  Button: ({ label, disabled, type, onClick, 'aria-label': ariaLabel, ...rest }: any) => (
+    <button aria-label={ariaLabel} disabled={disabled} type={type} onClick={onClick}>
+      {rest.icon && <rest.icon />}{label}
+    </button>
   ),
   ButtonLink: ({ label }: any) => <a href="/">{label}</a>,
 }));

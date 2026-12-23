@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import ListIcon from '@/assets/icons/list.svg';
@@ -9,6 +9,7 @@ import WarnIcon from '@/assets/icons/warn.svg';
 import { Button } from '@/components/button';
 import { Confirm } from '@/components/confirm';
 import { FormField } from '@/components/form/form-field';
+import { Icon, IconSize, type SvgIconComponent } from '@/components/icon';
 import { Input } from '@/components/input';
 import { Tooltip } from '@/components/tooltip';
 import { Tree, type TreeItem } from '@/components/tree';
@@ -54,19 +55,18 @@ export const DeviceList = observer(({
           </span>
           {!!problems && (
             <Tooltip text={problems}>
-              <WarnIcon
+              <Icon
+                icon={WarnIcon}
                 className={classNames('configurator-warnIcon', {
                   'configurator-warnIconDanger': isIncomplete || isDeviceOverLimit,
                 })}
-                role="img"
-                aria-hidden={false}
-                aria-label={problems}
+                label={problems}
               />
             </Tooltip>
           )}
           {rowAction(
             t('configurator.buttons.remove-device', { ...UNESCAPED, name: deviceLabel(device) }),
-            <TrashIcon />,
+            TrashIcon,
             () => setRemoved(device),
           )}
         </span>
@@ -75,7 +75,7 @@ export const DeviceList = observer(({
   };
 
   // Row action icon; a span because the tree row itself is a button.
-  const rowAction = (label: string, icon: ReactElement, action: () => void) => {
+  const rowAction = (label: string, icon: SvgIconComponent, action: () => void) => {
     const run = (ev: MouseEvent | KeyboardEvent) => {
       ev.stopPropagation();
       ev.preventDefault();
@@ -95,7 +95,7 @@ export const DeviceList = observer(({
           }
         }}
       >
-        {icon}
+        <Icon icon={icon} size={IconSize.Small} />
       </span>
     );
   };
@@ -107,12 +107,12 @@ export const DeviceList = observer(({
         <span>{name || t('configurator.labels.no-zone')}</span>
         {!!id && rowAction(
           t('configurator.buttons.rename-zone', { ...UNESCAPED, name }),
-          <EditSquareIcon />,
+          EditSquareIcon,
           () => setRenamed({ id, name }),
         )}
         {!!id && !configuratorStore.isZoneUsed(id) && rowAction(
           t('configurator.buttons.remove-zone', { ...UNESCAPED, name }),
-          <TrashIcon />,
+          TrashIcon,
           () => configuratorStore.removeZone(id),
         )}
       </span>
@@ -130,7 +130,7 @@ export const DeviceList = observer(({
     id: OVERVIEW_ID,
     label: (
       <span className="configurator-treeOverview">
-        <ListIcon className="configurator-treeOverviewIcon" />
+        <Icon icon={ListIcon} />
         {t('devices.labels.all-devices')}
       </span>
     ),

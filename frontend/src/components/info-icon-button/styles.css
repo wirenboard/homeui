@@ -18,8 +18,3 @@
     outline: var(--form-element-outline);
     outline-offset: var(--form-element-outline-offset);
 }
-
-.infoIconButton-icon {
-    width: 20px;
-    height: 20px;
-}

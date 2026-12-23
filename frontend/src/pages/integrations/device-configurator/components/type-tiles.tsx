@@ -23,7 +23,7 @@ export const TypeTiles = ({ onPick }: TypeTilesProps) => {
                   className="configurator-tile"
                   variant="secondary"
                   size="large"
-                  icon={<Icon />}
+                  icon={Icon}
                   label={typeShortName(type.id)}
                   onClick={() => onPick(type.id)}
                 />

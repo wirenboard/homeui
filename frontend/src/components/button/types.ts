@@ -1,10 +1,11 @@
-import type { ButtonHTMLAttributes, ReactElement } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 import { type LinkProps } from 'react-router-dom';
+import { type SvgIconComponent } from '@/components/icon';
 
 interface CommonButtonProps {
   className?: string;
   label?: string;
-  icon?: ReactElement;
+  icon?: SvgIconComponent;
   variant?: 'primary' | 'secondary' | 'danger' | 'unaccented' | 'warn';
   size?: 'default' | 'small' | 'large';
   isLoading?: boolean;
@@ -13,3 +14,5 @@ interface CommonButtonProps {
 
 export type ButtonProps = CommonButtonProps & ButtonHTMLAttributes<HTMLButtonElement>;
 export type ButtonLinkProps = CommonButtonProps & LinkProps;
+
+export type ButtonIconSizeOptions = Pick<CommonButtonProps, 'label' | 'size' | 'isOutlined'>;

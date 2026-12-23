@@ -4,6 +4,7 @@ import CheckIcon from '@/assets/icons/check.svg';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
 import CopyIcon from '@/assets/icons/copy.svg';
+import { Icon } from '@/components/icon';
 import { useCopy } from '../../hooks';
 import { detailsText } from '../../utils';
 import { CopiedStatus } from './copied-status';
@@ -21,7 +22,7 @@ export const DetailsToggle = ({ isOpened, label, onToggle }: DetailsToggleProps)
     aria-label={label}
     onClick={onToggle}
   >
-    {isOpened ? <ChevronUpIcon aria-hidden="true" /> : <ChevronDownIcon aria-hidden="true" />}
+    <Icon icon={isOpened ? ChevronUpIcon : ChevronDownIcon} />
   </button>
 );
 
@@ -60,7 +61,7 @@ export const Details = ({ copyTitle, children }: DetailsProps) => {
         aria-label={t('matter-bridge.buttons.copy')}
         onClick={copy}
       >
-        {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+        <Icon icon={isCopied ? CheckIcon : CopyIcon} />
       </button>
       <CopiedStatus isCopied={isCopied} />
       <div ref={body} className="matterBridge-detailsBody">{children}</div>

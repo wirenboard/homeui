@@ -10,6 +10,7 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Checkbox } from '@/components/checkbox';
 import { Confirm } from '@/components/confirm';
+import { Icon, IconSize } from '@/components/icon';
 import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, MAX_PARTS, splitKey, type NewDeviceRow,
@@ -251,7 +252,7 @@ export const AddDialog = observer(({
                     className="configurator-addBack"
                     size="small"
                     variant="secondary"
-                    icon={<ArrowLeftIcon />}
+                    icon={ArrowLeftIcon}
                     label={t('configurator.buttons.to-controller-devices')}
                     onClick={() => setIsChannelsStep(false)}
                   />
@@ -335,7 +336,7 @@ export const AddDialog = observer(({
                 const TypeIcon = TYPE_ICONS[choice.type];
                 return (
                   <li key={cell.id} className="configurator-pickedItem" title={typeName(choice.type)}>
-                    {TypeIcon && <TypeIcon className="configurator-typeIcon" aria-hidden="true" />}
+                    {TypeIcon && <Icon icon={TypeIcon} />}
                     {`${cell.name} · ${deviceTitle(deviceId)}`}
                     <button
                       type="button"
@@ -343,7 +344,7 @@ export const AddDialog = observer(({
                       aria-label={t('configurator.labels.unpick', { ...UNESCAPED, name: cell.name })}
                       onClick={() => pick(cell.id, { checked: false, type: '' })}
                     >
-                      <CloseIcon />
+                      <Icon icon={CloseIcon} size={IconSize.Small} />
                     </button>
                   </li>
                 );

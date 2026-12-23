@@ -83,7 +83,7 @@ const ArrayEditor = observer(({ store, rootStore, translator, editorBuilder } : 
       {showAddButton && (
         <Button
           label={t('common.buttons.add')}
-          icon={<PlusIcon />}
+          icon={PlusIcon}
           size="small"
           className="wb-jsonEditor-addButton"
           onClick={() => store.addItem()}

@@ -129,7 +129,7 @@ export const SvgDashboardPage = observer(() => {
                 placement="bottom-start"
               >
                 <Button
-                  icon={isFullscreen ? <FullScreenExitIcon/> : <FullScreenIcon/>}
+                  icon={isFullscreen ? FullScreenExitIcon : FullScreenIcon}
                   variant="secondary"
                   aria-label={isFullscreen
                     ? t('svg-dashboard.buttons.exit-fullscreen')

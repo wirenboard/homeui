@@ -36,8 +36,6 @@
     all: unset;
     display: flex;
     align-self: center;
-    width: 12px;
-    height: 12px;
     padding: 4px;
     border-radius: 12px;
 }
@@ -52,11 +50,6 @@
 .tree-itemActive > .tree-itemButton > .tree-collapseButton:focus {
     background: var(--primary-color-hover);
     color: var(--button-text-color);
-}
-
-.tree-collapseIcon {
-    width: 12px;
-    height: 12px;
 }
 
 .tree-itemButton {

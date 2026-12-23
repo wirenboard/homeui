@@ -24,8 +24,8 @@ vi.mock('@/components/tabs', () => ({
 }));
 vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, isLoading, ...rest }: any) => (
-    <button disabled={disabled} data-loading={isLoading} onClick={onClick} {...rest}>
-      {rest.icon}{label}
+    <button disabled={disabled} data-loading={isLoading} onClick={onClick} {...rest} icon={undefined}>
+      {rest.icon && <rest.icon />}{label}
     </button>
   ),
 }));

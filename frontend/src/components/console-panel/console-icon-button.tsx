@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { createElement } from 'react';
+import { Icon } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import type { ConsoleIconButtonProps } from './types';
 
@@ -12,7 +12,7 @@ export const ConsoleIconButton = ({ icon, tooltip, active, disabled, onClick }: 
       disabled={disabled}
       onClick={onClick}
     >
-      {createElement(icon, { className: classNames('consolePanel-icon', { 'consolePanel-iconActive': active }) })}
+      <Icon icon={icon} className={classNames({ 'consolePanel-iconActive': active })} />
     </button>
   </Tooltip>
 );

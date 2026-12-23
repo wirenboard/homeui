@@ -9,6 +9,7 @@ import { documentation } from '@/common/links';
 import { Button } from '@/components/button';
 import { Confirm } from '@/components/confirm';
 import { StringField } from '@/components/form';
+import { Icon } from '@/components/icon';
 import {
   CustomEditorBuilderContext,
   MakeFormFields,
@@ -157,7 +158,7 @@ const MbGatePage = observer(() => {
         id: SETTINGS_TAB,
         label: (
           <div className="mbgate-settingsTab">
-            <SettingsIcon className="mbgate-settingsTabIcon" />
+            <Icon icon={SettingsIcon} className="mbgate-settingsTabIcon" />
             <span>{t('mbgate.labels.settings')}</span>
           </div>
         ),

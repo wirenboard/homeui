@@ -31,16 +31,7 @@
     color: var(--danger-color);
 }
 
-.portTab-icon {
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
-}
-
 .portTab-disconnectedIcon {
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
     color: var(--gray-color);
 }
 

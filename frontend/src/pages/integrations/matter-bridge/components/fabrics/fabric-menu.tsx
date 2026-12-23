@@ -45,7 +45,7 @@ export const FabricMenu = ({ label, onChoose }: FabricMenuProps) => {
         size="small"
         type="button"
         variant="secondary"
-        icon={<MoreIcon />}
+        icon={MoreIcon}
         aria-label={t('matter-bridge.buttons.fabric-actions', { label })}
         isOutlined
       />

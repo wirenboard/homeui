@@ -2,6 +2,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import FlashIcon from '@/assets/icons/flash.svg';
 import { Alert } from '@/components/alert';
 import { BooleanField } from '@/components/form';
+import { Icon, IconSize } from '@/components/icon';
 import { Tag } from '@/components/tag';
 import './styles.css';
 
@@ -26,10 +27,7 @@ export const FirmwareVersion = ({ version, availableFw, extSupport, errors }) =>
       {version}
       {availableFw && <Tag variant="warn">{t('scan.labels.available', { version: availableFw })}</Tag>}
       {extSupport && (
-        <FlashIcon
-          className="scanFirmwareVersion-extendedModbus"
-          title={t('scan.labels.extended-modbus')}
-        />
+        <Icon icon={FlashIcon} size={IconSize.Small} label={t('scan.labels.extended-modbus')} />
       )}
     </ErrorCheck>
   );
