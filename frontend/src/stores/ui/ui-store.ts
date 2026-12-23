@@ -4,15 +4,14 @@ import { authStore } from '@/stores/auth';
 import type { Dashboard } from '@/stores/dashboards';
 import { getMenu } from './api';
 import { getMenuItems, mergeMenuItems, normalizeMenuResponse, toMenuItemInstance } from './menu-items';
+import { detectTheme } from './themes';
 import { type CustomMenuItem, HttpsSetupPhase, type MenuItemInstance, Theme } from './types';
 
 export default class UiStore {
   public isConnected = false;
   public httpsSetupPhase: HttpsSetupPhase = HttpsSetupPhase.Checking;
   public menuItems: MenuItemInstance[] = [];
-  public theme: Theme = Object.values(Theme).includes(localStorage.getItem('theme') as Theme)
-    ? localStorage.getItem('theme') as Theme
-    : Theme.Light;
+  public theme: Theme = detectTheme();
   public modules: string[] = [];
   public currentPageTitle: string = '';
   public showPageInTitle: boolean = localStorage.getItem('show-page-in-title') !== 'false';

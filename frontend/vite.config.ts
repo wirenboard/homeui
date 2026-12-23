@@ -5,6 +5,8 @@ import { parse } from 'dotenv';
 import { type ConfigEnv, loadEnv } from 'vite';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
+import { languagesPlugin } from './vite-plugin-languages';
+import { themesPlugin } from './vite-plugin-themes';
 
 export default defineConfig(({ mode }: ConfigEnv) => {
   const defaults = parse(readFileSync(path.resolve(__dirname, '.env.default')));
@@ -14,6 +16,8 @@ export default defineConfig(({ mode }: ConfigEnv) => {
     plugins: [
       react(),
       svgr({ include: '**/*.svg' }),
+      languagesPlugin(env.LANGUAGES),
+      themesPlugin(env.THEMES),
     ] as any[],
     build: {
       sourcemap: true,

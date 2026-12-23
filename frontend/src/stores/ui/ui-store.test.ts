@@ -6,6 +6,9 @@ import { getMenu } from './api';
 import { normalizeMenuResponse, toMenuItemInstance, mergeMenuItems } from './menu-items';
 import UiStore from './ui-store';
 
+// The build's themes come from THEMES in .env.default, which a vendor build narrows
+vi.mock('virtual:themes', () => ({ default: ['light', 'dark', 'system', 'bootstrap'] }));
+
 vi.mock('@/i18n/config', () => ({ default: { language: 'en' } }));
 vi.mock('@/stores/auth', () => ({
   authStore: { hasRights: vi.fn(() => true) },

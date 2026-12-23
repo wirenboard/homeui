@@ -11,6 +11,11 @@ const { authMock, navigateMock, searchParamsMock } = vi.hoisted(() => ({
   searchParamsMock: new URLSearchParams(),
 }));
 
+// The build's languages come from LANGUAGES in .env.default, which a vendor build narrows
+vi.mock('virtual:languages', async () => ({
+  default: [(await import('@/i18n/languages/en')).default, (await import('@/i18n/languages/ru')).default],
+}));
+
 vi.mock('@/stores/auth', () => ({ authStore: authMock }));
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<any>('react-router-dom');

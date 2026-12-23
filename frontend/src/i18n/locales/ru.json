@@ -479,6 +479,7 @@
          "updating-component": "Обновление прошивки компонента {{model}}:{{maybe_current_firmware}}{{available}}",
          "component_current_version": ", текущая {{current_firmware}}.",
          "component_update_current_version": " {{current}} на ",
+         "using-fast-modbus": "по Быстрому Modbus",
          "channel": "Канал",
          "mode": "Опрос",
          "period": "Период (мс)",

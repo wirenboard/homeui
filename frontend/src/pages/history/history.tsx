@@ -1,5 +1,4 @@
 import { format } from 'date-fns';
-import { ru, enUS } from 'date-fns/locale';
 import { reaction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from 'react';
@@ -12,6 +11,7 @@ import { DateTimePicker } from '@/components/datetime-picker';
 import { Dropdown, type Option } from '@/components/dropdown';
 import { Progress } from '@/components/progress';
 import { Table, TableCell, TableRow } from '@/components/table';
+import { getLanguage } from '@/i18n/languages';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';
@@ -257,7 +257,7 @@ const HistoryPage = observer(() => {
                   {format(
                     new Date(row.date),
                     row.showMs ? 'PPpp.SSS' : 'PPpp',
-                    { locale: i18n.language === 'ru' ? ru : enUS },
+                    { locale: getLanguage(i18n.language).dateLocale },
                   )}
                 </TableCell>
                 {row.value.map((cellValue, index) => (
