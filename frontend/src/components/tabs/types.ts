@@ -41,3 +41,8 @@ export interface TabProps {
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }
+
+export interface HorizontalOverflow {
+  isStartHidden: boolean;
+  isEndHidden: boolean;
+}

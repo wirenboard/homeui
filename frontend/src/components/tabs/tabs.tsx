@@ -8,6 +8,7 @@ import {
   useRef,
 } from 'react';
 import type { TabContentProps, TabListProps, TabProps, TabsProps } from './types';
+import { useHorizontalOverflow } from './use-horizontal-overflow';
 import './styles.css';
 
 export const TabList = ({ className, children, activeTab, onTabChange }: PropsWithChildren<TabListProps>) => (
@@ -56,6 +57,8 @@ export const Tab = ({
 
 export const Tabs = ({ className, items, orientation, activeTab, isEllipsis = true, onTabChange }: TabsProps) => {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const overflow = useHorizontalOverflow(listRef, orientation === 'horizontal', items, activeTab);
   const tabIds = items.map((item) => item.id);
 
   const focusTab = (index: number) => {
@@ -130,10 +133,13 @@ export const Tabs = ({ className, items, orientation, activeTab, isEllipsis = tr
 
   return (
     <ul
+      ref={listRef}
       className={classNames('tabs', className, {
         'tabs-vertical': !orientation || orientation === 'vertical',
         'tabs-horizontal': orientation === 'horizontal',
         'tabs-ellipsisContent': isEllipsis,
+        'tabs-hasHiddenStart': overflow.isStartHidden,
+        'tabs-hasHiddenEnd': overflow.isEndHidden,
       })}
       aria-orientation={orientation === 'vertical' ? 'vertical' : 'horizontal'}
       role="tablist"
@@ -163,7 +169,7 @@ export const TabContent = ({ tabId, activeTab, children, className }: PropsWithC
         role="tabpanel"
         id={tabId}
         tabIndex={0}
-        className={classNames(className)}
+        className={classNames('tabs-content', className)}
       >{children}
       </div>
     )
