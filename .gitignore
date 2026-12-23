@@ -2,6 +2,7 @@ node_modules
 dist
 reviews
 .eslintcache
+*.tsbuildinfo
 test-results
 playwright-report
 blob-report
