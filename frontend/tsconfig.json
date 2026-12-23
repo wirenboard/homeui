@@ -25,6 +25,6 @@
     "types": ["vitest/globals"]
   },
   "include": ["app/scripts", "src"],
-  "exclude": ["vite.config.ts"],
+  "exclude": ["vite.config.mts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

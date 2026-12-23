@@ -6,11 +6,12 @@ import { parse } from 'dotenv';
 import { type ConfigEnv, loadEnv } from 'vite';
 import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
-import { languagesPlugin } from './vite-plugin-languages';
+import { languagesPlugin } from './vite-plugin-languages.mts';
+import { themesPlugin } from './vite-plugin-themes.mts';
 
 export default defineConfig(({ mode }: ConfigEnv) => {
-  const defaults = parse(readFileSync(path.resolve(__dirname, '.env.default')));
-  const env = { ...defaults, ...loadEnv(mode, __dirname, '') };
+  const defaults = parse(readFileSync(path.resolve(import.meta.dirname, '.env.default')));
+  const env = { ...defaults, ...loadEnv(mode, import.meta.dirname, '') };
 
   return {
     plugins: [
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
       svgr({ include: '**/*.svg' }),
       legacy({ modernPolyfills: true }),
       languagesPlugin(env.LANGUAGES),
+      themesPlugin(env.THEMES),
     ] as any[],
     build: {
       sourcemap: false,
@@ -71,7 +73,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {
@@ -88,7 +90,8 @@ export default defineConfig(({ mode }: ConfigEnv) => {
 function controllerProxy(target: string) {
   return {
     ['^/(fwupdate|auth|mqtt|device|diag|ui|api/https|api/check'
-      + '|api/dashboards|api/fonts|fonts|api/integrations/alice|dali-images)']: {
+      + '|api/dashboards|api/fonts|fonts|api/integrations/alice|device-configurator|matter-bridge'
+      + '|dali-images)']: {
       target,
       changeOrigin: true,
       ws: true,

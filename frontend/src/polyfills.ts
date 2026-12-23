@@ -1,5 +1,5 @@
 // Runtime shims for Safari 12-14 (old iPads), which still receives the ESM build — see the
-// plugin-legacy setup in vite.config.ts. Syntax lowering and core-js polyfills are handled by the
+// plugin-legacy setup in vite.config.mts. Syntax lowering and core-js polyfills are handled by the
 // build; this file covers only the APIs core-js does not ship.
 
 // WeakRef (Safari 14.1): @floating-ui/react creates them unguarded. A strong reference is an

@@ -10,6 +10,7 @@ import { daliGlobalStore } from '@/stores/dali';
 import { dashboardsStore } from '@/stores/dashboards';
 import { registerRulesTab, rulesStore } from '@/stores/rules';
 import { HttpsSetupPhase, uiStore } from '@/stores/ui';
+import { guardAgainstBrowserTranslate } from '@/utils/browser-translate-guard';
 import { CertificateStatus, findHttpsRedirectTarget, switchToHttps } from '@/utils/https-utils';
 import { polyfillsReady } from './polyfills';
 import { routes } from './router/routes';
@@ -21,6 +22,8 @@ import './assets/styles/index.css';
 window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
+
+guardAgainstBrowserTranslate();
 
 const root = createRoot(document.getElementById('root'));
 

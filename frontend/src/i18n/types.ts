@@ -15,4 +15,6 @@ export interface Language {
   plotlyLocale?: object;
   // json-editor UI strings; omitted for English, which json-editor has built in.
   jsonEditorTranslation?: Record<string, string>;
+  // CodeMirror UI strings keyed by their English text; omitted for English, which CodeMirror has built in.
+  codeEditorPhrases?: Record<string, string>;
 }
