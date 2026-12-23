@@ -1,6 +1,8 @@
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
+import { Icon } from '@/components/icon';
 import { Loader } from '@/components/loader';
+import { getButtonIconSize } from './icon-size';
 import { type ButtonLinkProps } from './types';
 import './styles.css';
 
@@ -28,7 +30,7 @@ export const ButtonLink = ({
         className={classNames('button-icon', { 'button-loading': isLoading })}
         aria-hidden="true"
       >
-        {icon}
+        <Icon icon={icon} size={getButtonIconSize({ label, size, isOutlined })} />
       </span>
     )}
     {!!label && <span className={classNames('button-text', { 'button-loading': isLoading })}>{label}</span>}

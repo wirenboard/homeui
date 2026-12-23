@@ -98,8 +98,6 @@
     padding: 0;
     transition: opacity ease 150ms, text-shadow ease 150ms;
     border-radius: 4px;
-    width: 16px;
-    height: 16px;
     overflow: hidden;
     cursor: pointer;
 
@@ -119,11 +117,6 @@ button:not(:disabled).card-action:focus {
     outline: var(--form-element-outline);
     outline-offset: var(--form-element-outline-offset);
     transition: border-color 200ms linear, var(--form-element-focus-transition);
-}
-
-.card-toggle {
-    width: 16px;
-    height: 16px;
 }
 
 .card-body {

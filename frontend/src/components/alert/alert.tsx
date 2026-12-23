@@ -6,6 +6,7 @@ import InfoIcon from '@/assets/icons/info.svg';
 import SuccessIcon from '@/assets/icons/success.svg';
 import WarnIcon from '@/assets/icons/warn.svg';
 import { Button } from '@/components/button';
+import { Icon as SvgIcon, IconSize } from '@/components/icon';
 import { type AlertProps } from './types';
 import './styles.css';
 
@@ -38,7 +39,7 @@ export const Alert = ({
     }
 
     return (
-      <Component className="alertMessage-icon" />
+      <SvgIcon icon={Component} size={IconSize.Medium} className="alertMessage-icon" />
     );
   };
 
@@ -64,7 +65,7 @@ export const Alert = ({
       {!!onClose && (
         <Button
           className="alertMessage-close"
-          icon={<CloseIcon className="alertMessage-closeIcon" />}
+          icon={CloseIcon}
           isOutlined
           onClick={onClose}
         />

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import EditSquareIcon from '@/assets/icons/edit-square.svg';
 import { Alert } from '@/components/alert';
 import { type AlertProps } from '@/components/alert/types';
-import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { Input } from '@/components/input';
 import { Loader } from '@/components/loader';
 import { uiStore } from '@/stores/ui';
@@ -87,16 +87,15 @@ export const PageLayout = ({
               )}
 
               {(!isEditingTitle && onTitleChange) && (
-                <Button
-                  size="small"
+                <button
                   type="button"
+                  className="page-editTitleButton"
                   aria-label={t('common.buttons.edit')}
                   aria-description={editingTitlePlaceholder}
-                  icon={<EditSquareIcon />}
-                  variant="secondary"
-                  isOutlined
                   onClick={() => onTitleEditEnable()}
-                />
+                >
+                  <Icon icon={EditSquareIcon} />
+                </button>
               )}
               {titleArea}
             </div>

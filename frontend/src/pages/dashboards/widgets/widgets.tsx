@@ -65,7 +65,7 @@ const WidgetsPage = observer(() => {
               placement="bottom"
             >
               <Button
-                icon={view === PageView.List ? <CardIcon /> : <ListIcon />}
+                icon={view === PageView.List ? CardIcon : ListIcon}
                 aria-label={t(view === PageView.List ? 'widgets.buttons.widget-view' : 'widgets.buttons.table-view')}
                 variant="secondary"
                 onClick={() => setView(view === PageView.List ? PageView.Card : PageView.List)}
@@ -204,7 +204,7 @@ const WidgetsPage = observer(() => {
                       <Tooltip text={t('widget.buttons.edit')} placement="bottom">
                         <Button
                           size="small"
-                          icon={<EditIcon />}
+                          icon={EditIcon}
                           aria-label={t('widget.buttons.edit')}
                           onClick={() => setWidgetToEdit(widget.id)}
                         />
@@ -214,7 +214,7 @@ const WidgetsPage = observer(() => {
                           variant="danger"
                           size="small"
                           aria-label={t('widget.buttons.delete')}
-                          icon={<TrashIcon />}
+                          icon={TrashIcon}
                           onClick={() => setWidgetToDelete(widget.id)}
                         />
                       </Tooltip>

@@ -11,6 +11,7 @@ import classNames from 'classnames';
 import { type PropsWithChildren, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import CloseIcon from '@/assets/icons/close-circle.svg';
+import { Icon, IconSize } from '@/components/icon';
 import type { DialogProps } from './types';
 import './styles.css';
 
@@ -66,7 +67,7 @@ export const Dialog = ({
                 {headerActions}
                 {showCloseButton && (
                   <button className="dialog-close" aria-label={t('common.buttons.close')} onClick={() => onClose?.()}>
-                    <CloseIcon />
+                    <Icon icon={CloseIcon} size={IconSize.Large} />
                   </button>
                 )}
               </div>

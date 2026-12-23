@@ -28,9 +28,7 @@
     all: unset;
     display: flex;
     align-self: center;
-    width: 12px;
-    height: 12px;
-    padding: 2px;
+    padding: 1px;
     border-radius: 50%;
 }
 
@@ -39,11 +37,6 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-}
-
-.tree-itemIcon svg {
     width: 16px;
     height: 16px;
 }
@@ -80,11 +73,6 @@
 .tree-itemLabel {
     flex: 1 1 0;
     min-width: 0;
-}
-
-.tree-collapseIcon {
-    width: 12px;
-    height: 12px;
 }
 
 .tree-itemButton {

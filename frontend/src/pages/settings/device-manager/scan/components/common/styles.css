@@ -2,11 +2,6 @@
     white-space: pre-line;
 }
 
-.scanFirmwareVersion-extendedModbus {
-    width: 15px;
-    height: 15px;
-}
-
 .scanSlaveId {
     display: inline-block;
     width: 3ch;

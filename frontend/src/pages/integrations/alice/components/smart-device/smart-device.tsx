@@ -107,7 +107,7 @@ export const SmartDevice = observer(({ id, onSave, onDelete, onOpenDevice }: Sma
               <Button
                 size="small"
                 type="button"
-                icon={<EditSquareIcon />}
+                icon={EditSquareIcon}
                 aria-label={t('alice.buttons.edit-device-name')}
                 variant="secondary"
                 isOutlined
@@ -119,7 +119,7 @@ export const SmartDevice = observer(({ id, onSave, onDelete, onOpenDevice }: Sma
           {!!id && (
             <Button
               type="button"
-              icon={<CopyIcon />}
+              icon={CopyIcon}
               variant="secondary"
               aria-label={t('alice.buttons.copy-device')}
               isLoading={isCopied}
@@ -129,7 +129,7 @@ export const SmartDevice = observer(({ id, onSave, onDelete, onOpenDevice }: Sma
           )}
           <Button
             type="button"
-            icon={<TrashIcon />}
+            icon={TrashIcon}
             variant="danger"
             aria-label={t('alice.buttons.delete-device')}
             aria-haspopup="dialog"

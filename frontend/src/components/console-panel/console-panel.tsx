@@ -21,6 +21,7 @@ import CloseIcon from '@/assets/icons/close.svg';
 import LayoutBottomIcon from '@/assets/icons/layout-bottom.svg';
 import LayoutRightIcon from '@/assets/icons/layout-right.svg';
 import { MAX_LAPTOP_WIDTH } from '@/common/breakpoints';
+import { Icon, IconSize } from '@/components/icon';
 import { Tabs } from '@/components/tabs';
 import { Tooltip } from '@/components/tooltip';
 import { consolePanelStore as store } from '@/stores/console-panel';
@@ -87,7 +88,7 @@ export const ConsolePanel = observer(() => {
               store.unregisterTab(tab.id);
             }}
           >
-            <CloseIcon className="consolePanel-tabCloseIcon" />
+            <Icon icon={CloseIcon} size={IconSize.Small} />
           </span>
         </span>
       )
@@ -252,7 +253,7 @@ export const ConsolePanel = observer(() => {
                   aria-label={t('console-panel.buttons.more-tabs')}
                   {...getOverflowRefProps()}
                 >
-                  <ChevronRightDoubleIcon className="consolePanel-overflowIcon" />
+                  <Icon icon={ChevronRightDoubleIcon} />
                 </button>
               </Tooltip>
 
@@ -288,7 +289,7 @@ export const ConsolePanel = observer(() => {
                                 store.unregisterTab(tab.id);
                               }}
                             >
-                              <CloseIcon className="consolePanel-tabCloseIcon" />
+                              <Icon icon={CloseIcon} size={IconSize.Small} />
                             </span>
                           )}
                         </button>
@@ -311,8 +312,9 @@ export const ConsolePanel = observer(() => {
                 aria-label={t('console-panel.buttons.dock-bottom')}
                 onClick={() => changePosition('bottom')}
               >
-                <LayoutBottomIcon
-                  className={classNames('consolePanel-icon', {
+                <Icon
+                  icon={LayoutBottomIcon}
+                  className={classNames({
                     'consolePanel-iconActive': store.position === 'bottom',
                   })}
                 />
@@ -326,8 +328,9 @@ export const ConsolePanel = observer(() => {
                 aria-label={t('console-panel.buttons.dock-right')}
                 onClick={() => changePosition('right')}
               >
-                <LayoutRightIcon
-                  className={classNames('consolePanel-icon', {
+                <Icon
+                  icon={LayoutRightIcon}
+                  className={classNames({
                     'consolePanel-iconActive': store.position === 'right',
                   })}
                 />
@@ -340,7 +343,7 @@ export const ConsolePanel = observer(() => {
                 aria-label={t('console-panel.buttons.close')}
                 onClick={store.hide}
               >
-                <CloseIcon className="consolePanel-icon" />
+                <Icon icon={CloseIcon} />
               </button>
             </Tooltip>
           </div>

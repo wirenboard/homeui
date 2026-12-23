@@ -5,6 +5,7 @@ import {
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
 import { Checkbox } from '@/components/checkbox';
+import { Icon, IconSize } from '@/components/icon';
 import type { TreeItem, TreeNodeProps, TreeProps } from '@/components/tree/types';
 import './styles.css';
 
@@ -121,11 +122,7 @@ const TreeNode = ({
               toggleCollapsed();
             }}
           >
-            {collapsed ? (
-              <ChevronRightIcon className="tree-collapseIcon" />
-            ) : (
-              <ChevronDownIcon className="tree-collapseIcon" />
-            )}
+            <Icon icon={collapsed ? ChevronRightIcon : ChevronDownIcon} size={IconSize.Small} />
           </span>
         )}
         {!isBranch && item.icon && (

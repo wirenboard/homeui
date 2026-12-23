@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import StatsIcon from '@/assets/icons/stats.svg';
+import { Icon } from '@/components/icon';
 import { Tooltip } from '@/components/tooltip';
 import { type CellHistoryProps } from './types';
 import './styles.css';
@@ -23,12 +24,12 @@ export const CellHistory = observer(({ cell, isVisible }: CellHistoryProps) => {
   return (
     <Link to={getChartUrl} state={{ canReturn: true }} aria-label={`${t('widget.labels.graph')} ${cell.name}`}>
       <Tooltip text={t('widget.labels.graph')} placement="top-end">
-        <span>
-          <StatsIcon
-            className={classNames('deviceCell-historyLink', {
-              'deviceCell-historyLinkVisible' : isVisible,
-            })}
-          />
+        <span
+          className={classNames('deviceCell-historyLink', {
+            'deviceCell-historyLinkVisible' : isVisible,
+          })}
+        >
+          <Icon icon={StatsIcon} />
         </span>
       </Tooltip>
     </Link>

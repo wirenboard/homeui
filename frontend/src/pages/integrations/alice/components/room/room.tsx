@@ -122,7 +122,7 @@ export const Room = observer(({ id, onOpenDevice, onSave, onDelete }: RoomProps)
               <Button
                 size="small"
                 type="button"
-                icon={<EditSquareIcon />}
+                icon={EditSquareIcon}
                 aria-label={t('alice.buttons.edit-room-name')}
                 variant="secondary"
                 isOutlined
@@ -134,7 +134,7 @@ export const Room = observer(({ id, onOpenDevice, onSave, onDelete }: RoomProps)
             <>
               <Button
                 type="button"
-                icon={<TrashIcon />}
+                icon={TrashIcon}
                 aria-label={t('alice.buttons.delete-room')}
                 aria-haspopup="dialog"
                 variant="danger"

@@ -54,7 +54,7 @@ export const ConfigFileMenu = ({
           className="configurator-fileButton"
           size={size}
           variant="secondary"
-          icon={<FileJsonIcon />}
+          icon={FileJsonIcon}
           aria-label={t('configurator.buttons.config-file')}
           title={t('configurator.buttons.config-file')}
         />

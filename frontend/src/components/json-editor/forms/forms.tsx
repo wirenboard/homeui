@@ -160,7 +160,7 @@ export const FormCollapsibleTable = observer(({ store }: { store: ArrayStore }) 
                     aria-label={t('forms.remove')}
                     variant="danger"
                     aria-haspopup="dialog"
-                    icon={<TrashIcon />}
+                    icon={TrashIcon}
                     onClick={() => setRemoveIndex(index)}
                   />
                 </Tooltip>

@@ -69,7 +69,7 @@ const FontsList = observer(() => {
               <Button
                 size="small"
                 variant="danger"
-                icon={<TrashIcon />}
+                icon={TrashIcon}
                 aria-label={t('web-ui-settings.labels.delete-font')}
                 aria-haspopup="dialog"
                 onClick={() => setDeletedFontName(font.name)}

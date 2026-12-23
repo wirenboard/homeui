@@ -119,7 +119,7 @@ export const PairingWindow = ({
         </span>
         <Button
           variant="primary"
-          icon={<PlusIcon />}
+          icon={PlusIcon}
           label={t('matter-bridge.buttons.open-window')}
           isLoading={isAskingBridge}
           disabled={isAskingBridge || isBridgeOffline}

@@ -134,11 +134,11 @@
 }
 
 .matterBridge-card .wb-tableCell.matterBridge-linesCell {
-    padding-left: 28px;
+    padding-left: 30px;
 }
 
 .matterBridge-linesCell .matterBridge-line {
-    margin-left: -22px;
+    margin-left: -24px;
 }
 
 .matterBridge-setting {
@@ -178,10 +178,13 @@
 
 .matterBridge-sign {
     flex: none;
-    width: 16px;
-    height: 16px;
-    margin-top: 2px;
+    margin-top: 1px;
     color: var(--warn-color);
+}
+
+.matterBridge-signPlaceholder {
+    width: 18px;
+    height: 18px;
 }
 
 .matterBridge-lineName {
@@ -219,12 +222,6 @@
 .matterBridge-detailsToggle:focus-visible,
 .matterBridge-detailsCopy:focus-visible {
     box-shadow: var(--input-active-shadow);
-}
-
-.matterBridge-detailsToggle svg,
-.matterBridge-detailsCopy svg {
-    width: 16px;
-    height: 16px;
 }
 
 .matterBridge-details {

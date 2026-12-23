@@ -8,11 +8,6 @@
     background-color: #fcf8e3;
 }
 
-.connectionItem-icon  {
-    width: 26px;
-    flex-shrink: 0;
-}
-
 .connectionItem.activated .connectionItem-icon {
     color: var(--brand-color-hover);
 }

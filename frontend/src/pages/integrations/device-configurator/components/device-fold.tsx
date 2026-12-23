@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
+import { Icon, IconSize } from '@/components/icon';
 import type { DeviceFoldProps } from '../types';
 import { TYPE_ICONS, UNESCAPED } from '../utils';
 
@@ -11,10 +12,7 @@ export const DeviceFold = ({
   return (
     <span className="configurator-devicesSummary">
       <span className="configurator-devicesModelIcons" aria-hidden="true">
-        {Array.from(new Set(types)).map((type) => {
-          const Icon = TYPE_ICONS[type];
-          return <Icon key={type} className="configurator-typeIcon" />;
-        })}
+        {Array.from(new Set(types)).map((type) => <Icon key={type} icon={TYPE_ICONS[type]} />)}
       </span>
       {!!picked && t('configurator.labels.devices-count', { count: picked })}
       <button
@@ -24,7 +22,7 @@ export const DeviceFold = ({
         aria-label={t('configurator.labels.toggle-device', { ...UNESCAPED, title })}
         onClick={onToggle}
       >
-        {isFolded ? <ChevronRightIcon /> : <ChevronDownIcon />}
+        <Icon icon={isFolded ? ChevronRightIcon : ChevronDownIcon} size={IconSize.Small} />
       </button>
     </span>
   );

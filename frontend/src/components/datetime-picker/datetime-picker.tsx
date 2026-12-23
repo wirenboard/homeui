@@ -199,7 +199,7 @@ export const DateTimePicker = ({
             className="datetimePicker-openButton"
             variant="secondary"
             size={size || 'default'}
-            icon={<CalendarIcon />}
+            icon={CalendarIcon}
             disabled={disabled}
             aria-label={t('common.buttons.open-calendar')}
             {...getReferenceProps()}

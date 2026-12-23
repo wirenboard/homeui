@@ -101,7 +101,7 @@ export const Password = ({
             })}
             type="button"
             aria-label={t(isHidden ? 'common.buttons.password-show' : 'common.buttons.password-hide')}
-            icon={isHidden ? <VisibilityIcon /> : <VisibilityOffIcon />}
+            icon={isHidden ? VisibilityIcon : VisibilityOffIcon}
             variant="secondary"
             isOutlined
             onClick={toggleIsHidden}

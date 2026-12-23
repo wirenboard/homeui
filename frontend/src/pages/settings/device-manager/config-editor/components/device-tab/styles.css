@@ -16,9 +16,6 @@
 }
 
 .deviceTab-updateIcon {
-    width: 18px;
-    height: 18px;
-    min-width: 18px;
     color: var(--alert-info-icon);
 }
 
@@ -27,16 +24,7 @@
 }
 
 .deviceTab-disconnectedIcon {
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
     color: var(--gray-color);
-}
-
-.deviceTab-warnIcon {
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
 }
 
 .deviceTab-withError .deviceTab-warnIcon {

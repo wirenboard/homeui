@@ -1,4 +1,5 @@
 import WarnIcon from '@/assets/icons/warn.svg';
+import { Icon } from '@/components/icon';
 import { type PortBinding } from '@/pages/settings/configs/mbgate/stores/page-store';
 
 interface PortTabLabelProps {
@@ -23,6 +24,6 @@ export const PortTabLabel = ({ name, binding, hasConflict }: PortTabLabelProps) 
       <span className="mbgate-portTabName">{name}</span>
       <span className="mbgate-portTabDetails">{formatPortBinding(binding)}</span>
     </div>
-    {hasConflict && <WarnIcon className="mbgate-portTabWarn" />}
+    {hasConflict && <Icon icon={WarnIcon} className="mbgate-portTabWarn" />}
   </div>
 );

@@ -72,7 +72,7 @@ export const ConnectionsEditor = observer(({
           <Button
             label={t('network-connections.buttons.add-connection')}
             className="connectionEditor-add"
-            icon={<PlusIcon />}
+            icon={PlusIcon}
             variant="secondary"
             aria-haspopup="dialog"
             onClick={() => setIsShowCreate(true)}

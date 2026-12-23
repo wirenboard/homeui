@@ -9,6 +9,7 @@ import VisibilityOnIcon from '@/assets/icons/visibility.svg';
 import { ConsoleIconButton } from '@/components/console-panel/console-icon-button';
 import { ConsoleLogScroller } from '@/components/console-panel/console-log-scroller';
 import { Dropdown, type Option } from '@/components/dropdown';
+import { Icon } from '@/components/icon';
 import type { MonitorStore } from '@/stores/dali/monitor-store';
 import { frameFilterKey, frameFilterValue } from '@/stores/dali/parse-bus-monitor-frame';
 import { parseBusMonitorLine } from '@/stores/dali/parse-bus-monitor-line';
@@ -105,7 +106,7 @@ export const DaliBusMonitorToolbar = observer(({ monitorStore, getLabel }: BusMo
                     saveLogsToFile(monitorStore, getLabel()); close();
                   }}
                 >
-                  <DownloadIcon className="consolePanel-icon" />
+                  <Icon icon={DownloadIcon} />
                   <span>{t('dali.buttons.save-log')}</span>
                 </button>
               </li>

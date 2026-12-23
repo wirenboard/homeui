@@ -1,4 +1,5 @@
 import WarnIcon from '@/assets/icons/warn.svg';
+import { Icon } from '@/components/icon';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
 import type { SettingsTabContentProps, SettingsTabProps } from './types';
 import './styles.css';
@@ -6,7 +7,7 @@ import './styles.css';
 export const SettingsTab = ({ tab }: SettingsTabProps) => (
   <div className="settingsTab">
     <span className="settingsTab-name">{tab.name}</span>
-    {tab.hasInvalidConfig && <WarnIcon className="settingsTab-icon" />}
+    {tab.hasInvalidConfig && <Icon icon={WarnIcon} className="settingsTab-icon" />}
   </div>
 );
 

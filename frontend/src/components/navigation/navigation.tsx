@@ -10,6 +10,7 @@ import LogoutIcon from '@/assets/icons/logout.svg';
 import MenuIcon from '@/assets/icons/menu.svg';
 import { MIN_LAPTOP_WIDTH } from '@/common/breakpoints';
 import { APP_NAME, HIDE_COMPACT_MENU, LOGO, LOGO_COMPACT } from '@/common/constants';
+import { Icon, IconSize } from '@/components/icon';
 import { MenuItem } from '@/components/navigation/components/menu-item';
 import { Tooltip } from '@/components/tooltip';
 import { UserRole, authStore } from '@/stores/auth';
@@ -111,7 +112,7 @@ export const Navigation = observer(() => {
             aria-label={t('navigation.buttons.open-mobile')}
             onClick={() => setIsMobileMenuOpened(!isMobileMenuOpened)}
           >
-            <MenuIcon />
+            <Icon icon={MenuIcon} size={IconSize.Large} />
           </button>
 
           <div
@@ -159,7 +160,7 @@ export const Navigation = observer(() => {
             aria-label={isMenuCompact ? t('navigation.buttons.compact-off') : t('navigation.buttons.compact-on')}
             onClick={toggleNavigation}
           >
-            <ChevronRightIcon className="navigation-toggleIcon" />
+            <Icon icon={ChevronRightIcon} />
           </button>
         )}
 
@@ -214,7 +215,7 @@ export const Navigation = observer(() => {
                     onBlur={() => setIsMenuFocused(false)}
                     onClick={handleLogout}
                   >
-                    <LogoutIcon className="menuItem-icon" />
+                    <Icon icon={LogoutIcon} />
                     {!isMenuCompact && t(isAutologin ? 'navigation.buttons.switch-user' : 'navigation.buttons.logout')}
                   </button>
                 </Tooltip>
@@ -236,7 +237,7 @@ export const Navigation = observer(() => {
                     onBlur={() => setIsMenuFocused(false)}
                     onClick={handleDebugClick}
                   >
-                    <ConsoleIcon className="menuItem-icon" />
+                    <Icon icon={ConsoleIcon} />
                     {!isMenuCompact && t('navigation.buttons.debug')}
                   </button>
                 </Tooltip>

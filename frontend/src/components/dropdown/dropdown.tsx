@@ -14,6 +14,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import Select, { components, createFilter, type SelectInstance } from 'react-select';
 import PlusIcon from '@/assets/icons/plus.svg';
+import { Icon, IconSize } from '@/components/icon';
 import type { DropdownProps, Option } from './types';
 import './styles.css';
 
@@ -23,7 +24,7 @@ const defaultFilterOption = createFilter();
 
 const DropdownIndicator = (props: any, isButton: boolean) => (
   <components.DropdownIndicator {...props}>
-    {isButton ? <PlusIcon className="dropdown-icon" /> : <components.DownChevron size={18} />}
+    {isButton ? <Icon icon={PlusIcon} size={IconSize.Small} /> : <components.DownChevron size={18} />}
   </components.DropdownIndicator>
 );
 

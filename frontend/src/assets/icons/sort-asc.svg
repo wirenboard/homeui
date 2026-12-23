@@ -1,3 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="2 3 20 18">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="1 1 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 4h13" vector-effect="non-scaling-stroke" />
+    <path d="M3 8h9" vector-effect="non-scaling-stroke" />
+    <path d="M3 12h6" vector-effect="non-scaling-stroke" />
+    <path d="M13 12l4 -4l4 4" vector-effect="non-scaling-stroke" />
+    <path d="M17 8v12" vector-effect="non-scaling-stroke" />
 </svg>

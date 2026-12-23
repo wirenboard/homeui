@@ -203,7 +203,7 @@ export const DeviceCapabilities = observer(({ capabilities, onCapabilityChange }
           <Button
             size="small"
             type="button"
-            icon={<TrashIcon />}
+            icon={TrashIcon}
             variant="secondary"
             isOutlined
             onClick={() => onCapabilityChange(capabilities.filter((_item, i) => i !== key))}

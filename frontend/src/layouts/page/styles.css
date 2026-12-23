@@ -63,15 +63,25 @@
     text-overflow: ellipsis;
 }
 
-.page-editTitleIcon {
-    width: 16px;
-    display: inline-block;
+.page-editTitleButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gray-color);
     cursor: pointer;
 }
 
-.page-info svg {
-    width: 20px;
-    height: 20px;
+.page-editTitleButton:hover {
+    color: var(--link-color);
+    transition: color 200ms;
+}
+
+.page-editTitleButton:focus-visible {
+    outline: var(--form-element-outline);
+    outline-offset: var(--form-element-outline-offset);
 }
 
 .page-nameInput {

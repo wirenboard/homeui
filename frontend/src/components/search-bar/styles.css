@@ -12,11 +12,9 @@
 
 .searchBar-icon {
     position: absolute;
-    left: 10px;
+    left: 9px;
     z-index: 1;
-    width: 16px;
-    height: 16px;
-    color: var(--gray-color);
+    color: var(--text-color);
     pointer-events: none;
 }
 

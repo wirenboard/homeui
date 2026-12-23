@@ -130,18 +130,12 @@
     height: 20px;
 }
 
-.wb-tableCellSortIcon {
-    width: 14px !important;
-    height: 22px !important;
+.wb-tableCellSortButton .button-icon {
     opacity: 0.3;
 }
 
-.wb-tableCellSortButton .button-icon {
-    height: 18px;
-}
 
-
-.wb-tableCellSortButtonActive .wb-tableCellSortIcon {
+.wb-tableCellSortButtonActive .button-icon {
     opacity: 1;
 }
 

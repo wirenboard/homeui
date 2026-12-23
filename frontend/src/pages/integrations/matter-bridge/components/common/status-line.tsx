@@ -1,13 +1,14 @@
 import classNames from 'classnames';
 import WarnIcon from '@/assets/icons/warn.svg';
+import { Icon } from '@/components/icon';
 import type { NamedLineProps, StatusLineProps } from './types';
 import './styles.css';
 
 export const StatusLine = ({ status, children }: StatusLineProps) => (
   <span className={classNames('matterBridge-line', { 'matterBridge-lineQuiet': status === 'off' })}>
     {status === 'error'
-      ? <WarnIcon className="matterBridge-sign" aria-hidden="true" />
-      : <span className="matterBridge-sign" aria-hidden="true" />}
+      ? <Icon icon={WarnIcon} className="matterBridge-sign" />
+      : <span className="matterBridge-sign matterBridge-signPlaceholder" aria-hidden="true" />}
     <span>{children}</span>
   </span>
 );

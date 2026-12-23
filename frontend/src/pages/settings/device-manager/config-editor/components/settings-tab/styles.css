@@ -5,13 +5,7 @@
     gap: 6px;
 }
 
-.settingsTab-icon {
-    width: 16px;
-    height: 16px;
-}
-
 .settingsTab-icon path {
-    fill: var(--gray-color);
     color: var(--gray-color);
 }
 

@@ -43,9 +43,9 @@ vi.mock('@/layouts/page', () => ({
   ),
 }));
 vi.mock('@/components/button', () => ({
-  Button: ({ onClick, disabled, icon }: any) => (
+  Button: ({ onClick, disabled, ...rest }: any) => (
     <button data-testid="download-btn" disabled={disabled} onClick={onClick}>
-      {icon}
+      {rest.icon && <rest.icon />}
     </button>
   ),
 }));

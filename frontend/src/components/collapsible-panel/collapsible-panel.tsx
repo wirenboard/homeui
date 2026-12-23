@@ -20,7 +20,7 @@ export const CollapsiblePanel = ({ title, isCollapsed = false, children }) => {
           aria-expanded={!collapsed}
           aria-labelledby={titleId}
           aria-label={collapsed ? t('common.buttons.expand') : t('common.buttons.collapse')}
-          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+          icon={collapsed ? ChevronRightIcon : ChevronDownIcon}
           onClick={() => setCollapsed(!collapsed)}
         />
         <span id={titleId}>{title}</span>

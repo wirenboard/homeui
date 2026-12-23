@@ -14,6 +14,7 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Confirm } from '@/components/confirm';
 import { Dropdown, type Option } from '@/components/dropdown';
+import { Icon, IconSize } from '@/components/icon';
 import { Switch } from '@/components/switch';
 import { Table, TableCell, TableRow } from '@/components/table';
 import { Tooltip } from '@/components/tooltip';
@@ -116,7 +117,9 @@ const DashboardList = observer(() => {
                 >
                   {hasEditRights && dashboardsList.length > 1 && width >= 480 && (
                     <TableCell width={24} isDraggable>
-                      <MoveIcon className="dashboardList-sortHandle" />
+                      <span className="dashboardList-sortHandle">
+                        <Icon icon={MoveIcon} />
+                      </span>
                     </TableCell>
                   )}
 
@@ -129,7 +132,7 @@ const DashboardList = observer(() => {
                       <Tooltip text={t('dashboards.buttons.edit')} placement="top">
                         <Button
                           size="small"
-                          icon={<EditIcon />}
+                          icon={EditIcon}
                           aria-haspopup={dashboard.isSvg ? null : 'dialog'}
                           aria-label={t('dashboards.buttons.edit-dashboard', { name: dashboard.name })}
                           onClick={() => {
@@ -150,7 +153,7 @@ const DashboardList = observer(() => {
                         <Button
                           size="small"
                           variant="danger"
-                          icon={<TrashIcon />}
+                          icon={TrashIcon}
                           aria-label={t('dashboards.buttons.delete-dashboard', { name: dashboard.name })}
                           aria-haspopup="dialog"
                           onClick={() => setDeletedDashboardId(dashboard.id)}
@@ -163,21 +166,15 @@ const DashboardList = observer(() => {
                     <TableCell align="center" preventClick>
                       {dashboard.isSvg ? (
                         <Tooltip text={t('dashboards.labels.svg-flag')} placement="top">
-                          <FileSvgIcon
-                            tabIndex={0}
-                            aria-label={t('dashboards.labels.svg-flag')}
-                            aria-hidden={false}
-                            className="dashboardList-icon"
-                          />
+                          <span tabIndex={0} className="dashboardList-icon">
+                            <Icon icon={FileSvgIcon} size={IconSize.Medium} label={t('dashboards.labels.svg-flag')} />
+                          </span>
                         </Tooltip>
                       ) : (
                         <Tooltip text={t('dashboards.labels.text-flag')} placement="top">
-                          <FileTextIcon
-                            tabIndex={0}
-                            aria-label={t('dashboards.labels.text-flag')}
-                            aria-hidden={false}
-                            className="dashboardList-icon"
-                          />
+                          <span tabIndex={0} className="dashboardList-icon">
+                            <Icon icon={FileTextIcon} size={IconSize.Medium} label={t('dashboards.labels.text-flag')} />
+                          </span>
                         </Tooltip>
                       )}
                     </TableCell>

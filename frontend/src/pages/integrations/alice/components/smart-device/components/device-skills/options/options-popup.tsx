@@ -20,7 +20,7 @@ export const OptionsPopup = ({ ariaLabel, modifiedCount, children }: OptionsPopu
         <Button
           size="small"
           type="button"
-          icon={<MoreIcon />}
+          icon={MoreIcon}
           variant="secondary"
           title={ariaLabel}
           aria-label={ariaLabel}

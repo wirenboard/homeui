@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
 import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
+import { Icon } from '@/components/icon';
 import { type CollapseButtonProps } from './types';
 import './styles.css';
 
@@ -30,8 +31,8 @@ export const CollapseButton = observer(({ className, state, stopPropagation, isD
       }}
     >
       {state.collapsed
-        ? <ChevronRightIcon className="collapseButton-icon" />
-        : <ChevronDownIcon className="collapseButton-icon" />
+        ? <Icon icon={ChevronRightIcon} />
+        : <Icon icon={ChevronDownIcon} />
       }
     </span>
   );

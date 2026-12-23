@@ -49,18 +49,14 @@
     display: none;
 
     @media (--max-tablet-width) {
-        display: block;
+        display: flex;
+        justify-content: center;
+        width: 36px;
     }
 }
 
 .navigation-mobileButton:hover {
     background-color: var(--nav-sublist-bg);
-}
-
-.navigation-mobileButton svg {
-    width: 36px;
-    height: 36px;
-    padding: 4px;
 }
 
 .navigation-logo {
@@ -126,11 +122,6 @@
 
 .navigation-toggle:hover {
     opacity: 1;
-}
-
-.navigation-toggleIcon {
-    width: 16px;
-    height: 16px;
 }
 
 .navigation-toggleIconRotated {

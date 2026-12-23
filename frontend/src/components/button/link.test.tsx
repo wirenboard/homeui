@@ -26,7 +26,7 @@ describe('ButtonLink', () => {
   });
 
   test('renders icon', () => {
-    render(<ButtonLink to="/" icon={<span data-testid="ico" />} />);
+    render(<ButtonLink to="/" icon={() => <span data-testid="ico" />} />);
     expect(document.querySelector('[data-testid="ico"]')).toBeTruthy();
   });
 });

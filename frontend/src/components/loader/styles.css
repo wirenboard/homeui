@@ -5,8 +5,7 @@
 }
 
 .loader {
-    fill: var(--text-color);
-    animation: spin 1s linear infinite;
+    color: var(--text-color);
     border: 0;
 }
 

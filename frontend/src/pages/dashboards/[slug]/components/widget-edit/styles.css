@@ -102,6 +102,9 @@
 
 .widgetEdit-remove {
     grid-area: remove;
+}
+
+.widgetEdit-remove .button-icon {
     color: var(--danger-color);
 }
 
@@ -141,12 +144,6 @@
     height: fit-content;
 }
 
-.widgetEdit-toggleViewIcon {
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
-}
-
 .widgetEdit-invert {
     grid-area: invert;
 }
@@ -156,8 +153,6 @@
 }
 
 .widgetEdit-iconAction {
-    width: 18px !important;
-    height: 18px !important;
     cursor: pointer;
     display: flex;
 }

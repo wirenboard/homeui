@@ -80,7 +80,6 @@
 .login-loader {
     width: 12px;
     height: 12px;
-    animation: spin 1s linear infinite;
 }
 
 .login-links {
@@ -122,17 +121,11 @@
     flex-shrink: 0;
 }
 
-.login-passkeyButton .button-icon {
-    width: 18px;
-    height: 18px;
-}
-
 .login-languageWrapper {
     display: flex;
 }
 
 .login-languageIcon {
-    width: 14px;
     color: var(--link-color);
 }
 

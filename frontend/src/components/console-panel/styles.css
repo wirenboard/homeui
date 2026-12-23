@@ -125,11 +125,6 @@
     color: var(--primary-color-hover);
 }
 
-.consolePanel-tabCloseIcon {
-    width: 14px;
-    height: 14px;
-}
-
 .consolePanel-overflow {
     flex-shrink: 0;
     display: flex;
@@ -142,11 +137,6 @@
     justify-content: center !important;
     padding: 0 4px;
     margin: 0 4px 0 6px !important;
-}
-
-.consolePanel-overflowIcon {
-    width: 16px;
-    height: 16px;
 }
 
 .consolePanel-overflowMenu {
@@ -236,11 +226,6 @@
 
 .consolePanel-filter {
     width: 146px;
-}
-
-.consolePanel-icon {
-    width: 20px;
-    height: 20px;
 }
 
 .consolePanel-iconActive {

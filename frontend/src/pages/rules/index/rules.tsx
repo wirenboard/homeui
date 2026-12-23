@@ -7,6 +7,7 @@ import WarnIcon from '@/assets/icons/warn.svg';
 import { documentation } from '@/common/links';
 import { Button, ButtonLink } from '@/components/button';
 import { Confirm } from '@/components/confirm';
+import { Icon } from '@/components/icon';
 import { Switch } from '@/components/switch';
 import { Table, TableRow, TableCell } from '@/components/table';
 import { Tooltip } from '@/components/tooltip';
@@ -78,7 +79,7 @@ const RulesPage = observer(() => {
               {!!rule.error && (
                 <Tooltip text={t('rules.labels.with-errors')} placement="top">
                   <div className="rules-iconWrapper">
-                    <WarnIcon className="rules-iconError" role="alert" />
+                    <Icon icon={WarnIcon} className="rules-iconError" />
                   </div>
                 </Tooltip>
               )}
@@ -88,7 +89,7 @@ const RulesPage = observer(() => {
                 <Button
                   className="rules-icon"
                   size="small"
-                  icon={<CopyIcon />}
+                  icon={CopyIcon}
                   aria-label={`${t('rules.buttons.copy')} ${rule.virtualPath}`}
                   onClick={() => copyRule(rule.virtualPath)}
                 />
@@ -100,7 +101,7 @@ const RulesPage = observer(() => {
                   className="rules-icon"
                   size="small"
                   variant="danger"
-                  icon={<TrashIcon />}
+                  icon={TrashIcon}
                   aria-label={`${t('rules.buttons.delete')} ${rule.virtualPath}`}
                   aria-haspopup="dialog"
                   onClick={() => setDeletedRulePath(rule.virtualPath)}

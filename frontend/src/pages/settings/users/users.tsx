@@ -140,7 +140,7 @@ const UsersPage = observer(() => {
                           size="small"
                           variant="primary"
                           aria-labelledby={`username-${user.login} edit-${user.login}`}
-                          icon={<EditIcon />}
+                          icon={EditIcon}
                           aria-haspopup="dialog"
                           onClick={() => editUser(user)}
                         />
@@ -155,7 +155,7 @@ const UsersPage = observer(() => {
                           size="small"
                           variant="secondary"
                           aria-labelledby={`username-${user.login} passkeys-${user.login}`}
-                          icon={<KeyIcon />}
+                          icon={KeyIcon}
                           aria-haspopup="dialog"
                           disabled={!!passkeysDisabledHint}
                           onClick={() => setPasskeysUserId(user.id)}
@@ -170,7 +170,7 @@ const UsersPage = observer(() => {
                         <Button
                           size="small"
                           variant="danger"
-                          icon={<TrashIcon />}
+                          icon={TrashIcon}
                           disabled={user.type === 'admin' && store.onlyOneAdmin}
                           aria-labelledby={`username-${user.login} delete-${user.login}`}
                           aria-haspopup="dialog"

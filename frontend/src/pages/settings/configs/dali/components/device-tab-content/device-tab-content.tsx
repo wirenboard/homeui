@@ -68,7 +68,7 @@ export const DeviceTabContent = observer(({ store }: { store: DeviceStore }) => 
       <Button
         label={showIconButtons ? undefined : t('dali.buttons.identify')}
         aria-label={t('dali.buttons.identify')}
-        icon={showIconButtons && <BulbIcon />}
+        icon={showIconButtons && BulbIcon}
         isLoading={isIdentifying}
         disabled={isBusy}
         onClick={identify}
@@ -80,7 +80,7 @@ export const DeviceTabContent = observer(({ store }: { store: DeviceStore }) => 
       <Button
         label={showIconButtons ? undefined : t('dali.buttons.reset')}
         aria-label={t('dali.buttons.reset')}
-        icon={showIconButtons && <BrushIcon />}
+        icon={showIconButtons && BrushIcon}
         variant="danger"
         disabled={isBusy}
         onClick={() => setIsResetDialogOpen(true)}
@@ -92,7 +92,7 @@ export const DeviceTabContent = observer(({ store }: { store: DeviceStore }) => 
       <Button
         label={showIconButtons ? undefined : t('common.buttons.save')}
         aria-label={t('common.buttons.save')}
-        icon={showIconButtons && <CheckIcon />}
+        icon={showIconButtons && CheckIcon}
         disabled={isBusy || !store.objectStore?.isDirty || store.objectStore.hasErrors}
         onClick={() => store.save()}
       />
@@ -158,7 +158,7 @@ export const DeviceTabContent = observer(({ store }: { store: DeviceStore }) => 
               <Tooltip text={t('dali.buttons.reload-settings')}>
                 <Button
                   aria-label={t('dali.buttons.reload-settings')}
-                  icon={<RefreshIcon />}
+                  icon={RefreshIcon}
                   disabled={isBusy}
                   onClick={() => store.load(true)}
                 />
@@ -198,7 +198,7 @@ export const DeviceTabContent = observer(({ store }: { store: DeviceStore }) => 
               <Button
                 label={showIconButtons ? undefined : t('dali.buttons.reload')}
                 aria-label={t('dali.buttons.reload')}
-                icon={showIconButtons && <RefreshIcon />}
+                icon={showIconButtons && RefreshIcon}
                 disabled={isBusy}
                 onClick={() => store.load(true)}
               />

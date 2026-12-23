@@ -18,7 +18,7 @@ export const CopyField = ({ label, shownText, copiedValue }: CopyFieldProps) => 
         <button type="button" className="matterBridge-fieldText" onClick={copy}>{shownText}</button>
         <Button
           variant="secondary"
-          icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+          icon={isCopied ? CheckIcon : CopyIcon}
           label={t(isCopied ? 'matter-bridge.buttons.copied' : 'matter-bridge.buttons.copy')}
           aria-label={`${t('matter-bridge.buttons.copy')}: ${label}`}
           onClick={copy}

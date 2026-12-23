@@ -17,7 +17,7 @@ vi.mock('react-responsive', () => ({
 vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, isLoading, ...rest }: any) => (
     <button disabled={disabled} data-loading={isLoading} aria-label={rest['aria-label']} onClick={onClick}>
-      {rest.icon}{label}
+      {rest.icon && <rest.icon />}{label}
     </button>
   ),
 }));

@@ -10,13 +10,13 @@ export const ShowAllButton = ({ isExpanded, isDisabled, onToggle }: ShowAllButto
   return (
     <Button
       className="daliDeviceControls-showAll"
-      icon={isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+      icon={isExpanded ? ChevronUpIcon : ChevronDownIcon}
       aria-label={t('dali.labels.all-controls')}
       aria-expanded={isExpanded}
       variant="secondary"
       size="small"
-      isOutlined
       disabled={isDisabled}
+      isOutlined
       onClick={onToggle}
     />
   );

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import CheckIcon from '@/assets/icons/check.svg';
 import LockIcon from '@/assets/icons/lock.svg';
 import { Button } from '@/components/button';
+import { Icon, IconSize } from '@/components/icon';
 import {
   deviceTypesText, inPageLanguage, matterTypeLockText, matterTypeRefusalText,
 } from '../../utils';
@@ -50,7 +51,7 @@ export const MatterType = ({ part, matterTypes }: MatterTypeProps) => {
         <span className="matterBridge-matterTypeList" id={listId} data-nocopy>
           {locked && (
             <span className="matterBridge-detailsNote matterBridge-matterTypeLocked">
-              <LockIcon aria-hidden="true" />
+              <Icon icon={LockIcon} size={IconSize.Small} />
               {matterTypeLockText(locked.code, t)}
             </span>
           )}
@@ -72,7 +73,7 @@ export const MatterType = ({ part, matterTypes }: MatterTypeProps) => {
                   }}
                 >
                   <span className="matterBridge-matterTypeMark">
-                    {isCurrent && <CheckIcon aria-hidden="true" />}
+                    {isCurrent && <Icon icon={CheckIcon} />}
                   </span>
                   <span>{inPageLanguage(choice.label, i18n.language)}</span>
                   <span className="matterBridge-detailsNote">{deviceTypesText(choice.device_types)}</span>

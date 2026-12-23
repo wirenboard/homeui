@@ -113,7 +113,7 @@ export const WidgetAdd = observer(({
                         variant="danger"
                         size="small"
                         aria-label={t('widget.buttons.delete')}
-                        icon={<TrashIcon />}
+                        icon={TrashIcon}
                         aria-haspopup="dialog"
                         onClick={() => setIsConfirmDelete(true)}
                       />
@@ -122,7 +122,7 @@ export const WidgetAdd = observer(({
                       <Button
                         size="small"
                         aria-label={t('widget.buttons.copy')}
-                        icon={<CopyIcon />}
+                        icon={CopyIcon}
                         onClick={copyWidget}
                       />
                     </Tooltip>
@@ -130,7 +130,7 @@ export const WidgetAdd = observer(({
                       <Button
                         size="small"
                         aria-label={t('widget.buttons.edit')}
-                        icon={<EditIcon />}
+                        icon={EditIcon}
                         aria-haspopup="dialog"
                         onClick={() => setIsEditing(!isEditing)}
                       />
@@ -139,7 +139,7 @@ export const WidgetAdd = observer(({
                       label={dashboard?.hasWidget(widget.id)
                         ? t('widget.buttons.exists-on-dashboard')
                         : t('widget.buttons.add')}
-                      icon={dashboard?.hasWidget(widget.id) && <CheckIcon />}
+                      icon={dashboard?.hasWidget(widget.id) && CheckIcon}
                       size="small"
                       disabled={dashboard?.hasWidget(widget.id)}
                       onClick={() => dashboard.addWidget(widget.id)}

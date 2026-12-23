@@ -299,7 +299,7 @@ export const DevicesDialog = observer(({
                         <Button
                           size="small"
                           variant="secondary"
-                          icon={isExpanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
+                          icon={isExpanded ? ChevronDownIcon : ChevronRightIcon}
                           label={t('configurator.buttons.channels')}
                           aria-expanded={isExpanded}
                           onClick={() => setExpanded(isExpanded

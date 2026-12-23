@@ -10,6 +10,7 @@ import { documentation } from '@/common/links';
 import { Alert } from '@/components/alert';
 import { Button, ButtonLink } from '@/components/button';
 import { Dropdown, type Option } from '@/components/dropdown';
+import { Icon, IconSize } from '@/components/icon';
 import { Input } from '@/components/input';
 import { Password } from '@/components/password';
 import { Tooltip } from '@/components/tooltip';
@@ -18,6 +19,9 @@ import { canUseWebAuthn, classifyWebAuthnError, getWebAuthnConfig } from '@/serv
 import { authStore } from '@/stores/auth';
 import type { LoginAction } from './types';
 import './styles.css';
+
+// The inline spinner keeps its own size and spin, so it bypasses the Icon scale the Button applies
+const PasswordLoader = () => <LoaderIcon className="login-loader" />;
 
 // Origin-checked full-page return target — prevents an open redirect.
 const getSafeExternalReturn = (): string | null => {
@@ -186,7 +190,7 @@ const LoginPage = observer(() => {
                   aria-label={t('login.buttons.passkey')}
                   disabled={isAnyLoading}
                   isLoading={isPasskeyLoading}
-                  icon={<KeyIcon />}
+                  icon={KeyIcon}
                   onClick={onPasskeyLogin}
                 />
               </Tooltip>
@@ -196,7 +200,7 @@ const LoginPage = observer(() => {
               className="login-button"
               type="submit"
               disabled={isAnyLoading || !login || !password}
-              icon={isPasswordLoading && <LoaderIcon className="login-loader" />}
+              icon={isPasswordLoading && PasswordLoader}
               label={t('login.buttons.login')}
             />
           </div>
@@ -214,7 +218,7 @@ const LoginPage = observer(() => {
 
         {languages.length > 1 && (
           <label htmlFor="language" className="login-languageWrapper">
-            <LocaleIcon className="login-languageIcon" />
+            <Icon icon={LocaleIcon} size={IconSize.Small} className="login-languageIcon" />
             <Dropdown
               id="language"
               ariaLabel={t('login.buttons.choose-language')}

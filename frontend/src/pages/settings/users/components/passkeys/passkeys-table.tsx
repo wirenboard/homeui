@@ -26,7 +26,7 @@ export const PasskeysTable = ({ rows, onDelete }: PasskeysViewProps) => {
             <Button
               size="small"
               variant="danger"
-              icon={<TrashIcon />}
+              icon={TrashIcon}
               aria-label={t('users.buttons.delete-passkey')}
               onClick={() => onDelete(credential)}
             />

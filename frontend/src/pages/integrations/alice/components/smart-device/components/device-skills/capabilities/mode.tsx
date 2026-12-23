@@ -5,6 +5,7 @@ import MoveIcon from '@/assets/icons/move.svg';
 import TrashIcon from '@/assets/icons/trash.svg';
 import { Button } from '@/components/button';
 import { Dropdown, type Option } from '@/components/dropdown';
+import { Icon } from '@/components/icon';
 import { Input } from '@/components/input';
 import {
   modeInstances,
@@ -155,7 +156,7 @@ export const ModeCapability = ({
         {modesList.map((mode, rowIdx) => (
           <div key={rowIdx} className="aliceDeviceSkills-modesRow">
             <div className="aliceDeviceSkills-modesDragHandle">
-              {modesList.length > 1 && <MoveIcon />}
+              {modesList.length > 1 && <Icon icon={MoveIcon} />}
             </div>
             <div>
               {rowIdx === 0 && (
@@ -191,7 +192,7 @@ export const ModeCapability = ({
               <Button
                 size="small"
                 type="button"
-                icon={<TrashIcon />}
+                icon={TrashIcon}
                 variant="secondary"
                 isOutlined
                 onClick={() => handleDeleteMode(rowIdx)}

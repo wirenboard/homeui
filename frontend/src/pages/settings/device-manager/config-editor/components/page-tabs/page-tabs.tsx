@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import SettingsIcon from '@/assets/icons/settings.svg';
+import { Icon, IconSize } from '@/components/icon';
 import { ScrollArea } from '@/components/scroll-area';
 import { Tree, type TreeItem } from '@/components/tree';
 import { DeviceTab, DeviceTabContent } from '@/pages/settings/device-manager';
@@ -23,7 +24,7 @@ const buildTreeData = (tabs: PageTabsProps['tabs'], searchQuery: string): TreeIt
     if (tab.type === TabType.Settings) {
       nodes.push({
         id: String(index),
-        icon: <SettingsIcon className="settingsTab-icon" />,
+        icon: <Icon icon={SettingsIcon} size={IconSize.Small} className="settingsTab-icon" />,
         label: <SettingsTab tab={tab as SettingsTabStore} />,
       });
       return nodes;

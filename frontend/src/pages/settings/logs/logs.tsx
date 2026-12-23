@@ -225,7 +225,7 @@ const LogsPage = observer(() => {
               <Tooltip text={t('logs.buttons.filters')} placement="bottom">
                 <Button
                   variant="secondary"
-                  icon={<FilterIcon />}
+                  icon={FilterIcon}
                   aria-label={t('logs.buttons.filters')}
                 />
               </Tooltip>
@@ -234,7 +234,7 @@ const LogsPage = observer(() => {
           <Tooltip text={t('logs.buttons.save')} placement="bottom">
             <Button
               variant="secondary"
-              icon={<DownloadIcon />}
+              icon={DownloadIcon}
               disabled={!store.logs.length}
               onClick={downloadLogs}
             />

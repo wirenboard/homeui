@@ -51,7 +51,6 @@
 .toggle-switchy > input + .toggle:before {right:50%; font-size: var(--font-size-small);}
 .toggle-switchy > input + .toggle:after {left:50%; font-size: var(--font-size-small);}
 
-.toggle-switchy > input + .toggle > .switch .switch-icon {width:12px;height:12px;}
 .toggle-switchy > input:checked:not([disabled]) + .toggle > .switch .switch-icon {color:var(--primary-color);}
 .toggle-switchy > input:not(:checked):not([disabled]) + .toggle > .switch .switch-icon {color:#fff;}
 
