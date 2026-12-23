@@ -57,7 +57,7 @@ export class TabsStore {
       return;
     }
     portTab.addChildren(deviceTab);
-    portTab.restore();
+    portTab.collapseButtonState.setCollapsed(false);
     this.uniqueMqttIdChecker.addTab(portTab, deviceTab);
     let i = portTabIndex + 1;
     while (i < this.items.length && this.items[i]?.type === TabType.Device) {
