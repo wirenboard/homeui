@@ -78,6 +78,15 @@ describe('rule topic autocomplete', () => {
   });
 
   test.each([
+    'defineAlias("alias", "wb-device#|")',
+    'defineRule({ whenChanged: "wb-device#|" })',
+  ])('does not suggest meta keys without a device/control in %s', async (code) => {
+    const { result } = await complete(code);
+
+    expect(result.options.map((option) => option.label)).not.toContain('error');
+  });
+
+  test.each([
     'defineAlias("wb|")',
     'defineAlias("alias", "other/Control", "wb|")',
     'defineAlias("alias", getName("wb|"))',

@@ -35,9 +35,12 @@ describe('dev[] autocomplete', () => {
     const { state, result } = await complete(code);
 
     expect(result.options.map((option) => option.label)).toContain('error');
-    const option = result.options.find((item) => item.label === 'readonly');
     const updated = state.update({
-      changes: { from: result.from, to: result.to, insert: option.label },
+      changes: {
+        from: result.from,
+        to: result.to,
+        insert: result.options.find((item) => item.label === 'readonly').label,
+      },
     }).state.doc.toString();
     expect(updated).toBe(expected);
   });

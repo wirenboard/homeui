@@ -64,7 +64,7 @@ export const makeRuleTopicsSource = (topics: string[]): CompletionSource => (con
   const text = match[1] ?? match[2] ?? match[3];
   const quoted = match[3] === undefined;
 
-  const metaKey = quoted ? text.match(/^[^#/]+\/[^#/]+#(\w*)$/)?.[1] : undefined;
+  const metaKey = text.match(/^[^#/]+\/[^#/]+#(\w*)$/)?.[1];
   if (metaKey !== undefined) {
     return {
       from: context.pos - metaKey.length,
