@@ -1,6 +1,20 @@
 import type { CompletionSource } from '@codemirror/autocomplete';
 import { type Device, commonCellTypes, type DevicesStore } from '@/stores/devices';
+import { controlMetaKeys } from './meta-keys';
 import { makeRuleTopicsSource } from './rule-topics';
+
+const devMetaSource: CompletionSource = (context) => {
+  const before = context.matchBefore(/dev\[\s*['"][^'"#/]+\/[^'"#/]+#\w*$/);
+  if (!before) {
+    return null;
+  }
+
+  return {
+    from: before.from + before.text.indexOf('#') + 1,
+    to: context.pos,
+    options: controlMetaKeys,
+  };
+};
 
 const makeDevTopicsSource = (topics: string[]): CompletionSource => {
   return (context) => {
@@ -137,6 +151,8 @@ export const getEnums = (devicesStore: DevicesStore) => {
     typeCompletionSource,
     makeDeviceSource(devices),
     makeControlSource(devicesStore.devices, topics),
+    // Must precede makeDevTopicsSource, which also matches text after "#".
+    devMetaSource,
     makeDevTopicsSource(topics),
     makeRuleTopicsSource(topics),
     makeTopicSource('publish', topics),

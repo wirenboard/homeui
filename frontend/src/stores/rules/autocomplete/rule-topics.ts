@@ -1,6 +1,7 @@
 import type { CompletionContext, CompletionSource } from '@codemirror/autocomplete';
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
+import { controlMetaKeys } from './meta-keys';
 
 const getCallName = (args: SyntaxNode | null, context: CompletionContext) => {
   const call = args?.parent;
@@ -62,6 +63,15 @@ export const makeRuleTopicsSource = (topics: string[]): CompletionSource => (con
   }
   const text = match[1] ?? match[2] ?? match[3];
   const quoted = match[3] === undefined;
+
+  const metaKey = quoted ? text.match(/^[^#/]+\/[^#/]+#(\w*)$/)?.[1] : undefined;
+  if (metaKey !== undefined) {
+    return {
+      from: context.pos - metaKey.length,
+      to: context.pos,
+      options: controlMetaKeys,
+    };
+  }
 
   return {
     from: context.pos - text.length,
