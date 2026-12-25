@@ -1,21 +1,17 @@
+import { Button, Confirm, StringField, Icon, Tabs, TabContent } from '@wirenboard/ui-kit';
+import { SettingsIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import SettingsIcon from '@/assets/icons/settings.svg';
 import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { StringField } from '@/components/form';
-import { Icon } from '@/components/icon';
 import {
   CustomEditorBuilderContext,
   MakeFormFields,
   ShowParamCaptionContext,
 } from '@/components/json-editor/forms';
-import { Tabs, TabContent } from '@/components/tabs';
 import { PageLayout } from '@/layouts/page';
 import { MbGateStore } from '@/pages/settings/configs/mbgate/stores/page-store';
 import { type RegisterTypeSelection } from '@/pages/settings/configs/mbgate/stores/types';

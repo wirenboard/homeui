@@ -1,19 +1,22 @@
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Dropdown,
+  type Option,
+  Icon,
+  IconSize,
+  Input,
+  Password,
+  Tooltip,
+} from '@wirenboard/ui-kit';
+import { KeyIcon, LocaleIcon, SpinnerIcon as LoaderIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import KeyIcon from '@/assets/icons/key.svg';
-import LocaleIcon from '@/assets/icons/locale.svg';
-import LoaderIcon from '@/assets/icons/spinner.svg';
 import { APP_NAME, LOGO } from '@/common/constants';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button, ButtonLink } from '@/components/button';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Icon, IconSize } from '@/components/icon';
-import { Input } from '@/components/input';
-import { Password } from '@/components/password';
-import { Tooltip } from '@/components/tooltip';
 import { languages } from '@/i18n/languages';
 import { canUseWebAuthn, classifyWebAuthnError, getWebAuthnConfig } from '@/services/webauthn';
 import { authStore } from '@/stores/auth';

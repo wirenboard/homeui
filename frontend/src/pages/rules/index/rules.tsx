@@ -1,16 +1,9 @@
+import { Button, ButtonLink, Confirm, Icon, Switch, Table, TableRow, TableCell, Tooltip } from '@wirenboard/ui-kit';
+import { CopyIcon, TrashIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import CopyIcon from '@/assets/icons/copy.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import WarnIcon from '@/assets/icons/warn.svg';
 import { documentation } from '@/common/links';
-import { Button, ButtonLink } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Icon } from '@/components/icon';
-import { Switch } from '@/components/switch';
-import { Table, TableRow, TableCell } from '@/components/table';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { rulesStore } from '@/stores/rules';

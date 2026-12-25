@@ -1,10 +1,8 @@
+import { Icon, IconSize, ScrollArea, Tree, type TreeItem } from '@wirenboard/ui-kit';
+import { SettingsIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import SettingsIcon from '@/assets/icons/settings.svg';
-import { Icon, IconSize } from '@/components/icon';
-import { ScrollArea } from '@/components/scroll-area';
-import { Tree, type TreeItem } from '@/components/tree';
 import { DeviceTab, DeviceTabContent } from '@/pages/settings/device-manager';
 import { type DeviceTabStore } from '@/stores/device-manager';
 import type { PortTab as PortTabStore } from '../../stores/port-tab-store';

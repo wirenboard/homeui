@@ -2,9 +2,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MoveDeviceModal } from './move-device-modal';
 
-// Table/TableCell import react-router-dom's Link for the optional row-link feature we don't use
-// here; mocking it keeps this test focused on which sub-component MoveDeviceModal picks.
-vi.mock('@/components/table', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  // Table/TableCell import react-router-dom's Link for the optional row-link feature we don't use
+  // here; mocking it keeps this test focused on which sub-component MoveDeviceModal picks.
   Table: ({ children }: any) => <div>{children}</div>,
   TableRow: ({ children }: any) => <div>{children}</div>,
   TableCell: ({ children }: any) => <div>{children}</div>,

@@ -45,7 +45,8 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, disabled, onClick }: any) => (
     <button data-testid="save-btn" disabled={disabled} onClick={onClick}>
       {label}

@@ -38,15 +38,15 @@ vi.mock('@/common/constants', () => ({
 vi.mock('@/common/links', () => ({
   documentation: { en: { main: '#docs', usersUtility: '#forgot' } },
 }));
-vi.mock('@/assets/icons/locale.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/key.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/spinner.svg', () => ({
-  default: ({ className }: any) => <span data-testid="loader" className={className} />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  LocaleIcon: () => null,
+  KeyIcon: () => null,
+  SpinnerIcon: ({ className }: any) => <span data-testid="loader" className={className} />,
 }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children }: any) => <div data-testid="alert">{children}</div>,
-}));
-vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ value, options, onChange, ariaLabel }: any) => (
     <select
       aria-label={ariaLabel}
@@ -58,8 +58,6 @@ vi.mock('@/components/dropdown', () => ({
       ))}
     </select>
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, id, ...rest }: any) => (
     <input
       id={id}
@@ -68,8 +66,6 @@ vi.mock('@/components/input', () => ({
       {...(rest.required ? { required: true } : {})}
     />
   ),
-}));
-vi.mock('@/components/password', () => ({
   Password: ({ value, onChange, id }: any) => (
     <input
       id={id}
@@ -78,8 +74,6 @@ vi.mock('@/components/password', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, disabled, type, onClick, 'aria-label': ariaLabel, ...rest }: any) => (
     <button aria-label={ariaLabel} disabled={disabled} type={type} onClick={onClick}>
       {rest.icon && <rest.icon />}{label}

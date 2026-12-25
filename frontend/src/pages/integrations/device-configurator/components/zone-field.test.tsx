@@ -4,7 +4,8 @@ import { configuratorStore } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { ZoneField } from './zone-field';
 
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ onChange }: any) => (
     <input onChange={(event) => onChange(event.target.value ? { value: event.target.value, label: '' } : null)} />
   ),

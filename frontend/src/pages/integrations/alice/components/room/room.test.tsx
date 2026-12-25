@@ -36,17 +36,14 @@ vi.mock('@/stores/alice', () => ({
   aliceStore: aliceMock,
   DefaultRoom: 'without_rooms',
 }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children }: any) => <div data-testid="alert">{children}</div>,
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, 'aria-label': al, type }: any) => (
     <button disabled={disabled} aria-label={al} type={type} onClick={onClick}>
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, placeholder }: any) => (
     <input
       value={value || ''}
@@ -54,8 +51,6 @@ vi.mock('@/components/input', () => ({
       onChange={(e) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, heading, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -64,16 +59,17 @@ vi.mock('@/components/confirm', () => ({
         <button data-testid="confirm-close" onClick={closeCallback}>close</button>
       </div>
     ) : null,
-}));
-vi.mock('@/components/table', () => ({
   Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
   TableRow: ({ children, onClick, 'aria-label': al }: any) => (
     <tr aria-label={al} onClick={onClick}>{children}</tr>
   ),
   TableCell: ({ children }: any) => <td>{children}</td>,
 }));
-vi.mock('@/assets/icons/edit-square.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  EditSquareIcon: () => null,
+  TrashIcon: () => null,
+}));
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));

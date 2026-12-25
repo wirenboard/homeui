@@ -1,11 +1,8 @@
+import { Alert, Button, Confirm, useConfirm, Input } from '@wirenboard/ui-kit';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm, useConfirm } from '@/components/confirm';
-import { Input } from '@/components/input';
 import {
   classifyWebAuthnError,
   deletePasskey,

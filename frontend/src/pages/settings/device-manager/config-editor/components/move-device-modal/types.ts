@@ -1,4 +1,4 @@
-import { type Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 import { type DeviceTabStore } from '@/stores/device-manager';
 import { type PortTab } from '../../stores/port-tab-store';
 

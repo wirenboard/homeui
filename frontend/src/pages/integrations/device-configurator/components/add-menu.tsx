@@ -1,5 +1,5 @@
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
 import type { AddMenuAction, AddMenuProps } from '../types';
 
 export const AddMenu = ({ size, onAddEmpty, onAddFromController }: AddMenuProps) => {

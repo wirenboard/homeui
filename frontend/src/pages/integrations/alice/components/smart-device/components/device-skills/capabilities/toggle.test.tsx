@@ -7,7 +7,8 @@ vi.mock('@/stores/alice', async () => {
   const c = await vi.importActual<any>('@/stores/alice/constants');
   return { ...c, aliceStore: {} };
 });
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ value, options, onChange, id }: any) => {
     const flat = (options || []).flatMap((o: any) => o.options || [o]);
     return (

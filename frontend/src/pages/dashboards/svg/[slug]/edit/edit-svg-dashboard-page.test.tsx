@@ -5,7 +5,18 @@ import EditSvgDashboardPage from './edit-svg-dashboard-page';
 
 const navigateMock = vi.fn();
 
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  Tooltip: ({ children }: any) => <div>{children}</div>,
+  Confirm: ({ isOpened, heading, children, confirmCallback, closeCallback }: any) =>
+    isOpened ? (
+      <div data-testid="confirm-dialog">
+        <h3>{heading}</h3>{children}
+        <button data-testid="confirm-yes" onClick={confirmCallback}>yes</button>
+        <button data-testid="confirm-close" onClick={closeCallback}>close</button>
+      </div>
+    ) : null,
+}));
 vi.mock('@/layouts/page', () => ({
   PageLayout: ({ children, title, actions, errors }: any) => (
     <div>
@@ -25,16 +36,6 @@ vi.mock('./components/json-bindings-editor', () => ({
 vi.mock('@/utils/use-store', () => ({ useStore: (fn: any) => fn() }));
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
-}));
-vi.mock('@/components/confirm', () => ({
-  Confirm: ({ isOpened, heading, children, confirmCallback, closeCallback }: any) =>
-    isOpened ? (
-      <div data-testid="confirm-dialog">
-        <h3>{heading}</h3>{children}
-        <button data-testid="confirm-yes" onClick={confirmCallback}>yes</button>
-        <button data-testid="confirm-close" onClick={closeCallback}>close</button>
-      </div>
-    ) : null,
 }));
 
 const { mockStore, dashMock } = vi.hoisted(() => ({

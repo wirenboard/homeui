@@ -1,7 +1,6 @@
+import { Alert, type Option } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import type { Option } from '@/components/dropdown';
 import { findType } from '@/stores/device-configurator';
 import { devicesStore } from '@/stores/devices';
 import type { UnitRolesProps } from '../types';

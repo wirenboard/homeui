@@ -1,7 +1,6 @@
+import { Button, Popup } from '@wirenboard/ui-kit';
+import { MoreIcon } from '@wirenboard/ui-kit/icons';
 import { useState } from 'react';
-import MoreIcon from '@/assets/icons/more.svg';
-import { Button } from '@/components/button';
-import { Popup } from '@/components/popup';
 import type { OptionsPopupProps } from './types';
 import './styles.css';
 

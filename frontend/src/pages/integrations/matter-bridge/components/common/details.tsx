@@ -1,10 +1,7 @@
+import { Icon } from '@wirenboard/ui-kit';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CopyIcon } from '@wirenboard/ui-kit/icons';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import CheckIcon from '@/assets/icons/check.svg';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
-import CopyIcon from '@/assets/icons/copy.svg';
-import { Icon } from '@/components/icon';
 import { useCopy } from '../../hooks';
 import { detailsText } from '../../utils';
 import { CopiedStatus } from './copied-status';

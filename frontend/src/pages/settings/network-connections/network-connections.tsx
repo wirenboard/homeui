@@ -1,11 +1,8 @@
+import { Alert, Button, Confirm, useConfirm, Tabs, TabContent, useTabs } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm, useConfirm } from '@/components/confirm';
-import { Tabs, TabContent, useTabs } from '@/components/tabs';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';

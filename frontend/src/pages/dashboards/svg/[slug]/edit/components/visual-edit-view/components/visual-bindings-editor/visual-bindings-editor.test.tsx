@@ -5,7 +5,10 @@ import { SvgElementBindingsStore } from '@/pages/dashboards/svg/[slug]/edit/stor
 import { render, screen, fireEvent } from '@/test/render';
 import { VisualBindingsEditor } from './visual-bindings-editor';
 
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  Tooltip: ({ children }: any) => <div>{children}</div>,
+}));
 
 function makeStore(tagName = 'rect') {
   const store = new SvgElementBindingsStore();

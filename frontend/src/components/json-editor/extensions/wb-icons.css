@@ -8,21 +8,21 @@
   mask: var(--wb-icon) center / contain no-repeat;
 }
 
-.wb-icon-arrow-down { --wb-icon: url('@/assets/icons/arrow-down.svg'); }
-.wb-icon-arrow-left { --wb-icon: url('@/assets/icons/arrow-left.svg'); }
-.wb-icon-arrow-right { --wb-icon: url('@/assets/icons/arrow-right.svg'); }
-.wb-icon-arrow-up { --wb-icon: url('@/assets/icons/arrow-up.svg'); }
-.wb-icon-calendar { --wb-icon: url('@/assets/icons/calendar.svg'); }
-.wb-icon-chevron-down { --wb-icon: url('@/assets/icons/chevron-down.svg'); }
-.wb-icon-chevron-right { --wb-icon: url('@/assets/icons/chevron-right.svg'); }
-.wb-icon-clipboard-copy { --wb-icon: url('@/assets/icons/clipboard-copy.svg'); }
-.wb-icon-clock { --wb-icon: url('@/assets/icons/clock.svg'); }
-.wb-icon-close-circle { --wb-icon: url('@/assets/icons/close-circle.svg'); }
-.wb-icon-danger { --wb-icon: url('@/assets/icons/danger.svg'); }
-.wb-icon-edit { --wb-icon: url('@/assets/icons/edit.svg'); }
-.wb-icon-floppy-check { --wb-icon: url('@/assets/icons/floppy-check.svg'); }
-.wb-icon-floppy-x { --wb-icon: url('@/assets/icons/floppy-x.svg'); }
-.wb-icon-list { --wb-icon: url('@/assets/icons/list.svg'); }
-.wb-icon-minus { --wb-icon: url('@/assets/icons/minus.svg'); }
-.wb-icon-plus { --wb-icon: url('@/assets/icons/plus.svg'); }
-.wb-icon-trash { --wb-icon: url('@/assets/icons/trash.svg'); }
+.wb-icon-arrow-down { --wb-icon: url('@wirenboard/ui-kit/icons/arrow-down.svg'); }
+.wb-icon-arrow-left { --wb-icon: url('@wirenboard/ui-kit/icons/arrow-left.svg'); }
+.wb-icon-arrow-right { --wb-icon: url('@wirenboard/ui-kit/icons/arrow-right.svg'); }
+.wb-icon-arrow-up { --wb-icon: url('@wirenboard/ui-kit/icons/arrow-up.svg'); }
+.wb-icon-calendar { --wb-icon: url('@wirenboard/ui-kit/icons/calendar.svg'); }
+.wb-icon-chevron-down { --wb-icon: url('@wirenboard/ui-kit/icons/chevron-down.svg'); }
+.wb-icon-chevron-right { --wb-icon: url('@wirenboard/ui-kit/icons/chevron-right.svg'); }
+.wb-icon-clipboard-copy { --wb-icon: url('@wirenboard/ui-kit/icons/clipboard-copy.svg'); }
+.wb-icon-clock { --wb-icon: url('@wirenboard/ui-kit/icons/clock.svg'); }
+.wb-icon-close-circle { --wb-icon: url('@wirenboard/ui-kit/icons/close-circle.svg'); }
+.wb-icon-danger { --wb-icon: url('@wirenboard/ui-kit/icons/danger.svg'); }
+.wb-icon-edit { --wb-icon: url('@wirenboard/ui-kit/icons/edit.svg'); }
+.wb-icon-floppy-check { --wb-icon: url('@wirenboard/ui-kit/icons/floppy-check.svg'); }
+.wb-icon-floppy-x { --wb-icon: url('@wirenboard/ui-kit/icons/floppy-x.svg'); }
+.wb-icon-list { --wb-icon: url('@wirenboard/ui-kit/icons/list.svg'); }
+.wb-icon-minus { --wb-icon: url('@wirenboard/ui-kit/icons/minus.svg'); }
+.wb-icon-plus { --wb-icon: url('@wirenboard/ui-kit/icons/plus.svg'); }
+.wb-icon-trash { --wb-icon: url('@wirenboard/ui-kit/icons/trash.svg'); }

@@ -42,14 +42,13 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ onClick, disabled, ...rest }: any) => (
     <button data-testid="download-btn" disabled={disabled} onClick={onClick}>
       {rest.icon && <rest.icon />}
     </button>
   ),
-}));
-vi.mock('@/components/tooltip', () => ({
   Tooltip: ({ children }: any) => <>{children}</>,
 }));
 vi.mock('react-infinite-scroll-component', () => ({
@@ -72,8 +71,9 @@ vi.mock('./componentns/filters', () => ({
     </div>
   ),
 }));
-vi.mock('@/assets/icons/download.svg', () => ({
-  default: () => <span data-testid="download-icon" />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  DownloadIcon: () => <span data-testid="download-icon" />,
 }));
 
 describe('LogsPage', () => {

@@ -1,12 +1,11 @@
+import { Button, Loader } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
-import { Button } from '@/components/button';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
-import { Loader } from '@/components/loader';
 import type { GroupStore } from '@/stores/dali';
 import type { ObjectParamStore } from '@/stores/json-schema-editor';
 import { useAsyncAction } from '@/utils/async-action';

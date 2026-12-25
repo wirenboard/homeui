@@ -1,10 +1,8 @@
+import { Alert, Loader, Switch } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Alert } from '@/components/alert';
-import { Loader } from '@/components/loader';
-import { Switch } from '@/components/switch';
 import { configuratorStore } from '@/stores/device-configurator';
 import type { ConnectorSwitchesProps } from '../types';
 import { connectorLabel, exposureReason, isSwitchedOnFor } from '../utils';

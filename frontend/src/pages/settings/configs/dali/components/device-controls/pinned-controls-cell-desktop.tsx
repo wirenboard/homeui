@@ -1,6 +1,6 @@
+import { Tooltip } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from '@/components/tooltip';
 import { ControlCell } from './control-cell';
 import { isSelfLabelled, pinnedControlsLabel } from './pinned-controls-label';
 import { ControlId } from './types';

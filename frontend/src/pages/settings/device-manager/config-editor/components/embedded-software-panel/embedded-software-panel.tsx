@@ -1,9 +1,7 @@
+import { Alert, Button, Progress } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { Fragment } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Progress } from '@/components/progress';
 import {
   type EmbeddedSoftware,
   type EmbeddedSoftwareComponent,

@@ -1,13 +1,15 @@
+import { Icon } from '@wirenboard/ui-kit';
+import {
+  AccesPointIcon as AccessPointIcon,
+  CanIcon,
+  EthernetIcon,
+  SignalIcon,
+  WarnIcon,
+  WifiIcon,
+} from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import AccessPointIcon from '@/assets/icons/acces-point.svg';
-import CanIcon from '@/assets/icons/can.svg';
-import EthernetIcon from '@/assets/icons/ethernet.svg';
-import SignalIcon from '@/assets/icons/signal.svg';
-import WarnIcon from '@/assets/icons/warn.svg';
-import WifiIcon from '@/assets/icons/wifi.svg';
-import { Icon } from '@/components/icon';
 import { NetworkType } from '@/pages/settings/network-connections/stores/types';
 import { type ConnectionItemProps } from './types';
 import './styles.css';

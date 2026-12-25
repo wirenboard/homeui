@@ -8,7 +8,8 @@ vi.hoisted(() => ({
   dropdownMock: vi.fn(),
 }));
 
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({ isOpened, heading, acceptLabel, isDisabled, confirmCallback, closeCallback, children }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -19,8 +20,6 @@ vi.mock('@/components/confirm', () => ({
         {children}
       </div>
     ) : null,
-}));
-vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ value, options, onChange }: any) => (
     <select
       data-testid="dropdown"

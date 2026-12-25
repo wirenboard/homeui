@@ -1,7 +1,6 @@
+import { Checkbox, Switch } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Checkbox } from '@/components/checkbox';
-import { Switch } from '@/components/switch';
 import { MistypedValue } from '@/stores/json-schema-editor';
 import type { BooleanEditorProps } from './types';
 

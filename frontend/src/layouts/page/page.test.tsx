@@ -2,17 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import { PageLayout } from './page';
 
-vi.mock('@/utils/focus-content', () => ({
-  focusToMainContent: vi.fn(),
-}));
 vi.mock('./components/expose-check', () => ({
   ExposeCheck: () => null,
-}));
-vi.mock('./components/info', () => ({
-  Info: () => null,
-}));
-vi.mock('./components/loader', () => ({
-  PageLoader: () => <div data-testid="page-loader" />,
 }));
 
 describe('PageLayout', () => {
@@ -30,13 +21,14 @@ describe('PageLayout', () => {
   });
 
   test('shows loader when isLoading', () => {
-    render(<PageLayout title="T" hasRights isLoading>x</PageLayout>);
-    expect(screen.getByTestId('page-loader')).toBeDefined();
+    render(<PageLayout title="T" hasRights isLoading>Content here</PageLayout>);
+    expect(screen.getByLabelText('Loading')).toBeDefined();
+    expect(screen.queryByText('Content here')).toBeNull();
   });
 
   test('shows access denied when no rights', () => {
     render(<PageLayout title="T" hasRights={false}>x</PageLayout>);
-    expect(screen.getByText('page.labels.access-denied')).toBeDefined();
+    expect(screen.getByText('You don\'t have enough permissions to view this page')).toBeDefined();
   });
 
   test('shows 404 page for 404 error', () => {
@@ -49,7 +41,7 @@ describe('PageLayout', () => {
         x
       </PageLayout>,
     );
-    expect(screen.getByText('page.labels.not-found')).toBeDefined();
+    expect(screen.getByText('Page not found: 404')).toBeDefined();
   });
 
   test('renders error alerts', () => {

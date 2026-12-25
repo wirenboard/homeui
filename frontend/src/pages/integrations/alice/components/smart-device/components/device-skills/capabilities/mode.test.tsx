@@ -7,7 +7,8 @@ vi.mock('@/stores/alice', async () => {
   const c = await vi.importActual<any>('@/stores/alice/constants');
   return { ...c, aliceStore: {} };
 });
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ value, options, onChange }: any) => {
     const flat = (options || []).flatMap((o: any) => o.options || [o]);
     return (
@@ -23,8 +24,6 @@ vi.mock('@/components/dropdown', () => ({
       </select>
     );
   },
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, isInvalid, title }: any) => (
     <input
       aria-invalid={isInvalid || undefined}
@@ -33,14 +32,15 @@ vi.mock('@/components/input', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled }: any) => (
     <button disabled={disabled} onClick={onClick}>{label}</button>
   ),
 }));
-vi.mock('@/assets/icons/move.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  MoveIcon: () => null,
+  TrashIcon: () => null,
+}));
 vi.mock('react-sortablejs', () => ({
   ReactSortable: ({ children }: any) => <div data-testid="sortable">{children}</div>,
 }));

@@ -1,4 +1,4 @@
-import { type TableCellSortDirection } from '@/components/table/types';
+import { type TableCellSortDirection } from '@wirenboard/ui-kit';
 import { type DevicesStore } from '@/stores/devices';
 
 export interface MqttChannelsPageProps {

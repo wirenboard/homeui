@@ -1,24 +1,24 @@
 import { json } from '@codemirror/lang-json';
+import {
+  Alert,
+  Button,
+  Drawer,
+  Dropdown,
+  type Option,
+  BooleanField,
+  Icon,
+  Input,
+  Switch,
+  Textarea,
+} from '@wirenboard/ui-kit';
+import { FileCodeIcon, FileListIcon as FilelistIcon, MoveIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { ReactSortable } from 'react-sortablejs';
-import FileCodeIcon from '@/assets/icons/file-code.svg';
-import FilelistIcon from '@/assets/icons/file-list.svg';
-import MoveIcon from '@/assets/icons/move.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { CodeEditor } from '@/components/code-editor';
-import { Drawer } from '@/components/drawer';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { BooleanField } from '@/components/form';
-import { Icon } from '@/components/icon';
-import { Input } from '@/components/input';
-import { Switch } from '@/components/switch';
-import { Textarea } from '@/components/textarea';
 import { generateNextId } from '@/utils/id';
 import type { CellSimple, WidgetEditProps } from './types';
 import './styles.css';

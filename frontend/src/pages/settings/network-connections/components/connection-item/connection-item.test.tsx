@@ -3,12 +3,15 @@ import { render, screen } from '@/test/render';
 import { ConnectionState, NetworkType } from '../../stores/types';
 import { ConnectionItem } from './connection-item';
 
-vi.mock('@/assets/icons/wifi.svg', () => ({ default: () => <svg data-testid="wifi-icon" /> }));
-vi.mock('@/assets/icons/signal.svg', () => ({ default: () => <svg data-testid="signal-icon" /> }));
-vi.mock('@/assets/icons/ethernet.svg', () => ({ default: () => <svg data-testid="ethernet-icon" /> }));
-vi.mock('@/assets/icons/acces-point.svg', () => ({ default: () => <svg data-testid="ap-icon" /> }));
-vi.mock('@/assets/icons/can.svg', () => ({ default: () => <svg data-testid="can-icon" /> }));
-vi.mock('@/assets/icons/warn.svg', () => ({ default: () => <svg data-testid="warn-icon" /> }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  WifiIcon: () => <svg data-testid="wifi-icon" />,
+  SignalIcon: () => <svg data-testid="signal-icon" />,
+  EthernetIcon: () => <svg data-testid="ethernet-icon" />,
+  AccesPointIcon: () => <svg data-testid="ap-icon" />,
+  CanIcon: () => <svg data-testid="can-icon" />,
+  WarnIcon: () => <svg data-testid="warn-icon" />,
+}));
 
 function makeConnection(overrides: Record<string, any> = {}) {
   return {

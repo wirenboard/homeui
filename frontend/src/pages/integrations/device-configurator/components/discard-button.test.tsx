@@ -2,7 +2,8 @@
 import { fireEvent, render, screen } from '@/test/render';
 import { DiscardButton } from './discard-button';
 
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({ isOpened, children, confirmCallback, closeCallback }: any) => (isOpened ? (
     <div role="dialog">
       {children}

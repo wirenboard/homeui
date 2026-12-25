@@ -1,7 +1,6 @@
+import { Alert, Button } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { terminalStore } from './terminal-store';
 import { type TerminalBannerProps, TerminalCloseCode } from './types';
 

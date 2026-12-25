@@ -10,5 +10,5 @@
     "rewriteRelativeImportExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.mts", "vitest.config.mts", "vite-plugin-languages.mts", "vite-plugin-themes.mts"]
+  "include": ["vite.config.mts", "vitest.config.mts", "vite-plugin-languages.mts", "vite-plugin-themes.mts", "vite-plugin-test-deps-bundle.mts"]
 }

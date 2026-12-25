@@ -2,23 +2,21 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { BulkDevicesMove } from './bulk-devices-move';
 
-// Table/TableCell import react-router-dom's Link for the optional row-link feature we don't use
-// here; mocking it keeps this test focused on BulkDevicesMove's own selection/assignment logic.
-vi.mock('@/components/table', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  // Table/TableCell import react-router-dom's Link for the optional row-link feature we don't use
+  // here; mocking it keeps this test focused on BulkDevicesMove's own selection/assignment logic.
   Table: ({ children }: any) => <div>{children}</div>,
   TableRow: ({ children }: any) => <div>{children}</div>,
   TableCell: ({ children }: any) => <div>{children}</div>,
-}));
-
-// react-select's portal-based menu is unreliable to drive via fireEvent once the tree also has
-// other interactive controls (the device checkboxes); a native select keeps the port picker itself
-// deterministic, matching create-connection-modal.test.tsx's Dropdown mock.
-vi.mock('@/components/dropdown', () => ({
-  Dropdown: ({ value, options, onChange }: any) => (
+  // react-select's portal-based menu is unreliable to drive via fireEvent once the tree also has
+  // other interactive controls (the device checkboxes); a native select keeps the port picker itself
+  // deterministic, matching create-connection-modal.test.tsx's Dropdown mock.
+  OptionsField: ({ value, options, onChange }: any) => (
     <select
       data-testid="target-port"
       value={value ?? ''}
-      onChange={(e: any) => onChange(options.find((o: any) => o.value === e.target.value))}
+      onChange={(e: any) => onChange(e.target.value)}
     >
       {options.map((o: any) => (
         <option key={o.value} value={o.value}>{o.label}</option>

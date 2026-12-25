@@ -1,14 +1,8 @@
+import { Alert, Button, Confirm, Dropdown, type Option, Input } from '@wirenboard/ui-kit';
+import { CopyIcon, EditSquareIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { type SubmitEvent, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import CopyIcon from '@/assets/icons/copy.svg';
-import EditSquareIcon from '@/assets/icons/edit-square.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
 import {
   aliceStore,
   DefaultRoom,

@@ -1,11 +1,9 @@
+import { Alert, Confirm, useConfirm, SearchBar } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback, useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Confirm, useConfirm } from '@/components/confirm';
-import { SearchBar } from '@/components/search-bar';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { type DeviceTabStore } from '@/stores/device-manager';

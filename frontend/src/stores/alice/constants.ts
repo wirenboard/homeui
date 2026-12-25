@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import type { Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 
 export const DefaultRoom = 'without_rooms';
 

@@ -1,8 +1,6 @@
+import { Confirm, Input, Switch } from '@wirenboard/ui-kit';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { Input } from '@/components/input';
-import { Switch } from '@/components/switch';
 import { generateNextId } from '@/utils/id';
 import type { DashboardEditProps } from './types';
 import './styles.css';

@@ -1,7 +1,6 @@
+import { Dropdown } from '@wirenboard/ui-kit';
 import { useId } from 'react';
-import { Dropdown } from '@/components/dropdown';
-import { FieldLabel } from '@/components/form/field-label';
-import { FormField } from '@/components/form/form-field';
+import { FieldLabel, FormField } from '@/components/form-field';
 import type { DropdownFieldProps } from '../types';
 
 export const DropdownField = ({

@@ -15,7 +15,10 @@ const { webauthnMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/services/webauthn', () => webauthnMock);
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  TrashIcon: () => null,
+}));
 vi.mock('react-i18next', () => {
   const t = (key: string) => key;
   return {
@@ -29,22 +32,19 @@ vi.mock('react-i18next', () => {
     ),
   };
 });
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ variant, children, onClose }: any) => (
     <div data-testid="alert" data-variant={variant}>
       {children}
       {onClose && <button data-testid="alert-close" onClick={onClose} />}
     </div>
   ),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, isLoading, 'aria-label': ariaLabel, ...rest }: any) => (
     <button aria-label={ariaLabel} disabled={disabled} data-loading={isLoading} onClick={onClick}>
       {rest.icon && <rest.icon />}{label}
     </button>
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, onEnter, id, ariaLabel }: any) => (
     <input
       id={id}
@@ -58,26 +58,18 @@ vi.mock('@/components/input', () => ({
       }}
     />
   ),
-}));
-vi.mock('@/components/table', () => ({
   Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
   TableRow: ({ children }: any) => <tr>{children}</tr>,
   TableCell: ({ children }: any) => <td>{children}</td>,
+  Confirm: ({ isOpened, heading, confirmCallback, closeCallback, children }: any) => isOpened ? (
+    <div data-testid="confirm-dialog">
+      <div data-testid="confirm-heading">{heading}</div>
+      <div data-testid="confirm-body">{children}</div>
+      <button data-testid="confirm-ok" onClick={confirmCallback}>ok</button>
+      <button data-testid="confirm-cancel" onClick={closeCallback}>cancel</button>
+    </div>
+  ) : null,
 }));
-vi.mock('@/components/confirm', async () => {
-  const actual = await vi.importActual<any>('@/components/confirm');
-  return {
-    ...actual,
-    Confirm: ({ isOpened, heading, confirmCallback, closeCallback, children }: any) => isOpened ? (
-      <div data-testid="confirm-dialog">
-        <div data-testid="confirm-heading">{heading}</div>
-        <div data-testid="confirm-body">{children}</div>
-        <button data-testid="confirm-ok" onClick={confirmCallback}>ok</button>
-        <button data-testid="confirm-cancel" onClick={closeCallback}>cancel</button>
-      </div>
-    ) : null,
-  };
-});
 
 function getRow(name: string) {
   return screen.getByText(name).closest('tr')!;

@@ -24,7 +24,7 @@ import { makeWbBootstrap3Theme } from './wb-bootstrap3-theme';
 
 let needOverride = true;
 
-export function createJSONEditor(element, schema, value, locale, root, data) {
+export function createJSONEditor(element, schema, value, locale, root, data, uiKit) {
   if (needOverride) {
     overrideJSONEditor();
     needOverride = false;
@@ -33,7 +33,9 @@ export function createJSONEditor(element, schema, value, locale, root, data) {
   // It is re-registered on each call, otherwise the next editor shows the channels of the previous one.
   JSONEditor.defaults.editors['wb-autocomplete'] = makeAutocompleteEditor(
     typeof data === 'function' ? data : () => data,
+    uiKit,
   );
+  JSONEditor.defaults.editors['edWb'] = makeEditWithDropdownEditor(uiKit);
 
   // Commit changes in text fields immediately.
   // FIXME: should make this an option (and perhaps file a pull request for JSONEditor)
@@ -213,7 +215,6 @@ function overrideJSONEditor() {
   JSONEditor.defaults.editors['fit-tabs-to-window'] = makeFitTabsToWindowArrayEditor();
   JSONEditor.defaults.editors['roMultiple'] = makeReadonlyOneOfEditor();
   JSONEditor.defaults.editors['merge-default'] = makeMergedDefaultValuesEditor();
-  JSONEditor.defaults.editors['edWb'] = makeEditWithDropdownEditor();
   JSONEditor.defaults.editors['collapsible-list'] = makeCollapsibleArrayEditor();
   JSONEditor.defaults.editors['wb-multiple'] = makeCollapsibleMultipleEditor();
   JSONEditor.defaults.editors['wb-object'] = makeObjectEditorWithButtonsOnTop();

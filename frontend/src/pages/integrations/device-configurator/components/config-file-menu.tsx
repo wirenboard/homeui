@@ -1,9 +1,7 @@
+import { Button, Confirm, Popup } from '@wirenboard/ui-kit';
+import { FileJsonIcon } from '@wirenboard/ui-kit/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FileJsonIcon from '@/assets/icons/file-json.svg';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Popup } from '@/components/popup';
 import type { ConfigFileMenuProps } from '../types';
 
 export const ConfigFileMenu = ({

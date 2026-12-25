@@ -1,8 +1,7 @@
+import { TableCell, TableRow, Tag } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { errorsConvention } from '@/common/links';
-import { TableCell, TableRow } from '@/components/table';
-import { Tag } from '@/components/tag';
 import { type Cell } from '@/stores/devices';
 
 export const CellRow = observer(({ cell }: { cell: Cell }) => {

@@ -1,3 +1,4 @@
+import { useUiKit } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import isEqual from 'lodash/isEqual';
 import { observable, runInAction } from 'mobx';
@@ -10,6 +11,7 @@ import './styles.css';
 
 export const JsonEditor = observer((props: JsonEditorProps) => {
   const container = useRef<HTMLDivElement>(null);
+  const uiKit = useUiKit();
   let jse = useRef(null);
   const stateRef = useRef(null);
   const [schema, setSchema] = useState(undefined);
@@ -30,6 +32,7 @@ export const JsonEditor = observer((props: JsonEditorProps) => {
       i18n.language,
       props.root,
       () => cells.get(),
+      uiKit,
     );
     editor.on('change', () => {
       if (props.onChange) {

@@ -49,10 +49,12 @@ vi.mock('@/utils/async-action', () => ({
 vi.mock('@/utils/prevent-page-leave', () => ({
   usePreventLeavePage: () => ({ setIsDirty: setIsDirtyMock }),
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, disabled, onClick }: any) => (
     <button disabled={disabled} onClick={onClick}>{label}</button>
   ),
+  Tag: ({ children }: any) => <span data-testid="tag">{children}</span>,
 }));
 vi.mock('@/components/code-editor', () => ({
   CodeEditor: ({ text, onChange, onSave, errorLines }: any) => (
@@ -66,9 +68,6 @@ vi.mock('@/components/code-editor', () => ({
       <button data-testid="code-save" onClick={onSave}>save</button>
     </div>
   ),
-}));
-vi.mock('@/components/tag', () => ({
-  Tag: ({ children }: any) => <span data-testid="tag">{children}</span>,
 }));
 vi.mock('@/layouts/page', () => ({
   PageLayout: ({

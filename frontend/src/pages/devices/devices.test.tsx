@@ -22,20 +22,19 @@ const { deviceStoreMock } = vi.hoisted(() => {
   };
 });
 
-vi.mock('@/assets/icons/code.svg', () => ({ default: () => <span data-testid="icon-virtual" /> }));
-vi.mock('@/assets/icons/system-device.svg', () => ({ default: () => <span data-testid="icon-system" /> }));
-vi.mock('@/assets/icons/modbus.svg', () => ({ default: () => <span data-testid="icon-modbus" /> }));
-vi.mock('@/assets/icons/zigbee.svg', () => ({ default: () => <span data-testid="icon-zigbee" /> }));
-vi.mock('@/assets/icons/collapse.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/expand.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
-vi.mock('@/components/columns-wrapper', () => ({
-  ColumnsWrapper: ({ children }: any) => <div>{children}</div>,
-  useMaxColumns: () => 4,
-  MIN_COLUMN_WIDTH: 376,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  CodeIcon: () => <span data-testid="icon-virtual" />,
+  SystemDeviceIcon: () => <span data-testid="icon-system" />,
+  ModbusIcon: () => <span data-testid="icon-modbus" />,
+  ZigbeeIcon: () => <span data-testid="icon-zigbee" />,
+  CollapseIcon: () => null,
+  ExpandIcon: () => null,
+  TrashIcon: () => null,
 }));
-vi.mock('@/components/card', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  Tooltip: ({ children }: any) => <div>{children}</div>,
   Card: ({ children, heading, actions, indicator, id }: any) => (
     <div data-testid={`card-${id}`}>
       <h3>{heading}</h3>
@@ -46,11 +45,6 @@ vi.mock('@/components/card', () => ({
       {children}
     </div>
   ),
-}));
-vi.mock('@/components/cell', () => ({
-  Cell: ({ cell }: any) => <div data-testid="cell">{cell.name}</div>,
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, heading, children, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -59,8 +53,16 @@ vi.mock('@/components/confirm', () => ({
         <button data-testid="confirm-close" onClick={closeCallback}>close</button>
       </div>
     ) : null,
+  ...await import('@/test/mocks/dropdown'),
 }));
-vi.mock('@/components/dropdown', () => import('@/test/mocks/dropdown'));
+vi.mock('@/components/columns-wrapper', () => ({
+  ColumnsWrapper: ({ children }: any) => <div>{children}</div>,
+  useMaxColumns: () => 4,
+  MIN_COLUMN_WIDTH: 376,
+}));
+vi.mock('@/components/cell', () => ({
+  Cell: ({ cell }: any) => <div data-testid="cell">{cell.name}</div>,
+}));
 vi.mock('@/layouts/page', () => import('@/test/mocks/page-layout'));
 vi.mock('@/stores/devices', () => ({
   devicesStore: deviceStoreMock,

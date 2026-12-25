@@ -16,7 +16,8 @@ vi.mock('@/layouts/page', () => ({
     <div data-testid="page-layout"><h1>{title}</h1>{actions}{children}</div>
   ),
 }));
-vi.mock('@/components/search-bar', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   SearchBar: ({ value, onChange, placeholder }: any) => (
     <input
       data-testid="search-input"
@@ -26,8 +27,6 @@ vi.mock('@/components/search-bar', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/table', () => ({
   Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
   TableRow: ({ children, isHeading }: any) =>
     isHeading ? <tr data-testid="heading-row">{children}</tr> : <tr>{children}</tr>,

@@ -1,10 +1,9 @@
+import { Button, ButtonLink, Confirm } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { documentation } from '@/common/links';
-import { Button, ButtonLink } from '@/components/button';
-import { Confirm } from '@/components/confirm';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';

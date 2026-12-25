@@ -2,12 +2,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MqttSettings } from './mqtt';
 
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, disabled, onClick }: any) => (
     <button disabled={disabled} onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/form', () => ({
   FormFieldGroup: ({ heading, children }: any) => (
     <fieldset><legend>{heading}</legend>{children}</fieldset>
   ),

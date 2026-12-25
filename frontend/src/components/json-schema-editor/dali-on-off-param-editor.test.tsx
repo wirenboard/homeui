@@ -3,7 +3,10 @@ import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { loadJsonSchema, ObjectStore, StoreBuilder, Translator } from '@/stores/json-schema-editor';
 import { JsonSchemaEditor } from './json-schema-editor';
 
-vi.mock('@/components/dropdown', () => import('@/test/mocks/dropdown'));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/dropdown'),
+}));
 
 // Mirrors the live `on_off_editor_schema`, where `mode` is NOT marked required.
 const ON_ACTION_SCHEMA = {

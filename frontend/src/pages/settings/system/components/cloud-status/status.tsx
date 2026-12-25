@@ -1,7 +1,7 @@
+import { Alert } from '@wirenboard/ui-kit';
+import { RefreshIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import RefreshIcon from '@/assets/icons/refresh.svg';
-import { Alert } from '@/components/alert';
 import { ConnectionStatus } from './store';
 import './styles.css';
 

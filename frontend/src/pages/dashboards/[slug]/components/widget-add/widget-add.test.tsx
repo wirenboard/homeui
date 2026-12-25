@@ -2,7 +2,10 @@
 import { render, screen } from '@testing-library/react';
 import { WidgetAdd } from './widget-add';
 
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  Tooltip: ({ children }: any) => <div>{children}</div>,
+}));
 vi.mock('@/components/cell', () => ({
   Cell: () => <div data-testid="cell" />,
 }));

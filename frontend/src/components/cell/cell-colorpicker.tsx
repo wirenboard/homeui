@@ -1,5 +1,5 @@
+import { Colorpicker } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Colorpicker } from '@/components/colorpicker';
 import { CellHistory } from './cell-history';
 import { type CellColorpickerProps } from './types';
 import './styles.css';

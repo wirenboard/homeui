@@ -1,5 +1,5 @@
+import { type SwitchProps } from '@wirenboard/ui-kit';
 import type { ReactNode } from 'react';
-import type { SwitchProps } from '@/components/switch/types';
 import type { MatterBridgeSettings, MatterBridgeStatus } from '@/stores/matter-bridge';
 
 export interface SettingSwitchProps extends Pick<SwitchProps, 'value' | 'isDisabled' | 'onChange'> {

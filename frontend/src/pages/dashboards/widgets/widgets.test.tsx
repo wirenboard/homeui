@@ -24,8 +24,17 @@ const { dashStore, deviceStore } = vi.hoisted(() => ({
 let widgetEditProps: any = null;
 let widgetDeleteProps: any = null;
 
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
-vi.mock('@/components/dropdown', () => import('@/test/mocks/dropdown'));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/tooltip'),
+  ...await import('@/test/mocks/dropdown'),
+  Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
+  TableRow: ({ children }: any) => <tr>{children}</tr>,
+  TableCell: ({ children }: any) => <td>{children}</td>,
+  Card: ({ children, heading }: any) => (
+    <div data-testid="widget-card"><h3>{heading}</h3>{children}</div>
+  ),
+}));
 vi.mock('@/layouts/page', () => ({
   PageLayout: ({ children, title, actions, errors }: any) => (
     <div>
@@ -39,16 +48,6 @@ vi.mock('@/layouts/page', () => ({
       ))}
       {children}
     </div>
-  ),
-}));
-vi.mock('@/components/table', () => ({
-  Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
-  TableRow: ({ children }: any) => <tr>{children}</tr>,
-  TableCell: ({ children }: any) => <td>{children}</td>,
-}));
-vi.mock('@/components/card', () => ({
-  Card: ({ children, heading }: any) => (
-    <div data-testid="widget-card"><h3>{heading}</h3>{children}</div>
   ),
 }));
 vi.mock('@/components/cell', () => ({

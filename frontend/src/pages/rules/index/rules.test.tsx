@@ -20,12 +20,48 @@ vi.mock('@/stores/auth', () => ({
 vi.mock('@/common/links', () => ({
   documentation: { en: { rules: '#rules-docs' } },
 }));
-vi.mock('@/assets/icons/copy.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/warn.svg', () => ({
-  default: (props: any) => <span data-testid="warn-icon" role={props.role} />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  CopyIcon: () => null,
+  TrashIcon: () => null,
+  WarnIcon: (props: any) => <span data-testid="warn-icon" role={props.role} />,
 }));
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/tooltip'),
+  Button: ({ onClick, 'aria-label': ariaLabel }: any) => (
+    <button aria-label={ariaLabel} onClick={onClick} />
+  ),
+  ButtonLink: ({ label, to }: any) => <a href={to}>{label}</a>,
+  Switch: ({ id, value, onChange }: any) => (
+    <input
+      type="checkbox"
+      data-testid={`switch-${id}`}
+      checked={value}
+      onChange={onChange}
+    />
+  ),
+  Table: ({ children, isLoading }: any) => (
+    <table>
+      {isLoading && <caption data-testid="table-loading">updating</caption>}
+      <tbody>{children}</tbody>
+    </table>
+  ),
+  TableRow: ({ children, 'aria-label': ariaLabel }: any) => (
+    <tr aria-label={ariaLabel}>{children}</tr>
+  ),
+  TableCell: ({ children }: any) => <td>{children}</td>,
+  Confirm: ({
+    isOpened, heading, confirmCallback, closeCallback, children,
+  }: any) => isOpened ? (
+    <div data-testid="confirm-dialog">
+      <div data-testid="confirm-heading">{heading}</div>
+      <div data-testid="confirm-body">{children}</div>
+      <button data-testid="confirm-ok" onClick={confirmCallback}>ok</button>
+      <button data-testid="confirm-cancel" onClick={closeCallback}>cancel</button>
+    </div>
+  ) : null,
+}));
 vi.mock('@/layouts/page', () => ({
   PageLayout: ({ title, isLoading, errors, actions, children }: any) => (
     <div>
@@ -38,46 +74,6 @@ vi.mock('@/layouts/page', () => ({
       {children}
     </div>
   ),
-}));
-vi.mock('@/components/button', () => ({
-  Button: ({ onClick, 'aria-label': ariaLabel }: any) => (
-    <button aria-label={ariaLabel} onClick={onClick} />
-  ),
-  ButtonLink: ({ label, to }: any) => <a href={to}>{label}</a>,
-}));
-vi.mock('@/components/switch', () => ({
-  Switch: ({ id, value, onChange }: any) => (
-    <input
-      type="checkbox"
-      data-testid={`switch-${id}`}
-      checked={value}
-      onChange={onChange}
-    />
-  ),
-}));
-vi.mock('@/components/table', () => ({
-  Table: ({ children, isLoading }: any) => (
-    <table>
-      {isLoading && <caption data-testid="table-loading">updating</caption>}
-      <tbody>{children}</tbody>
-    </table>
-  ),
-  TableRow: ({ children, 'aria-label': ariaLabel }: any) => (
-    <tr aria-label={ariaLabel}>{children}</tr>
-  ),
-  TableCell: ({ children }: any) => <td>{children}</td>,
-}));
-vi.mock('@/components/confirm', () => ({
-  Confirm: ({
-    isOpened, heading, confirmCallback, closeCallback, children,
-  }: any) => isOpened ? (
-    <div data-testid="confirm-dialog">
-      <div data-testid="confirm-heading">{heading}</div>
-      <div data-testid="confirm-body">{children}</div>
-      <button data-testid="confirm-ok" onClick={confirmCallback}>ok</button>
-      <button data-testid="confirm-cancel" onClick={closeCallback}>cancel</button>
-    </div>
-  ) : null,
 }));
 
 const makeRule = (path: string, enabled = true, hasError = false) => ({

@@ -2,7 +2,8 @@
 import { render, screen, fireEvent } from '@/test/render';
 import { LogsFilters } from './filters';
 
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ ariaLabel, value, options, onChange, isDisabled, placeholder, multiselect }: any) => (
     <select
       aria-label={ariaLabel}
@@ -22,8 +23,6 @@ vi.mock('@/components/dropdown', () => ({
       ))}
     </select>
   ),
-}));
-vi.mock('@/components/datetime-picker', () => ({
   DateTimePicker: ({ placeholder, value, onChange }: any) => (
     <input
       data-testid="datetime-picker"
@@ -32,8 +31,6 @@ vi.mock('@/components/datetime-picker', () => ({
       onChange={(e: any) => onChange(e.target.value ? new Date(e.target.value) : null)}
     />
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, ...rest }: any) => (
     <input
       data-testid="pattern-input"
@@ -43,8 +40,6 @@ vi.mock('@/components/input', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/toggle-button', () => ({
   ToggleButton: ({ label, enabled, onClick, ...rest }: any) => (
     <button
       data-testid={`toggle-${label}`}
@@ -55,23 +50,18 @@ vi.mock('@/components/toggle-button', () => ({
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/form', () => ({
   BooleanField: ({ title, value, onChange }: any) => (
     <label data-testid="live-update">
       <input type="checkbox" checked={value} onChange={(e: any) => onChange(e.target.checked)} />
       {title}
     </label>
   ),
-}));
-vi.mock('@/components/form-group', () => ({
   FormGroup: ({ children }: any) => <div>{children}</div>,
-}));
-vi.mock('@/components/tooltip', () => ({
   Tooltip: ({ children }: any) => <>{children}</>,
 }));
-vi.mock('@/assets/icons/info.svg', () => ({
-  default: (props: any) => <svg data-testid="info-icon" {...props} />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  InfoIcon: (props: any) => <svg data-testid="info-icon" {...props} />,
 }));
 
 function makeStore(overrides: Record<string, any> = {}) {

@@ -1,8 +1,7 @@
+import { DateTimePicker, Tooltip } from '@wirenboard/ui-kit';
 import { format } from 'date-fns';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { DateTimePicker } from '@/components/datetime-picker';
-import { Tooltip } from '@/components/tooltip';
 import { getLanguage } from '@/i18n/languages';
 import { copyToClipboard } from '@/utils/clipboard';
 import { CellHistory } from './cell-history';

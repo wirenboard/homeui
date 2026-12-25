@@ -1,12 +1,8 @@
+import { Button, Card } from '@wirenboard/ui-kit';
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ArrowDownIcon from '@/assets/icons/arrow-down.svg';
-import ArrowUpIcon from '@/assets/icons/arrow-up.svg';
-import PlusIcon from '@/assets/icons/plus.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { type ObjectStore } from '@/stores/json-schema-editor';
 import { type ArrayEditorProps, type ArrayItemProps } from './types';
 

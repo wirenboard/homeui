@@ -22,10 +22,9 @@ vi.mock('@/stores/ui', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, themes: builtThemes, uiStore: uiMock };
 });
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick }: any) => <button onClick={onClick}>{label}</button>,
-}));
-vi.mock('@/components/form', () => ({
   FormFieldGroup: ({ children }: any) => <fieldset>{children}</fieldset>,
   FormButtonGroup: ({ children }: any) => <div>{children}</div>,
   BooleanField: ({ title }: any) => <label>{title}</label>,

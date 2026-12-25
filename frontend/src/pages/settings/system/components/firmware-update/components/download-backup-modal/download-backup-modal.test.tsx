@@ -9,12 +9,11 @@ vi.mock('react-i18next', () => {
     Trans: ({ i18nKey, children }: any) => i18nKey || children,
   };
 });
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick }: any) => (
     <button onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/dialog', () => ({
   Dialog: ({ heading, isOpened, onClose, children }: any) =>
     isOpened ? (
       <div data-testid="dialog">

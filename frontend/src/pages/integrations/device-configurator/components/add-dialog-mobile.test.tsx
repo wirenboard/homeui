@@ -15,7 +15,8 @@ vi.mock('../utils', async (importOriginal) => ({
   isVirtualDevice: () => false,
   formatValue: () => '0',
 }));
-vi.mock('@/components/dialog', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dialog: ({ children, isOpened }: any) => (isOpened ? <div>{children}</div> : null),
 }));
 

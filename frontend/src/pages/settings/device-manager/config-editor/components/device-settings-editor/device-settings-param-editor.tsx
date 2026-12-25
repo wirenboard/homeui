@@ -1,8 +1,8 @@
+import { Dropdown } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown } from '@/components/dropdown';
 import { NumberEditor, ParamDescription, ParamError } from '@/components/json-schema-editor';
 import { type WbDeviceChannelEditor, type WbDeviceParameterEditor } from '@/stores/device-manager';
 import { type Translator, type ExactNumberStore } from '@/stores/json-schema-editor';

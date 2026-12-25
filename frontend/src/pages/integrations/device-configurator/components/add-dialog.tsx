@@ -1,17 +1,11 @@
+import { Alert, Button, Checkbox, Confirm, Icon, IconSize, Input } from '@wirenboard/ui-kit';
+import { ArrowLeftIcon, CloseIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import ArrowLeftIcon from '@/assets/icons/arrow-left.svg';
-import CloseIcon from '@/assets/icons/close.svg';
 import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Checkbox } from '@/components/checkbox';
-import { Confirm } from '@/components/confirm';
-import { Icon, IconSize } from '@/components/icon';
-import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, MAX_PARTS, splitKey, type NewDeviceRow,
 } from '@/stores/device-configurator';

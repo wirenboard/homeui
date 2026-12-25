@@ -1,7 +1,6 @@
+import { Dropdown, type Option, Input } from '@wirenboard/ui-kit';
 import { useCallback, useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
 import {
   Color,
   ColorModel,

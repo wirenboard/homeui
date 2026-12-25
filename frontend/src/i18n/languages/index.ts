@@ -21,5 +21,3 @@ export const detectLanguage = (): Language => {
   ];
   return candidates.map(findLanguage).find(Boolean) ?? defaultLanguage;
 };
-
-export const getDateMask = (language: Language): string => language.dateFormat.replace(/[a-z]/gi, '0');

@@ -1,7 +1,7 @@
+import { Alert } from '@wirenboard/ui-kit';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { getDeviceInfo } from '@/utils/https-utils';

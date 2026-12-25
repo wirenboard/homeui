@@ -20,24 +20,19 @@ vi.mock('@/services', () => ({
 }));
 vi.mock('@/utils/request', () => ({ request: { head: vi.fn() } }));
 vi.mock('@/utils/clipboard', () => ({ copyToClipboard: vi.fn() }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children, variant }: any) => (
     <div data-testid="alert" data-variant={variant}>{children}</div>
   ),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, disabled, onClick }: any) => (
     <button data-testid="btn" disabled={disabled} onClick={onClick}>
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/card', () => ({
   Card: ({ heading, children }: any) => (
     <div><h2>{heading}</h2>{children}</div>
   ),
-}));
-vi.mock('@/components/loader', () => ({
   Loader: ({ caption }: any) => <div data-testid="loader">{caption}</div>,
 }));
 

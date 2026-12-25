@@ -2,15 +2,7 @@
    "common":{
       "labels": {
          "loading": "Loading",
-         "asc": "ascending",
-         "desc": "descending",
-         "time": "Time",
          "empty-search": "Nothing found",
-         "password-strength-0": "Short password",
-         "password-strength-1": "Very weak password",
-         "password-strength-2": "Weak password",
-         "password-strength-3": "Good password",
-         "password-strength-4": "Strong password",
          "select-all": "Select all",
          "unselect-all": "Unselect all",
          "checking-connection": "Checking the connection",
@@ -19,7 +11,6 @@
          "columns-auto": "Auto"
       },
       "buttons": {
-         "zoom-picture": "Open the picture full size",
          "close": "Close",
          "apply": "Apply",
          "add": "Add",
@@ -30,13 +21,8 @@
          "select": "Select",
          "read": "Read",
          "save": "Save",
-         "password-hide": "Hide password",
-         "password-show": "Show password",
-         "sort": "Sort by column \"{{column}}\"",
          "collapse": "Collapse",
          "expand": "Expand",
-         "skip-to-main-content": "Skip to main content",
-         "open-calendar": "Open calendar",
          "back": "Back",
          "edit-layout": "Edit layout",
          "cancel-layout": "Cancel",
@@ -92,7 +78,6 @@
    "navigation": {
       "labels": {
          "toggle": "Toggle navigation display mode",
-         "home": "Home",
          "dashboards": "Dashboards",
          "list": "List",
          "devices": "Devices",
@@ -115,17 +100,11 @@
          "device-manager": "Device manager"
       },
       "buttons": {
-         "open-mobile": "Open mobile menu",
-         "compact-off": "Collapse navigation",
-         "compact-on": "Expand navigation",
          "logout": "Logout",
          "switch-user": "Switch user",
          "debug": "Debug"
       },
       "connection": {
-         "active": "Connected",
-         "inactive": "Disconnected",
-         "reconnecting": "Connecting"
       }
    },
    "history": {
@@ -875,24 +854,15 @@
    },
    "page": {
       "labels": {
-         "access-denied": "You don't have enough permissions to view this page",
-         "not-found": "Page not found: 404",
-         "not-found-description": "You are requesting a page that doesn't exists",
-         "info": "Help and documentation",
-         "documentation-current": "Page info",
-         "documentation": "Documentation",
-         "support": "Technical support"
+         "not-found": "Page not found: 404"
       }
    },
    "drawer": {
       "labels": {
-         "unsaved-changes": "You have unsaved changes. Close without saving?",
-         "discard": "Close without saving"
       }
    },
    "modal": {
       "labels": {
-         "yes": "Confirm",
          "cancel": "Cancel"
       }
    },

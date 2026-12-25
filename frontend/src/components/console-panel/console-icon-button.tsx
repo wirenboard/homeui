@@ -1,6 +1,5 @@
+import { Icon, Tooltip } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
-import { Icon } from '@/components/icon';
-import { Tooltip } from '@/components/tooltip';
 import type { ConsoleIconButtonProps } from './types';
 
 /** Tooltip-wrapped icon button matching the console header button style. */

@@ -1,11 +1,11 @@
-import type { FunctionComponent } from 'react';
+import type { SvgIconComponent } from '@wirenboard/ui-kit';
 import type { UserRole } from '@/stores/auth';
 
 export interface MenuItemInstance {
   label: string;
   id?: string;
   url?: string;
-  icon?: FunctionComponent<any>;
+  icon?: SvgIconComponent;
   isShow?: boolean;
   isExternal?: boolean;
   openInNewTab?: boolean;
