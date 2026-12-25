@@ -60,6 +60,33 @@ describe('rule topic autocomplete', () => {
   });
 
   test.each([
+    ['defineRule({ whenChanged: "wb-device/Relay#|" })', 'defineRule({ whenChanged: "wb-device/Relay#error" })'],
+    [
+      'defineRule({ whenChanged: [\'other/Control\', \'wb-device/Relay#er|\'] })',
+      'defineRule({ whenChanged: [\'other/Control\', \'wb-device/Relay#error\'] })',
+    ],
+    ['defineAlias("alias", "wb-device/Relay#|")', 'defineAlias("alias", "wb-device/Relay#error")'],
+  ])('suggests control meta keys after "#" in %s', async (code, expected) => {
+    const { state, result } = await complete(code);
+
+    expect(result).not.toBeNull();
+    expect(result.options[0].label).toBe('error');
+    const updated = state.update({
+      changes: { from: result.from, to: result.to, insert: result.options[0].label },
+    }).state.doc.toString();
+    expect(updated).toBe(expected);
+  });
+
+  test.each([
+    'defineAlias("alias", "wb-device#|")',
+    'defineRule({ whenChanged: "wb-device#|" })',
+  ])('does not suggest meta keys without a device/control in %s', async (code) => {
+    const { result } = await complete(code);
+
+    expect(result.options.map((option) => option.label)).not.toContain('error');
+  });
+
+  test.each([
     'defineAlias("wb|")',
     'defineAlias("alias", "other/Control", "wb|")',
     'defineAlias("alias", getName("wb|"))',
