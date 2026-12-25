@@ -17,6 +17,7 @@ const { rulesMock, navigateMock, paramsMock, setIsDirtyMock } = vi.hoisted(() =>
     resetRule: vi.fn(),
     setRule: vi.fn(),
     setRuleName: vi.fn(),
+    setRuleError: vi.fn(),
     checkIsNameUnique: vi.fn(async () => true),
   },
   navigateMock: vi.fn(),
@@ -234,6 +235,66 @@ describe('EditRulePage', () => {
         '/rules/renamed.js', { replace: true },
       );
     });
+  });
+
+  test('renaming to an existing name shows the "exists" error and does not save', async () => {
+    rulesMock.rule.name = 'renamed.js';
+    rulesMock.checkIsNameUnique.mockRejectedValueOnce(new Error('file-exists'));
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.exists');
+    });
+    expect(rulesMock.save).not.toHaveBeenCalled();
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    {
+      name: '.hidden.js',
+      code: 1000,
+      message: 'File name should not start with a dot',
+      expected: 'rules.errors.dot-name',
+    },
+    {
+      name: '../renamed.js',
+      code: 1010,
+      message: 'File path should not point outside the rules directory',
+      expected: 'rules.errors.outside-dir',
+    },
+    {
+      name: 'renamed.js',
+      code: 1006,
+      message: 'Error renaming the file',
+      expected: 'Error renaming the file',
+    },
+  ])('rename rejected with editor error $code shows "$expected" and stays on the page', async ({
+    name, code, message, expected,
+  }) => {
+    rulesMock.rule.name = name;
+    rulesMock.rename.mockRejectedValueOnce({ code, message, data: 'EditorError' });
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith(expected);
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test('save rejected without an error code shows the message and keeps the page dirty', async () => {
+    rulesMock.save.mockRejectedValueOnce({
+      data: 'MqttConnectionError', message: 'MQTT client is not connected',
+    });
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('MQTT client is not connected');
+    });
+    expect(setIsDirtyMock).not.toHaveBeenCalledWith(false);
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   test('shows inactive tag when rule not enabled', async () => {

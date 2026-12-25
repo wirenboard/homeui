@@ -38,6 +38,12 @@ export interface Rule extends RuleFetchData {
   };
 }
 
+// Error codes of the wb-rules Editor RPC that need their own message
+export enum EditorErrorCode {
+  HiddenFile = 1000,
+  OutsideDir = 1010,
+}
+
 export type RuleLevel = 'info' | 'warning' | 'error' | 'debug';
 
 export interface RuleLog {

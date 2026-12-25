@@ -798,6 +798,7 @@
       "errors": {
          "exists": "A rule with that name already exists",
          "dot-name": "File name should not start with a dot",
+         "outside-dir": "File path should not point outside the rules directory",
          "mqtt-connection": "MQTT client is not connected"
       }
    },
