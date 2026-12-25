@@ -2,7 +2,7 @@ import { BooleanField, Input } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FieldLabel, FormField } from '@/components/form-field';
+import { FormField } from '@/components/form-field';
 import type { GatewayStore } from '@/stores/dali';
 import { useAsyncAction } from '@/utils/async-action';
 
@@ -42,7 +42,7 @@ export const LunatoneGatewayField = observer(({ store }: { store: GatewayStore }
         onChange={toggle}
       />
       <FormField error={portError}>
-        <FieldLabel title={t('dali.labels.websocket-port')} inputId={inputId}/>
+        <label htmlFor={inputId}>{t('dali.labels.websocket-port')}</label>
         <Input
           id={inputId}
           value={portStr}

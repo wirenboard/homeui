@@ -1,11 +1,10 @@
-import { Button, Card, Table, TableRow, TableCell } from '@wirenboard/ui-kit';
+import { Button, Card, Table, TableRow, TableCell, MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { PlusIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { type ObjectStore, comparePropertyOrder, type JsonSchema } from '@/stores/json-schema-editor';
 import { ParamError } from './param-error';
 import type { ArrayEditorProps, ParamEditorProps } from './types';

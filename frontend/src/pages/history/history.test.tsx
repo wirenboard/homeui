@@ -85,7 +85,6 @@ vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
       )}
     </div>
   ),
-  Tooltip: ({ children }: any) => <div>{children}</div>,
   DateTimePicker: ({ id, value, onChange }: any) => (
     <input data-testid={id} value={value?.toISOString?.()} onChange={(e) => onChange(new Date(e.target.value))} />
   ),

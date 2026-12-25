@@ -103,8 +103,6 @@
          "logout": "Logout",
          "switch-user": "Switch user",
          "debug": "Debug"
-      },
-      "connection": {
       }
    },
    "history": {
@@ -855,10 +853,6 @@
    "page": {
       "labels": {
          "not-found": "Page not found: 404"
-      }
-   },
-   "drawer": {
-      "labels": {
       }
    },
    "modal": {

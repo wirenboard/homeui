@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@testing-library/react';
+import { MAX_LAPTOP_WIDTH, MAX_MOBILE_WIDTH, MIN_DESKTOP_WIDTH, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { runInAction } from 'mobx';
-import { MAX_LAPTOP_WIDTH, MAX_MOBILE_WIDTH, MIN_DESKTOP_WIDTH, MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { DeviceStore } from '@/stores/dali/device-store';
 import { DeviceTabContent } from './device-tab-content';
 

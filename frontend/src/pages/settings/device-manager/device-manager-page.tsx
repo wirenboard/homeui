@@ -1,7 +1,7 @@
+import { MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { serialConfiPath } from '@/common/paths';
 import i18n from '@/i18n/config';
 import {

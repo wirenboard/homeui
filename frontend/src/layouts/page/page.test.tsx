@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@testing-library/react';
+import { uiStore } from '@/stores/ui';
 import { PageLayout } from './page';
 
 vi.mock('./components/expose-check', () => ({
-  ExposeCheck: () => null,
+  ExposeCheck: () => <div>Exposed to the internet</div>,
 }));
 
 describe('PageLayout', () => {
@@ -11,6 +12,15 @@ describe('PageLayout', () => {
     render(<PageLayout title="Dashboard" hasRights>Content here</PageLayout>);
     expect(screen.getByText('Dashboard')).toBeDefined();
     expect(screen.getByText('Content here')).toBeDefined();
+  });
+
+  test('warns about a controller open to the internet and names the page for the browser tab', () => {
+    const { unmount } = render(<PageLayout title="Dashboard" hasRights>x</PageLayout>);
+    expect(screen.getByText('Exposed to the internet')).toBeDefined();
+    expect(uiStore.currentPageTitle).toBe('Dashboard');
+
+    unmount();
+    expect(uiStore.currentPageTitle).toBe('');
   });
 
   test('renders actions', () => {

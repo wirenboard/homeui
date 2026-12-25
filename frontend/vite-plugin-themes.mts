@@ -26,6 +26,8 @@ export function themesPlugin(themes: string): Plugin {
   });
   const styles = new Set(names.flatMap((name) => THEME_STYLES[name]));
 
+  let isUiKitFiltered = false;
+
   return {
     name: 'wb-themes',
     enforce: 'pre',
@@ -35,7 +37,18 @@ export function themesPlugin(themes: string): Plugin {
       if (!UI_KIT_STYLES.test(id.split('?')[0])) {
         return undefined;
       }
+      const missing = Object.values(THEME_STYLES).flat()
+        .find((style) => !code.includes(`@import 'themes/${style}.css';`));
+      if (missing) {
+        throw new Error(`THEMES: no import of the "${missing}" theme in the styles of @wirenboard/ui-kit`);
+      }
+      isUiKitFiltered = true;
       return code.replace(/@import 'themes\/([a-z]+)\.css';/g, (line, style) => (styles.has(style) ? line : ''));
+    },
+    generateBundle() {
+      if (!isUiKitFiltered) {
+        throw new Error('THEMES: the global styles of @wirenboard/ui-kit are not found, check UI_KIT_STYLES');
+      }
     },
   };
 }

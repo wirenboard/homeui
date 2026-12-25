@@ -2,10 +2,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { WidgetEdit } from './widget-edit';
 
-vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
-  ...await importOriginal<object>(),
-  Tooltip: ({ children }: any) => <div>{children}</div>,
-}));
 vi.mock('react-sortablejs', () => ({
   ReactSortable: ({ children }: any) => <div>{children}</div>,
 }));

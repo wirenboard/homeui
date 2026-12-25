@@ -5,11 +5,6 @@ import { SvgElementBindingsStore } from '@/pages/dashboards/svg/[slug]/edit/stor
 import { render, screen, fireEvent } from '@/test/render';
 import { VisualBindingsEditor } from './visual-bindings-editor';
 
-vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
-  ...await importOriginal<object>(),
-  Tooltip: ({ children }: any) => <div>{children}</div>,
-}));
-
 function makeStore(tagName = 'rect') {
   const store = new SvgElementBindingsStore();
   const el = document.createElementNS('http://www.w3.org/2000/svg', tagName);

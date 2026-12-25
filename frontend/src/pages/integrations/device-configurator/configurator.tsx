@@ -1,9 +1,8 @@
-import { Alert, Button, Card, Confirm, useConfirm, SearchBar } from '@wirenboard/ui-kit';
+import { Alert, Button, Card, Confirm, useConfirm, SearchBar, MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import {

@@ -11,13 +11,13 @@ import {
   Switch,
   Textarea,
 } from '@wirenboard/ui-kit';
+import { MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { FileCodeIcon, FileListIcon as FilelistIcon, MoveIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { ReactSortable } from 'react-sortablejs';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { CodeEditor } from '@/components/code-editor';
 import { generateNextId } from '@/utils/id';
 import type { CellSimple, WidgetEditProps } from './types';

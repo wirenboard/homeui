@@ -1,5 +1,5 @@
+import { MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { DeviceSettingsEditorDesktop } from './device-settings-editor-desktop';
 import { DeviceSettingsEditorMobile } from './device-settings-editor-mobile';
 import type { DeviceSettingsEditorProps } from './types';

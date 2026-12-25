@@ -1,8 +1,7 @@
-import { Card, Table, TableCell, TableRow } from '@wirenboard/ui-kit';
+import { Card, Table, TableCell, TableRow, MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import type { MatterBridgeFabric } from '@/stores/matter-bridge';
 import { useOpened, useTimes } from '../../hooks';
 import { fabricDisplayLabel } from '../../utils';

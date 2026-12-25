@@ -1,4 +1,4 @@
-import { Button, Loader, Popup, Tooltip } from '@wirenboard/ui-kit';
+import { Button, Loader, Popup, Tooltip, MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { DownloadIcon, FilterIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { format } from 'date-fns';
@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useSearchParams } from 'react-router-dom';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { RpcErrorCode } from '@/common/constants';
 import { documentation } from '@/common/links';
 import { PageLayout } from '@/layouts/page';

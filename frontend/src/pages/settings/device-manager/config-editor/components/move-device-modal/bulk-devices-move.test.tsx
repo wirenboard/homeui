@@ -4,11 +4,6 @@ import { BulkDevicesMove } from './bulk-devices-move';
 
 vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
   ...await importOriginal<object>(),
-  // Table/TableCell import react-router-dom's Link for the optional row-link feature we don't use
-  // here; mocking it keeps this test focused on BulkDevicesMove's own selection/assignment logic.
-  Table: ({ children }: any) => <div>{children}</div>,
-  TableRow: ({ children }: any) => <div>{children}</div>,
-  TableCell: ({ children }: any) => <div>{children}</div>,
   // react-select's portal-based menu is unreliable to drive via fireEvent once the tree also has
   // other interactive controls (the device checkboxes); a native select keeps the port picker itself
   // deterministic, matching create-connection-modal.test.tsx's Dropdown mock.

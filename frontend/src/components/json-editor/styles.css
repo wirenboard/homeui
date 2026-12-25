@@ -442,18 +442,3 @@
 .json-editor .btn-group .button:not([style*="display: none"]):not(:nth-child(1 of .button:not([style*="display: none"]))):not(:nth-last-child(1 of .button:not([style*="display: none"]))) {
   border-radius: 0;
 }
-
-.json-editor .textarea {
-    padding: 5px 12px;
-    border: 1px solid var(--input-border-color);
-    background: var(--input-background);
-    color: var(--input-color);
-    border-radius: var(--input-border-radius);
-    transition: background ease 300ms;
-}
-
-.json-editor .textarea:focus {
-    outline: var(--form-element-outline);
-    outline-offset: var(--form-element-outline-offset);
-    transition: border-color 200ms linear, var(--form-element-focus-transition);
-}

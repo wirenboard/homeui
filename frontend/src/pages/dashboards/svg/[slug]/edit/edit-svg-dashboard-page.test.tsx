@@ -7,7 +7,6 @@ const navigateMock = vi.fn();
 
 vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
   ...await importOriginal<object>(),
-  Tooltip: ({ children }: any) => <div>{children}</div>,
   Confirm: ({ isOpened, heading, children, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">

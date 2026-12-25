@@ -9,7 +9,7 @@ import { UserRole, authStore } from '@/stores/auth';
 import { consolePanelStore } from '@/stores/console-panel';
 import { daliGlobalStore } from '@/stores/dali';
 import { dashboardsStore } from '@/stores/dashboards';
-import { uiStore } from '@/stores/ui';
+import { uiStore, type MenuItemInstance } from '@/stores/ui';
 
 const getStatus = (): NavigationStatus => {
   if (uiStore.isReconnecting) {
@@ -17,6 +17,11 @@ const getStatus = (): NavigationStatus => {
   }
   return uiStore.isConnected ? 'connected' : 'disconnected';
 };
+
+// The kit renders one level of children, so the links of the deeper groups are listed right in the section.
+const flattenLinks = (items: MenuItemInstance[]): MenuItemInstance[] => items
+  .filter((item) => item.isShow !== false)
+  .flatMap(({ children = [], ...item }) => [...(item.url ? [item] : []), ...flattenLinks(children)]);
 
 export const Navigation = observer(() => {
   const { t, i18n } = useTranslation();
@@ -76,7 +81,7 @@ export const Navigation = observer(() => {
       items={uiStore.menuItems.map((item) => ({
         ...item,
         label: t(item.label),
-        children: item.children?.map((child) => ({ ...child, label: t(child.label) })),
+        children: item.children && flattenLinks(item.children).map((child) => ({ ...child, label: t(child.label) })),
       }))}
       currentPath={location.pathname}
       logo={<img src={LOGO} alt={APP_NAME} />}

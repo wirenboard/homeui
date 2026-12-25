@@ -1,11 +1,11 @@
 import { Alert, Button, ScrollArea, Tree, type TreeItem } from '@wirenboard/ui-kit';
+import { MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { type TFunction } from 'i18next';
 import { observer } from 'mobx-react-lite';
 import { useEffect, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { Link } from 'react-router-dom';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';

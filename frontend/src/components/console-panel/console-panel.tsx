@@ -11,14 +11,13 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react';
-import { Icon, IconSize, Tabs, Tooltip } from '@wirenboard/ui-kit';
+import { Icon, IconSize, Tabs, Tooltip, MAX_LAPTOP_WIDTH } from '@wirenboard/ui-kit';
 import { ChevronRightDoubleIcon, CloseIcon, LayoutBottomIcon, LayoutRightIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_LAPTOP_WIDTH } from '@/common/breakpoints';
 import { consolePanelStore as store } from '@/stores/console-panel';
 import { getOverflowIds } from './get-overflow-ids';
 import './styles.css';

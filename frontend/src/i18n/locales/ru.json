@@ -103,8 +103,6 @@
          "logout": "Выйти",
          "switch-user": "Сменить пользователя",
          "debug": "Отладка"
-      },
-      "connection": {
       }
    },
    "history": {
@@ -884,10 +882,6 @@
    "page": {
       "labels": {
          "not-found": "Страница не найдена: 404"
-      }
-   },
-   "drawer": {
-      "labels": {
       }
    },
    "modal": {

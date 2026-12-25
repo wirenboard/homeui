@@ -1,11 +1,10 @@
-import { Button, Confirm, StringField, Icon, Tabs, TabContent } from '@wirenboard/ui-kit';
+import { Button, Confirm, StringField, Icon, Tabs, TabContent, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { SettingsIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
 import {
   CustomEditorBuilderContext,

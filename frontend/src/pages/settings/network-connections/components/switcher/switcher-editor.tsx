@@ -1,12 +1,11 @@
 import { DndContext, useDroppable, useDraggable, type DragEndEvent } from '@dnd-kit/core';
 import { restrictToFirstScrollableAncestor } from '@dnd-kit/modifiers';
-import { Button, Card, StringField, BooleanField } from '@wirenboard/ui-kit';
+import { Button, Card, StringField, BooleanField, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { useAsyncAction } from '@/utils/async-action';
 import { type SingleConnection } from '../../stores/single-connection-store';
 import { ConnectionItem } from '../connection-item';

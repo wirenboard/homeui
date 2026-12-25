@@ -1,7 +1,7 @@
 # Брейкпоинты и размеры для проверки
 
-Вёрстка переключается на трёх ширинах окна. Значения заданы в `frontend/src/common/breakpoints.ts`
-(TS) и `frontend/src/common/breakpoints.css` (CSS, `@custom-media`). Числа в `@media` и
+Вёрстка переключается на трёх ширинах окна. Значения заданы в пакете `@wirenboard/ui-kit`:
+константы для TS экспортируются из корня, `@custom-media` для CSS лежат в `breakpoints.css`. Числа в `@media` и
 `useMediaQuery` в коде компонентов не пишутся.
 
 ## Режимы

@@ -1,8 +1,7 @@
-import { Alert, Button, useConfirm, Progress } from '@wirenboard/ui-kit';
+import { Alert, Button, useConfirm, Progress, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { Trans, useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
 import { PageLayout } from '@/layouts/page';
 import { ScanState } from '@/pages/settings/device-manager/scan/stores/types';

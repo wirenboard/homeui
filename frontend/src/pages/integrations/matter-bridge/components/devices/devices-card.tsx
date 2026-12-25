@@ -1,9 +1,8 @@
-import { Card, Table, TableCell, TableRow } from '@wirenboard/ui-kit';
+import { Card, Table, TableCell, TableRow, MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { Link } from 'react-router-dom';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import type { MatterBridgePart, MatterBridgePartKey } from '@/stores/matter-bridge';
 import { useOpened } from '../../hooks';
 import { deviceMatterName, isExposureOn, partName, partsByDevice } from '../../utils';

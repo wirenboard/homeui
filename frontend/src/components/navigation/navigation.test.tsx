@@ -40,6 +40,19 @@ vi.mock('@/stores/ui', async () => {
         { id: 'settings', label: 'menu.settings', children: [{ label: 'menu.logs', url: '/settings/logs' }] },
         { label: 'menu.devices', url: '/devices' },
         { label: 'menu.hidden', url: '/hidden', isShow: false },
+        {
+          id: 'custom',
+          label: 'menu.custom',
+          children: [
+            {
+              label: 'menu.group',
+              children: [
+                { label: 'menu.nested', url: '/nested' },
+                { label: 'menu.nested-hidden', url: '/nested-hidden', isShow: false },
+              ],
+            },
+          ],
+        },
       ],
     }, { buildMenu: false }),
   };
@@ -47,6 +60,10 @@ vi.mock('@/stores/ui', async () => {
 
 const setStatus = (isConnected: boolean, isReconnecting: boolean) => act(() => {
   runInAction(() => Object.assign(uiStore, { isConnected, isReconnecting }));
+});
+
+const setAuth = (state: Partial<typeof authStore>) => act(() => {
+  runInAction(() => Object.assign(authStore, state));
 });
 
 const renderNavigation = (options?: Parameters<typeof render>[1]) => render(
@@ -59,6 +76,7 @@ describe('Navigation', () => {
     localStorage.clear();
     vi.clearAllMocks();
     setStatus(true, false);
+    setAuth({ isAuthenticated: true, isAutologin: false, areUsersConfigured: true, hasRights: () => true });
   });
 
   test('shows the visible menu items and opens the submenu of the current page', () => {
@@ -67,6 +85,30 @@ describe('Navigation', () => {
     expect(screen.getByText('menu.devices')).toBeInTheDocument();
     expect(screen.queryByText('menu.hidden')).toBeNull();
     expect(screen.getByText('menu.logs').getAttribute('aria-current')).toBe('page');
+  });
+
+  test('lists the links of a nested group right in the section, without the title of the group', () => {
+    renderNavigation({ initialEntries: ['/nested'] });
+
+    expect(screen.getByText('menu.nested').getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByText('menu.group')).toBeNull();
+    expect(screen.queryByText('menu.nested-hidden')).toBeNull();
+  });
+
+  test.each([
+    ['a user who is not an admin has no debug button', { hasRights: () => false }, ['navigation.buttons.logout']],
+    ['no logout button until users are configured', { areUsersConfigured: false }, ['navigation.buttons.debug']],
+    ['no logout button until the user logs in', { isAuthenticated: false }, ['navigation.buttons.debug']],
+    [
+      'an autologin user is offered to switch to another one',
+      { isAutologin: true },
+      ['navigation.buttons.switch-user', 'navigation.buttons.debug'],
+    ],
+  ])('%s', (_title, auth, buttons) => {
+    setAuth(auth as Partial<typeof authStore>);
+    renderNavigation();
+
+    expect(screen.queryAllByText(/^navigation\.buttons\./).map((el) => el.textContent)).toEqual(buttons);
   });
 
   test('names the state of the connection, reconnecting taking priority over disconnected', () => {
@@ -110,11 +152,13 @@ describe('Navigation', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
       matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
     }) as unknown as MediaQueryList);
-    renderNavigation();
+    const { unmount } = renderNavigation();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse navigation' }));
     expect(localStorage.getItem('isMenuCompact')).toBe('true');
 
+    unmount();
+    renderNavigation();
     fireEvent.click(screen.getByRole('button', { name: 'Expand navigation' }));
     expect(localStorage.getItem('isMenuCompact')).toBe('false');
     vi.restoreAllMocks();

@@ -11,12 +11,12 @@ import {
   TableRow,
   Tooltip,
 } from '@wirenboard/ui-kit';
+import { MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
 import { EditIcon, KeyIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
 import { PageLayout } from '@/layouts/page';
 import { EditUserModal } from '@/pages/settings/users/components/edit-user';

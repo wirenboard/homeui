@@ -23,6 +23,8 @@ export const testDepsBundlePlugin = (): Plugin => ({
       plugins: [emptyCss],
       build: {
         outDir: OUT_DIR,
+        // A parallel run may be reading these files
+        emptyOutDir: false,
         copyPublicDir: false,
         minify: false,
         target: 'esnext',

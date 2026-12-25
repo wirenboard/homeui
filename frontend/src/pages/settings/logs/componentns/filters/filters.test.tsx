@@ -59,10 +59,6 @@ vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
   FormGroup: ({ children }: any) => <div>{children}</div>,
   Tooltip: ({ children }: any) => <>{children}</>,
 }));
-vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
-  ...await importOriginal<object>(),
-  InfoIcon: (props: any) => <svg data-testid="info-icon" {...props} />,
-}));
 
 function makeStore(overrides: Record<string, any> = {}) {
   return {
