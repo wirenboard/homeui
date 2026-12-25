@@ -17,6 +17,7 @@ const { rulesMock, navigateMock, paramsMock, setIsDirtyMock } = vi.hoisted(() =>
     resetRule: vi.fn(),
     setRule: vi.fn(),
     setRuleName: vi.fn(),
+    setRuleError: vi.fn(),
     checkIsNameUnique: vi.fn(async () => true),
   },
   navigateMock: vi.fn(),
@@ -234,6 +235,61 @@ describe('EditRulePage', () => {
         '/rules/renamed.js', { replace: true },
       );
     });
+  });
+
+  test('renaming to an existing name shows the "exists" error and does not save', async () => {
+    rulesMock.rule.name = 'renamed.js';
+    rulesMock.checkIsNameUnique.mockRejectedValueOnce(new Error('file-exists'));
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.exists');
+    });
+    expect(rulesMock.save).not.toHaveBeenCalled();
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test('rename rejected with a hidden file name (1000) shows the dot-name error', async () => {
+    rulesMock.rule.name = '.hidden.js';
+    rulesMock.rename.mockRejectedValueOnce({
+      code: 1000, message: 'File name should not start with a dot', data: 'EditorError',
+    });
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.dot-name');
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test('rename rejected as outside the rules directory (1010) shows the outside-dir error', async () => {
+    rulesMock.rule.name = '../renamed.js';
+    rulesMock.rename.mockRejectedValueOnce({
+      code: 1010, message: 'File path should not point outside the rules directory', data: 'EditorError',
+    });
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.outside-dir');
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test('rename rejected with another editor error shows the server message', async () => {
+    rulesMock.rule.name = 'renamed.js';
+    rulesMock.rename.mockRejectedValueOnce({
+      code: 1006, message: 'Error renaming the file', data: 'EditorError',
+    });
+    render(<EditRulePage />);
+    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
+    fireEvent.click(screen.getByText('rules.buttons.save'));
+    await waitFor(() => {
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('Error renaming the file');
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   test('shows inactive tag when rule not enabled', async () => {

@@ -11,6 +11,7 @@ import { authStore, UserRole } from '@/stores/auth';
 import { devicesStore } from '@/stores/devices';
 import { rulesStore } from '@/stores/rules';
 import { getExtensions } from '@/stores/rules/autocomplete';
+import { EditorErrorCode } from '@/stores/rules/types';
 import { useAsyncAction } from '@/utils/async-action';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
 import './styles.css';
@@ -56,10 +57,10 @@ const EditRulePage = observer(() => {
 
   const [save, isSaving] = useAsyncAction(async () => {
     const initRuleName = rule.initName;
-    if (rule.initName !== rule.name) {
-      await rulesStore.checkIsNameUnique(rule.name);
-    }
     try {
+      if (rule.initName !== rule.name) {
+        await rulesStore.checkIsNameUnique(rule.name);
+      }
       const savedRuleName = await rulesStore.save(rule);
       setIsDirty(false);
       if (!params['*']) {
@@ -72,8 +73,14 @@ const EditRulePage = observer(() => {
       }
       setIsEditingTitle(false);
     } catch (err) {
-      if (err.code === 1000) {
+      if (err.message === 'file-exists') {
+        rulesStore.setRuleError(t('rules.errors.exists'));
+      } else if (err.code === EditorErrorCode.HiddenFile) {
         rulesStore.setRuleError(t('rules.errors.dot-name'));
+      } else if (err.code === EditorErrorCode.OutsideDir) {
+        rulesStore.setRuleError(t('rules.errors.outside-dir'));
+      } else {
+        rulesStore.setRuleError(err.message || String(err));
       }
     }
   });
