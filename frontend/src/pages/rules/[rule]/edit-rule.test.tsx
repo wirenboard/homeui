@@ -250,45 +250,50 @@ describe('EditRulePage', () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  test('rename rejected with a hidden file name (1000) shows the dot-name error', async () => {
-    rulesMock.rule.name = '.hidden.js';
-    rulesMock.rename.mockRejectedValueOnce({
-      code: 1000, message: 'File name should not start with a dot', data: 'EditorError',
-    });
+  test.each([
+    {
+      name: '.hidden.js',
+      code: 1000,
+      message: 'File name should not start with a dot',
+      expected: 'rules.errors.dot-name',
+    },
+    {
+      name: '../renamed.js',
+      code: 1010,
+      message: 'File path should not point outside the rules directory',
+      expected: 'rules.errors.outside-dir',
+    },
+    {
+      name: 'renamed.js',
+      code: 1006,
+      message: 'Error renaming the file',
+      expected: 'Error renaming the file',
+    },
+  ])('rename rejected with editor error $code shows "$expected" and stays on the page', async ({
+    name, code, message, expected,
+  }) => {
+    rulesMock.rule.name = name;
+    rulesMock.rename.mockRejectedValueOnce({ code, message, data: 'EditorError' });
     render(<EditRulePage />);
     await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
     fireEvent.click(screen.getByText('rules.buttons.save'));
     await waitFor(() => {
-      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.dot-name');
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith(expected);
     });
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  test('rename rejected as outside the rules directory (1010) shows the outside-dir error', async () => {
-    rulesMock.rule.name = '../renamed.js';
-    rulesMock.rename.mockRejectedValueOnce({
-      code: 1010, message: 'File path should not point outside the rules directory', data: 'EditorError',
+  test('save rejected without an error code shows the message and keeps the page dirty', async () => {
+    rulesMock.save.mockRejectedValueOnce({
+      data: 'MqttConnectionError', message: 'MQTT client is not connected',
     });
     render(<EditRulePage />);
     await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
     fireEvent.click(screen.getByText('rules.buttons.save'));
     await waitFor(() => {
-      expect(rulesMock.setRuleError).toHaveBeenCalledWith('rules.errors.outside-dir');
+      expect(rulesMock.setRuleError).toHaveBeenCalledWith('MQTT client is not connected');
     });
-    expect(navigateMock).not.toHaveBeenCalled();
-  });
-
-  test('rename rejected with another editor error shows the server message', async () => {
-    rulesMock.rule.name = 'renamed.js';
-    rulesMock.rename.mockRejectedValueOnce({
-      code: 1006, message: 'Error renaming the file', data: 'EditorError',
-    });
-    render(<EditRulePage />);
-    await waitFor(() => expect(screen.queryByTestId('loading')).toBeNull());
-    fireEvent.click(screen.getByText('rules.buttons.save'));
-    await waitFor(() => {
-      expect(rulesMock.setRuleError).toHaveBeenCalledWith('Error renaming the file');
-    });
+    expect(setIsDirtyMock).not.toHaveBeenCalledWith(false);
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
