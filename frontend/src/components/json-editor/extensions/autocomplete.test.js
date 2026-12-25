@@ -142,7 +142,7 @@ describe('wb-autocomplete editor in a schema that takes channel patterns', () =>
       await typeInto(element, pattern);
 
       const options = menuOptions();
-      expect(options[0]).toContain('common.buttons.add');
+      expect(options[0]).toContain('Add');
       expect(options[0]).toContain(pattern);
 
       fireEvent.click(document.querySelectorAll('.dropdown__option')[0]);

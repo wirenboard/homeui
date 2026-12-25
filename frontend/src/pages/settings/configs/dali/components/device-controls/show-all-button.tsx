@@ -1,7 +1,6 @@
+import { Button } from '@wirenboard/ui-kit';
+import { ChevronDownIcon, ChevronUpIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronUpIcon from '@/assets/icons/chevron-up.svg';
-import { Button } from '@/components/button';
 import type { ShowAllButtonProps } from './types';
 
 export const ShowAllButton = ({ isExpanded, isDisabled, onToggle }: ShowAllButtonProps) => {

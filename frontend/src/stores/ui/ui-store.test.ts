@@ -16,12 +16,15 @@ vi.mock('./api', () => ({ getMenu: vi.fn(() => Promise.resolve([])) }));
 vi.mock('@/router/legacy-redirects', () => ({
   migrateLegacyUrl: vi.fn((url: string) => url),
 }));
-vi.mock('@/assets/icons/desktop.svg', () => ({ default: 'DesktopIcon' }));
-vi.mock('@/assets/icons/file.svg', () => ({ default: 'FileIcon' }));
-vi.mock('@/assets/icons/integrations.svg', () => ({ default: 'IntegrationsIcon' }));
-vi.mock('@/assets/icons/settings.svg', () => ({ default: 'SettingsIcon' }));
-vi.mock('@/assets/icons/sitemap.svg', () => ({ default: 'SitemapIcon' }));
-vi.mock('@/assets/icons/stats.svg', () => ({ default: 'StatsIcon' }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  DesktopIcon: 'DesktopIcon',
+  FileIcon: 'FileIcon',
+  IntegrationsIcon: 'IntegrationsIcon',
+  SettingsIcon: 'SettingsIcon',
+  SitemapIcon: 'SitemapIcon',
+  StatsIcon: 'StatsIcon',
+}));
 
 const getItemMock = vi.fn(() => null);
 const setItemMock = vi.fn();

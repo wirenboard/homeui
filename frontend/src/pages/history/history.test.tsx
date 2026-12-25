@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/* eslint-disable max-lines */
+
 import { render, screen, fireEvent } from '@testing-library/react';
 import { dashboardsStore } from '@/stores/dashboards';
 import { authStoreMock } from '@/test/mocks/auth-store';
@@ -71,7 +71,8 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ options, onChange, placeholder }: any) => (
     <div data-testid="add-dropdown">
       <span>{placeholder}</span>
@@ -84,24 +85,17 @@ vi.mock('@/components/dropdown', () => ({
       )}
     </div>
   ),
-}));
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
-vi.mock('@/utils/donwload-file', () => ({ downloadFile: vi.fn() }));
-vi.mock('@/components/chart', () => ({
-  Chart: () => <div data-testid="chart" />,
-}));
-vi.mock('@/components/datetime-picker', () => ({
   DateTimePicker: ({ id, value, onChange }: any) => (
     <input data-testid={id} value={value?.toISOString?.()} onChange={(e) => onChange(new Date(e.target.value))} />
   ),
-}));
-vi.mock('@/components/progress', () => ({
   Progress: ({ caption }: any) => <div data-testid="progress">{caption}</div>,
-}));
-vi.mock('@/components/table', () => ({
   Table: ({ children, ...props }: any) => <table {...props}><tbody>{children}</tbody></table>,
   TableRow: ({ children }: any) => <tr>{children}</tr>,
   TableCell: ({ children }: any) => <td>{children}</td>,
+}));
+vi.mock('@/utils/donwload-file', () => ({ downloadFile: vi.fn() }));
+vi.mock('@/components/chart', () => ({
+  Chart: () => <div data-testid="chart" />,
 }));
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');

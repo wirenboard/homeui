@@ -1,4 +1,4 @@
-import type { ButtonProps } from '@/components/button';
+import { type ButtonProps } from '@wirenboard/ui-kit';
 
 export interface UploadButtonProps {
   label: string;

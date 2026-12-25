@@ -1,5 +1,5 @@
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { Form, ShowParamCaptionContext, type OneOfStore } from '@/components/json-editor/forms';
 
 export const ModbusForm = observer(({ store }: { store: OneOfStore }) => {

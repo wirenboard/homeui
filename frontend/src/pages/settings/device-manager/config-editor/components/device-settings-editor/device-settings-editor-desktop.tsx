@@ -1,3 +1,4 @@
+import { Table, TableRow, TableCell, Tabs, TabContent, useTabs } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useId } from 'react';
@@ -9,8 +10,6 @@ import {
   ParamError,
   StringEditor,
 } from '@/components/json-schema-editor';
-import { Table, TableRow, TableCell } from '@/components/table';
-import { Tabs, TabContent, useTabs } from '@/components/tabs';
 import {
   type WbDeviceParameterEditorsGroup,
   type WbDeviceChannelEditor,

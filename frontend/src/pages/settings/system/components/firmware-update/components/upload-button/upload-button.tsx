@@ -1,5 +1,5 @@
 import { useUploady } from '@rpldy/uploady';
-import { Button } from '@/components/button';
+import { Button } from '@wirenboard/ui-kit';
 import type { UploadButtonProps } from './types';
 
 export const UploadButton = ({ label, variant, onClick, disabled }: UploadButtonProps) => {

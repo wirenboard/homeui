@@ -4,6 +4,12 @@ import type * as ReactRouterDom from 'react-router-dom';
 import { HttpsSetupPhase, uiStore } from '@/stores/ui';
 import { App } from './app';
 
+const { i18n } = vi.hoisted(() => ({ i18n: { language: 'en' } }));
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n }),
+  initReactI18next: { type: '3rdParty', init: vi.fn() },
+}));
 vi.mock('react-router-dom', async (importOriginal) => ({
   ...await importOriginal<typeof ReactRouterDom>(),
   RouterProvider: () => <div data-testid="router" />,
@@ -11,7 +17,17 @@ vi.mock('react-router-dom', async (importOriginal) => ({
 
 describe('App', () => {
   beforeEach(() => {
+    i18n.language = 'en';
     uiStore.setHttpsSetupPhase(HttpsSetupPhase.Checking);
+  });
+
+  it('shows the components of the ui-kit in the language of the app', () => {
+    i18n.language = 'ru';
+    uiStore.setHttpsSetupPhase(HttpsSetupPhase.Done);
+
+    render(<App router={{} as ReturnType<typeof ReactRouterDom.createHashRouter>} />);
+
+    expect(screen.getByText('Перейти к содержанию')).toBeDefined();
   });
 
   it('names the connection check while it is unknown whether HTTPS is going to be set up', () => {

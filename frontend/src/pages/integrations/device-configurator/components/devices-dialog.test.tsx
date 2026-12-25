@@ -17,10 +17,8 @@ vi.mock('../utils', async (importOriginal) => ({
   deviceTitle: (id: string) => id.toUpperCase(),
   classifyCell: ({ controlId }: { controlId: string }) => ({ cls: CLASSES[controlId] ?? 'none' }),
 }));
-vi.mock('@/components/dialog', () => ({
-  Dialog: ({ children, isOpened }: any) => (isOpened ? <div>{children}</div> : null),
-}));
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ ariaLabel, value, onChange }: any) => (
     <input
       aria-label={ariaLabel}
@@ -102,7 +100,8 @@ describe('DevicesDialog', () => {
 
   it('finds a device by its name or id and expands it when it is the only one found', () => {
     show({ 'wb-mrps6_12': ['K1'], gpio: ['K1'] });
-    const titles = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+    const titles = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+      .filter((title) => title !== 'configurator.labels.devices-title');
     const search = (text: string) => fireEvent.change(
       screen.getByRole('searchbox', { name: 'configurator.labels.devices-search' }),
       { target: { value: text } },

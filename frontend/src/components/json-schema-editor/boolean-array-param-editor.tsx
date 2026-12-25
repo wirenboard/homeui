@@ -1,7 +1,7 @@
+import { Button } from '@wirenboard/ui-kit';
+import { PlusIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import PlusIcon from '@/assets/icons/plus.svg';
-import { Button } from '@/components/button';
 import { type BooleanStore } from '@/stores/json-schema-editor';
 import BooleanEditor from './boolean-param-editor';
 import type { BooleanArrayEditorProps } from './types';

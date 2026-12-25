@@ -1,11 +1,9 @@
+import { Card, Checkbox, Input } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { type CSSProperties, type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/card';
-import { Checkbox } from '@/components/checkbox';
-import { Input } from '@/components/input';
 import { ParamDescription, DescriptionText } from './param-description';
 import { ParamError } from './param-error';
 import type { EditorWrapperProps, EditorWrapperLabelProps } from './types';

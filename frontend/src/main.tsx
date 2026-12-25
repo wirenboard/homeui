@@ -1,3 +1,5 @@
+// Contains normalize.css, so it goes before the styles of @wirenboard/ui-kit, which override it
+import 'glyphicons-only-bootstrap/css/bootstrap.min.css';
 import { autorun, when } from 'mobx';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter } from 'react-router-dom';
@@ -15,8 +17,6 @@ import { CertificateStatus, findHttpsRedirectTarget, switchToHttps } from '@/uti
 import { polyfillsReady } from './polyfills';
 import { routes } from './router/routes';
 import './i18n/config';
-import 'glyphicons-only-bootstrap/css/bootstrap.min.css';
-import './assets/styles/index.css';
 
 // Stale assets after a rebuild — reload to pick up the new HTML with fresh hashes
 window.addEventListener('vite:preloadError', () => {

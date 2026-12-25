@@ -1,7 +1,6 @@
+import { Icon, IconSize } from '@wirenboard/ui-kit';
+import { ChevronDownIcon, ChevronRightIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
-import { Icon, IconSize } from '@/components/icon';
 import type { DeviceFoldProps } from '../types';
 import { TYPE_ICONS, UNESCAPED } from '../utils';
 

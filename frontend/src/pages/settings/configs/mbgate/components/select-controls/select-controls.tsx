@@ -1,8 +1,6 @@
+import { Confirm, Input, Tree, type TreeItem } from '@wirenboard/ui-kit';
 import { useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { Input } from '@/components/input';
-import { Tree, type TreeItem } from '@/components/tree';
 import type Cell from '@/stores/devices/cell';
 import type { SelectControlProps, ControlNode } from './types';
 import './styles.css';

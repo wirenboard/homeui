@@ -34,12 +34,11 @@ vi.mock('@/stores/ui', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, uiStore: uiMock };
 });
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick }: any) => (
     <button onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/form', () => ({
   FormFieldGroup: ({ heading, children }: any) => (
     <fieldset><legend>{heading}</legend>{children}</fieldset>
   ),

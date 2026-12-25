@@ -1,6 +1,6 @@
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
 import { useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { toggles, type SmartDeviceCapability } from '@/stores/alice';
 import { type CapabilitySubProps } from '../types';
 import { getAvailableToggleInstances } from './helpers';

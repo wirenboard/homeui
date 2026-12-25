@@ -2,7 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import { ColumnsEditor } from './columns-editor';
 
-vi.mock('@/components/dropdown', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Dropdown: ({ options, value, onChange }: any) => (
     <select
       data-testid="columns-dropdown"

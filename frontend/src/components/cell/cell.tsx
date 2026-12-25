@@ -1,3 +1,5 @@
+import { Icon, Tooltip } from '@wirenboard/ui-kit';
+import { DangerIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { lazy, Suspense } from 'react';
@@ -10,15 +12,12 @@ import { CellRange } from '@/components/cell/cell-range';
 import { CellSwitch } from '@/components/cell/cell-switch';
 import { CellText } from '@/components/cell/cell-text';
 import { CellValue } from '@/components/cell/cell-value';
-import { Icon } from '@/components/icon';
-import { Tooltip } from '@/components/tooltip';
 import { CellComponent } from '@/stores/devices';
 import { CellError } from '@/stores/devices/cell-type';
 import { copyToClipboard } from '@/utils/clipboard';
 import { type CellProps } from './types';
 import './styles.css';
 
-const DangerIcon = lazy(() => import('@/assets/icons/danger.svg'));
 const CellDateTime = lazy(() => import('@/components/cell/cell-datetime')
   .then((module) => ({ default: module.CellDateTime })));
 
@@ -113,14 +112,12 @@ export const CellContent = observer((
         hideCopy ? (
           <div className="deviceCell-name deviceCell-noClick">
             {cell.error?.includes(CellError.Period) && (
-              <Suspense>
-                <Tooltip
-                  text={t('widget.errors.poll')}
-                  placement="top-start"
-                >
-                  <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
-                </Tooltip>
-              </Suspense>
+              <Tooltip
+                text={t('widget.errors.poll')}
+                placement="top-start"
+              >
+                <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
+              </Tooltip>
             )}
             <span className="deviceCell-nameText">{name || cell.name}</span>
 
@@ -139,14 +136,12 @@ export const CellContent = observer((
               onClick={() => copyToClipboard(cell.id)}
             >
               {cell.error?.includes(CellError.Period) && (
-                <Suspense>
-                  <Tooltip
-                    text={t('widget.errors.poll')}
-                    placement="top-start"
-                  >
-                    <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
-                  </Tooltip>
-                </Suspense>
+                <Tooltip
+                  text={t('widget.errors.poll')}
+                  placement="top-start"
+                >
+                  <Icon icon={DangerIcon} className="deviceCell-periodErrorIcon" />
+                </Tooltip>
               )}
               <span className="deviceCell-nameText">{name || cell.name}</span>
 

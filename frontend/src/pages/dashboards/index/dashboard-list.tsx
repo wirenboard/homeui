@@ -1,23 +1,25 @@
+import {
+  Alert,
+  Button,
+  Confirm,
+  Dropdown,
+  type Option,
+  Icon,
+  IconSize,
+  Switch,
+  Table,
+  TableCell,
+  TableRow,
+  Tooltip,
+} from '@wirenboard/ui-kit';
+import { EditIcon, FileSvgIcon, FileTextIcon, MoveIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ReactSortable } from 'react-sortablejs';
 import useResizeObserver from 'use-resize-observer';
-import EditIcon from '@/assets/icons/edit.svg';
-import FileSvgIcon from '@/assets/icons/file-svg.svg';
-import FileTextIcon from '@/assets/icons/file-text.svg';
-import MoveIcon from '@/assets/icons/move.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Icon, IconSize } from '@/components/icon';
-import { Switch } from '@/components/switch';
-import { Table, TableCell, TableRow } from '@/components/table';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';

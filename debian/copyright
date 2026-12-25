@@ -12,7 +12,7 @@ Copyright: 2015 Wiren Board
            2015 Carbonfay
 License: Expat
 
-Files: frontend/src/assets/fonts/roboto/*
+Files: frontend/node_modules/@wirenboard/ui-kit/dist/assets/fonts/roboto/*
 Copyright: 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 License: OFL-1.1
 

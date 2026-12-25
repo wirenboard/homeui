@@ -20,9 +20,6 @@ vi.mock('../utils', async (importOriginal) => ({
   isVirtualDevice: () => false,
   formatValue: () => '0',
 }));
-vi.mock('@/components/dialog', () => ({
-  Dialog: ({ children, isOpened }: any) => (isOpened ? <div>{children}</div> : null),
-}));
 
 const channelBoxes = () => screen.getAllByRole('checkbox', { name: /pick-channel/ }) as HTMLInputElement[];
 const checkedCount = () => channelBoxes().filter((input) => input.checked).length;

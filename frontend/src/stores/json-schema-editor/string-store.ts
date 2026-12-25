@@ -1,5 +1,5 @@
+import { type Option } from '@wirenboard/ui-kit';
 import { makeObservable, observable, action, computed } from 'mobx';
-import type { Option } from '@/components/dropdown';
 import { MistypedValue } from './mistyped-value';
 import { getDefaultStringValue } from './schema-helpers';
 import type { JsonSchema, ValidationError, PropertyStore } from './types';

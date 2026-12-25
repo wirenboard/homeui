@@ -1,5 +1,5 @@
+import { Switch } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Switch } from '@/components/switch';
 import { CellHistory } from './cell-history';
 import { type CellSwitchProps } from './types';
 import './styles.css';

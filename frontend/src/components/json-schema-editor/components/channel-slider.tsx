@@ -1,5 +1,5 @@
+import { Switch } from '@wirenboard/ui-kit';
 import { useCallback, type ChangeEvent, type MouseEvent, type TouchEvent, type KeyboardEvent } from 'react';
-import { Switch } from '@/components/switch';
 
 const CHANNEL_MIN = 0;
 export const CHANNEL_MAX = 254;

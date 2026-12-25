@@ -10,7 +10,8 @@ import { CellRange } from './cell-range';
 import { CellSwitch } from './cell-switch';
 import { CellText } from './cell-text';
 
-vi.mock('@/components/tooltip', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tooltip: ({ children }: any) => <div>{children}</div>,
 }));
 vi.mock('@/utils/clipboard', () => ({

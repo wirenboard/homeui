@@ -1,13 +1,17 @@
+import {
+  Alert,
+  Button,
+  Confirm,
+  Input,
+  Table,
+  TableCell,
+  type TableCellSortDirection,
+  TableRow,
+} from '@wirenboard/ui-kit';
+import { EditSquareIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { type SubmitEvent, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import EditSquareIcon from '@/assets/icons/edit-square.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Input } from '@/components/input';
-import { Table, TableCell, type TableCellSortDirection, TableRow } from '@/components/table';
 import { aliceStore, DefaultRoom } from '@/stores/alice';
 import { useAsyncAction } from '@/utils/async-action';
 import type { RoomProps } from './types';

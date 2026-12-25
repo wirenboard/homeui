@@ -1,5 +1,5 @@
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
 import type { RoleSelectProps } from '../types';
 import { roleLabel, UNESCAPED } from '../utils';
 

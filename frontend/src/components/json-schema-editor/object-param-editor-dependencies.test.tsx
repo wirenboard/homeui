@@ -3,7 +3,10 @@ import { act, render, screen } from '@testing-library/react';
 import { loadJsonSchema, ObjectStore, StoreBuilder, Translator } from '@/stores/json-schema-editor';
 import { JsonSchemaEditor } from './json-schema-editor';
 
-vi.mock('@/components/dropdown', () => import('@/test/mocks/dropdown'));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/dropdown'),
+}));
 
 const buildStore = (mode: string) =>
   new ObjectStore(

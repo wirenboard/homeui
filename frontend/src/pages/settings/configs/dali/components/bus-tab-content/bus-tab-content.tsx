@@ -1,14 +1,10 @@
+import { Button, Card, FormButtonGroup, Loader, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { FormButtonGroup } from '@/components/form';
 import { JsonSchemaEditor, ParamDescription } from '@/components/json-schema-editor';
-import { Loader } from '@/components/loader';
 import { daliGlobalStore, type BusStore } from '@/stores/dali';
 import type { ObjectParamStore } from '@/stores/json-schema-editor/object-store';
 import { useAsyncAction } from '@/utils/async-action';

@@ -1,8 +1,7 @@
+import { Button, BooleanField, FormButtonGroup, FormFieldGroup, OptionsField } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import { BooleanField, FormButtonGroup, FormFieldGroup, OptionsField } from '@/components/form';
 import { dashboardsStore } from '@/stores/dashboards';
 import { FontsManager } from './components/fonts-manager';
 

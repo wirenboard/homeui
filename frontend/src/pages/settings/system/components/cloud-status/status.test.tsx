@@ -3,8 +3,12 @@ import { render, screen } from '@testing-library/react';
 import { Status } from './status';
 import { ConnectionStatus } from './store';
 
-vi.mock('@/assets/icons/refresh.svg', () => ({ default: () => null }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  RefreshIcon: () => null,
+}));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children, variant }: any) => (
     <div data-testid="alert" data-variant={variant}>{children}</div>
   ),

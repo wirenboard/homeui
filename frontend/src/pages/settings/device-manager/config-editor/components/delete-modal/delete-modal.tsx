@@ -1,5 +1,5 @@
+import { Confirm } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
 import { PortTab } from '../../stores/port-tab-store';
 import { type DeleteModalProps } from './types';
 

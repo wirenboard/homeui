@@ -1,8 +1,6 @@
+import { Button, InfoIconButton, Popup } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import { InfoIconButton } from '@/components/info-icon-button';
-import { Popup } from '@/components/popup';
 import { inPageLanguage } from '../../utils';
 import { isKnownAdviceAction } from './advice-actions';
 import type { FabricAdviceProps } from './types';

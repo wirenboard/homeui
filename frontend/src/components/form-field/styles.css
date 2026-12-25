@@ -1,0 +1,9 @@
+.formField {
+    display: flex;
+    flex-direction: column;
+}
+
+.formField-error {
+    margin: 5px 0 0;
+    color: var(--danger-color);
+}

@@ -1,9 +1,11 @@
-import DesktopIcon from '@/assets/icons/desktop.svg';
-import FileIcon from '@/assets/icons/file.svg';
-import IntegrationsIcon from '@/assets/icons/integrations.svg';
-import SettingsIcon from '@/assets/icons/settings.svg';
-import SitemapIcon from '@/assets/icons/sitemap.svg';
-import StatsIcon from '@/assets/icons/stats.svg';
+import {
+  DesktopIcon,
+  FileIcon,
+  IntegrationsIcon,
+  SettingsIcon,
+  SitemapIcon,
+  StatsIcon,
+} from '@wirenboard/ui-kit/icons';
 import { migrateLegacyUrl } from '@/router/legacy-redirects';
 import { UserRole } from '@/stores/auth';
 import { type Dashboard } from '@/stores/dashboards';

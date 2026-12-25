@@ -28,7 +28,8 @@ vi.mock('@/layouts/page', () => ({
     <div><h1>{title}</h1>{children}</div>
   ),
 }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children, onClose, variant }: any) => (
     <div data-testid={`alert-${variant}`}>
       {children}

@@ -1,8 +1,7 @@
+import { Checkbox, Dialog } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { startTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Checkbox } from '@/components/checkbox';
-import { Dialog } from '@/components/dialog';
 import type { OptionalParamsSelectDialogProps } from './types';
 import './styles.css';
 

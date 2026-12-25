@@ -1,19 +1,23 @@
+import {
+  Alert,
+  Button,
+  Confirm,
+  useConfirm,
+  Dialog,
+  Dropdown,
+  type Option,
+  Table,
+  TableCell,
+  TableRow,
+  Tooltip,
+} from '@wirenboard/ui-kit';
+import { MAX_MOBILE_WIDTH } from '@wirenboard/ui-kit';
+import { EditIcon, KeyIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import EditIcon from '@/assets/icons/edit.svg';
-import KeyIcon from '@/assets/icons/key.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { MAX_MOBILE_WIDTH } from '@/common/breakpoints';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm, useConfirm } from '@/components/confirm';
-import { Dialog } from '@/components/dialog';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Table, TableCell, TableRow } from '@/components/table';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { EditUserModal } from '@/pages/settings/users/components/edit-user';
 import { Passkeys } from '@/pages/settings/users/components/passkeys';

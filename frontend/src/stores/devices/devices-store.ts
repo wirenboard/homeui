@@ -1,5 +1,5 @@
+import { type Option } from '@wirenboard/ui-kit';
 import { makeAutoObservable, runInAction } from 'mobx';
-import { type Option } from '@/components/dropdown';
 import { mqttClient } from '@/services';
 import Cell from './cell';
 import Device from './device';

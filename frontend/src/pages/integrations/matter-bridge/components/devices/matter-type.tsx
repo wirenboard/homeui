@@ -1,10 +1,8 @@
+import { Button, Icon, IconSize } from '@wirenboard/ui-kit';
+import { CheckIcon, LockIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import CheckIcon from '@/assets/icons/check.svg';
-import LockIcon from '@/assets/icons/lock.svg';
-import { Button } from '@/components/button';
-import { Icon, IconSize } from '@/components/icon';
 import {
   deviceTypesText, inPageLanguage, matterTypeLockText, matterTypeRefusalText,
 } from '../../utils';

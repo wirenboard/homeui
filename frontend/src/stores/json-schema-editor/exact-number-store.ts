@@ -1,5 +1,5 @@
+import { type Option } from '@wirenboard/ui-kit';
 import { action, computed, makeObservable, observable } from 'mobx';
-import type { Option } from '@/components/dropdown';
 import { ExactNumber, exactNumberEquals, isNumberOrExact } from '@/utils/exact-number';
 import { reverseTransformNumber, transformNumber, W1_ID_FORMAT } from '@/utils/one-wire-number';
 import { MistypedValue } from './mistyped-value';

@@ -35,8 +35,9 @@ const { storeMock, fullscreen, confirmState, dashboardsStoreMock } = vi.hoisted(
 });
 
 vi.mock('@/stores/dashboards', () => ({ dashboardsStore: dashboardsStoreMock }));
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/tooltip'),
   Confirm: ({ isOpened, heading, children }: any) =>
     isOpened ? <div data-testid="confirm-dialog"><h3>{heading}</h3>{children}</div> : null,
   useConfirm: () => [vi.fn(), confirmState.isOpened, vi.fn(), vi.fn()],

@@ -69,7 +69,7 @@ describe('DeviceInfoCompact', () => {
       expect(screen.getByText(value)).toBeTruthy();
     }
 
-    fireEvent.click(screen.getByLabelText('common.buttons.close'));
+    fireEvent.click(screen.getByLabelText('Close'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

@@ -1,4 +1,4 @@
-import { type Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 
 type Locale = 'ru' | 'en';
 

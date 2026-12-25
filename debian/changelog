@@ -1,3 +1,12 @@
+wb-mqtt-homeui (2.302.0) stable; urgency=medium
+
+  * Take the interface components, icons, themes and font from the
+    @wirenboard/ui-kit package
+  * Custom menu: links nested deeper than one level are listed right in the
+    section, without the titles of their groups
+
+ -- Victor Vedenin <victor.vedenin@wirenboard.com>  Fri, 25 Dec 2026 16:24:57 +0300
+
 wb-mqtt-homeui (2.301.1) stable; urgency=medium
 
   * Rules editor: show an error when saving or renaming a rule fails, instead

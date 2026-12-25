@@ -1,5 +1,5 @@
+import { Switch } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Switch } from '@/components/switch';
 import { useAsyncAction } from '@/utils/async-action';
 import type { BusToggleProps } from './types';
 import './styles.css';

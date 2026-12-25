@@ -1,12 +1,9 @@
 import Uploady, { useUploady, useItemFinishListener, useItemErrorListener } from '@rpldy/uploady';
+import { Alert, Button, Confirm, Loader } from '@wirenboard/ui-kit';
+import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Loader } from '@/components/loader';
 import { fontsStore } from '@/stores/fonts';
 import { useAsyncAction } from '@/utils/async-action';
 import './styles.css';

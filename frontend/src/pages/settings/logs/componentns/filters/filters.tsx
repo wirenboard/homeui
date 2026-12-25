@@ -1,15 +1,18 @@
+import {
+  DateTimePicker,
+  Dropdown,
+  type Option,
+  BooleanField,
+  FormGroup,
+  InfoIconLink,
+  Input,
+  ToggleButton,
+  Tooltip,
+} from '@wirenboard/ui-kit';
 import { debounce } from 'lodash';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DateTimePicker } from '@/components/datetime-picker';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { BooleanField } from '@/components/form';
-import { FormGroup } from '@/components/form-group';
-import { InfoIconLink } from '@/components/info-icon-button';
-import { Input } from '@/components/input';
-import { ToggleButton } from '@/components/toggle-button';
-import { Tooltip } from '@/components/tooltip';
 import { type LogsStore, LogLevel } from '@/stores/logs';
 import './styles.css';
 

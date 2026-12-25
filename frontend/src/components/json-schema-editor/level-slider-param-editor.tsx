@@ -1,8 +1,7 @@
+import { Range, Switch } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Range } from '@/components/range';
-import { Switch } from '@/components/switch';
 import { type ObjectStore } from '@/stores/json-schema-editor';
 import type { DaliLevelSliderEditorProps } from './types';
 

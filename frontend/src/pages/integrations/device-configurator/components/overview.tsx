@@ -1,10 +1,8 @@
+import { Icon, Table, TableCell, TableRow, type TableCellSortDirection, Tag } from '@wirenboard/ui-kit';
+import { CheckIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import CheckIcon from '@/assets/icons/check.svg';
-import { Icon } from '@/components/icon';
-import { Table, TableCell, TableRow, type TableCellSortDirection } from '@/components/table';
-import { Tag } from '@/components/tag';
 import { configuratorStore, type Connector, type Device } from '@/stores/device-configurator';
 import type { OverviewColumn, OverviewProps } from '../types';
 import {

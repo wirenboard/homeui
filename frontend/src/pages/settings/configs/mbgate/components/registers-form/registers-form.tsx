@@ -1,7 +1,6 @@
+import { Alert, Dropdown, type Option } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { MakeFormFields, ShowParamCaptionContext, type FormStore } from '@/components/json-editor/forms';
 import {
   REGISTER_TYPE_SELECTIONS,

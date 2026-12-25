@@ -1,10 +1,6 @@
+import { Alert, Card, Confirm, Table, TableCell, TableRow, MIN_TABLET_WIDTH } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { MIN_TABLET_WIDTH } from '@/common/breakpoints';
-import { Alert } from '@/components/alert';
-import { Card } from '@/components/card';
-import { Confirm } from '@/components/confirm';
-import { Table, TableCell, TableRow } from '@/components/table';
 import { type SetupAddressModalProps } from './types';
 import './styles.css';
 

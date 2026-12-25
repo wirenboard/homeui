@@ -1,5 +1,5 @@
+import { Confirm } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
 import { type WidgetDeleteProps } from './types';
 import './styles.css';
 

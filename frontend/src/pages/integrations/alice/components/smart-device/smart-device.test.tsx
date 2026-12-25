@@ -33,15 +33,12 @@ vi.mock('@/stores/alice', () => ({
     electrics: ['devices.types.light', 'devices.types.socket'],
   },
 }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children }: any) => <div data-testid="alert">{children}</div>,
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, 'aria-label': al }: any) => (
     <button disabled={disabled} aria-label={al} onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, placeholder }: any) => (
     <input
       value={value || ''}
@@ -49,8 +46,6 @@ vi.mock('@/components/input', () => ({
       onChange={(e) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ options, onChange, value }: any) => (
     <div data-testid="dropdown">
       <span data-testid="dropdown-value">{value}</span>
@@ -59,8 +54,6 @@ vi.mock('@/components/dropdown', () => ({
       ))}
     </div>
   ),
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, heading, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -73,9 +66,12 @@ vi.mock('@/components/confirm', () => ({
 vi.mock('./components/device-skills', () => ({
   DeviceSkills: () => <div data-testid="device-skills" />,
 }));
-vi.mock('@/assets/icons/copy.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/edit-square.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  CopyIcon: () => null,
+  EditSquareIcon: () => null,
+  TrashIcon: () => null,
+}));
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));

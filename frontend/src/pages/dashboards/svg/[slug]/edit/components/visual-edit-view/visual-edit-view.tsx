@@ -1,13 +1,10 @@
+import { Alert, Button, Card, BooleanField, StringField, OptionsField } from '@wirenboard/ui-kit';
+import { DownloadIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useFilePicker } from 'use-file-picker';
-import DownloadIcon from '@/assets/icons/download.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { BooleanField, StringField, OptionsField } from '@/components/form';
 import { SvgView } from '../svg-view';
 import { VisualBindingsEditor } from './components/visual-bindings-editor';
 import { type VisualEditViewProps } from './types';

@@ -1,6 +1,6 @@
+import { Alert } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
 import type { BusStore } from '@/stores/dali';
 
 const formatFinishedAt = (iso: string | null, locale: string): string => {

@@ -4,7 +4,10 @@ import { configuratorStore, MAX_PARTS } from '@/stores/device-configurator';
 import { fireEvent, render, screen } from '@/test/render';
 import { DeviceList } from './device-list';
 
-vi.mock('@/assets/icons/plus.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  PlusIcon: () => null,
+}));
 
 const show = (groups: string[]) => {
   runInAction(() => {

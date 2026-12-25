@@ -1,5 +1,5 @@
+import { Range } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Range } from '@/components/range';
 import type { LevelCellProps } from './types';
 import './styles.css';
 

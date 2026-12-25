@@ -1,7 +1,7 @@
+import { Dialog } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '@/components/dialog';
 import { getDevicePictureUrl } from '@/stores/dali/device-store';
 import { getDeviceInfoFields, getDeviceNames, getDeviceTypeNames } from './device-info-fields';
 import type { DeviceInfoDialogProps, PicturePlacement } from './types';

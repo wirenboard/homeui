@@ -1,8 +1,7 @@
+import { Dropdown, type Option, Input } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
 import type { NumberEditorProps } from './types';
 
 const NumberEditor = observer(({

@@ -1,10 +1,8 @@
+import { BooleanField, Table, TableCell, TableRow, Tag } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { CollapseButton } from '@/components/collapse-button';
-import { BooleanField } from '@/components/form';
-import { Table, TableCell, TableRow } from '@/components/table';
-import { Tag } from '@/components/tag';
 import { DeviceName, Port, SlaveId } from '../common';
 import type { AlreadyConfiguredDevicesHeaderProps, DeviceRowProps, DevicesTableProps } from './types';
 import './styles.css';

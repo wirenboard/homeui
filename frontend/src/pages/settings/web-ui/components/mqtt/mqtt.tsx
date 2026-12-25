@@ -1,13 +1,6 @@
+import { Button, BooleanField, StringField, PasswordField, FormButtonGroup, FormFieldGroup } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import {
-  BooleanField,
-  StringField,
-  PasswordField,
-  FormButtonGroup,
-  FormFieldGroup,
-} from '@/components/form';
 
 export const MqttSettings = () => {
   const { t } = useTranslation();

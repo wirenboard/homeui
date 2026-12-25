@@ -15,10 +15,9 @@ vi.mock('./meta-store', () => ({
 vi.mock('./status', () => ({
   Status: ({ status }: any) => <span data-testid="status">{status}</span>,
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   ButtonLink: ({ label, to }: any) => <a href={to}>{label}</a>,
-}));
-vi.mock('@/components/card', () => ({
   Card: ({ heading, children }: any) => (
     <div data-testid="card"><h2>{heading}</h2>{children}</div>
   ),
