@@ -1,6 +1,6 @@
+import { type Option } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import type { Option } from '@/components/dropdown';
 import { configuratorStore, sortZones } from '@/stores/device-configurator';
 import type { ZoneFieldProps } from '../types';
 import { DropdownField } from './dropdown-field';

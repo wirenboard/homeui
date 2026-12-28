@@ -1,7 +1,6 @@
+import { Button, Dialog } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Button } from '@/components/button';
-import { Dialog } from '@/components/dialog';
 import { UploadButton } from '../upload-button';
 import { type DownloadBackupModalProps } from './types';
 import './styles.css';

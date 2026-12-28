@@ -1,7 +1,6 @@
+import { Confirm, Dropdown, type Option } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { NetworkType } from '../../stores/types';
 import { type CreateConnectionModalProps } from './types';
 

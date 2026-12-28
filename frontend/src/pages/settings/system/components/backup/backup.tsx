@@ -1,5 +1,5 @@
+import { Card } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/card';
 import './styles.css';
 
 export const Backup = ({ className }) => {

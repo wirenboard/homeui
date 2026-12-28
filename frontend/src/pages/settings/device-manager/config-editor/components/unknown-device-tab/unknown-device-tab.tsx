@@ -1,7 +1,6 @@
+import { Alert, Button } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { type DeviceTabStore } from '@/stores/device-manager';
 
 export const UnknownDeviceTabContent = observer(

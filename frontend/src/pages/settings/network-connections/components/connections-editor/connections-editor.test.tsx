@@ -12,7 +12,8 @@ const { useTabsMock, setActiveTabMock } = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@/components/tabs', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tabs: ({ items }: any) => (
     <div data-testid="tabs">
       {items?.map((i: any, idx: number) => <div key={idx} data-testid={`tab-${idx}`}>{i.label}</div>)}
@@ -21,15 +22,11 @@ vi.mock('@/components/tabs', () => ({
   TabContent: ({ children, activeTab, tabId }: any) =>
     activeTab === tabId ? <div data-testid={`tab-content-${tabId}`}>{children}</div> : null,
   useTabs: useTabsMock,
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, isLoading, ...rest }: any) => (
     <button disabled={disabled} data-loading={isLoading} onClick={onClick} {...rest} icon={undefined}>
       {rest.icon && <rest.icon />}{label}
     </button>
   ),
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, heading, confirmCallback, closeCallback, children }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -39,8 +36,6 @@ vi.mock('@/components/confirm', () => ({
         <button data-testid="confirm-close" onClick={closeCallback}>close</button>
       </div>
     ) : null,
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange, isInvalid }: any) => (
     <input
       value={value}
@@ -56,7 +51,10 @@ vi.mock('@/components/json-editor', () => ({
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));
-vi.mock('@/assets/icons/plus.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  PlusIcon: () => null,
+}));
 vi.mock('../connection-item', () => ({
   ConnectionItem: ({ connection }: any) => <span data-testid="connection-item">{connection.name}</span>,
 }));

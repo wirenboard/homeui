@@ -1,9 +1,6 @@
+import { Confirm, Dropdown, type Option, Input, Password } from '@wirenboard/ui-kit';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
-import { Password } from '@/components/password';
 import { UserRole } from '@/stores/auth';
 import type { EditUserModalProps } from './types';
 import './styles.css';

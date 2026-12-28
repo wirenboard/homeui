@@ -1,5 +1,5 @@
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Icon } from '@/components/icon';
+import { Icon } from '@wirenboard/ui-kit';
+import { WarnIcon } from '@wirenboard/ui-kit/icons';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
 import type { SettingsTabContentProps, SettingsTabProps } from './types';
 import './styles.css';

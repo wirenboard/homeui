@@ -192,7 +192,7 @@ describe('ConfiguratorPage dialogs', () => {
     const { container } = render(<ConfiguratorPage />);
 
     pickFile(container);
-    fireEvent.click(await screen.findByRole('button', { name: 'modal.labels.cancel' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     expect(storeMock.importConfig).not.toHaveBeenCalled();
 
     pickFile(container);
@@ -240,7 +240,7 @@ describe('ConfiguratorPage dialogs', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'modal.labels.cancel' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     });
     fireEvent.click(screen.getByRole('button', { name: 'common.buttons.save' }));
     await act(async () => {

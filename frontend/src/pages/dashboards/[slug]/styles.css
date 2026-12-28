@@ -32,3 +32,7 @@
     padding: 0 4px;
     margin-left: 6px;
 }
+
+.dashboard-fullScreen .columnsWrapper-container {
+    max-width: 100%;
+}

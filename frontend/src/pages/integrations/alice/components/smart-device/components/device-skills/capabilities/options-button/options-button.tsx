@@ -1,5 +1,5 @@
+import { Checkbox } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Checkbox } from '@/components/checkbox';
 import {
   Capability,
   countModifiedCapability,

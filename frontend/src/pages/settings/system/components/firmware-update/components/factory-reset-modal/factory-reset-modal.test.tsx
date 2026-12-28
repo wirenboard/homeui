@@ -16,14 +16,13 @@ const { requestMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/utils/request', () => ({ request: requestMock }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick, disabled }: any) => (
     <button data-testid="btn" disabled={disabled} onClick={onClick}>
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/dialog', () => ({
   Dialog: ({ heading, isOpened, onClose, children }: any) =>
     isOpened ? (
       <div data-testid="dialog">
@@ -32,8 +31,6 @@ vi.mock('@/components/dialog', () => ({
         <button data-testid="dialog-close" onClick={onClose}>x</button>
       </div>
     ) : null,
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange }: any) => (
     <input
       data-testid="confirm-input"

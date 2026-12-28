@@ -1,6 +1,6 @@
+import { Card } from '@wirenboard/ui-kit';
+import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Card } from '@/components/card';
 import type { PasskeysViewProps } from './types';
 
 export const PasskeysList = ({ rows, onDelete }: PasskeysViewProps) => {

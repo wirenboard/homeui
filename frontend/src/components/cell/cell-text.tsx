@@ -1,9 +1,7 @@
+import { Dropdown, type Option, Input, Tooltip } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
-import { Tooltip } from '@/components/tooltip';
 import { copyToClipboard } from '@/utils/clipboard';
 import { CellHistory } from './cell-history';
 import { type CellTextProps } from './types';

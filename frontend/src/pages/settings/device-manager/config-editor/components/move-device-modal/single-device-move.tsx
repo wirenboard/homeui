@@ -1,7 +1,6 @@
+import { Confirm, OptionsField } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { OptionsField } from '@/components/form';
 import { type SingleDeviceMoveProps } from './types';
 
 export const SingleDeviceMove = ({ isOpened, device, targetPortOptions, onMove, onClose }: SingleDeviceMoveProps) => {

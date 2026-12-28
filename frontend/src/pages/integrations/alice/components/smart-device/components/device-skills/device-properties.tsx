@@ -1,10 +1,9 @@
 /* eslint-disable max-lines */
+import { Button, Dropdown, type Option } from '@wirenboard/ui-kit';
+import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useCallback, useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Button } from '@/components/button';
-import { Dropdown, type Option } from '@/components/dropdown';
 import {
   events,
   floats,

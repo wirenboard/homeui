@@ -9,7 +9,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export default {
   plugins: [
     postcssGlobalData({
-      files: [path.resolve(dirname, 'src/common/breakpoints.css')],
+      files: [path.resolve(dirname, 'node_modules/@wirenboard/ui-kit/dist/breakpoints.css')],
     }),
     postcssCustomMedia(),
     autoprefixer(),

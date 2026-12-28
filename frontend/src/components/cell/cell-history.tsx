@@ -1,12 +1,11 @@
+import { Icon, Tooltip } from '@wirenboard/ui-kit';
+import { StatsIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { compressToEncodedURIComponent } from 'lz-string';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import StatsIcon from '@/assets/icons/stats.svg';
-import { Icon } from '@/components/icon';
-import { Tooltip } from '@/components/tooltip';
 import { type CellHistoryProps } from './types';
 import './styles.css';
 

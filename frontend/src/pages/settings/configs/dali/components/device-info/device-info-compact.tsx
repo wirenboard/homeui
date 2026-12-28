@@ -1,6 +1,6 @@
+import { InfoIconButton } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { InfoIconButton } from '@/components/info-icon-button';
 import { getDevicePictureUrl } from '@/stores/dali/device-store';
 import { DeviceInfoDialog } from './device-info-dialog';
 import { getDeviceInfoFields, getDeviceNames, getShortDeviceTypes } from './device-info-fields';

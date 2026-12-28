@@ -1,6 +1,5 @@
+import { Alert, Button } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { roleLabel } from '@/pages/integrations/device-configurator/utils';
 import type { MatterBridgeCommand } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';

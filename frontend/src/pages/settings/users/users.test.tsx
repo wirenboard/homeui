@@ -39,7 +39,8 @@ vi.mock('@/stores/auth', () => ({
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({
     isOpened, heading, confirmCallback, closeCallback, children,
   }: any) => isOpened ? (
@@ -51,14 +52,6 @@ vi.mock('@/components/confirm', () => ({
     </div>
   ) : null,
   useConfirm: () => [vi.fn(), false, vi.fn(), vi.fn()],
-}));
-vi.mock('@/common/links', () => ({
-  documentation: { en: { users: '#users-docs' } },
-}));
-vi.mock('@/assets/icons/edit.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/key.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
-vi.mock('@/components/dialog', () => ({
   Dialog: ({ isOpened, heading, onClose, children }: any) => isOpened ? (
     <div data-testid="passkeys-dialog">
       <div data-testid="passkeys-dialog-heading">{heading}</div>
@@ -66,11 +59,49 @@ vi.mock('@/components/dialog', () => ({
       <button data-testid="passkeys-dialog-close" onClick={onClose}>close</button>
     </div>
   ) : null,
+  ...await import('@/test/mocks/tooltip'),
+  Button: ({
+    label, onClick, disabled, variant, 'aria-labelledby': ariaLabelledby,
+  }: any) => (
+    <button
+      aria-label={ariaLabelledby}
+      data-variant={variant}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  ),
+  Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
+  TableRow: ({ children }: any) => <tr>{children}</tr>,
+  TableCell: ({ children }: any) => <td>{children}</td>,
+  Dropdown: ({ value, options, onChange }: any) => (
+    <select
+      data-testid="autologin-dropdown"
+      value={value || ''}
+      onChange={(e: any) => onChange({ value: e.target.value || null })}
+    >
+      {(options || []).map((o: any) => (
+        <option key={String(o.value)} value={o.value || ''}>{o.label}</option>
+      ))}
+    </select>
+  ),
+  Alert: ({ variant, children }: any) => (
+    <div data-testid="alert" data-variant={variant}>{children}</div>
+  ),
+}));
+vi.mock('@/common/links', () => ({
+  documentation: { en: { users: '#users-docs' } },
+}));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  EditIcon: () => null,
+  KeyIcon: () => null,
+  TrashIcon: () => null,
 }));
 vi.mock('@/pages/settings/users/components/passkeys', () => ({
   Passkeys: ({ userId }: any) => <div data-testid="passkeys" data-user-id={userId} />,
 }));
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
 vi.mock('@/layouts/page', () => ({
   PageLayout: ({
     title, isLoading, errors, actions, children,
@@ -84,43 +115,6 @@ vi.mock('@/layouts/page', () => ({
       ))}
       {children}
     </div>
-  ),
-}));
-vi.mock('@/components/button', () => ({
-  Button: ({
-    label, onClick, disabled, variant, 'aria-labelledby': ariaLabelledby,
-  }: any) => (
-    <button
-      aria-label={ariaLabelledby}
-      data-variant={variant}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  ),
-}));
-vi.mock('@/components/table', () => ({
-  Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
-  TableRow: ({ children }: any) => <tr>{children}</tr>,
-  TableCell: ({ children }: any) => <td>{children}</td>,
-}));
-vi.mock('@/components/dropdown', () => ({
-  Dropdown: ({ value, options, onChange }: any) => (
-    <select
-      data-testid="autologin-dropdown"
-      value={value || ''}
-      onChange={(e: any) => onChange({ value: e.target.value || null })}
-    >
-      {(options || []).map((o: any) => (
-        <option key={String(o.value)} value={o.value || ''}>{o.label}</option>
-      ))}
-    </select>
-  ),
-}));
-vi.mock('@/components/alert', () => ({
-  Alert: ({ variant, children }: any) => (
-    <div data-testid="alert" data-variant={variant}>{children}</div>
   ),
 }));
 vi.mock('@/pages/settings/users/components/edit-user', () => ({

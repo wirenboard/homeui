@@ -1,12 +1,9 @@
+import { Button, Confirm, Switch, TabContent, Tabs, useTabs } from '@wirenboard/ui-kit';
 import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { documentation } from '@/common/links';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Switch } from '@/components/switch';
-import { TabContent, Tabs, useTabs } from '@/components/tabs';
 import { PageLayout } from '@/layouts/page';
 import { aliceStore, DefaultRoom } from '@/stores/alice';
 import { authStore, UserRole } from '@/stores/auth';

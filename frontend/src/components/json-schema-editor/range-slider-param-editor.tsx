@@ -1,6 +1,6 @@
+import { Range } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useCallback } from 'react';
-import { Range } from '@/components/range';
 import type { RangeSliderEditorProps } from './types';
 
 const RangeSliderEditor = observer(({ store, inputId }: RangeSliderEditorProps) => {

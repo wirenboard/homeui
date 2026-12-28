@@ -18,12 +18,11 @@ vi.mock('@/utils/https-utils', () => ({
     UNAVAILABLE: 'unavailable',
   },
 }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children, variant }: any) => (
     <div data-testid="alert" data-variant={variant}>{children}</div>
   ),
-}));
-vi.mock('@/components/form', () => ({
   FormFieldGroup: ({ heading, children }: any) => (
     <fieldset><legend>{heading}</legend>{children}</fieldset>
   ),

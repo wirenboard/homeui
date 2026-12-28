@@ -1,7 +1,7 @@
+import { Tooltip } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { Cell as CellContent } from '@/components/cell';
-import { Tooltip } from '@/components/tooltip';
 import { devicesStore } from '@/stores/devices';
 import { ControlId } from './types';
 import type { GearErrorStatusProps } from './types';

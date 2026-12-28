@@ -1,18 +1,20 @@
+import {
+  Button,
+  Confirm,
+  Icon,
+  IconSize,
+  type SvgIconComponent,
+  Input,
+  Tooltip,
+  Tree,
+  type TreeItem,
+} from '@wirenboard/ui-kit';
+import { EditSquareIcon, ListIcon, TrashIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import EditSquareIcon from '@/assets/icons/edit-square.svg';
-import ListIcon from '@/assets/icons/list.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { FormField } from '@/components/form/form-field';
-import { Icon, IconSize, type SvgIconComponent } from '@/components/icon';
-import { Input } from '@/components/input';
-import { Tooltip } from '@/components/tooltip';
-import { Tree, type TreeItem } from '@/components/tree';
+import { FormField } from '@/components/form-field';
 import { configuratorStore, MAX_PARTS, zoneNameError, type Device, type Zone } from '@/stores/device-configurator';
 import type { DeviceListProps } from '../types';
 import { deviceLabel, hasLostBinding, incompleteChannels, matchesQuery, UNESCAPED } from '../utils';

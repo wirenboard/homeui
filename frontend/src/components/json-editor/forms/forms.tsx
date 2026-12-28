@@ -1,13 +1,20 @@
+import {
+  Button,
+  CollapsiblePanel,
+  Confirm,
+  BooleanField,
+  OptionsField,
+  PasswordField,
+  StringField,
+  Table,
+  TableRow,
+  TableCell,
+  Tooltip,
+} from '@wirenboard/ui-kit';
+import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useContext, createContext, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Button } from '@/components/button';
-import { CollapsiblePanel } from '@/components/collapsible-panel';
-import { Confirm } from '@/components/confirm';
-import { BooleanField, OptionsField, PasswordField, StringField } from '@/components/form';
-import { Table, TableRow, TableCell } from '@/components/table';
-import { Tooltip } from '@/components/tooltip';
 import { type ArrayStore } from './array-store';
 import { type BooleanStore } from './boolean-store';
 import { type FormStore } from './form-store';

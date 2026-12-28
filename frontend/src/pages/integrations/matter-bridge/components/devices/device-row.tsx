@@ -1,8 +1,8 @@
+import { Tag } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Tag } from '@/components/tag';
 import i18n from '@/i18n/config';
 import { roleLabel, typeName } from '@/pages/integrations/device-configurator/utils';
 import {

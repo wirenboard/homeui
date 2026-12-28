@@ -1,8 +1,6 @@
+import { Alert, ButtonLink, Card } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { ButtonLink } from '@/components/button';
-import { Card } from '@/components/card';
 import { useStore } from '@/utils/use-store';
 import { CloudStatusMetaStore } from './meta-store';
 import { Status } from './status';

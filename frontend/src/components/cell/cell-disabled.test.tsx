@@ -3,7 +3,8 @@ import { render, screen } from '@/test/render';
 import { CellText } from './cell-text';
 import { CellValue } from './cell-value';
 
-vi.mock('@/components/tooltip', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tooltip: ({ children }: any) => <div>{children}</div>,
 }));
 

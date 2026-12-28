@@ -1,11 +1,8 @@
+import { Icon, Tooltip } from '@wirenboard/ui-kit';
+import { DisconnectedIcon, RefreshIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import DisconnectedIcon from '@/assets/icons/disconnected.svg';
-import RefreshIcon from '@/assets/icons/refresh.svg';
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Icon } from '@/components/icon';
-import { Tooltip } from '@/components/tooltip';
 import { type EmbeddedSoftware, type DeviceTabStore } from '@/stores/device-manager';
 import './styles.css';
 

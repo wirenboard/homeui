@@ -1,16 +1,18 @@
-import type { FC, SVGProps } from 'react';
-import TypeButtonIcon from '@/assets/icons/type-button.svg';
-import TypeCo2Icon from '@/assets/icons/type-co2.svg';
-import TypeContactIcon from '@/assets/icons/type-contact.svg';
-import TypeCoverIcon from '@/assets/icons/type-cover.svg';
-import TypeHumidityIcon from '@/assets/icons/type-humidity.svg';
-import TypeIlluminanceIcon from '@/assets/icons/type-illuminance.svg';
-import TypeLeakIcon from '@/assets/icons/type-leak.svg';
-import TypeLightIcon from '@/assets/icons/type-light.svg';
-import TypeMotionIcon from '@/assets/icons/type-motion.svg';
-import TypeOutletIcon from '@/assets/icons/type-outlet.svg';
-import TypeSwitchIcon from '@/assets/icons/type-switch.svg';
-import TypeTemperatureIcon from '@/assets/icons/type-temperature.svg';
+import type { SvgIconComponent } from '@wirenboard/ui-kit';
+import {
+  TypeButtonIcon,
+  TypeCo2Icon,
+  TypeContactIcon,
+  TypeCoverIcon,
+  TypeHumidityIcon,
+  TypeIlluminanceIcon,
+  TypeLeakIcon,
+  TypeLightIcon,
+  TypeMotionIcon,
+  TypeOutletIcon,
+  TypeSwitchIcon,
+  TypeTemperatureIcon,
+} from '@wirenboard/ui-kit/icons';
 import i18n from '@/i18n/config';
 import {
   CHANNEL_CLASSES, classify, configuratorStore, primaryRole, rowName, rowProperties, splitKey, type Connector,
@@ -22,7 +24,7 @@ import type { IncompleteChannel } from './types';
 
 const t = i18n.t.bind(i18n);
 
-export const TYPE_ICONS: Record<string, FC<SVGProps<SVGSVGElement>>> = {
+export const TYPE_ICONS: Record<string, SvgIconComponent> = {
   'switch.relay': TypeSwitchIcon,
   socket: TypeOutletIcon,
   light: TypeLightIcon,

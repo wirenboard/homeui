@@ -79,15 +79,22 @@ The app is a thin reactive layer over MQTT. Data flows: **MQTT ↔ services ↔ 
   `middlewares/` holds route guards (`authGuard`, `homeRedirect`). `legacy-redirects.ts` maps old
   AngularJS-era URLs to new ones.
 - **`src/pages/`** — route-level pages (dashboards, devices, history, rules, settings, login,
-  integrations). **`src/components/`** — reusable presentational components. **`src/layouts/`** —
+  integrations). **`src/components/`** — reusable components specific to this app. **`src/layouts/`** —
   app/default/page shells.
+- **`@wirenboard/ui-kit`** — basic UI components (`Button`, `Dialog`, `Table`, …), icons (`@wirenboard/ui-kit/icons`),
+  global styles, themes and the font ([Storybook](https://wirenboard.github.io/ui-kit/)). Don't add local copies: a missing
+  or broken component is fixed in the package. The exception is `src/components/form-field`: the package doesn't export
+  a wrapper for a custom input. `UiKitProvider` is set up in `src/layouts/app`; `Navigation` and the layouts
+  are thin wrappers connecting the package to the stores. A separate `createRoot` doesn't inherit the provider — see
+  `with-ui-kit.js` in the json-editor. The package has its own UI strings for `en` and `ru`; another language passes them
+  in `uiKitTranslations`. In tests they are the real English texts, not translation keys.
 - **`src/i18n/`** — i18next; translations in `src/i18n/locales/{en,ru}.json`. Each language is
   described once in `src/i18n/languages/<code>.ts` (label, translations, date/chart/json-editor/code-editor
   locales, date format); code reads it via `languages` / `getLanguage()` from `@/i18n/languages`,
   never `i18n.language === 'ru'`. The `LANGUAGES` env var (`.env.default`: `en,ru`) picks the languages
   bundled into a build (`vite-plugin-languages.mts`); tests always use `.env.default`. Initial language:
   stored choice, else the first browser-preferred bundled one, else `en` (or the first bundled).
-- **Themes** — `Theme` enum in `src/stores/ui/types.ts`, stylesheets in `src/assets/styles/themes/`.
+- **Themes** — `Theme` enum in `src/stores/ui/types.ts`, stylesheets in `@wirenboard/ui-kit`.
   The `THEMES` env var (`.env.default`: `light,dark,system,bootstrap`) picks the themes bundled into a
   build (`vite-plugin-themes.mts`; `system` brings in the light and dark stylesheets); tests always use
   `.env.default`. Code reads them via `themes` from `@/stores/ui`. Initial theme: stored choice if
@@ -100,11 +107,13 @@ Path alias: `@/` → `src/` (configured in `tsconfig.json`, `vite.config.mts`, `
 - TypeScript `strict` is **off** (`strictNullChecks`/`noImplicitAny` disabled) — match the loose
   style already in files; don't introduce strict-only assumptions.
 - Lint config is `@wirenboard/eslint` (base + react) in `eslint.config.mjs`.
+- Tests load `@wirenboard/ui-kit` and `date-fns` prebundled (`vite-plugin-test-deps-bundle.mts`): file by file they take
+  seconds in every test file.
 - Tests: vitest with `globals: true` (no need to import `describe`/`it`/`vi`), happy-dom,
   `@testing-library/react`. Setup file `src/test/setup-components.ts`. Co-locate tests as
   `*.test.ts(x)` next to the code. A test must not print console warnings/errors — see the
   verification pipeline above for how to check and the common causes/fixes.
-- Responsive layout: widths come from `src/common/breakpoints.ts` / `breakpoints.css` (`MAX_MOBILE_WIDTH`,
+- Responsive layout: widths come from `@wirenboard/ui-kit` (`MAX_MOBILE_WIDTH`,
   `--max-mobile-width`, `--min-tablet-width` etc.), never numbers in `@media` or `useMediaQuery`. Modes, rationale and the sizes to check UI
   changes on before a PR: `../docs/breakpoints.md`.
 - Device/control modeling lives in `src/stores/devices/` (`Cell`, `Device`, cell-type maps). MQTT

@@ -72,7 +72,7 @@ describe('SingleDeviceMove', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'modal.labels.cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(onClose).toHaveBeenCalled();
   });

@@ -1,18 +1,10 @@
 // @vitest-environment happy-dom
 import { render, screen } from '@testing-library/react';
+import { uiStore } from '@/stores/ui';
 import { PageLayout } from './page';
 
-vi.mock('@/utils/focus-content', () => ({
-  focusToMainContent: vi.fn(),
-}));
 vi.mock('./components/expose-check', () => ({
-  ExposeCheck: () => null,
-}));
-vi.mock('./components/info', () => ({
-  Info: () => null,
-}));
-vi.mock('./components/loader', () => ({
-  PageLoader: () => <div data-testid="page-loader" />,
+  ExposeCheck: () => <div>Exposed to the internet</div>,
 }));
 
 describe('PageLayout', () => {
@@ -20,6 +12,15 @@ describe('PageLayout', () => {
     render(<PageLayout title="Dashboard" hasRights>Content here</PageLayout>);
     expect(screen.getByText('Dashboard')).toBeDefined();
     expect(screen.getByText('Content here')).toBeDefined();
+  });
+
+  test('warns about a controller open to the internet and names the page for the browser tab', () => {
+    const { unmount } = render(<PageLayout title="Dashboard" hasRights>x</PageLayout>);
+    expect(screen.getByText('Exposed to the internet')).toBeDefined();
+    expect(uiStore.currentPageTitle).toBe('Dashboard');
+
+    unmount();
+    expect(uiStore.currentPageTitle).toBe('');
   });
 
   test('renders actions', () => {
@@ -30,13 +31,14 @@ describe('PageLayout', () => {
   });
 
   test('shows loader when isLoading', () => {
-    render(<PageLayout title="T" hasRights isLoading>x</PageLayout>);
-    expect(screen.getByTestId('page-loader')).toBeDefined();
+    render(<PageLayout title="T" hasRights isLoading>Content here</PageLayout>);
+    expect(screen.getByLabelText('Loading')).toBeDefined();
+    expect(screen.queryByText('Content here')).toBeNull();
   });
 
   test('shows access denied when no rights', () => {
     render(<PageLayout title="T" hasRights={false}>x</PageLayout>);
-    expect(screen.getByText('page.labels.access-denied')).toBeDefined();
+    expect(screen.getByText('You don\'t have enough permissions to view this page')).toBeDefined();
   });
 
   test('shows 404 page for 404 error', () => {
@@ -49,7 +51,7 @@ describe('PageLayout', () => {
         x
       </PageLayout>,
     );
-    expect(screen.getByText('page.labels.not-found')).toBeDefined();
+    expect(screen.getByText('Page not found: 404')).toBeDefined();
   });
 
   test('renders error alerts', () => {

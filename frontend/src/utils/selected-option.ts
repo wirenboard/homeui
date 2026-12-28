@@ -1,4 +1,4 @@
-import type { Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 
 // A saved value whose option is gone, such as a channel of a device missing from MQTT, still shows in the field
 export const withSelectedValue = <T>(options: Option<T>[], value: T): Option<T>[] => {

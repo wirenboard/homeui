@@ -1,9 +1,15 @@
+import {
+  Button,
+  type Option,
+  BooleanField,
+  FormButtonGroup,
+  FormFieldGroup,
+  OptionsField,
+  StringField,
+} from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import { type Option } from '@/components/dropdown';
-import { BooleanField, FormButtonGroup, FormFieldGroup, OptionsField, StringField } from '@/components/form';
 import { languages } from '@/i18n/languages';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';

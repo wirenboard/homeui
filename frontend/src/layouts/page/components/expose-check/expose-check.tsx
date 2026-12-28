@@ -1,6 +1,6 @@
+import { Alert } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
 import { exposeCheckStore as store } from './store';
 import { ExposeCheckStatus } from './types';
 import './styles.css';

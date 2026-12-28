@@ -1,5 +1,5 @@
+import { type Option } from '@wirenboard/ui-kit';
 import { action, makeObservable, observable, computed } from 'mobx';
-import type { Option } from '@/components/dropdown';
 import {
   DALI_TC_FORMAT,
   DALI_TC_MASK_VALUE,

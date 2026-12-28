@@ -1,7 +1,6 @@
+import { Alert, Tooltip } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Tooltip } from '@/components/tooltip';
 import { CellError } from '@/stores/devices/cell-type';
 import { copyToClipboard } from '@/utils/clipboard';
 import { CellHistory } from './cell-history';

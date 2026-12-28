@@ -4,7 +4,8 @@ import { CellComponent } from '@/stores/devices';
 import { CellError } from '@/stores/devices/cell-type';
 import { CellContent } from './cell';
 
-vi.mock('@/components/tooltip', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tooltip: ({ children }: any) => <div>{children}</div>,
 }));
 vi.mock('@/components/cell/cell-text', () => ({

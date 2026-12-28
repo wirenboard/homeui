@@ -1,9 +1,7 @@
+import { Icon, Popup, Tooltip } from '@wirenboard/ui-kit';
+import { MoreIcon } from '@wirenboard/ui-kit/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import MoreIcon from '@/assets/icons/more.svg';
-import { Icon } from '@/components/icon';
-import { Popup } from '@/components/popup';
-import { Tooltip } from '@/components/tooltip';
 import type { ConsoleMenuProps } from './types';
 import './styles.css';
 

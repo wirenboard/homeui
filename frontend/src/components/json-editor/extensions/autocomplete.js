@@ -1,9 +1,10 @@
 import { JSONEditor } from '@wirenboard/json-editor';
+import { Dropdown } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Dropdown } from '@/components/dropdown';
 import { withSelectedValue } from '@/utils/selected-option';
+import { withUiKit } from './with-ui-kit';
 
 // wb-mqtt-db matches a pattern as one whole segment of device/control replaced by +, nothing else.
 const CHANNEL_PATTERN = /^(?:\+\/(?:\+|[^/+#]+)|[^/+#]+\/\+)$/;
@@ -29,7 +30,7 @@ const TopicsDropdown = observer(({ getTopics, value, ...props }) => createElemen
   options: withSelectedValue(getTopics() || [], value),
 }));
 
-export function makeAutocompleteEditor(getTopics) {
+export function makeAutocompleteEditor(getTopics, uiKit) {
   return class extends JSONEditor.AbstractEditor {
     build() {
       // AbstractEditor doesn't render label/description by default, so reproduce
@@ -85,7 +86,7 @@ export function makeAutocompleteEditor(getTopics) {
       }
 
       this.reactRoot.render(
-        createElement(TopicsDropdown, {
+        withUiKit(uiKit, createElement(TopicsDropdown, {
           getTopics,
           value: this.value,
           isSearchable: true,
@@ -99,7 +100,7 @@ export function makeAutocompleteEditor(getTopics) {
             this.setValue(option?.value || '');
             this.onChange(true);
           },
-        }),
+        })),
       );
     }
 

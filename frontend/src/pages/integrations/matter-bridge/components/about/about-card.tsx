@@ -1,7 +1,6 @@
+import { Button, Card } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { useTimes } from '../../hooks';
 import { NewCodeDialog } from './new-code-dialog';
 import { ResetDialog } from './reset-dialog';

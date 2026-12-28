@@ -1,18 +1,18 @@
+import {
+  Alert,
+  Button,
+  FormButtonGroup,
+  Loader,
+  Tooltip,
+  MAX_LAPTOP_WIDTH,
+  MAX_MOBILE_WIDTH,
+} from '@wirenboard/ui-kit';
+import { BrushIcon, BulbIcon, CheckIcon, RefreshIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import BrushIcon from '@/assets/icons/brush.svg';
-import BulbIcon from '@/assets/icons/bulb.svg';
-import CheckIcon from '@/assets/icons/check.svg';
-import RefreshIcon from '@/assets/icons/refresh.svg';
-import { MAX_LAPTOP_WIDTH, MAX_MOBILE_WIDTH } from '@/common/breakpoints';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { FormButtonGroup } from '@/components/form';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
-import { Loader } from '@/components/loader';
-import { Tooltip } from '@/components/tooltip';
 import type { DeviceStore } from '@/stores/dali';
 import { useAsyncAction } from '@/utils/async-action';
 import { DeviceControlsDesktop, DeviceControlsMobile, GearErrorStatus } from '../device-controls';

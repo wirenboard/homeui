@@ -1,5 +1,5 @@
+import { Button } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
 import type { TypeChoiceProps } from '../types';
 import { typeShortName } from '../utils';
 

@@ -17,9 +17,9 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
 import type { ColumnsEditorProps } from './types';
 import './styles.css';
 

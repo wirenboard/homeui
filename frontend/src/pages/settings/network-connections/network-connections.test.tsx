@@ -41,7 +41,8 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/tabs', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tabs: ({ items, onTabChange }: any) => (
     <div data-testid="page-tabs">
       {items?.map((i: any) => (
@@ -57,16 +58,10 @@ vi.mock('@/components/tabs', () => ({
     activeTab: defaultTab,
     onTabChange: (id: number) => onBeforeTabChange?.(id, defaultTab),
   }),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick }: any) => (
     <button onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/alert', () => ({
   Alert: ({ children }: any) => <div data-testid="alert">{children}</div>,
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, heading, children }: any) =>
     isOpened ? <div data-testid="confirm">{heading}{children}</div> : null,
   useConfirm: () => [vi.fn(), false, vi.fn(), vi.fn()],

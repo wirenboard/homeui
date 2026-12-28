@@ -1,7 +1,7 @@
+import { Alert } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
 import { CHANNEL_CLASSES, configuratorStore, splitKey } from '@/stores/device-configurator';
 import { classifyCell, deviceControls, isVirtualDevice, listDevices } from '../utils';
 

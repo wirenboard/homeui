@@ -1,12 +1,11 @@
+import { Dropdown, type Option } from '@wirenboard/ui-kit';
+import { BugIcon, ClearIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { format } from 'date-fns';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import BugIcon from '@/assets/icons/bug.svg';
-import ClearIcon from '@/assets/icons/clear.svg';
 import { ConsoleIconButton } from '@/components/console-panel/console-icon-button';
 import { ConsoleLogScroller } from '@/components/console-panel/console-log-scroller';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { rulesStore } from '@/stores/rules/index';
 import type { RulesConsoleRowProps, SequencedRuleLog } from '@/stores/rules/types';
 

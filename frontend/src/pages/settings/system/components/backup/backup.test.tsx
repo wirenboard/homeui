@@ -2,7 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import { Backup } from './backup';
 
-vi.mock('@/components/card', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Card: ({ heading, children }: any) => (
     <div><h2>{heading}</h2>{children}</div>
   ),

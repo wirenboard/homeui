@@ -2,7 +2,8 @@
 import { render, screen, fireEvent } from '@/test/render';
 import { SelectControls } from './select-controls';
 
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({ isOpened, children, heading, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -12,8 +13,6 @@ vi.mock('@/components/confirm', () => ({
         <button data-testid="close-btn" onClick={closeCallback}>Close</button>
       </div>
     ) : null,
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ placeholder, value, onChange }: any) => (
     <input
       data-testid={`input-${placeholder}`}
@@ -22,8 +21,6 @@ vi.mock('@/components/input', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/tree', () => ({
   Tree: ({ data, selectedIds, onSelectionChange }: any) => (
     <div data-testid="tree">
       {data.map((item: any) => (

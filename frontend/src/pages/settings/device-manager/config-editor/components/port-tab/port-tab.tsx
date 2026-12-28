@@ -1,13 +1,9 @@
+import { Alert, Button, Icon, Tooltip } from '@wirenboard/ui-kit';
+import { DisconnectedIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import DisconnectedIcon from '@/assets/icons/disconnected.svg';
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Icon } from '@/components/icon';
 import { JsonSchemaEditor } from '@/components/json-schema-editor';
-import { Tooltip } from '@/components/tooltip';
 import { type PortTabProps } from './types';
 import './styles.css';
 

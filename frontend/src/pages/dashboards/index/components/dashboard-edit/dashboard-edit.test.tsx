@@ -113,7 +113,7 @@ describe('DashboardEdit', () => {
         onClose={onClose}
       />,
     );
-    fireEvent.click(screen.getByText('modal.labels.cancel'));
+    fireEvent.click(screen.getByText('Cancel'));
     expect(onClose).toHaveBeenCalledOnce();
   });
 

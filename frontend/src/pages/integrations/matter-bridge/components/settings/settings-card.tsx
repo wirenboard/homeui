@@ -1,7 +1,6 @@
+import { Card, Switch } from '@wirenboard/ui-kit';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/card';
-import { Switch } from '@/components/switch';
 import type { MatterBridgeSettings } from '@/stores/matter-bridge';
 import { lockText } from '../../utils';
 import type { SettingsCardProps, SettingSwitchProps } from './types';

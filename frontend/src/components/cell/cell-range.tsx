@@ -1,6 +1,6 @@
+import { Range } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Range } from '@/components/range';
 import { type CellRangeProps } from './types';
 import './styles.css';
 

@@ -1,8 +1,8 @@
+import { Card } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { Suspense, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/card';
 import {
   JsonSchemaEditor,
   NumberEditor,

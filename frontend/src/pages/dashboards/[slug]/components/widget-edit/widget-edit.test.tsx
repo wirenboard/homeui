@@ -2,7 +2,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { WidgetEdit } from './widget-edit';
 
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
 vi.mock('react-sortablejs', () => ({
   ReactSortable: ({ children }: any) => <div>{children}</div>,
 }));

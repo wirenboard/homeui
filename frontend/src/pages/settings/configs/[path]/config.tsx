@@ -1,10 +1,10 @@
+import { Button } from '@wirenboard/ui-kit';
 import isEqual from 'lodash/isEqual';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { documentation } from '@/common/links';
-import { Button } from '@/components/button';
 import { JsonEditor } from '@/components/json-editor';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';

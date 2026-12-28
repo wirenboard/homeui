@@ -1,10 +1,7 @@
+import { Card, CollapsiblePanel, BooleanField, Tag } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/card';
-import { CollapsiblePanel } from '@/components/collapsible-panel';
-import { BooleanField } from '@/components/form';
-import { Tag } from '@/components/tag';
 import { DeviceName, SlaveId, Port } from '../common';
 import type { DeviceListProps, DevicePanelProps } from './types';
 import './styles.css';

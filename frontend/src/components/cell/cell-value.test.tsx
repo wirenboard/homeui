@@ -4,7 +4,8 @@ import Cell from '@/stores/devices/cell';
 import { CellFormat } from '@/stores/devices/cell-type';
 import { CellValue } from './cell-value';
 
-vi.mock('@/components/tooltip', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tooltip: ({ children }: any) => <div>{children}</div>,
 }));
 

@@ -1,7 +1,6 @@
+import { Dropdown, type Option, Input } from '@wirenboard/ui-kit';
 import { useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
 import { ranges, rangeUnitByInstance, type SmartDeviceCapability } from '@/stores/alice';
 import { type CapabilitySubProps } from '../types';
 import { getAvailableRangeInstances, RANGE_LIMITS_DEFAULT, RANGE_LIMITS_LOCKED } from './helpers';

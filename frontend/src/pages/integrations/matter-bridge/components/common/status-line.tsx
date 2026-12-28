@@ -1,6 +1,6 @@
+import { Icon } from '@wirenboard/ui-kit';
+import { WarnIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Icon } from '@/components/icon';
 import type { NamedLineProps, StatusLineProps } from './types';
 import './styles.css';
 

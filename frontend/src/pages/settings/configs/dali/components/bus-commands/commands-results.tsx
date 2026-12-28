@@ -1,7 +1,7 @@
+import { Table, TableCell, TableRow } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Table, TableCell, TableRow } from '@/components/table';
 import type { BusCommandsStore } from '@/stores/dali';
 import { NOT_SENT_MARKER, type ResultRow } from '@/stores/dali/bus-commands-store';
 

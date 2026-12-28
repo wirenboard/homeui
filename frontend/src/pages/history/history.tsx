@@ -1,3 +1,13 @@
+import {
+  Button,
+  DateTimePicker,
+  Dropdown,
+  type Option,
+  Progress,
+  Table,
+  TableCell,
+  TableRow,
+} from '@wirenboard/ui-kit';
 import { format } from 'date-fns';
 import { reaction } from 'mobx';
 import { observer } from 'mobx-react-lite';
@@ -5,12 +15,7 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { documentation } from '@/common/links';
-import { Button } from '@/components/button';
 import { Chart } from '@/components/chart';
-import { DateTimePicker } from '@/components/datetime-picker';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Progress } from '@/components/progress';
-import { Table, TableCell, TableRow } from '@/components/table';
 import { getLanguage } from '@/i18n/languages';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';

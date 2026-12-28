@@ -1,5 +1,5 @@
-import WarnIcon from '@/assets/icons/warn.svg';
-import { Icon } from '@/components/icon';
+import { Icon } from '@wirenboard/ui-kit';
+import { WarnIcon } from '@wirenboard/ui-kit/icons';
 import { type PortBinding } from '@/pages/settings/configs/mbgate/stores/page-store';
 
 interface PortTabLabelProps {

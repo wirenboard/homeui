@@ -12,15 +12,14 @@ vi.mock('@rpldy/uploady', () => ({
   useItemErrorListener: vi.fn(),
 }));
 vi.mock('@/common/links', () => ({ releases: '#releases' }));
-vi.mock('@/components/alert', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Alert: ({ children, variant, onClose }: any) => (
     <div data-testid="alert" data-variant={variant}>
       {children}
       {onClose && <button data-testid="alert-close" onClick={onClose} />}
     </div>
   ),
-}));
-vi.mock('@/components/button', () => ({
   Button: ({ label, variant, onClick, disabled }: any) => (
     <button
       data-testid={`btn-${variant || 'default'}`}
@@ -30,13 +29,9 @@ vi.mock('@/components/button', () => ({
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/card', () => ({
   Card: ({ heading, children }: any) => (
     <div><h2>{heading}</h2>{children}</div>
   ),
-}));
-vi.mock('@/components/checkbox', () => ({
   Checkbox: ({ title, checked, onChange }: any) => (
     <label>
       <input
@@ -48,8 +43,6 @@ vi.mock('@/components/checkbox', () => ({
       {title}
     </label>
   ),
-}));
-vi.mock('@/components/progress', () => ({
   Progress: ({ value, caption }: any) => (
     <div data-testid="progress">{caption} {value}%</div>
   ),

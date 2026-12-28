@@ -21,13 +21,15 @@ vi.mock('@/stores/devices', () => ({
     pickerTopics: [{ label: 'Group', options: [{ label: '/wb/temp', value: '/wb/temp' }] }],
   },
 }));
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  TrashIcon: () => null,
+}));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick, disabled, className }: any) => (
     <button className={className} disabled={disabled} onClick={onClick}>{label}</button>
   ),
-}));
-vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ value, options, onChange }: any) => {
     const flat = (options || []).flatMap((o: any) => o.options || [o]);
     return (

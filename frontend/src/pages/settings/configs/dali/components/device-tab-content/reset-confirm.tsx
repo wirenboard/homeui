@@ -1,8 +1,6 @@
+import { Alert, Confirm, RadioGroup } from '@wirenboard/ui-kit';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Confirm } from '@/components/confirm';
-import { RadioGroup } from '@/components/radio';
 import type { ResetConfirmProps, ResetMode } from './types';
 
 export const ResetConfirm = ({

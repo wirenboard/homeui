@@ -1,5 +1,5 @@
+import { type SvgIconComponent } from '@wirenboard/ui-kit';
 import type { ReactNode } from 'react';
-import { type SvgIconComponent } from '@/components/icon';
 
 export interface ConsoleIconButtonProps {
   icon: SvgIconComponent;

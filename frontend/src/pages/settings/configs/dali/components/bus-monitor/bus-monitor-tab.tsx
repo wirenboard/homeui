@@ -1,15 +1,16 @@
+import { Dropdown, type Option, Icon } from '@wirenboard/ui-kit';
+import {
+  ClearIcon,
+  DownloadIcon,
+  VisibilityOffIcon,
+  VisibilityIcon as VisibilityOnIcon,
+} from '@wirenboard/ui-kit/icons';
 import { format } from 'date-fns';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import ClearIcon from '@/assets/icons/clear.svg';
-import DownloadIcon from '@/assets/icons/download.svg';
-import VisibilityOffIcon from '@/assets/icons/visibility-off.svg';
-import VisibilityOnIcon from '@/assets/icons/visibility.svg';
 import { ConsoleIconButton } from '@/components/console-panel/console-icon-button';
 import { ConsoleLogScroller } from '@/components/console-panel/console-log-scroller';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Icon } from '@/components/icon';
 import type { MonitorStore } from '@/stores/dali/monitor-store';
 import { frameFilterKey, frameFilterValue } from '@/stores/dali/parse-bus-monitor-frame';
 import { parseBusMonitorLine } from '@/stores/dali/parse-bus-monitor-line';

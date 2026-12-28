@@ -2,11 +2,10 @@
 import { render, screen } from '@/test/render';
 import { CellRow } from './cell-row';
 
-vi.mock('@/components/table', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   TableRow: ({ children, ...props }: any) => <tr {...props}>{children}</tr>,
   TableCell: ({ children }: any) => <td>{children}</td>,
-}));
-vi.mock('@/components/tag', () => ({
   Tag: ({ children, variant }: any) => <span data-testid="tag" data-variant={variant}>{children}</span>,
 }));
 vi.mock('@/common/links', () => ({

@@ -5,7 +5,8 @@ import { EditUserModal } from './edit-user';
 vi.mock('@/stores/auth', () => ({
   UserRole: { User: 'user', Operator: 'operator', Admin: 'admin' },
 }));
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({
     heading, isDisabled, confirmCallback, closeCallback, children,
   }: any) => (
@@ -22,8 +23,6 @@ vi.mock('@/components/confirm', () => ({
       <button data-testid="cancel-btn" onClick={closeCallback}>cancel</button>
     </div>
   ),
-}));
-vi.mock('@/components/input', () => ({
   Input: ({ value, onChange }: any) => (
     <input
       data-testid="login-input"
@@ -31,8 +30,6 @@ vi.mock('@/components/input', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/password', () => ({
   Password: ({ value, onChange, autoComplete }: any) => (
     <input
       type="password"
@@ -41,8 +38,6 @@ vi.mock('@/components/password', () => ({
       onChange={(e: any) => onChange(e.target.value)}
     />
   ),
-}));
-vi.mock('@/components/dropdown', () => ({
   Dropdown: ({ value, options, isDisabled, onChange }: any) => (
     <select
       data-testid="type-select"

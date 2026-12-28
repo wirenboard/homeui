@@ -1,7 +1,7 @@
+import { Confirm } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
 import { MatterBridgeAdviceActionKind, matterBridgeStore } from '@/stores/matter-bridge';
 import { fabricDisplayLabel, inPageLanguage } from '../../utils';
 import { closeUnlessBusy, DialogRefusal } from '../common';

@@ -1,6 +1,5 @@
+import { Alert, Button } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { MakeFormFields } from '@/components/json-editor/forms';
 
 interface PortContentProps {

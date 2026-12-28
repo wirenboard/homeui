@@ -15,9 +15,6 @@ vi.mock('../utils', async (importOriginal) => ({
   isVirtualDevice: () => false,
   formatValue: () => '0',
 }));
-vi.mock('@/components/dialog', () => ({
-  Dialog: ({ children, isOpened }: any) => (isOpened ? <div>{children}</div> : null),
-}));
 
 beforeEach(() => {
   runInAction(() => {

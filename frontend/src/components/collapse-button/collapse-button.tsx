@@ -1,9 +1,8 @@
+import { Icon } from '@wirenboard/ui-kit';
+import { ChevronDownIcon, ChevronRightIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
-import { Icon } from '@/components/icon';
 import { type CollapseButtonProps } from './types';
 import './styles.css';
 

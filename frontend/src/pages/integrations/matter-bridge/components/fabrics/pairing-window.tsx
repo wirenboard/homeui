@@ -1,7 +1,6 @@
+import { Alert, Button } from '@wirenboard/ui-kit';
+import { PlusIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import PlusIcon from '@/assets/icons/plus.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
 import { pairingQrUrl } from '@/stores/matter-bridge';
 import { useSecondTicks } from '../../hooks';
 import { groupManualCode, timeLeft } from '../../utils';

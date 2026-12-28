@@ -1,10 +1,8 @@
+import { Card, BooleanField, OptionsField, StringField, RadioGroup } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { Card } from '@/components/card';
-import { BooleanField, OptionsField, StringField } from '@/components/form';
-import { RadioGroup } from '@/components/radio';
 import { isValidExpression } from '@/utils/safe-expression';
 import { withSelectedValue } from '@/utils/selected-option';
 import type {

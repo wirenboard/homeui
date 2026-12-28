@@ -1,12 +1,9 @@
+import { Button, Confirm, Input, Tabs, TabContent, useTabs } from '@wirenboard/ui-kit';
+import { PlusIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import PlusIcon from '@/assets/icons/plus.svg';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
-import { Input } from '@/components/input';
 import { JsonEditor } from '@/components/json-editor';
-import { Tabs, TabContent, useTabs } from '@/components/tabs';
 import { useAsyncAction } from '@/utils/async-action';
 import { NetworkType } from '../../stores/types';
 import { ConnectionItem } from '../connection-item';

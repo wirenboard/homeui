@@ -5,15 +5,11 @@ import Uploady, {
   useItemProgressListener,
   useItemErrorListener,
 } from '@rpldy/uploady';
+import { Alert, Button, Card, Checkbox, Progress } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { releases } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { Checkbox } from '@/components/checkbox';
-import { Progress } from '@/components/progress';
 import { DownloadBackupModal } from './components/download-backup-modal';
 import { FactoryResetModal } from './components/factory-reset-modal';
 import {

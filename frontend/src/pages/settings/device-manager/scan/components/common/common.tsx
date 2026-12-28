@@ -1,9 +1,6 @@
+import { Alert, BooleanField, Icon, IconSize, Tag } from '@wirenboard/ui-kit';
+import { FlashIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation, Trans } from 'react-i18next';
-import FlashIcon from '@/assets/icons/flash.svg';
-import { Alert } from '@/components/alert';
-import { BooleanField } from '@/components/form';
-import { Icon, IconSize } from '@/components/icon';
-import { Tag } from '@/components/tag';
 import './styles.css';
 
 export const ErrorCheck = ({ errors, errorId, children }) => {

@@ -1,7 +1,6 @@
+import { Button, Table, TableCell, TableRow } from '@wirenboard/ui-kit';
+import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Button } from '@/components/button';
-import { Table, TableCell, TableRow } from '@/components/table';
 import type { PasskeysViewProps } from './types';
 
 export const PasskeysTable = ({ rows, onDelete }: PasskeysViewProps) => {

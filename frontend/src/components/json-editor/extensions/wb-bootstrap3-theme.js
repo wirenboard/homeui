@@ -1,5 +1,4 @@
 import { JSONEditor } from '@wirenboard/json-editor';
-import '@/components/textarea/styles.css';
 
 export function makeWbBootstrap3Theme() {
   return class extends JSONEditor.defaults.themes.bootstrap3 {

@@ -1,7 +1,6 @@
+import { Confirm, OptionsField, StringField } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { OptionsField, StringField } from '@/components/form';
 import { type CopyDeviceModalProps } from './types';
 import './styles.css';
 

@@ -1,12 +1,8 @@
+import { Button, Dropdown, type Option, Icon, Input } from '@wirenboard/ui-kit';
+import { MoveIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReactSortable } from 'react-sortablejs';
-import MoveIcon from '@/assets/icons/move.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Button } from '@/components/button';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Icon } from '@/components/icon';
-import { Input } from '@/components/input';
 import {
   modeInstances,
   modes,

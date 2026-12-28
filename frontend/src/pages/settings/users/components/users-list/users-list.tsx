@@ -1,8 +1,6 @@
+import { Card } from '@wirenboard/ui-kit';
+import { EditIcon, KeyIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import { useTranslation } from 'react-i18next';
-import EditIcon from '@/assets/icons/edit.svg';
-import KeyIcon from '@/assets/icons/key.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Card } from '@/components/card';
 import type { UsersListProps } from './types';
 import './styles.css';
 

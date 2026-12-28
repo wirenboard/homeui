@@ -1,9 +1,6 @@
+import { Alert, Button, Card, Loader } from '@wirenboard/ui-kit';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { Loader } from '@/components/loader';
 import { diagnosticProxy, mqttClient } from '@/services';
 import { copyToClipboard } from '@/utils/clipboard';
 import { request } from '@/utils/request';

@@ -4,7 +4,6 @@ import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
 import { parse } from 'dotenv';
 import { type ConfigEnv, loadEnv } from 'vite';
-import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
 import { languagesPlugin } from './vite-plugin-languages.mts';
 import { themesPlugin } from './vite-plugin-themes.mts';
@@ -16,7 +15,6 @@ export default defineConfig(({ mode }: ConfigEnv) => {
   return {
     plugins: [
       react(),
-      svgr({ include: '**/*.svg' }),
       legacy({ modernPolyfills: true }),
       languagesPlugin(env.LANGUAGES),
       themesPlugin(env.THEMES),
@@ -29,6 +27,13 @@ export default defineConfig(({ mode }: ConfigEnv) => {
         output: {
           codeSplitting: {
             groups: [
+              // The styles override each other by order (normalize.css of glyphicons, then the package), which is
+              // lost once they are split between lazy chunks. Only CSS: the JS stays with the pages using it.
+              {
+                name: 'ui-kit-styles',
+                test: /[\\/](@wirenboard[\\/]ui-kit|glyphicons-only-bootstrap)[\\/].+\.css$/,
+                priority: 40,
+              },
               {
                 name: 'react',
                 test: /[\\/]node_modules[\\/](react|react-dom|mobx|mobx-react-lite)[\\/]/,

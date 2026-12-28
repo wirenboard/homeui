@@ -1,4 +1,4 @@
-import type { CardAction } from '@/components/card/types';
+import { type CardAction } from '@wirenboard/ui-kit';
 
 export interface DevicesViewPrefs {
   columns: number | null;

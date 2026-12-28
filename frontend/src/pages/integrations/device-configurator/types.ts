@@ -1,4 +1,4 @@
-import type { Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 import type { Device, NewDeviceRow, RoleId } from '@/stores/device-configurator';
 
 export interface PageStatus {

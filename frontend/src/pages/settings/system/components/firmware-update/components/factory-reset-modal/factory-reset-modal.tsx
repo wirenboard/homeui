@@ -1,9 +1,7 @@
+import { Button, Dialog, Input } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Button } from '@/components/button';
-import { Dialog } from '@/components/dialog';
-import { Input } from '@/components/input';
 import { request } from '@/utils/request';
 import { ModalMode } from '../../types';
 import { UploadButton } from '../upload-button';

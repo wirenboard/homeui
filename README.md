@@ -73,6 +73,7 @@ The structure of the JSON-file
     // Affects visibility only — the page or service the url points at must check
     // access rights itself
     "requiredRole": "admin",
+    // One level. Links of deeper groups are listed right in the section, without the group title
     "children": [
       {
         "id": "string",

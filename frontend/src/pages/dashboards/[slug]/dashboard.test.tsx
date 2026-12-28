@@ -44,17 +44,9 @@ const { dashStore, deviceStore, fullscreen } = vi.hoisted(() => ({
 let widgetAddProps: any = null;
 let widgetEditProps: any = null;
 
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
-vi.mock('@/layouts/page', () => import('@/test/mocks/page-layout'));
-vi.mock('@/components/columns-wrapper', () => ({
-  ColumnsWrapper: ({ children }: any) => <div>{children}</div>,
-  useMaxColumns: () => 4,
-  MIN_COLUMN_WIDTH: 376,
-}));
-vi.mock('./components/columns-editor', () => ({
-  ColumnsEditor: () => <div data-testid="columns-editor" />,
-}));
-vi.mock('@/components/card', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/tooltip'),
   Card: ({ children, heading, actions, id }: any) => (
     <div data-testid={`card-${id}`}>
       <h3>{heading}</h3>
@@ -64,6 +56,15 @@ vi.mock('@/components/card', () => ({
       {children}
     </div>
   ),
+}));
+vi.mock('@/layouts/page', () => import('@/test/mocks/page-layout'));
+vi.mock('@/components/columns-wrapper', () => ({
+  ColumnsWrapper: ({ children }: any) => <div>{children}</div>,
+  useMaxColumns: () => 4,
+  MIN_COLUMN_WIDTH: 376,
+}));
+vi.mock('./components/columns-editor', () => ({
+  ColumnsEditor: () => <div data-testid="columns-editor" />,
 }));
 vi.mock('@/components/cell', () => ({
   Cell: ({ name }: any) => <div data-testid="cell">{name}</div>,
@@ -235,7 +236,7 @@ describe('DashboardPage', () => {
       fireEvent.click(
         within(screen.getByTestId('card-w1')).getByText('dashboard.buttons.remove-widget'),
       );
-      fireEvent.click(screen.getByText('modal.labels.yes'));
+      fireEvent.click(screen.getByText('Confirm'));
       expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith('test-dash', 'w1');
     });
 
@@ -244,7 +245,7 @@ describe('DashboardPage', () => {
       fireEvent.click(
         within(screen.getByTestId('card-w1')).getByText('dashboard.buttons.remove-widget'),
       );
-      fireEvent.click(screen.getByText('modal.labels.cancel'));
+      fireEvent.click(screen.getByText('Cancel'));
       expect(dashStore.removeWidgetFromDashboard).not.toHaveBeenCalled();
     });
   });

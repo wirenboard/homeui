@@ -1,16 +1,12 @@
+import { Alert, Button, ButtonLink, Confirm, useConfirm, Tooltip } from '@wirenboard/ui-kit';
+import { FullScreenExitIcon, FullScreenIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useResizeObserver from 'use-resize-observer';
-import FullScreenExitIcon from '@/assets/icons/full-screen-exit.svg';
-import FullScreenIcon from '@/assets/icons/full-screen.svg';
 import { documentation } from '@/common/links';
-import { Alert } from '@/components/alert';
-import { Button, ButtonLink } from '@/components/button';
-import { Confirm, useConfirm } from '@/components/confirm';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';

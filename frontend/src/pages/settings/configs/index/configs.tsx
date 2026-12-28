@@ -1,8 +1,7 @@
+import { Table, TableCell, TableRow, Tooltip } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, TableCell, TableRow } from '@/components/table';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { type ConfigListItem, configsStore, WB_JSON_EDITOR } from '@/stores/configs';

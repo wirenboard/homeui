@@ -1,5 +1,5 @@
+import { Loader } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
-import { Loader } from '@/components/loader';
 import type { GatewayStore } from '@/stores/dali';
 import { LunatoneGatewayField } from './lunatone-gateway-field';
 

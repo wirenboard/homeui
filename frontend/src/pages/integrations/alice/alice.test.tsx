@@ -38,7 +38,8 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({ isOpened, heading, confirmCallback, closeCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -47,8 +48,6 @@ vi.mock('@/components/confirm', () => ({
         <button onClick={closeCallback}>cancel</button>
       </div>
     ) : null,
-}));
-vi.mock('@/components/tabs', () => ({
   Tabs: ({ items }: any) => (
     <div data-testid="tabs">
       {items?.map((i: any) => <span key={i.id}>{i.label}</span>)}
@@ -56,8 +55,6 @@ vi.mock('@/components/tabs', () => ({
   ),
   TabContent: ({ children }: any) => <div>{children}</div>,
   useTabs: () => ({ activeTab: 'all', setActiveTab: vi.fn(), onTabChange: vi.fn() }),
-}));
-vi.mock('@/components/switch', () => ({
   Switch: ({ value, onChange, ariaLabel, isDisabled }: any) => (
     <input
       type="checkbox"

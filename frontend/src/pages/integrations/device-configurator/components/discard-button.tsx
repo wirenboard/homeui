@@ -1,7 +1,6 @@
+import { Button, Confirm } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
-import { Confirm } from '@/components/confirm';
 import type { DiscardButtonProps } from '../types';
 
 export const DiscardButton = ({ size, onDiscard }: DiscardButtonProps) => {

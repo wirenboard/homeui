@@ -8,24 +8,18 @@ vi.mock('react-responsive', () => ({
   useMediaQuery: () => false,
 }));
 
-vi.mock('@/components/tooltip', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Tooltip: ({ children }: any) => <div>{children}</div>,
 }));
 
-vi.mock('@/assets/icons/chevron-right-double.svg', () => ({
-  default: (props: any) => <svg data-testid="chevron-icon" {...props} />,
-}));
-vi.mock('@/assets/icons/clear.svg', () => ({
-  default: (props: any) => <svg data-testid="clear-icon" {...props} />,
-}));
-vi.mock('@/assets/icons/close.svg', () => ({
-  default: (props: any) => <svg data-testid="close-icon" {...props} />,
-}));
-vi.mock('@/assets/icons/layout-bottom.svg', () => ({
-  default: (props: any) => <svg data-testid="layout-bottom-icon" {...props} />,
-}));
-vi.mock('@/assets/icons/layout-right.svg', () => ({
-  default: (props: any) => <svg data-testid="layout-right-icon" {...props} />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ChevronRightDoubleIcon: (props: any) => <svg data-testid="chevron-icon" {...props} />,
+  ClearIcon: (props: any) => <svg data-testid="clear-icon" {...props} />,
+  CloseIcon: (props: any) => <svg data-testid="close-icon" {...props} />,
+  LayoutBottomIcon: (props: any) => <svg data-testid="layout-bottom-icon" {...props} />,
+  LayoutRightIcon: (props: any) => <svg data-testid="layout-right-icon" {...props} />,
 }));
 
 let mockOverflowIds = new Set<string>();

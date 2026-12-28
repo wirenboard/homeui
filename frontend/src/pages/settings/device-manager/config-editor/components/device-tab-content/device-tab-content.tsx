@@ -1,19 +1,16 @@
+import { Alert, Button, Dropdown, type Option, Loader, Popup, Tooltip } from '@wirenboard/ui-kit';
+import {
+  ArrowRightIcon as MoveIcon,
+  CopyIcon,
+  RefreshIcon,
+  SettingsIcon,
+  SpinnerIcon,
+  TrashIcon,
+} from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import MoveIcon from '@/assets/icons/arrow-right.svg';
-import CopyIcon from '@/assets/icons/copy.svg';
-import RefreshIcon from '@/assets/icons/refresh.svg';
-import SettingsIcon from '@/assets/icons/settings.svg';
-import SpinnerIcon from '@/assets/icons/spinner.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Dropdown, type Option } from '@/components/dropdown';
 import { OptionalParamsSelectDialog } from '@/components/json-schema-editor';
-import { Loader } from '@/components/loader';
-import { Popup } from '@/components/popup';
-import { Tooltip } from '@/components/tooltip';
 import { EmbeddedSoftwarePanel, DeviceSettingsEditor } from '@/pages/settings/device-manager';
 import { UnknownDeviceTabContent } from '../unknown-device-tab';
 import { ReadRegistersResultAlert } from './read-registers-result-alert';

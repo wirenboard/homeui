@@ -39,7 +39,8 @@ vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));
 
-vi.mock('@/components/confirm', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Confirm: ({
     isOpened, heading, confirmCallback, closeCallback, children,
   }: any) => isOpened ? (
@@ -50,30 +51,24 @@ vi.mock('@/components/confirm', () => ({
       <button data-testid="confirm-cancel" onClick={closeCallback}>cancel</button>
     </div>
   ) : null,
-}));
-
-vi.mock('@/assets/icons/trash.svg', () => ({ default: () => null }));
-
-vi.mock('@/components/alert', () => ({
   Alert: ({ variant, children, onClose }: any) => (
     <div data-testid="alert" data-variant={variant}>
       {children}
       {onClose && <button data-testid="alert-close" onClick={onClose} />}
     </div>
   ),
-}));
-
-vi.mock('@/components/button', () => ({
   Button: ({ label, onClick, disabled, isLoading, 'aria-label': ariaLabel, ...rest }: any) => (
     <button aria-label={ariaLabel} disabled={disabled} data-loading={isLoading} onClick={onClick}>
       {rest.icon && <rest.icon />}
       {label}
     </button>
   ),
+  Loader: () => <div data-testid="loader" />,
 }));
 
-vi.mock('@/components/loader', () => ({
-  Loader: () => <div data-testid="loader" />,
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  TrashIcon: () => null,
 }));
 
 function getFontRow(name: string) {

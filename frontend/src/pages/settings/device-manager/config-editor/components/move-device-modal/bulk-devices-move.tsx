@@ -1,8 +1,6 @@
+import { Confirm, BooleanField, OptionsField, Table, TableCell, TableRow } from '@wirenboard/ui-kit';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { BooleanField, OptionsField } from '@/components/form';
-import { Table, TableCell, TableRow } from '@/components/table';
 import { type DeviceTabStore } from '@/stores/device-manager';
 import { type BulkDevicesMoveProps } from './types';
 

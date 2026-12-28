@@ -1,4 +1,4 @@
-import { type Option } from '@/components/dropdown';
+import { type Option } from '@wirenboard/ui-kit';
 import { type Widget } from '@/stores/dashboards/widget';
 import { type Cell } from '@/stores/devices';
 

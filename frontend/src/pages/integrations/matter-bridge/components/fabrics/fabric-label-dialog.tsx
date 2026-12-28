@@ -1,8 +1,7 @@
+import { Confirm, Input } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
-import { Input } from '@/components/input';
 import { matterBridgeStore } from '@/stores/matter-bridge';
 import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { FabricLabelDialogProps } from './types';

@@ -1,10 +1,8 @@
+import { Input, Range, Switch } from '@wirenboard/ui-kit';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/input';
-import { Range } from '@/components/range';
-import { Switch } from '@/components/switch';
 import { NumberStore, type ObjectStore, type PropertyStore } from '@/stores/json-schema-editor';
 import {
   DALI_TC_MASK_VALUE,

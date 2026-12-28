@@ -1,6 +1,6 @@
+import { Tooltip } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
-import { Tooltip } from '@/components/tooltip';
 import type { TruncatedNameProps, TruncationMarkProps } from './types';
 import './styles.css';
 

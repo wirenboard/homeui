@@ -72,7 +72,7 @@ describe('WidgetDelete', () => {
         onDelete={onDelete}
       />,
     );
-    fireEvent.click(screen.getByText('modal.labels.yes'));
+    fireEvent.click(screen.getByText('Confirm'));
     expect(onDelete).toHaveBeenCalledOnce();
   });
 
@@ -87,7 +87,7 @@ describe('WidgetDelete', () => {
         onDelete={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByText('modal.labels.cancel'));
+    fireEvent.click(screen.getByText('Cancel'));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

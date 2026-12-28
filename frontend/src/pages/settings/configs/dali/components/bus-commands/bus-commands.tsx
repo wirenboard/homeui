@@ -1,9 +1,7 @@
+import { Alert, Button, Card } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import type { ListCommandsEntry } from '@/stores/dali/types';
 import { CatalogModal } from './catalog-modal';
 import { CommandsEditor } from './commands-editor';

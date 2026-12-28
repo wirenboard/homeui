@@ -1,7 +1,7 @@
+import { Colorpicker } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Colorpicker } from '@/components/colorpicker';
 import { rgbToHex, hexToRgb } from '@/utils/color';
 import { CHANNEL_MAX, ChannelSlider } from './components/channel-slider';
 import type { DaliRGBEditorProps } from './types';

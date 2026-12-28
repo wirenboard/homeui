@@ -1,6 +1,6 @@
+import { ClearIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import ClearIcon from '@/assets/icons/clear.svg';
 import { ConsoleIconButton } from '@/components/console-panel/console-icon-button';
 import { ConsoleLogScroller } from '@/components/console-panel/console-log-scroller';
 import type { FirmwareUpdateStore } from './store';

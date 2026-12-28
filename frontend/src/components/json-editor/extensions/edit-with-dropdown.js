@@ -1,13 +1,14 @@
 import { JSONEditor } from '@wirenboard/json-editor';
+import { Dropdown } from '@wirenboard/ui-kit';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Dropdown } from '@/components/dropdown';
+import { withUiKit } from './with-ui-kit';
 
 // Editor for integer or string values.
 // It allows free value editing and has additional dropdown list with possible values.
 // Values in dropdown are defined by options.enum_values array.
 // Titles for values could be set in options.enum_titles array.
-export function makeEditWithDropdownEditor() {
+export function makeEditWithDropdownEditor(uiKit) {
   return class extends JSONEditor.AbstractEditor {
     preBuild() {
       this.enumSource = [];
@@ -104,7 +105,7 @@ export function makeEditWithDropdownEditor() {
       }
 
       this.reactRoot.render(
-        createElement(Dropdown, {
+        withUiKit(uiKit, createElement(Dropdown, {
           options: this.dropdownOptions || [],
           value: this.value,
           isCreatable: true,
@@ -116,7 +117,7 @@ export function makeEditWithDropdownEditor() {
             this.setValue(option?.value ?? '');
             this.onChange(true);
           },
-        }),
+        })),
       );
     }
 

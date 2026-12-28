@@ -1,5 +1,5 @@
+import { ZoomableImage } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { ZoomableImage } from '@/components/zoomable-image';
 import { getDevicePictureUrl } from '@/stores/dali/device-store';
 import { getDeviceInfoFields, getDeviceNames, getDeviceTypeNames } from './device-info-fields';
 import type { DeviceInfoField, DeviceInfoPanelProps } from './types';

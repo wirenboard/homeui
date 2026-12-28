@@ -1,11 +1,10 @@
+import { Button, Tag } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { documentation } from '@/common/links';
-import { Button } from '@/components/button';
 import { CodeEditor } from '@/components/code-editor';
-import { Tag } from '@/components/tag';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
 import { devicesStore } from '@/stores/devices';

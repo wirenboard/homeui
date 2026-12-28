@@ -1,5 +1,5 @@
+import { Button } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
 import { DEVICE_TYPES, TYPE_CATEGORIES, type TypeCategory } from '@/stores/device-configurator';
 import type { TypeTilesProps } from '../types';
 import { TYPE_ICONS, typeShortName } from '../utils';

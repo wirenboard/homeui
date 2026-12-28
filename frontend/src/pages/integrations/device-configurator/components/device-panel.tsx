@@ -1,17 +1,9 @@
+import { Alert, Button, StringField, Icon, IconSize, Input } from '@wirenboard/ui-kit';
+import { ChevronDownIcon, ChevronRightIcon, EditSquareIcon, PlusIcon, TrashIcon } from '@wirenboard/ui-kit/icons';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
-import EditSquareIcon from '@/assets/icons/edit-square.svg';
-import PlusIcon from '@/assets/icons/plus.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { StringField } from '@/components/form';
-import { Icon, IconSize } from '@/components/icon';
-import { Input } from '@/components/input';
 import {
   CHANNEL_CLASSES, configuratorStore, findType, inheritedName, isUnnamed, MAX_PARTS, MAX_PARTS_TOTAL,
   primaryRole, rowKey, rowName, splitKey, typeRoles, unnamedRows,

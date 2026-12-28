@@ -1,5 +1,5 @@
+import { Tag } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Tag } from '@/components/tag';
 import type { MatterBridgeOutcome } from '@/stores/matter-bridge';
 import { useTimes } from '../../hooks';
 import { bridgeWord, fabricDisplayLabel, fabricVendor } from '../../utils';

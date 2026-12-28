@@ -14,22 +14,19 @@ vi.mock('@dnd-kit/modifiers', () => ({
 vi.mock('react-responsive', () => ({
   useMediaQuery: () => false,
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick, disabled, isLoading, ...rest }: any) => (
     <button disabled={disabled} data-loading={isLoading} aria-label={rest['aria-label']} onClick={onClick}>
       {rest.icon && <rest.icon />}{label}
     </button>
   ),
-}));
-vi.mock('@/components/card', () => ({
   Card: ({ heading, children }: any) => (
     <div data-testid="card">
       <h3>{heading}</h3>
       {children}
     </div>
   ),
-}));
-vi.mock('@/components/form', () => ({
   StringField: ({ title, value, onChange }: any) => (
     <div data-testid={`string-field-${title}`}>
       <label>{title}</label>
@@ -51,10 +48,13 @@ vi.mock('@/components/form', () => ({
 vi.mock('@/utils/async-action', () => ({
   useAsyncAction: (fn: any) => [fn, false],
 }));
-vi.mock('@/assets/icons/arrow-down.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/arrow-up.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/arrow-left.svg', () => ({ default: () => null }));
-vi.mock('@/assets/icons/arrow-right.svg', () => ({ default: () => null }));
+vi.mock('@wirenboard/ui-kit/icons', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ArrowDownIcon: () => null,
+  ArrowUpIcon: () => null,
+  ArrowLeftIcon: () => null,
+  ArrowRightIcon: () => null,
+}));
 vi.mock('../connection-item', () => ({
   ConnectionItem: ({ connection }: any) => <span data-testid="connection-item">{connection.name}</span>,
 }));

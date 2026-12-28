@@ -1,6 +1,6 @@
+import { Confirm } from '@wirenboard/ui-kit';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { Confirm } from '@/components/confirm';
 import { matterBridgeStore } from '@/stores/matter-bridge';
 import { closeUnlessBusy, DialogRefusal } from '../common';
 import type { NewCodeDialogProps } from './types';

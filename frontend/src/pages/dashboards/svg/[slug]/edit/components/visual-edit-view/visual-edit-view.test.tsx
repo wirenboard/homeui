@@ -5,7 +5,6 @@ import { VisualEditView } from './visual-edit-view';
 
 const { openFilePickerMock } = vi.hoisted(() => ({ openFilePickerMock: vi.fn() }));
 
-vi.mock('@/components/tooltip', () => ({ Tooltip: ({ children }: any) => <div>{children}</div> }));
 vi.mock('use-file-picker', () => ({
   useFilePicker: () => ({ openFilePicker: openFilePickerMock }),
 }));

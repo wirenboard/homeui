@@ -1,6 +1,6 @@
 import { json } from '@codemirror/lang-json';
+import { Button } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button';
 import { CodeEditor } from '@/components/code-editor';
 import { type JsonBindingsEditorProps } from './types';
 import './styles.css';

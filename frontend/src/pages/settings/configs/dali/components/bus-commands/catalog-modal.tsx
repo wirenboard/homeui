@@ -1,8 +1,6 @@
+import { Dialog, Input, Tree, type TreeItem } from '@wirenboard/ui-kit';
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '@/components/dialog';
-import { Input } from '@/components/input';
-import { Tree, type TreeItem } from '@/components/tree';
 import type { ListCommandsEntry } from '@/stores/dali/types';
 
 interface CatalogModalProps {

@@ -1,5 +1,5 @@
+import { CollapsiblePanel } from '@wirenboard/ui-kit';
 import { useTranslation } from 'react-i18next';
-import { CollapsiblePanel } from '@/components/collapsible-panel';
 import type { UnsupportedChannelsProps } from '../types';
 
 export const UnsupportedChannels = ({ items }: UnsupportedChannelsProps) => {

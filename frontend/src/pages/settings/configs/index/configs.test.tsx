@@ -23,15 +23,14 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/table', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Table: ({ children }: any) => <table><tbody>{children}</tbody></table>,
   TableRow: ({ children, isHeading, url, ...rest }: any) =>
     isHeading
       ? <tr data-testid="heading-row">{children}</tr>
       : <tr data-testid="config-row" data-url={url} aria-label={rest['aria-label']}>{children}</tr>,
   TableCell: ({ children }: any) => <td>{children}</td>,
-}));
-vi.mock('@/components/tooltip', () => ({
   Tooltip: ({ children }: any) => <span>{children}</span>,
 }));
 

@@ -1,13 +1,8 @@
+import { Button, Checkbox, Confirm, Dropdown, type Option, Input } from '@wirenboard/ui-kit';
+import { ChevronDownIcon, ChevronRightIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ChevronDownIcon from '@/assets/icons/chevron-down.svg';
-import ChevronRightIcon from '@/assets/icons/chevron-right.svg';
-import { Button } from '@/components/button';
-import { Checkbox } from '@/components/checkbox';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Input } from '@/components/input';
 import {
   configuratorStore, recipeModelTitle, recipeSkipped, splitKey, topicOf, typeRoles, type NewDeviceRow, type RoleId,
 } from '@/stores/device-configurator';

@@ -13,9 +13,12 @@ const { resizeWidth } = vi.hoisted(() => ({
 
 let editProps: Record<string, any> = {};
 
-vi.mock('@/components/tooltip', () => import('@/test/mocks/tooltip'));
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  ...await import('@/test/mocks/tooltip'),
+  ...await import('@/test/mocks/dropdown'),
+}));
 vi.mock('@/layouts/page', () => import('@/test/mocks/page-layout'));
-vi.mock('@/components/dropdown', () => import('@/test/mocks/dropdown'));
 vi.mock('@/stores/dashboards', () => import('@/test/mocks/dashboards-store'));
 vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
 vi.mock('use-resize-observer', () => ({ default: () => ({ ref: vi.fn(), width: resizeWidth.value }) }));
@@ -261,7 +264,7 @@ describe('DashboardList', () => {
       renderList();
       const d1 = store.dashboards.get('d1')! as any;
       fireEvent.click(getDeleteButton('Main'));
-      fireEvent.click(screen.getByText('modal.labels.cancel'));
+      fireEvent.click(screen.getByText('Cancel'));
       expect(d1.delete).not.toHaveBeenCalled();
     });
   });

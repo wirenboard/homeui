@@ -63,27 +63,15 @@ vi.mock('@/layouts/page', () => ({
     </div>
   ),
 }));
-vi.mock('@/components/button', () => ({
+vi.mock('@wirenboard/ui-kit', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   Button: ({ label, onClick, disabled }: any) => (
     <button data-testid={`btn-${label}`} disabled={disabled} onClick={onClick}>
       {label}
     </button>
   ),
-}));
-vi.mock('@/components/alert', () => ({
   Alert: ({ children }: any) => <div data-testid="alert">{children}</div>,
-}));
-vi.mock('@/components/form', () => ({
   StringField: ({ value }: any) => <input data-testid="string-field" value={value} readOnly />,
-}));
-vi.mock('@/components/json-editor/forms', () => ({
-  CustomEditorBuilderContext: { Provider: ({ children }: any) => <>{children}</> },
-  ShowParamCaptionContext: { Provider: ({ children }: any) => <>{children}</> },
-  Form: ({ store }: any) => <div data-testid="json-form">{store ? 'form' : null}</div>,
-  MakeFormFields: () => null,
-  makeParameterStoreFromJsonSchema: vi.fn(),
-}));
-vi.mock('@/components/confirm', () => ({
   Confirm: ({ isOpened, children, confirmCallback }: any) =>
     isOpened ? (
       <div data-testid="confirm-dialog">
@@ -91,6 +79,13 @@ vi.mock('@/components/confirm', () => ({
         <button data-testid="confirm-btn" onClick={confirmCallback}>OK</button>
       </div>
     ) : null,
+}));
+vi.mock('@/components/json-editor/forms', () => ({
+  CustomEditorBuilderContext: { Provider: ({ children }: any) => <>{children}</> },
+  ShowParamCaptionContext: { Provider: ({ children }: any) => <>{children}</> },
+  Form: ({ store }: any) => <div data-testid="json-form">{store ? 'form' : null}</div>,
+  MakeFormFields: () => null,
+  makeParameterStoreFromJsonSchema: vi.fn(),
 }));
 vi.mock('./components/select-controls', () => ({
   SelectControls: ({ isOpen }: any) =>

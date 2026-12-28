@@ -1,23 +1,29 @@
+import {
+  Alert,
+  Button,
+  Card,
+  Confirm,
+  Dropdown,
+  type Option,
+  Icon,
+  IconSize,
+  SearchBar,
+  Tooltip,
+} from '@wirenboard/ui-kit';
+import {
+  CodeIcon,
+  CollapseIcon,
+  ExpandIcon,
+  ModbusIcon,
+  SystemDeviceIcon,
+  TrashIcon,
+  ZigbeeIcon,
+} from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import CodeIcon from '@/assets/icons/code.svg';
-import CollapseIcon from '@/assets/icons/collapse.svg';
-import ExpandIcon from '@/assets/icons/expand.svg';
-import ModbusIcon from '@/assets/icons/modbus.svg';
-import SystemDeviceIcon from '@/assets/icons/system-device.svg';
-import TrashIcon from '@/assets/icons/trash.svg';
-import ZigbeeIcon from '@/assets/icons/zigbee.svg';
-import { Alert } from '@/components/alert';
-import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Cell } from '@/components/cell';
 import { ColumnsWrapper, useMaxColumns, MIN_COLUMN_WIDTH } from '@/components/columns-wrapper';
-import { Confirm } from '@/components/confirm';
-import { Dropdown, type Option } from '@/components/dropdown';
-import { Icon, IconSize } from '@/components/icon';
-import { SearchBar } from '@/components/search-bar';
-import { Tooltip } from '@/components/tooltip';
 import { PageLayout } from '@/layouts/page';
 import { ColumnsEditor } from '@/pages/dashboards/[slug]/components/columns-editor';
 import { authStore, UserRole } from '@/stores/auth';
