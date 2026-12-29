@@ -61,3 +61,25 @@ export interface SequencedRuleLog {
 export interface RulesConsoleRowProps {
   log: RuleLog;
 }
+
+export type RuleCheckStatus = 'ready' | 'pending' | 'not-ts' | 'unsupported';
+
+export interface RuleCheckDiagnostic {
+  line: number;
+  column: number;
+  severity: 'error' | 'warning';
+  message: string;
+  code?: number;
+}
+
+export interface RuleCheckResult {
+  status: RuleCheckStatus;
+  /** Filled only for the "ready" status. */
+  diags?: RuleCheckDiagnostic[];
+}
+
+export interface ResolvedModule {
+  /** Absolute path of the module file on the controller. */
+  path: string;
+  content: string;
+}

@@ -1,6 +1,8 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { editorProxy, mqttClient } from '@/services';
 import { generateNextId } from '@/utils/id';
+import { getErrorLine, ruleDiagnosticsStore } from './diagnostics';
+import { getRuleFileExtension, RULE_FILE_EXTENSION_RX } from './rule-file-extension';
 import type { Rule, RuleError, RuleLevel, RuleListItem, RuleLog } from './types';
 
 export const MAX_MESSAGES = 500;
@@ -76,17 +78,18 @@ export default class RulesStore {
   async save(rule: Rule): Promise<string> {
     let path = rule.initName;
     if (!path) {
-      path = this.getValidRuleName(rule.name);
+      path = await this._getRulePath(rule.name);
     }
 
-    return editorProxy.Save({ path, content: rule.content })
+    return ruleDiagnosticsStore
+      .trackSave(path, rule.content, () => editorProxy.Save({ path, content: rule.content }))
       .then(async (res) => {
         runInAction(() => {
           if (res.error) {
             this.setError({
               message: res.error,
               traceback: res.traceback,
-            });
+            }, res.path);
           } else {
             rule.error = null;
           }
@@ -96,15 +99,16 @@ export default class RulesStore {
   }
 
   async rename(oldName: string, newName: string): Promise<string> {
-    return editorProxy.Rename({ path: oldName, new_path: this.getValidRuleName(newName) })
+    const path = await this._getRulePath(newName, getRuleFileExtension(oldName));
+    return editorProxy.Rename({ path: oldName, new_path: path })
       .then(async () => {
         await new Promise((resolve) => setTimeout(resolve, 1500));
-        return this.getValidRuleName(newName);
+        return path;
       });
   }
 
   async checkIsNameUnique(name: string): Promise<boolean> {
-    const path = this.getValidRuleName(name);
+    const path = await this._getRulePath(name, getRuleFileExtension(this.rule.initName));
     const list = await this.getList();
     if (list.some((rule) => rule.virtualPath === path)) {
       throw new Error('file-exists');
@@ -113,8 +117,8 @@ export default class RulesStore {
     return true;
   }
 
-  getValidRuleName(path: string): string {
-    return path.endsWith('.js') ? path : `${path}.js`;
+  getValidRuleName(path: string, extension = '.js'): string {
+    return RULE_FILE_EXTENSION_RX.test(path) ? path : `${path}${extension}`;
   }
 
   async changeState(path: string, state: boolean): Promise<void> {
@@ -137,10 +141,10 @@ export default class RulesStore {
   async copyRule(path: string) {
     const copiedRule = await this.load(path);
     copiedRule.name = generateNextId(
-      this.rules.map((rule) => rule.virtualPath.replace(/\.js$/, '')),
-      copiedRule.name.replace(/\.js$/, ''),
+      this.rules.map((rule) => rule.virtualPath.replace(RULE_FILE_EXTENSION_RX, '')),
+      copiedRule.name.replace(RULE_FILE_EXTENSION_RX, ''),
     );
-    const copiedRuleName = await this.save({ ...copiedRule, initName: this.getValidRuleName(copiedRule.name) });
+    const copiedRuleName = await this.save({ ...copiedRule, initName: copiedRule.name + getRuleFileExtension(path) });
     await new Promise((resolve) => setTimeout(resolve, 2000));
     await this.changeState(copiedRuleName, false);
   }
@@ -155,12 +159,11 @@ export default class RulesStore {
     });
   }
 
-  setError(error: RuleError) {
+  setError(error: RuleError, path = this.rule.initName) {
     this.rule.error = {
       message: error?.message || '',
+      errorLine: getErrorLine(error?.traceback, path),
     };
-
-    this.rule.error.errorLine = error?.traceback?.length ? error?.traceback[0].line : null;
   }
 
   subscribeRuleDebugging() {
@@ -181,25 +184,39 @@ export default class RulesStore {
 
   subscribeRulesLogs() {
     mqttClient.addStickySubscription('/wbrules/log/+', ({ topic, payload }) => {
+      const level = topic.replace(/^.*\//, '') as RuleLevel;
       runInAction(() => {
         if (this.logs.length === MAX_MESSAGES) {
           this.logs.shift();
         }
         this.logs.push({
-          level: topic.replace(/^.*\//, '') as RuleLevel,
+          level,
           payload: payload.trim(),
           time: new Date().getTime(),
         });
         this.totalAppended += 1;
       });
+      if (level === 'error') {
+        ruleDiagnosticsStore.recordError(payload.trim());
+      }
+    });
+    mqttClient.addStickySubscription('/wbrules/updates/changed', ({ payload }) => {
+      void ruleDiagnosticsStore.handleRuleChange(payload);
     });
   }
 
   unSubscribeRulesLogs() {
     mqttClient.unsubscribe('/wbrules/log/+');
+    mqttClient.unsubscribe('/wbrules/updates/changed');
   }
 
   clearLogs() {
     this.logs = [];
+  }
+
+  /** wb-rules before version 4 accepts only .js files. */
+  private async _getRulePath(name: string, extension?: string): Promise<string> {
+    const path = this.getValidRuleName(name, extension);
+    return path.endsWith('.js') || await editorProxy.hasMethod('Check') ? path : `${path}.js`;
   }
 }

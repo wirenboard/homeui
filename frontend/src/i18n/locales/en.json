@@ -756,7 +756,9 @@
          "create": "New",
          "save": "Save",
          "copy": "Copy",
-         "delete": "Delete"
+         "delete": "Delete",
+         "problems_one": "{{count}} error",
+         "problems_other": "{{count}} errors"
       },
       "labels": {
          "delete-title": "Rule deletion",
@@ -777,6 +779,19 @@
          "dot-name": "File name should not start with a dot",
          "outside-dir": "File path should not point outside the rules directory",
          "mqtt-connection": "MQTT client is not connected"
+      },
+      "problems": {
+         "title": "Errors",
+         "title-count": "Errors ({{count}})",
+         "empty": "No errors",
+         "error": "Error",
+         "warning": "Warning"
+      },
+      "await": {
+         "condition": "This condition is always true, because the value is a Promise. Did you forget await?",
+         "endless-loop": "This Promise is not awaited, so it does not pause the loop. Did you forget await?",
+         "useless": "await has no effect here, the value is not a Promise",
+         "control": "A Promise is written to the control. Did you forget await?"
       }
    },
    "rules-console": {

@@ -20,4 +20,9 @@ export default [
     files: ['**/*.test.ts', '**/*.test.tsx', 'src/test/**/*.ts'],
     ...vitest.configs.env,
   },
+  {
+    // These files import TypeScript, looking for cycles inside its 9 MB takes all the memory
+    files: ['src/stores/rules/language-service/*.ts'],
+    rules: { 'import/no-cycle': ['error', { ignoreExternal: true }] },
+  },
 ];

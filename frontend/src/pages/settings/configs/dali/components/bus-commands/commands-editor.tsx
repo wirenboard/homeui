@@ -91,7 +91,6 @@ export const CommandsEditor = observer(({ store, onEditorReady }: CommandsEditor
       <CodeEditor
         text={store.text}
         extensions={extensions}
-        withBreakpoints={false}
         basicSetup={{
           lineNumbers: false,
           autocompletion: false,

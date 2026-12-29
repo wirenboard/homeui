@@ -10,6 +10,8 @@ export default class Cell {
   public deviceId: string;
   public controlId: string;
   public type: CellType | 'incomplete' = 'incomplete';
+  /** Unlike `type`, not replaced when homeui doesn't know it. */
+  public declaredType = '';
   public error: CellError[] | null = null;
   public min?: number;
   public max?: number;
@@ -108,6 +110,7 @@ export default class Cell {
   }
 
   setType(type: CellType) {
+    this.declaredType = type || '';
     if (type) {
       if (cellType.has(type)) {
         this.type = type;

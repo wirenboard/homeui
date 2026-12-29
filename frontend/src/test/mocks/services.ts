@@ -41,6 +41,9 @@ export const editorProxyMock = {
   Rename: vi.fn() as Mock,
   ChangeState: vi.fn() as Mock,
   Remove: vi.fn() as Mock,
+  Check: vi.fn() as Mock,
+  ResolveModule: vi.fn() as Mock,
+  hasMethod: vi.fn(() => Promise.resolve(false)) as Mock,
 };
 
 export const fwUpdateProxyMock = {};

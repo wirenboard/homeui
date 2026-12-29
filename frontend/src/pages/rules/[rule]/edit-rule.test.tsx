@@ -26,12 +26,11 @@ const { rulesMock, navigateMock, paramsMock, setIsDirtyMock } = vi.hoisted(() =>
 }));
 
 vi.mock('@/stores/rules', () => ({ rulesStore: rulesMock }));
-vi.mock('@/stores/rules/autocomplete', () => ({ getExtensions: () => [] }));
+vi.mock('./use-rule-editor', () => ({ useRuleEditor: () => ({ extensions: [], problemsCount: { total: 0 } }) }));
 vi.mock('@/stores/auth', () => ({
   authStore: { hasRights: vi.fn(() => true) },
   UserRole: { Admin: 'admin' },
 }));
-vi.mock('@/stores/devices', () => ({ devicesStore: {} }));
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<any>('react-router-dom');
   return {

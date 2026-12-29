@@ -2,7 +2,7 @@
 
 import { type CompletionSource, snippetCompletion } from '@codemirror/autocomplete';
 
-const snippets = [
+export const snippets = [
   snippetCompletion(
     'log("${1:string}");',
     { label: 'log', type: 'function', detail: '(fmt, ...args)' },
