@@ -1,40 +1,22 @@
-import { Alert, Button } from '@wirenboard/ui-kit';
-import { useTranslation } from 'react-i18next';
+import { Alert } from '@wirenboard/ui-kit';
 import { MakeFormFields } from '@/components/json-editor/forms';
+import { PortCard } from '../port-card';
 
 interface PortContentProps {
   params: Record<string, any>;
-  conflictPortNames: string[];
+  conflictError: string;
   onDelete?: () => void;
 }
 
-export const PortContent = ({ params, conflictPortNames, onDelete }: PortContentProps) => {
-  const { t } = useTranslation();
-  return (
-    <>
-      {!!conflictPortNames.length && (
-        <Alert variant="danger" className="mbgate-portConflict">
-          {t('mbgate.errors.port-conflict', {
-            ports: conflictPortNames.map((name) => `«${name}»`).join(', '),
-          })}
-        </Alert>
-      )}
-      {onDelete && (
-        <div className="mbgate-portName">
-          <div className="form-content">
-            {MakeFormFields([['name', params.name]])}
-          </div>
-          <Button
-            label={t('mbgate.buttons.delete-port')}
-            variant="danger"
-            aria-haspopup="dialog"
-            onClick={onDelete}
-          />
-        </div>
-      )}
-      <div className="form-content">
-        {MakeFormFields([['modbus', params.modbus], ['registers', params.registers]])}
-      </div>
-    </>
-  );
-};
+export const PortContent = ({ params, conflictError, onDelete }: PortContentProps) => (
+  <div className="mbgate-portContent">
+    {conflictError && <Alert variant="danger" role="alert">{conflictError}</Alert>}
+    <PortCard
+      modbus={params.modbus}
+      name={params.name}
+      conflictError={conflictError}
+      onDelete={onDelete}
+    />
+    {MakeFormFields([['registers', params.registers]])}
+  </div>
+);
