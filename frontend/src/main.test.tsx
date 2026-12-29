@@ -168,6 +168,24 @@ describe('bootstrap: router creation is gated by the HTTPS switch', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it('reloads the page when a chunk fails to load, unless it is the MQTT library', async () => {
+    const reload = stubReload();
+    findTargetMock.mockResolvedValue(null);
+    await boot();
+    const { mqttClient } = await import('@/services');
+    // Called directly: the listeners of the other boots are still on the window
+    const handlePreloadError = vi.mocked(window.addEventListener).mock.calls
+      .find(([type]) => type as string === 'vite:preloadError')[1] as () => void;
+
+    mqttClient.isLoadingLibrary = true;
+    handlePreloadError();
+    expect(reload).not.toHaveBeenCalled();
+
+    mqttClient.isLoadingLibrary = false;
+    handlePreloadError();
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it('creates the router when looking the device up fails', async () => {
     findTargetMock.mockRejectedValue(new Error('device info is unreachable'));
 
