@@ -1,53 +1,50 @@
-.mbgate {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-}
-
-.mbgate-tabList {
-    width: 20%;
-    max-width: 250px;
+.mbgate .tabs-buttonWrapper {
     flex-shrink: 0;
-    margin-right: 12px;
 }
 
 .mbgate-tabContent {
-    flex-grow: 1;
-    min-width: 0;
-    border: 1px solid var(--border-color);
-    background: var(--container-background-hover);
-    padding: 8px 18px;
+    padding-top: 16px;
 }
 
-.mbgate-tabContent [role="tabpanel"] > .form-content > fieldset:first-child > .form-header {
+.mbgate-withSideTabs {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.mbgate-withSideTabs .mbgate-tabs {
+    width: 20%;
+    max-width: 220px;
+    flex-shrink: 0;
+}
+
+.mbgate-withSideTabs .mbgate-tabContent {
+    flex: 1;
+    min-width: 0;
     padding-top: 0;
 }
 
-.mbgate-mobile .mbgate-tabList {
-    width: 100%;
-    max-width: none;
-    margin-right: 0;
+.mbgate-tabContent .form-content {
+    gap: 12px;
 }
 
-.mbgate-mobile .mbgate-tabContent {
-    padding: 0;
-    border: none;
-    background: none;
+.mbgate-card {
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--table-border-radius);
+    background: var(--container-background);
 }
 
-.mbgate-mobile .tabs-buttonSelected {
-    border-right: 0 !important;
+.mbgate-errorMark {
+    margin-left: 6px;
+    vertical-align: middle;
+    color: var(--danger-color);
 }
 
-.mbgate-portName {
+.mbgate-portContent {
     display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.mbgate-portName > .form-content {
-    flex-grow: 1;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .mbgate-portTab {
@@ -62,7 +59,14 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    word-break: break-word;
+    max-width: 220px;
+}
+
+.mbgate-portTabName,
+.mbgate-portTabDetails {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .mbgate-portTabName {
@@ -73,16 +77,13 @@
     color: var(--danger-color);
 }
 
-.mbgate-portConflict {
-    margin-bottom: 12px;
-}
-
 .mbgate-portTabDetails {
     color: var(--gray-color);
     font-size: var(--font-size-small);
 }
 
 .mbgate-settingsTab {
+    height: 100%;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -93,47 +94,8 @@
     color: var(--gray-color);
 }
 
-.mbgate-registersHeader {
-    all: unset;
-    width: 100%;
-    padding: 6px 0;
-    border-bottom: 1px dashed var(--light-gray-color);
-    margin-bottom: 12px;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: baseline;
-}
-
-.mbgate-registerName {
-    flex-shrink: 0;
-    font-size: var(--font-size-large);
-    font-weight: bold;
-    color: var(--text-color);
-}
-
-.mbgate-registerContent {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.mbgate-channelName {
-    min-width: 300px;
-}
-
 .mbgate .form-group {
     margin-bottom: 0;
-}
-
-.mbgate table:has(tr > *:nth-child(6)) [type="number"] {
-    max-width: 100px;
-}
-
-.mbgate table .dropdown-m {
-    min-width: 100px;
 }
 
 .mbgate input[type="text"],

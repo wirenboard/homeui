@@ -355,6 +355,13 @@ describe('MbGateStore', () => {
       expect(store.checkAllControlsConfigured(port.params.registers)).toBe(false);
     });
 
+    test('returns false until devices are loaded', () => {
+      devicesStore = makeDevicesStore({}, []);
+      const store = new MbGateStore(configsStore as any, devicesStore as any);
+      store.paramsStore = makeParamsStore(emptyRegisters());
+      expect(store.checkAllControlsConfigured()).toBe(false);
+    });
+
     test('returns true when all cells configured', () => {
       devicesStore = makeDevicesStore({}, [
         ['dev1', { cells: new Set(['dev1/c1']) }],
@@ -443,6 +450,33 @@ describe('MbGateStore', () => {
       );
     });
 
+    test('createPort makes a draft with the first free TCP port without adding it', () => {
+      const ps = makeParamsStore(emptyRegisters(), { host: '*', port: 502 }, [makePortStore({ host: '*', port: 503 })]);
+      const draft = { setValue: vi.fn(), submit: vi.fn() };
+      const store = new MbGateStore(configsStore as any, devicesStore as any);
+      store.paramsStore = ps;
+      store.paramsStore.params.additional_ports.makeItemFormFn = () => draft;
+
+      store.createPort();
+
+      expect(draft.setValue).toHaveBeenCalledWith({
+        modbus: { host: '*', port: 504 },
+        registers: emptyRegisters(),
+      });
+      expect(draft.submit).toHaveBeenCalled();
+      expect(store.additionalPorts).toHaveLength(1);
+    });
+
+    test('addPort appends a port with the given value', () => {
+      const ps = makeParamsStore();
+      const value = { name: 'SCADA', modbus: { host: '*', port: 1502 }, registers: emptyRegisters() };
+      const store = new MbGateStore(configsStore as any, devicesStore as any);
+      store.paramsStore = ps;
+
+      expect(store.addPort(value)).toBe(0);
+      expect(ps.params.additional_ports.getAddedPort(0).setValue).toHaveBeenCalledWith(value);
+    });
+
     test('removePort removes port by index', () => {
       const ps = makeParamsStore(emptyRegisters(), { host: '*', port: 502 }, [
         makePortStore({ host: '*', port: 503 }),
@@ -519,6 +553,19 @@ describe('MbGateStore', () => {
     test('RTU ports without device do not conflict', () => {
       expect(conflictsFor({ path: undefined }, { path: undefined })).toEqual([[], []]);
     });
+  });
+
+  test.each([
+    { title: 'TCP port of the main port', modbus: { host: '10.0.0.1', port: 502 }, expected: [0] },
+    { title: 'RTU device of an additional port', modbus: { path: '/dev/ttyRS485-1' }, expected: [1] },
+    { title: 'free TCP port', modbus: { host: '*', port: 503 }, expected: [] },
+  ])('getPortConflicts of a port that is not added yet: $title', ({ modbus, expected }) => {
+    const store = new MbGateStore(configsStore as any, devicesStore as any);
+    store.paramsStore = makeParamsStore(emptyRegisters(), { host: '*', port: 502 }, [
+      makePortStore({ path: '/dev/ttyRS485-1' }),
+    ]);
+
+    expect(store.getPortConflicts(makePortStore(modbus) as any)).toEqual(expected);
   });
 
   describe('portBindings', () => {

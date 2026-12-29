@@ -583,18 +583,52 @@
       "title": "MQTT to Modbus TCP and RTU slave gateway configuration",
       "buttons": {
          "save": "Save",
-         "add": "Add",
+         "add": "Add channels",
+         "configure": "Configure",
+         "done": "Done",
          "add-port": "Add port",
-         "delete-port": "Delete port",
-         "to-port-list": "To ports list"
+         "delete-port": "Delete port"
       },
       "labels": {
-         "no-controls": "All available channels are already configured",
+         "no-controls": "All channels are already added to this port",
+         "no-channels": "No channels",
+         "columns": {
+            "enabled": "Enabled",
+            "channel": "MQTT channel",
+            "type": "Type",
+            "address": "ID : address",
+            "data": "Data"
+         },
+         "data": {
+            "bit": "1 bit",
+            "bytes_one": "{{count}} byte",
+            "bytes_other": "{{count}} bytes",
+            "registers_one": "{{count}} register",
+            "registers_other": "{{count}} registers"
+         },
+         "all": "All",
+         "type-filters": {
+            "discretes": "Discrete inputs",
+            "coils": "Coils",
+            "inputs": "Input registers",
+            "holdings": "Holding registers"
+         },
+         "types": {
+            "discretes": "Discrete input",
+            "coils": "Coil",
+            "inputs": "Input register",
+            "holdings": "Holding register"
+         },
+         "port-settings": "Port settings",
+         "new-port": "New port",
+         "filter": "Register type",
+         "found": "Channels found: {{number}}",
+         "search-register": "Channel or address",
          "main-port": "Main port",
          "additional-port": "Port {{number}}",
          "delete-port": "Delete port",
          "delete-port-confirm": "Delete port \"{{name}}\" with all its channels?",
-         "settings": "wb-mqtt-mbgate settings",
+         "settings": "Settings",
          "select-channels-to": {
             "auto": "Select channels",
             "discretes": "Select channels for discrete inputs",
@@ -613,6 +647,7 @@
          }
       },
       "errors": {
+         "invalid-values": "Check the field values",
          "port-conflict": "Port {{ports}} has the same connection settings. Each port must use its own TCP port or device."
       }
    },

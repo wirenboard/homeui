@@ -1,0 +1,21 @@
+.mbgate-portCard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.mbgate-portCardInfo {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    overflow-wrap: anywhere;
+}
+
+.mbgate-portCardActions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}

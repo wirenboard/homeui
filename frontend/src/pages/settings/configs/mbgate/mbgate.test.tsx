@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen } from '@/test/render';
+import { fireEvent, render, screen, within } from '@/test/render';
 import MbGatePage from './mbgate';
 
 const { storeMock } = vi.hoisted(() => ({
@@ -17,6 +17,8 @@ const { storeMock } = vi.hoisted(() => ({
     getConfiguredControls: vi.fn().mockReturnValue([]),
     addControls: vi.fn(),
     checkAllControlsConfigured: vi.fn().mockReturnValue(false),
+    createPort: vi.fn(),
+    getPortConflicts: vi.fn().mockReturnValue([]),
     addPort: vi.fn().mockReturnValue(0),
     removePort: vi.fn(),
   },
@@ -84,6 +86,7 @@ vi.mock('@/components/json-editor/forms', () => ({
   CustomEditorBuilderContext: { Provider: ({ children }: any) => <>{children}</> },
   ShowParamCaptionContext: { Provider: ({ children }: any) => <>{children}</> },
   Form: ({ store }: any) => <div data-testid="json-form">{store ? 'form' : null}</div>,
+  FormSelect: () => null,
   MakeFormFields: () => null,
   makeParameterStoreFromJsonSchema: vi.fn(),
 }));
@@ -178,15 +181,18 @@ describe('MbGatePage', () => {
     expect(screen.queryByTestId('btn-mbgate.buttons.add-port')).not.toBeInTheDocument();
   });
 
-  test('add port button adds port and opens its tab', () => {
+  test('add port button opens the drawer, which adds port and opens its tab', () => {
     setPorts();
+    storeMock.createPort.mockReturnValue({ ...makePort(), value: { name: 'New' } });
     storeMock.addPort.mockImplementation(() => {
       storeMock.additionalPorts = [makePort('New')];
       return 0;
     });
     render(<MbGatePage />);
     fireEvent.click(screen.getByTestId('btn-mbgate.buttons.add-port'));
-    expect(storeMock.addPort).toHaveBeenCalled();
+    expect(storeMock.addPort).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByTestId('btn-mbgate.buttons.add-port'));
+    expect(storeMock.addPort).toHaveBeenCalledWith({ name: 'New' });
     expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('New');
   });
 

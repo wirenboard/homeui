@@ -1,0 +1,110 @@
+.mbgate-registers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mbgate-registersToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.mbgate-registersFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mbgate-registersHint {
+    color: var(--gray-color);
+}
+
+.mbgate-registersActions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mbgate-registersEmpty {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--gray-color);
+}
+
+.mbgate-registerSwitch,
+.mbgate-registerEdit {
+    width: 1%;
+}
+
+.mbgate-registerRow .wb-tableCell:not(.mbgate-registerSwitch) {
+    cursor: pointer;
+}
+
+.mbgate-registerTopic {
+    overflow-wrap: anywhere;
+}
+
+.mbgate-registerControl {
+    font-weight: bold;
+}
+
+.mbgate-registerDevice {
+    color: var(--gray-color);
+    font-size: var(--font-size-small);
+}
+
+.mbgate-registerAddress {
+    white-space: nowrap;
+}
+
+.mbgate-registerRowDisabled .mbgate-registerControl,
+.mbgate-registerRowDisabled .mbgate-registerAddress,
+.mbgate-registerRowDisabled .mbgate-registerData {
+    color: var(--gray-color);
+}
+
+.mbgate-registerDrawer .drawer-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+}
+
+.mbgate-registerDrawer .drawer-headerActions {
+    display: contents;
+}
+
+.mbgate-registerDrawer .drawer-headerActions .tag {
+    grid-row: 2;
+    justify-self: start;
+}
+
+.mbgate-registerDrawer .drawer-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.mbgate-registerFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+}
+
+.mbgate-registerField-format,
+.mbgate-registerField-byteswap,
+.mbgate-registerField-wordswap {
+    grid-column: span 2;
+}
+
+.mbgate-registerEdit .button {
+    min-width: 28px;
+}
+
+@media (--min-tablet-width) {
+    .mbgate-registerTopic {
+        min-width: 140px;
+    }
+}

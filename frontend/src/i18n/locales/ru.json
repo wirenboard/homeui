@@ -581,18 +581,56 @@
       "title": "Шлюз MQTT - Modbus RTU/TCP slave",
       "buttons": {
          "save": "Сохранить",
-         "add": "Добавить",
+         "add": "Добавить каналы",
+         "configure": "Настроить",
+         "done": "Готово",
          "add-port": "Добавить порт",
-         "delete-port": "Удалить порт",
-         "to-port-list": "К списку портов"
+         "delete-port": "Удалить порт"
       },
       "labels": {
-         "no-controls": "Все доступные каналы уже настроены",
+         "no-controls": "Все каналы уже добавлены в этот порт",
+         "no-channels": "Нет каналов",
+         "columns": {
+            "enabled": "Включён",
+            "channel": "Канал MQTT",
+            "type": "Тип",
+            "address": "ID : адрес",
+            "data": "Данные"
+         },
+         "data": {
+            "bit": "1 бит",
+            "bytes_one": "{{count}} байт",
+            "bytes_few": "{{count}} байта",
+            "bytes_many": "{{count}} байт",
+            "bytes_other": "{{count}} байт",
+            "registers_one": "{{count}} регистр",
+            "registers_few": "{{count}} регистра",
+            "registers_many": "{{count}} регистров",
+            "registers_other": "{{count}} регистра"
+         },
+         "all": "Все",
+         "type-filters": {
+            "discretes": "Входы",
+            "coils": "Выходы",
+            "inputs": "Регистры Input",
+            "holdings": "Регистры Holding"
+         },
+         "types": {
+            "discretes": "Дискретный вход",
+            "coils": "Дискретный выход",
+            "inputs": "Регистр Input",
+            "holdings": "Регистр Holding"
+         },
+         "port-settings": "Настройки порта",
+         "new-port": "Новый порт",
+         "filter": "Тип регистра",
+         "found": "Найдено каналов: {{number}}",
+         "search-register": "Канал или адрес",
          "main-port": "Основной порт",
          "additional-port": "Порт {{number}}",
          "delete-port": "Удаление порта",
          "delete-port-confirm": "Удалить порт «{{name}}» вместе со всеми его каналами?",
-         "settings": "Настройки wb-mqtt-mbgate",
+         "settings": "Настройки",
          "select-channels-to": {
             "auto": "Выберите каналы",
             "discretes": "Выберите каналы для дискретных входов",
@@ -611,6 +649,7 @@
          }
       },
       "errors": {
+         "invalid-values": "Проверьте значения полей",
          "port-conflict": "Такие же настройки подключения у порта {{ports}}. Каждый порт должен использовать свой TCP-порт или своё устройство."
       }
    },

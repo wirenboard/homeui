@@ -1,6 +1,6 @@
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, runInAction } from 'mobx';
 import { mbgatePath } from '@/common/paths';
-import { makeParameterStoreFromJsonSchema } from '@/components/json-editor/forms';
+import { type FormStore, makeParameterStoreFromJsonSchema } from '@/components/json-editor/forms';
 import { type ConfigsStore } from '@/stores/configs';
 import { type DevicesStore, type Device } from '@/stores/devices';
 import { RegSpace } from './reg-space';
@@ -26,6 +26,12 @@ function isSameBinding(a?: PortBinding, b?: PortBinding): boolean {
   }
   const isAnyHost = (host?: string) => ANY_HOST.includes(host ?? '');
   return a.port === b.port && (a.host === b.host || isAnyHost(a.host) || isAnyHost(b.host));
+}
+
+function getPortBinding(modbusStore: any): PortBinding | undefined {
+  // An empty RTU path is omitted from the value, so the mode is taken from the selected form
+  const form = modbusStore?.selectedForm;
+  return form ? { ...form.value, isRtu: !!form.params.path } : undefined;
 }
 
 export class MbGateStore {
@@ -59,10 +65,14 @@ export class MbGateStore {
   async save() {
     try {
       await this.#configsStore.saveConfig(this.paramsStore.value);
-      this.error = null;
-      this.paramsStore.submit();
+      runInAction(() => {
+        this.error = null;
+        this.paramsStore.submit();
+      });
     } catch (err) {
-      this.error = err.message;
+      runInAction(() => {
+        this.error = err.message;
+      });
     }
   }
 
@@ -75,13 +85,17 @@ export class MbGateStore {
     return this.paramsStore.params?.['additional_ports']?.items ?? [];
   }
 
-  addPort(): number {
+  createPort(): FormStore {
+    const port = this.paramsStore.params['additional_ports'].makeItemFormFn();
+    port.setValue(this.#getNewPortValue());
+    port.submit();
+    return port;
+  }
+
+  addPort(value: object = this.#getNewPortValue()): number {
     const ports = this.paramsStore.params['additional_ports'];
     ports.add();
-    ports.items.at(-1).setValue({
-      modbus: { host: '*', port: this.#getFreeTcpPort() },
-      registers: { discretes: [], coils: [], inputs: [], holdings: [] },
-    });
+    ports.items.at(-1).setValue(value);
     return ports.items.length - 1;
   }
 
@@ -137,7 +151,9 @@ export class MbGateStore {
       return false;
     }
     const configuredControls = this.getConfiguredControls(registersStore);
-    return Array.from(this.#devicesStore.filteredDevices.values()).every(
+    const devices = Array.from(this.#devicesStore.filteredDevices.values());
+    // The device list is empty until it is loaded
+    return !!devices.length && devices.every(
       (device: Device) => Array.from(device.cells).every((cellId) => configuredControls.includes(cellId)),
     );
   }
@@ -152,15 +168,12 @@ export class MbGateStore {
 
   // Index 0 is the main port, index i + 1 is additional port i
   get portConflicts(): number[][] {
-    const bindings = this.portBindings;
-    return bindings.map((binding, index) =>
-      bindings.reduce<number[]>((conflicts, other, otherIndex) => {
-        if (otherIndex !== index && isSameBinding(binding, other)) {
-          conflicts.push(otherIndex);
-        }
-        return conflicts;
-      }, []),
-    );
+    return this.portBindings.map((binding, index) => this.#findConflicts(binding).filter((other) => other !== index));
+  }
+
+  // Conflicts of a port that is not added yet, numbered as in portConflicts
+  getPortConflicts(port: FormStore): number[] {
+    return this.#findConflicts(getPortBinding(port.params.modbus));
   }
 
   get hasPortConflicts() {
@@ -173,11 +186,18 @@ export class MbGateStore {
       return [];
     }
     return [this.paramsStore.params['modbus'], ...this.additionalPorts.map((port) => port.params.modbus)]
-      .map((modbusStore) => {
-        // An empty RTU path is omitted from the value, so the mode is taken from the selected form
-        const form = modbusStore?.selectedForm;
-        return form ? { ...form.value, isRtu: !!form.params.path } : undefined;
-      });
+      .map(getPortBinding);
+  }
+
+  #findConflicts(binding?: PortBinding): number[] {
+    return this.portBindings.flatMap((other, index) => (isSameBinding(binding, other) ? [index] : []));
+  }
+
+  #getNewPortValue() {
+    return {
+      modbus: { host: '*', port: this.#getFreeTcpPort() },
+      registers: { discretes: [], coils: [], inputs: [], holdings: [] },
+    };
   }
 
   #getFreeTcpPort(): number {
