@@ -59,11 +59,6 @@ export default defineConfig(({ mode }: ConfigEnv) => {
                 test: /[\\/]node_modules[\\/]lodash[\\/]/,
                 priority: 11,
               },
-              {
-                name: 'mqtt',
-                test: /[\\/]node_modules[\\/](mqtt|mqtt-packet)[\\/]/,
-                priority: 10,
-              },
             ],
           },
         },

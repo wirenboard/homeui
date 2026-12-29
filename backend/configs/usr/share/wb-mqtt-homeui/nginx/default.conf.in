@@ -54,7 +54,7 @@ server {
 	gzip_comp_level 6;
 	gzip_buffers 16 8k;
 	gzip_min_length 1200;
-	gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript application/font-woff image/svg+xml;
+	gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript application/font-woff font/ttf image/svg+xml;
 
 	# Make site accessible from http://localhost/
 	server_name localhost;
@@ -83,6 +83,12 @@ server {
 	}
 
 	location ~* \.(js|jpg|jpeg|gif|png|svg|css|json)$ {
+		add_header Cache-Control "max-age=31536000";
+	}
+
+	# default_type is for .ttf: mime.types has no type for it, and gzip needs one.
+	location ~* ^/assets/.+\.(ttf|woff2?)$ {
+		default_type font/ttf;
 		add_header Cache-Control "max-age=31536000";
 	}
 
