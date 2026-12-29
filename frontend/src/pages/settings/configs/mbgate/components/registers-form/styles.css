@@ -1,6 +1,4 @@
 .mbgate-registers {
-    width: 100%;
-    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -60,7 +58,6 @@
 
 .mbgate-registerAddress {
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
 }
 
 .mbgate-registerRowDisabled .mbgate-registerControl,

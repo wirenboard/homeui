@@ -2,13 +2,14 @@
 import { act, fireEvent, render, screen, within } from '@/test/render';
 import MbGatePage from './mbgate';
 
-const { media, configsStoreMock } = vi.hoisted(() => ({
+const { media, configsStoreMock, devicesStoreMock } = vi.hoisted(() => ({
   media: { isWide: true },
   configsStoreMock: {
     config: { schema: {}, content: {} },
     getConfig: vi.fn().mockResolvedValue(undefined),
     saveConfig: vi.fn().mockResolvedValue(undefined),
   },
+  devicesStoreMock: { cells: new Map(), filteredDevices: new Map() },
 }));
 
 vi.mock('react-responsive', () => ({
@@ -16,7 +17,7 @@ vi.mock('react-responsive', () => ({
 }));
 vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
 vi.mock('@/stores/configs', () => ({ configsStore: configsStoreMock }));
-vi.mock('@/stores/devices', () => ({ devicesStore: { cells: new Map(), filteredDevices: new Map() } }));
+vi.mock('@/stores/devices', () => ({ devicesStore: devicesStoreMock }));
 vi.mock('@/utils/prevent-page-leave', () => ({ usePreventLeavePage: () => ({ setIsDirty: vi.fn() }) }));
 vi.mock('./components/select-controls', () => ({ SelectControls: () => null }));
 vi.mock('@/layouts/page', () => ({
@@ -104,7 +105,7 @@ const schema = {
 const makePort = (name: string, modbus: object) => ({ name, modbus, registers: { coils: [] } });
 const secondPort = makePort('Second', { host: '*', port: 503 });
 
-async function renderPage(additionalPorts: object[] = []) {
+async function renderPage(additionalPorts: object[] = [], content = {}) {
   configsStoreMock.config = {
     schema,
     content: {
@@ -113,6 +114,7 @@ async function renderPage(additionalPorts: object[] = []) {
       debug: false,
       mqtt: {},
       additional_ports: additionalPorts,
+      ...content,
     },
   };
   await act(async () => {
@@ -145,6 +147,7 @@ describe('MbGatePage ports', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     media.isWide = true;
+    devicesStoreMock.filteredDevices = new Map();
   });
 
   describe('new port', () => {
@@ -176,6 +179,21 @@ describe('MbGatePage ports', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(getTabs()).toHaveLength(2);
       expect(screen.getByRole('button', { name: 'mbgate.buttons.save' })).toBeDisabled();
+    });
+
+    test('is discarded with Escape without a question only while it is untouched', async () => {
+      await renderPage();
+
+      clickButton('mbgate.buttons.add-port');
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      clickButton('mbgate.buttons.add-port');
+      setField('Port name', 'SCADA');
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+      expect(screen.getAllByRole('dialog')).toHaveLength(2);
+      expect(screen.getByLabelText('Port name')).toHaveValue('SCADA');
     });
 
     test('can not be added with the settings of another port', async () => {
@@ -225,6 +243,28 @@ describe('MbGatePage ports', () => {
       expect((await save()).additional_ports).toEqual([makePort('Renamed', { host: '*', port: 1502 })]);
     });
 
+    test('explains a conflict made by editing an additional port', async () => {
+      await renderPage([secondPort]);
+      fireEvent.click(screen.getAllByRole('tab')[1]);
+
+      clickButton('mbgate.buttons.configure');
+      setField('TCP port', '502');
+
+      expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent('mbgate.errors.port-conflict');
+      expect(screen.getByText('mbgate.buttons.save').closest('button')).toBeDisabled();
+
+      setField('TCP port', '510');
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('mbgate.buttons.save').closest('button')).toBeEnabled();
+    });
+
+    test('shows the default RTU settings that are omitted in the config', async () => {
+      await renderPage([], { modbus: { path: '/dev/ttyRS485-1' } });
+
+      expect(screen.getByText('/dev/ttyRS485-1, 9600, 8N1')).toBeInTheDocument();
+    });
+
     test('has neither a name nor a delete button for the main port', async () => {
       await renderPage([secondPort]);
 
@@ -246,6 +286,27 @@ describe('MbGatePage ports', () => {
       expect(screen.getByRole('img', { name: 'mbgate.errors.invalid-values' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'mbgate.buttons.save' })).toBeDisabled();
     });
+  });
+
+  test('offers to add channels again after one is removed from a page with unsaved changes', async () => {
+    devicesStoreMock.filteredDevices = new Map([['dev', { cells: new Set(['dev/a', 'dev/b']) }]]);
+    await renderPage([], {
+      registers: {
+        coils: ['dev/a', 'dev/b'].map((topic, address) => ({ enabled: true, topic, unitId: 1, address })),
+      },
+    });
+    expect(screen.getByText('mbgate.labels.no-controls')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Enabled dev/a'));
+    clickButton('common.buttons.edit dev/b');
+    clickInDrawer('forms.remove');
+    const confirmation = screen.getByText('forms.confirm-remove').closest<HTMLElement>('[role="dialog"]');
+    await act(async () => {
+      fireEvent.click(within(confirmation).getByRole('button', { name: 'forms.remove' }));
+    });
+
+    expect(screen.queryByText('mbgate.labels.no-controls')).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'mbgate.buttons.add' })).toBeInTheDocument();
   });
 
   test.each([

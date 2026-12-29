@@ -53,7 +53,7 @@ function renderForm(registers: Record<string, unknown[]>, isAllConfigured = fals
     new Translator(),
   );
   store.setValue({ coils: [], holdings: [], ...registers });
-  render(<RegistersForm store={store} isAllConfigured={isAllConfigured} onAdd={onAdd} />);
+  render(<RegistersForm store={store} checkAllConfigured={() => isAllConfigured} onAdd={onAdd} />);
   return { store, onAdd };
 }
 
@@ -120,6 +120,16 @@ describe('RegistersForm', () => {
     expect(screen.getByText('Text, mbgate.labels.data.registers')).toBeInTheDocument();
   });
 
+  test('omits cleared numbers from the data', () => {
+    renderForm({ holdings: [makeWord('dev/a')] });
+
+    const drawer = openDrawer('dev/a');
+    fireEvent.change(within(drawer).getByLabelText('Size'), { target: { value: '' } });
+    fireEvent.change(within(drawer).getByLabelText('Scale'), { target: { value: '' } });
+
+    expect(within(getRow('a')).getByText('Signed')).toBeInTheDocument();
+  });
+
   test('filters channels by register type', () => {
     renderForm({ coils: [makeBit('dev/a')], holdings: [makeWord('dev/b'), makeWord('dev/c')] });
 
@@ -157,6 +167,17 @@ describe('RegistersForm', () => {
     expect(screen.getByText('common.labels.empty-search')).toBeInTheDocument();
   });
 
+  test('keeps the drawer open when the edited channel stops matching the search', () => {
+    const { store } = renderForm({ coils: [makeBit('dev/a', { address: 4321 }), makeBit('dev/b')] });
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '4321' } });
+    fireEvent.change(within(openDrawer('dev/a')).getByLabelText('Address'), { target: { value: '5' } });
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('dev/a');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(store.value).toMatchObject({ coils: [{ address: 5 }, { address: 10 }] });
+  });
+
   test('toggles a channel from the row without opening the drawer', () => {
     const { store } = renderForm({ coils: [makeBit('dev/a')] });
 
@@ -167,18 +188,21 @@ describe('RegistersForm', () => {
   });
 
   test('edits a channel in the drawer and shows the result in the row', () => {
-    const { store } = renderForm({ holdings: [makeWord('dev/a')] });
+    const { store } = renderForm({ coils: [makeBit('dev/a')], holdings: [makeWord('dev/z'), makeWord('dev/b')] });
 
-    const drawer = openDrawer('dev/a');
-    expect(within(drawer).getByRole('heading')).toHaveTextContent('dev/a');
+    const drawer = openDrawer('dev/b');
+    expect(within(drawer).getByRole('heading')).toHaveTextContent('dev/b');
     expect(drawer).toHaveTextContent('mbgate.labels.types.holdings');
     fireEvent.change(within(drawer).getByLabelText('Address'), { target: { value: '77' } });
     fireEvent.click(within(drawer).getByLabelText('Word swap'));
     fireEvent.click(within(drawer).getByRole('button', { name: 'mbgate.buttons.done' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(getRow('a')).toHaveTextContent('1 : 77');
-    expect(store.value).toMatchObject({ holdings: [{ address: 77, wordswap: true }] });
+    expect(getRow('b')).toHaveTextContent('1 : 77');
+    expect(store.value).toMatchObject({
+      coils: [{ topic: 'dev/a', address: 10 }],
+      holdings: [{ topic: 'dev/z', address: 10 }, { topic: 'dev/b', address: 77, wordswap: true }],
+    });
   });
 
   test('opens the drawer by clicking the row', () => {
@@ -223,16 +247,16 @@ describe('RegistersForm', () => {
   });
 
   test('removes a channel only after confirmation', async () => {
-    const { store } = renderForm({ coils: [makeBit('dev/a'), makeBit('dev/b')] });
+    const { store } = renderForm({ coils: [makeBit('dev/a')], holdings: [makeWord('dev/z'), makeWord('dev/b')] });
 
-    fireEvent.click(within(openDrawer('dev/a')).getByRole('button', { name: 'forms.remove' }));
-    expect(store.value).toMatchObject({ coils: [{ topic: 'dev/a' }, { topic: 'dev/b' }] });
+    fireEvent.click(within(openDrawer('dev/b')).getByRole('button', { name: 'forms.remove' }));
+    expect(store.value).toMatchObject({ holdings: [{ topic: 'dev/z' }, { topic: 'dev/b' }] });
     const confirmation = screen.getByText('forms.confirm-remove').closest<HTMLElement>('[role="dialog"]');
     await act(async () => {
       fireEvent.click(within(confirmation).getByRole('button', { name: 'forms.remove' }));
     });
 
-    expect(store.value).toMatchObject({ coils: [{ topic: 'dev/b' }] });
+    expect(store.value).toMatchObject({ coils: [{ topic: 'dev/a' }], holdings: [{ topic: 'dev/z' }] });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

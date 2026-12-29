@@ -3,7 +3,7 @@ import { EditIcon, TrashIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type OneOfStore } from '@/components/json-editor/forms';
+import { type OneOfStore, type OptionsStore } from '@/components/json-editor/forms';
 import { PortDrawer } from '../port-drawer';
 import type { PortCardProps } from './types';
 import './styles.css';
@@ -12,9 +12,13 @@ function getConnectionDetails(form: OneOfStore['selectedForm']) {
   if (!form) {
     return '';
   }
-  const { value } = form;
-  return form.params.path
-    ? [value.path, value.baud_rate, `${value.data_bits}${value.parity}${value.stop_bits}`].filter(Boolean).join(', ')
+  const { params, value } = form;
+  // Only the path is required in the config, the other fields then show their defaults
+  const getOption = (field: string) => (params[field] as unknown as OptionsStore)?.selectedOption?.value ?? '';
+  return params.path
+    ? [value.path, getOption('baud_rate'), ['data_bits', 'parity', 'stop_bits'].map(getOption).join('')]
+      .filter(Boolean)
+      .join(', ')
     : `${value.host ?? ''}:${value.port ?? ''}`;
 }
 

@@ -3,8 +3,9 @@ wb-mqtt-homeui (2.303.0) stable; urgency=medium
   * MQTT - Modbus gateway: channels of all register types are shown in one
     list with filters and search instead of four wide tables, a channel is
     edited in a side panel, and the page fits phones
-  * MQTT - Modbus gateway: port name, connection and removal are in the port
-    card; a new port is added only after its settings are confirmed
+  * MQTT - Modbus gateway: port name and connection are edited in a side panel
+    opened from the port card; a new port is added only after its settings are
+    confirmed
 
  -- Victor Vedenin <victor.vedenin@wirenboard.com>  Tue, 29 Dec 2026 15:38:55 +0300
 

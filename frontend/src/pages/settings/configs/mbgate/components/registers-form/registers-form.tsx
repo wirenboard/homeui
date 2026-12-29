@@ -24,7 +24,7 @@ import { RegisterRow } from './register-row';
 import type { RegistersFormProps } from './types';
 import './styles.css';
 
-export const RegistersForm = observer(({ store, isAllConfigured, onAdd }: RegistersFormProps) => {
+export const RegistersForm = observer(({ store, checkAllConfigured, onAdd }: RegistersFormProps) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [query, setQuery] = useState('');
@@ -68,7 +68,7 @@ export const RegistersForm = observer(({ store, isAllConfigured, onAdd }: Regist
           {!!entries.length && (
             <SearchBar value={query} placeholder={t('mbgate.labels.search-register')} onChange={setQuery} />
           )}
-          {isAllConfigured ? (
+          {checkAllConfigured() ? (
             <span className="mbgate-registersHint">{t('mbgate.labels.no-controls')}</span>
           ) : (
             <Dropdown
@@ -87,7 +87,7 @@ export const RegistersForm = observer(({ store, isAllConfigured, onAdd }: Regist
         {!!query && t('mbgate.labels.found', { number: visibleEntries.length })}
       </div>
       {visibleEntries.length ? (
-        <Table className="mbgate-registersTable" isWithoutGap>
+        <Table isWithoutGap>
           <TableRow isHeading>
             <TableCell><span className="sr-only">{t('mbgate.labels.columns.enabled')}</span></TableCell>
             <TableCell>{t('mbgate.labels.columns.channel')}</TableCell>

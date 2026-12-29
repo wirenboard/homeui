@@ -168,21 +168,12 @@ export class MbGateStore {
 
   // Index 0 is the main port, index i + 1 is additional port i
   get portConflicts(): number[][] {
-    const bindings = this.portBindings;
-    return bindings.map((binding, index) =>
-      bindings.reduce<number[]>((conflicts, other, otherIndex) => {
-        if (otherIndex !== index && isSameBinding(binding, other)) {
-          conflicts.push(otherIndex);
-        }
-        return conflicts;
-      }, []),
-    );
+    return this.portBindings.map((binding, index) => this.#findConflicts(binding).filter((other) => other !== index));
   }
 
   // Conflicts of a port that is not added yet, numbered as in portConflicts
   getPortConflicts(port: FormStore): number[] {
-    const binding = getPortBinding(port.params.modbus);
-    return this.portBindings.flatMap((other, index) => (isSameBinding(binding, other) ? [index] : []));
+    return this.#findConflicts(getPortBinding(port.params.modbus));
   }
 
   get hasPortConflicts() {
@@ -196,6 +187,10 @@ export class MbGateStore {
     }
     return [this.paramsStore.params['modbus'], ...this.additionalPorts.map((port) => port.params.modbus)]
       .map(getPortBinding);
+  }
+
+  #findConflicts(binding?: PortBinding): number[] {
+    return this.portBindings.flatMap((other, index) => (isSameBinding(binding, other) ? [index] : []));
   }
 
   #getNewPortValue() {

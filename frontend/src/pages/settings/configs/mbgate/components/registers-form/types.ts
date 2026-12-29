@@ -3,7 +3,7 @@ import { type RegisterType, type RegisterTypeSelection } from '@/pages/settings/
 
 export interface RegistersFormProps {
   store: FormStore;
-  isAllConfigured: boolean;
+  checkAllConfigured: () => boolean;
   onAdd: (_registerType: RegisterTypeSelection) => void;
 }
 

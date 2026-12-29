@@ -76,7 +76,7 @@ const MbGatePage = observer(() => {
       return (
         <RegistersForm
           store={param}
-          isAllConfigured={store.checkAllControlsConfigured(param)}
+          checkAllConfigured={() => store.checkAllControlsConfigured(param)}
           onAdd={(type) => handleOpenSelect(type, param)}
         />
       );

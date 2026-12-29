@@ -3,7 +3,7 @@ import { TrashIcon } from '@wirenboard/ui-kit/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type BooleanStore, FormEditor, ShowParamCaptionContext } from '@/components/json-editor/forms';
+import { type BooleanStore, FormEditor } from '@/components/json-editor/forms';
 import type { RegisterDrawerProps } from './types';
 
 const ROW_FIELDS = ['enabled', 'topic'];
@@ -21,8 +21,11 @@ export const RegisterDrawer = observer(({ entry, onClose }: RegisterDrawerProps)
     return (
       <BooleanField
         title={param.name}
+        description={param.description}
         view="switch"
         value={param.value}
+        isDisabled={param.readOnly}
+        error={param.error}
         onChange={(value: boolean) => param.setValue(value)}
       />
     );
@@ -50,13 +53,11 @@ export const RegisterDrawer = observer(({ entry, onClose }: RegisterDrawerProps)
       isOpened
       onClose={() => !isRemoving && onClose()}
     >
-      <ShowParamCaptionContext.Provider value={true}>
-        <div className="mbgate-registerFields">
-          {Object.keys(item.params).filter((field) => !ROW_FIELDS.includes(field)).map((field) => (
-            <div key={field} className={`mbgate-registerField-${field}`}>{renderField(field)}</div>
-          ))}
-        </div>
-      </ShowParamCaptionContext.Provider>
+      <div className="mbgate-registerFields">
+        {Object.keys(item.params).filter((field) => !ROW_FIELDS.includes(field)).map((field) => (
+          <div key={field} className={`mbgate-registerField-${field}`}>{renderField(field)}</div>
+        ))}
+      </div>
       <Confirm
         isOpened={isRemoving}
         heading={t('forms.confirm-remove')}
