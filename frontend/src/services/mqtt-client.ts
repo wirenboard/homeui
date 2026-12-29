@@ -1,4 +1,4 @@
-import mqtt from 'mqtt';
+import type mqtt from 'mqtt';
 import type { IPublishPacket } from 'mqtt';
 import { authStore } from '@/stores/auth';
 import { uiStore } from '@/stores/ui';
@@ -6,17 +6,21 @@ import { decodeMqttPayload, topicMatches, type MqttCallback, type MqttMessage } 
 
 export type { MqttMessage, MqttCallback } from './mqtt-helpers';
 
+const RECONNECT_PERIOD = 15000;
+
 interface CancellablePromise extends Promise<void> {
   _cancel: () => void;
 }
 
 class MqttClient {
+  isLoadingLibrary = false;
   #client: ReturnType<typeof mqtt.connect> | null = null;
   #worker: Worker | null = null;
   #id = '';
   #globalPrefix = '';
   #connected = false;
   #connecting = false;
+  #attempt = 0;
   #resumeWatchdog: ReturnType<typeof setTimeout> | null = null;
   #resumeAttempts = 0;
   #callbackMap: Record<string, MqttCallback[]> = Object.create(null);
@@ -51,6 +55,7 @@ class MqttClient {
       this.#client = null;
     }
 
+    this.#attempt++;
     this.#id = clientId;
     this.#connected = false;
     this.#retainIsDone = false;
@@ -67,6 +72,10 @@ class MqttClient {
     }
     keysToRemove.forEach((key) => localStorage.removeItem(key));
 
+    this.#open(url, clientId, user, password);
+  }
+
+  #open(url: string, clientId: string, user?: string, password?: string): void {
     if (typeof window !== 'undefined' && typeof Worker === 'function') {
       try {
         const worker = new Worker(
@@ -78,7 +87,8 @@ class MqttClient {
           console.warn('MQTT Worker failed, using direct connection:', err.message);
           worker.terminate();
           this.#worker = null;
-          this.#connectDirect(url, clientId, user, password);
+          this.#onConnectionLost();
+          void this.#connectDirect(url, clientId, user, password);
         };
         this.#worker = worker;
         worker.postMessage({
@@ -94,14 +104,14 @@ class MqttClient {
         // Worker creation failed, fall through to direct connection
       }
     }
-    this.#connectDirect(url, clientId, user, password);
+    void this.#connectDirect(url, clientId, user, password);
   }
 
-  #connectDirect(url: string, clientId: string, user?: string, password?: string): void {
+  async #connectDirect(url: string, clientId: string, user?: string, password?: string): Promise<void> {
     const wsUrl = url.replace(/^http(s?):\/\//, 'ws$1://');
     const options: Parameters<typeof mqtt.connect>[1] = {
       clientId,
-      reconnectPeriod: 15000,
+      reconnectPeriod: RECONNECT_PERIOD,
       connectTimeout: 15000,
       resubscribe: false,
       // mqtt.js rebuilds the URL from url.parse(), which strips IPv6 brackets
@@ -112,7 +122,18 @@ class MqttClient {
       options.password = password;
     }
     this.#setConnecting(true);
-    this.#client = mqtt.connect(wsUrl, options);
+    const attempt = this.#attempt;
+    // The worker has its own copy of the library, so the page loads one only without a working worker
+    const library = await this.#loadLibrary();
+    if (attempt !== this.#attempt) return;
+    if (!library) {
+      void this.#reloadIfServerResponds(attempt);
+      setTimeout(() => {
+        if (attempt === this.#attempt) this.#open(url, clientId, user, password);
+      }, RECONNECT_PERIOD);
+      return;
+    }
+    this.#client = library.connect(wsUrl, options);
     this.#client.on('connect', () => {
       this.#setConnecting(false);
       this.#onConnect();
@@ -128,6 +149,26 @@ class MqttClient {
       this.#setConnecting(true);
       this.#checkAuth();
     });
+  }
+
+  async #loadLibrary(): Promise<typeof mqtt | null> {
+    this.isLoadingLibrary = true;
+    try {
+      return (await import('mqtt')).default;
+    } catch (err) {
+      console.warn('Failed to load the MQTT library:', err);
+      return null;
+    } finally {
+      this.isLoadingLibrary = false;
+    }
+  }
+
+  // With a working connection the files are missing because of an update, and only a reload brings the new ones
+  async #reloadIfServerResponds(attempt: number): Promise<void> {
+    const isAvailable = await fetch('/', { method: 'HEAD', cache: 'no-store' }).then(({ ok }) => ok, () => false);
+    if (isAvailable && attempt === this.#attempt && !this.#connected) {
+      location.reload();
+    }
   }
 
   #setConnecting(value: boolean): void {
@@ -244,6 +285,7 @@ class MqttClient {
   }
 
   disconnect(): void {
+    this.#attempt++;
     this.#stopResumeWatchdog();
     this.#callbackMap = Object.create(null);
     this.#sortedPatterns = [];

@@ -20,7 +20,10 @@ import './i18n/config';
 
 // Stale assets after a rebuild — reload to pick up the new HTML with fresh hashes
 window.addEventListener('vite:preloadError', () => {
-  window.location.reload();
+  // The MQTT client reloads the page by itself, but only if the server responds
+  if (!mqttClient.isLoadingLibrary) {
+    window.location.reload();
+  }
 });
 
 guardAgainstBrowserTranslate();

@@ -32,6 +32,7 @@ describe('MqttClient auth check on broker reconnect', () => {
 
   async function triggerReconnectAttempt() {
     mqttClient.connect('http://localhost', 'test-id');
+    await vi.dynamicImportSettled();
     const handler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'reconnect')[1];
     handler();
     await new Promise((resolve) => setTimeout(resolve, 0));

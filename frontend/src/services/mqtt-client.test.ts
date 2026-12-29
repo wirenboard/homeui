@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import type { mqttClient as mqttClientType } from './mqtt-client';
 
 vi.stubGlobal('localStorage', (() => {
@@ -39,6 +40,7 @@ describe('MqttClient', () => {
   let mqttClient: typeof mqttClientType;
   let mockClient: Record<string, ReturnType<typeof vi.fn>>;
   let mqttConnect: ReturnType<typeof vi.fn>;
+  let loadLibrary: Mock<() => object>;
 
   beforeEach(async () => {
     vi.resetModules();
@@ -53,7 +55,9 @@ describe('MqttClient', () => {
 
     mqttConnect = vi.fn(() => mockClient);
 
-    vi.doMock('mqtt', () => ({ default: { connect: mqttConnect } }));
+    loadLibrary = vi.fn(() => ({ default: { connect: mqttConnect } }));
+
+    vi.doMock('mqtt', () => loadLibrary());
     vi.doMock('@/stores/auth', () => ({
       authStore: { checkAuth: vi.fn(() => Promise.resolve()), isAuthenticated: true },
     }));
@@ -72,8 +76,14 @@ describe('MqttClient', () => {
     vi.restoreAllMocks();
   });
 
-  function triggerConnect() {
-    mqttClient.connect('http://localhost', 'test-id');
+  // Without a worker the client loads the library first
+  async function connect(...args: Parameters<typeof mqttClient.connect>) {
+    mqttClient.connect(...args);
+    await vi.dynamicImportSettled();
+  }
+
+  async function triggerConnect() {
+    await connect('http://localhost', 'test-id');
     const handler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'connect')[1];
     handler();
   }
@@ -88,35 +98,35 @@ describe('MqttClient', () => {
   }
 
   describe('connect', () => {
-    test('creates mqtt connection with ws protocol', () => {
-      mqttClient.connect('http://localhost:1883', 'my-client');
+    test('creates mqtt connection with ws protocol', async () => {
+      await connect('http://localhost:1883', 'my-client');
       expect(mqttConnect).toHaveBeenCalledWith(
         'ws://localhost:1883',
         expect.objectContaining({ clientId: 'my-client' }),
       );
     });
 
-    test('converts https to wss', () => {
-      mqttClient.connect('https://example.com', 'id');
+    test('converts https to wss', async () => {
+      await connect('https://example.com', 'id');
       expect(mqttConnect).toHaveBeenCalledWith('wss://example.com', expect.anything());
     });
 
-    test('passes auth credentials when provided', () => {
-      mqttClient.connect('http://localhost', 'id', 'user', 'pass');
+    test('passes auth credentials when provided', async () => {
+      await connect('http://localhost', 'id', 'user', 'pass');
       expect(mqttConnect).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ username: 'user', password: 'pass' }),
       );
     });
 
-    test('ends previous client on reconnect', () => {
-      mqttClient.connect('http://localhost', 'id1');
-      mqttClient.connect('http://localhost', 'id2');
+    test('ends previous client on reconnect', async () => {
+      await connect('http://localhost', 'id1');
+      await connect('http://localhost', 'id2');
       expect(mockClient.end).toHaveBeenCalledWith(true);
     });
 
-    test('registers event handlers', () => {
-      mqttClient.connect('http://localhost', 'id');
+    test('registers event handlers', async () => {
+      await connect('http://localhost', 'id');
       const events = mockClient.on.mock.calls.map(([e]: [string]) => e);
       expect(events).toContain('connect');
       expect(events).toContain('message');
@@ -125,18 +135,164 @@ describe('MqttClient', () => {
     });
   });
 
+  describe('loading of the library', () => {
+    let worker: Record<'postMessage' | 'terminate', Mock> & Partial<Record<'onerror' | 'onmessage', Function>>;
+    const createWorker = vi.fn();
+
+    function stubWorker() {
+      vi.stubGlobal('window', {});
+      vi.stubGlobal('Worker', function () {
+        createWorker();
+        worker = { postMessage: vi.fn(), terminate: vi.fn() };
+        return worker;
+      });
+    }
+
+    beforeEach(() => {
+      createWorker.mockClear();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.stubGlobal('window', undefined);
+      vi.stubGlobal('Worker', undefined);
+      vi.useRealTimers();
+    });
+
+    test('happens only after the worker fails', async () => {
+      stubWorker();
+      await connect('http://localhost', 'id');
+      expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'connect' }));
+      expect(loadLibrary).not.toHaveBeenCalled();
+
+      worker.onerror({ message: 'failed' });
+      expect(mqttClient.isLoadingLibrary).toBe(true);
+      await vi.dynamicImportSettled();
+      expect(mqttClient.isLoadingLibrary).toBe(false);
+      expect(worker.terminate).toHaveBeenCalled();
+      expect(mqttConnect).toHaveBeenCalledWith('ws://localhost', expect.objectContaining({ clientId: 'id' }));
+    });
+
+    test('does not end with a connection after disconnect()', async () => {
+      mqttClient.connect('http://localhost', 'id');
+      mqttClient.disconnect();
+      await vi.dynamicImportSettled();
+      expect(loadLibrary).toHaveBeenCalled();
+      expect(mqttConnect).not.toHaveBeenCalled();
+    });
+
+    test('does not end with a second connection after another connect()', async () => {
+      mqttClient.connect('http://localhost', 'id1');
+      stubWorker();
+      await connect('http://localhost', 'id2');
+      expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ clientId: 'id2' }));
+      expect(loadLibrary).toHaveBeenCalled();
+      expect(mqttConnect).not.toHaveBeenCalled();
+    });
+
+    test('ends with a connection when the previous one reports its close meanwhile', async () => {
+      await triggerConnect();
+      const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
+      mqttClient.reconnect('http://new-host');
+      closeHandler();
+      await vi.dynamicImportSettled();
+      expect(mqttConnect).toHaveBeenLastCalledWith('ws://new-host', expect.anything());
+    });
+
+    test('takes the connection as lost when the worker fails in the middle of the work', async () => {
+      stubWorker();
+      const cb = vi.fn();
+      mqttClient.addStickySubscription('/sticky', cb);
+      await connect('http://localhost', 'id');
+      worker.onmessage({ data: { type: 'connected' } });
+      expect(mqttClient.isConnected()).toBe(true);
+
+      worker.onerror({ message: 'out of memory' });
+      expect(mqttClient.isConnected()).toBe(false);
+      expect(() => mqttClient.send('/topic', '1')).not.toThrow();
+
+      await vi.dynamicImportSettled();
+      mockClient.on.mock.calls.find(([e]: [string]) => e === 'connect')[1]();
+      expect(mockClient.subscribe).toHaveBeenCalledWith('/sticky');
+    });
+
+    describe('when it fails', () => {
+      const reload = vi.fn();
+      const flagsOnFailure: boolean[] = [];
+
+      async function failToLoad(response: Promise<Partial<Response>>) {
+        vi.spyOn(globalThis, 'fetch').mockReturnValue(response as Promise<Response>);
+        mqttClient.connect('http://localhost', 'id');
+        worker.onerror({});
+        await vi.dynamicImportSettled();
+      }
+
+      beforeEach(() => {
+        vi.useFakeTimers();
+        stubWorker();
+        reload.mockClear();
+        vi.stubGlobal('location', { reload });
+        flagsOnFailure.length = 0;
+        loadLibrary.mockImplementation(() => {
+          flagsOnFailure.push(mqttClient.isLoadingLibrary);
+          throw new Error('Failed to fetch dynamically imported module');
+        });
+      });
+
+      afterEach(() => {
+        vi.stubGlobal('location', undefined);
+      });
+
+      test.each([
+        ['there is no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+        ['a proxy answers instead of the controller', () => Promise.resolve({ ok: false })],
+      ])('starts again with a worker in 15 seconds if %s', async (_, response) => {
+        await failToLoad(response());
+        expect(flagsOnFailure).toEqual([true]);
+        expect(mqttClient.isLoadingLibrary).toBe(false);
+
+        await vi.advanceTimersByTimeAsync(14000);
+        expect(createWorker).toHaveBeenCalledOnce();
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(createWorker).toHaveBeenCalledTimes(2);
+        expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'connect', clientId: 'id' }));
+        expect(reload).not.toHaveBeenCalled();
+      });
+
+      test('reloads the page if the server responds: the files are gone after an update', async () => {
+        await failToLoad(Promise.resolve({ ok: true }));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(reload).toHaveBeenCalledOnce();
+      });
+
+      test('does nothing after disconnect()', async () => {
+        let respond: (response: Partial<Response>) => void;
+        await failToLoad(new Promise((resolve) => {
+          respond = resolve;
+        }));
+        mqttClient.disconnect();
+        respond({ ok: true });
+        await vi.advanceTimersByTimeAsync(15000);
+        expect(createWorker).toHaveBeenCalledOnce();
+        expect(reload).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('isConnected', () => {
     test('returns false before connect', () => {
       expect(mqttClient.isConnected()).toBe(false);
     });
 
-    test('returns true after connect event', () => {
-      triggerConnect();
+    test('returns true after connect event', async () => {
+      await triggerConnect();
       expect(mqttClient.isConnected()).toBe(true);
     });
 
-    test('returns false after close event', () => {
-      triggerConnect();
+    test('returns false after close event', async () => {
+      await triggerConnect();
       const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
       closeHandler();
       expect(mqttClient.isConnected()).toBe(false);
@@ -151,8 +307,8 @@ describe('MqttClient', () => {
   });
 
   describe('subscribe', () => {
-    test('subscribes to topic and registers callback', () => {
-      triggerConnect();
+    test('subscribes to topic and registers callback', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/test/topic', cb);
       expect(mockClient.subscribe).toHaveBeenCalledWith('/test/topic');
@@ -167,20 +323,20 @@ describe('MqttClient', () => {
   });
 
   describe('send', () => {
-    test('publishes message with given params', () => {
-      triggerConnect();
+    test('publishes message with given params', async () => {
+      await triggerConnect();
       mqttClient.send('/dest', 'payload', true, 2);
       expect(mockClient.publish).toHaveBeenCalledWith('/dest', 'payload', { qos: 2, retain: true });
     });
 
-    test('defaults to qos 1 and retain true', () => {
-      triggerConnect();
+    test('defaults to qos 1 and retain true', async () => {
+      await triggerConnect();
       mqttClient.send('/dest', 'data');
       expect(mockClient.publish).toHaveBeenCalledWith('/dest', 'data', { qos: 1, retain: true });
     });
 
-    test('sends empty string for null payload', () => {
-      triggerConnect();
+    test('sends empty string for null payload', async () => {
+      await triggerConnect();
       mqttClient.send('/dest', null);
       expect(mockClient.publish).toHaveBeenCalledWith('/dest', '', { qos: 1, retain: true });
     });
@@ -194,8 +350,8 @@ describe('MqttClient', () => {
   });
 
   describe('message routing', () => {
-    test('delivers to exact-match subscriber', () => {
-      triggerConnect();
+    test('delivers to exact-match subscriber', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/devices/lamp/brightness', cb);
 
@@ -209,8 +365,8 @@ describe('MqttClient', () => {
       });
     });
 
-    test('delivers to + wildcard subscriber', () => {
-      triggerConnect();
+    test('delivers to + wildcard subscriber', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/devices/+/controls/+', cb);
 
@@ -222,8 +378,8 @@ describe('MqttClient', () => {
       }));
     });
 
-    test('delivers to # wildcard subscriber', () => {
-      triggerConnect();
+    test('delivers to # wildcard subscriber', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/devices/#', cb);
 
@@ -232,8 +388,8 @@ describe('MqttClient', () => {
       expect(cb).toHaveBeenCalled();
     });
 
-    test('does not deliver to non-matching subscriber', () => {
-      triggerConnect();
+    test('does not deliver to non-matching subscriber', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/other/topic', cb);
 
@@ -244,17 +400,17 @@ describe('MqttClient', () => {
   });
 
   describe('addStickySubscription', () => {
-    test('subscribes immediately when connected', () => {
-      triggerConnect();
+    test('subscribes immediately when connected', async () => {
+      await triggerConnect();
       mqttClient.addStickySubscription('/sticky', vi.fn());
       expect(mockClient.subscribe).toHaveBeenCalledWith('/sticky');
     });
 
-    test('re-subscribes on reconnect', () => {
+    test('re-subscribes on reconnect', async () => {
       const cb = vi.fn();
       mqttClient.addStickySubscription('/sticky', cb);
 
-      triggerConnect();
+      await triggerConnect();
       expect(mockClient.subscribe).toHaveBeenCalledWith('/sticky');
 
       // Simulate disconnect
@@ -265,7 +421,7 @@ describe('MqttClient', () => {
       // Reconnect
       mockClient.subscribe.mockClear();
       mockClient.on.mockClear();
-      mqttClient.connect('http://localhost', 'test-id-2');
+      await connect('http://localhost', 'test-id-2');
       const newConnectHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'connect')[1];
       newConnectHandler();
 
@@ -274,8 +430,8 @@ describe('MqttClient', () => {
   });
 
   describe('unsubscribe', () => {
-    test('removes callbacks and unsubscribes from broker', () => {
-      triggerConnect();
+    test('removes callbacks and unsubscribes from broker', async () => {
+      await triggerConnect();
       const cb = vi.fn();
       mqttClient.subscribe('/topic', cb);
 
@@ -287,7 +443,7 @@ describe('MqttClient', () => {
       expect(cb).not.toHaveBeenCalled();
     });
 
-    test('removes from sticky subscriptions', () => {
+    test('removes from sticky subscriptions', async () => {
       const cb = vi.fn();
       mqttClient.addStickySubscription('/sticky-unsub', cb);
       mqttClient.unsubscribe('/sticky-unsub');
@@ -295,7 +451,7 @@ describe('MqttClient', () => {
       // Reconnect — should NOT resubscribe removed topic
       mockClient.subscribe.mockClear();
       mockClient.on.mockClear();
-      mqttClient.connect('http://localhost', 'test-id-3');
+      await connect('http://localhost', 'test-id-3');
       const handler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'connect')[1];
       handler();
 
@@ -305,8 +461,8 @@ describe('MqttClient', () => {
   });
 
   describe('disconnect', () => {
-    test('resets state and ends client', () => {
-      triggerConnect();
+    test('resets state and ends client', async () => {
+      await triggerConnect();
       mqttClient.disconnect();
 
       expect(mqttClient.isConnected()).toBe(false);
@@ -316,12 +472,12 @@ describe('MqttClient', () => {
 
   describe('whenConnected', () => {
     test('resolves immediately when already connected', async () => {
-      triggerConnect();
+      await triggerConnect();
       await expect(mqttClient.whenConnected()).resolves.toBeUndefined();
     });
 
     test('waits until connected', async () => {
-      mqttClient.connect('http://localhost', 'test-id');
+      await connect('http://localhost', 'test-id');
       let resolved = false;
       mqttClient.whenConnected().then(() => {
         resolved = true;
@@ -339,7 +495,7 @@ describe('MqttClient', () => {
 
   describe('whenReady', () => {
     test('resolves after retain hack message arrives', async () => {
-      triggerConnect();
+      await triggerConnect();
 
       let resolved = false;
       mqttClient.whenReady().then(() => {
@@ -357,7 +513,7 @@ describe('MqttClient', () => {
   describe('timeout / cancel', () => {
     test('fires callback after delay once ready', async () => {
       vi.useFakeTimers();
-      triggerConnect();
+      await triggerConnect();
       triggerRetainHack();
 
       const cb = vi.fn();
@@ -371,7 +527,7 @@ describe('MqttClient', () => {
 
     test('cancel prevents callback', async () => {
       vi.useFakeTimers();
-      triggerConnect();
+      await triggerConnect();
       triggerRetainHack();
 
       const cb = vi.fn();
@@ -390,9 +546,10 @@ describe('MqttClient', () => {
   });
 
   describe('reconnect', () => {
-    test('disconnects and connects with new client ID', () => {
-      triggerConnect();
+    test('disconnects and connects with new client ID', async () => {
+      await triggerConnect();
       mqttClient.reconnect('http://new-host', 'user', 'pass');
+      await vi.dynamicImportSettled();
 
       expect(mockClient.end).toHaveBeenCalledWith(true);
       expect(mqttConnect).toHaveBeenCalledTimes(2);
@@ -402,9 +559,9 @@ describe('MqttClient', () => {
   });
 
   describe('wake reconnect', () => {
-    test('forces a reconnect when the page becomes visible while disconnected', () => {
+    test('forces a reconnect when the page becomes visible while disconnected', async () => {
       mockClient.reconnect = vi.fn();
-      triggerConnect();
+      await triggerConnect();
       const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
       closeHandler();
 
@@ -414,9 +571,9 @@ describe('MqttClient', () => {
       expect(mockClient.reconnect).toHaveBeenCalledOnce();
     });
 
-    test('does not force a reconnect when the connection is still up', () => {
+    test('does not force a reconnect when the connection is still up', async () => {
       mockClient.reconnect = vi.fn();
-      triggerConnect();
+      await triggerConnect();
 
       setVisibility('hidden');
       setVisibility('visible');
@@ -424,9 +581,9 @@ describe('MqttClient', () => {
       expect(mockClient.reconnect).not.toHaveBeenCalled();
     });
 
-    test('does not restart an attempt already in flight', () => {
+    test('does not restart an attempt already in flight', async () => {
       mockClient.reconnect = vi.fn();
-      triggerConnect();
+      await triggerConnect();
       const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
       closeHandler();
 
@@ -445,10 +602,10 @@ describe('MqttClient', () => {
   });
 
   describe('resume watchdog backoff', () => {
-    test('retries on an increasing schedule capped at 15s while disconnected', () => {
+    test('retries on an increasing schedule capped at 15s while disconnected', async () => {
       vi.useFakeTimers();
       mockClient.reconnect = vi.fn();
-      triggerConnect();
+      await triggerConnect();
       const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
       closeHandler();
 
@@ -466,10 +623,10 @@ describe('MqttClient', () => {
       vi.useRealTimers();
     });
 
-    test('stops retrying once reconnected', () => {
+    test('stops retrying once reconnected', async () => {
       vi.useFakeTimers();
       mockClient.reconnect = vi.fn();
-      triggerConnect();
+      await triggerConnect();
       const closeHandler = mockClient.on.mock.calls.find(([e]: [string]) => e === 'close')[1];
       closeHandler();
 
