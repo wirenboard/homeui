@@ -99,7 +99,7 @@ describe('networkCardItems', () => {
     },
     { cards: [], said: [] },
     { cards: null, said: [] },
-  ])('says in Russian $said', ({ cards, said }) => {
+  ])('returns one Russian line a card, in the given order, for the cards $cards', ({ cards, said }) => {
     expect(networkCardItems(cards, i18n.getFixedT('ru'))).toEqual(said);
   });
 });

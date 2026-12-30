@@ -6,7 +6,7 @@ import {
 } from '@/stores/matter-bridge';
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
-import type { PageProblemsOptions, ProblemExtras } from './types';
+import type { PageProblemsOptions } from './types';
 import { isWaitingForNetwork, networkCardItems, networkErrorKey } from './utils';
 
 const KNOWN_NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
@@ -26,8 +26,9 @@ const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
 
 const CONFIGURATOR = '/integrations/device-configurator';
 
-// A word of no family is red: the bridge itself says error_ for a code it has no word for.
-// warning_ over paired fabrics is the page's own judgement: the bridge says the same word without them.
+// A word of no family is red, as the bridge itself says error_ for a code it does not know.
+// warning_ is yellow only over paired fabrics, whose apps lose the bridge meanwhile; the bridge says the same word
+// without them.
 const variantOfServiceStatus = (serviceStatus: string, isPaired: boolean): string => {
   if (serviceStatus.startsWith(MatterBridgeServiceStatusPrefix.WaitingFor)) {
     return 'info';
@@ -44,10 +45,8 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const { minute } = useTimes(Date.now());
   const label = (key: string, params: Record<string, unknown> = {}) => t(`matter-bridge.labels.${key}`, params);
 
-  const problem = (
-    variant: string, key: string, todo: string = label(`${key}-do`), to?: string, extras: ProblemExtras = {},
-  ): ErrorInfo => ({
-    variant, text: <ProblemLines head={label(key)} todo={todo} to={to} {...extras} />,
+  const problem = (variant: string, key: string, todo: string = label(`${key}-do`), to?: string): ErrorInfo => ({
+    variant, text: <ProblemLines head={label(key)} todo={todo} to={to} />,
   });
 
   const brokenFileCopyNote = (error: MatterBridgeConnectorConfigError | null) => (
@@ -100,11 +99,18 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       // While the bridge says it waits, nobody has to check anything yet.
       const isAdvised = KNOWN_ADVICE.has(advice) && !isWaitingForNetwork(code, status.service_status);
       const items = networkCardItems(cards, t);
-      const todo = items.length ? label(`${key}-do`) : `${label(`${key}-do`)} ${label('card-none-do')}`;
-      errors.push(problem(variant, key, todo, undefined, {
-        list: items.length ? { head: label('card-list'), items } : undefined,
-        after: isAdvised ? label(`card-advice-${advice}`) : undefined,
-      }));
+      const todo = [label(`${key}-do`), items.length === 0 && label('card-none-do')].filter(Boolean).join(' ');
+      errors.push({
+        variant,
+        text: (
+          <ProblemLines
+            head={label(key)}
+            todo={todo}
+            list={items.length > 0 ? { head: label('card-list'), items } : undefined}
+            advice={isAdvised ? label(`card-advice-${advice}`) : undefined}
+          />
+        ),
+      });
     } else if (KNOWN_NETWORK_CODES.has(code)) {
       errors.push(problem(variant, `network-${code}`));
     } else {

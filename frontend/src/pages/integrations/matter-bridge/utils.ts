@@ -161,11 +161,12 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
 
 const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
-// Calm words while the bridge says it waits for the network, the red ones once it says the wait is over.
+// The bridge says when the wait is over, by its MQTT word; the page counts no minutes of its own.
 export const isWaitingForNetwork = (code: string, serviceStatus: string): boolean => (
   code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeServiceStatus.WaitingForNetwork
 );
 
+// The calm words of no network while the bridge still waits for it, the words of a failure once the wait is over.
 export const networkErrorKey = (code: string, serviceStatus: string): string => (
   isWaitingForNetwork(code, serviceStatus) ? `network-${code}-waiting` : `network-${code}`
 );

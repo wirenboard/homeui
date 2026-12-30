@@ -172,7 +172,9 @@
     font-weight: 600;
 }
 
-.matterBridge-problemTodo {
+.matterBridge-problemTodo,
+.matterBridge-problemListHead,
+.matterBridge-problemAdvice {
     display: block;
 }
 

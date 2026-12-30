@@ -24,7 +24,7 @@ export interface ProblemLinesProps {
   todo: string;
   to?: string;
   list?: ProblemList;
-  after?: string;
+  advice?: string;
 }
 
 export interface DetailsProps {

@@ -31,16 +31,19 @@ export const closeMatterBridgePage = () => {
   vi.useRealTimers();
 };
 
-// more and cards only where the problem has them: the lines after the first, and the items of its list.
+// list and advice are undefined where the problem has none, which toEqual takes for absent.
 export const problems = () => screen.queryAllByTestId('page-error').map((problem) => {
-  const [todo, ...more] = [...problem.querySelectorAll('.matterBridge-problemTodo')].map((line) => line.textContent);
-  const cards = [...problem.querySelectorAll('.matterBridge-problemList li')].map((item) => item.textContent);
+  const textOf = (selector: string): string | undefined => problem.querySelector(selector)?.textContent;
+  const listHead = textOf('.matterBridge-problemListHead');
   return {
     variant: problem.dataset.variant,
-    head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
-    todo,
-    ...(more.length > 0 && { more }),
-    ...(cards.length > 0 && { cards }),
+    head: textOf('.matterBridge-problemHead') ?? problem.textContent,
+    todo: textOf('.matterBridge-problemTodo'),
+    list: listHead === undefined ? undefined : {
+      head: listHead,
+      items: [...problem.querySelectorAll('.matterBridge-problemList li')].map((item) => item.textContent),
+    },
+    advice: textOf('.matterBridge-problemAdvice'),
   };
 });
 

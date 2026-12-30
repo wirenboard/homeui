@@ -33,8 +33,9 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   looks at and the state of each, the bridge's codes, in the bridge's order (connected first, no cards of software
   or the debug USB link); the page lists them one line a card under "Network cards:" (`networkCardItems`,
   `ProblemLines` with `list`), in place of sending people to the journal, and sends them there only when the list is
-  empty (`card-none-do`: the bridge found no card). What to check is the bridge's word too, `network_error.advice` (`check_cable`,
-  `check_network_settings`): the page says it in its own words (`card-advice-<code>`) once the wait is over - while
+  empty (`card-none-do`: the bridge found no card for a cable or Wi-Fi). What to check is the bridge's word too,
+  `network_error.advice` (`check_cable`, `check_network_settings`): the page says it in its own words
+  (`card-advice-<code>`, `ProblemLines` with `advice`, under the list) once the wait is over - while
   the bridge says it waits, nobody has to check anything yet - and says nothing for an advice it has no words for.
   A refusal with a network code is said in the words of the problem over the page (`networkErrorKey`): the words of
   the wait while the bridge waits.

@@ -1573,7 +1573,7 @@
          "card-no_link": "нет связи",
          "card-ipv6_disabled": "выключен IPv6",
          "card-no_address": "связь есть, адреса IPv6 нет",
-         "card-none-do": "Мост не нашёл ни одной сетевой карты. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
+         "card-none-do": "Мост не нашёл ни одной сетевой карты для кабеля или Wi-Fi. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
          "card-advice-check_cable": "Проверьте кабель, коммутатор или Wi-Fi.",
          "card-advice-check_network_settings": "Проверьте настройки сети контроллера. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
          "broker-lost": "Нет связи с брокером MQTT",

@@ -96,5 +96,15 @@ describe('the words of a code of a newer bridge', () => {
         .toEqual(['Settings', 'About the bridge']);
       expect(screen.getByTestId('page-error')).toHaveTextContent('Reason: waits for something new.');
     });
+
+    it('shows the devices card unread when its node is built', async () => {
+      const waiting = {
+        code: NEW, reason: 'waits for something new', cards: null, advice: null,
+      };
+      await renderMatterBridgePage(makeStatus({ network_error: waiting, fabrics: [] }));
+
+      expect(screen.getByText('Could not read the list of devices. The reason is at the top of the page.'))
+        .toBeInTheDocument();
+    });
   });
 });

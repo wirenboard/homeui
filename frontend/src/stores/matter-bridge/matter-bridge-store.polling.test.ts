@@ -47,7 +47,8 @@ describe('MatterBridgeStore', () => {
       expect(store.isStarting).toBe(true);
     });
 
-    it('takes every answer of a bridge that has built no node yet', async () => {
+    // The end of a pairing window is judged by the count of fabrics, which these answers do not have.
+    it('keeps the bridge reachable and takes the next answer when neither has a list of fabrics', async () => {
       const store = makeStore();
       const later = makeStatus({ fabrics: null, version: '0.0.9' });
       await poll(store, makeStatus({ fabrics: null }));
