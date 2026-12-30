@@ -5,6 +5,7 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import i18n from '@/i18n/config';
 import { historyProxy, mqttClient } from '@/services';
 import { dashboardsStore, type Widget } from '@/stores/dashboards';
+import { expandWidgetCells, WHOLE_DEVICE_CELL_TYPE } from '@/stores/dashboards/widget-cells';
 import { type Cell, type Device, devicesStore } from '@/stores/devices';
 import { fixBoolAxes, getAxis } from './axis';
 import { ChartColors } from './chart-colors';
@@ -154,8 +155,8 @@ export default class HistoryStore {
     const widgetChannelsMsg = i18n.t('history.labels.widget_channels');
     const allChannelsMsg = i18n.t('history.labels.all_channels');
     const widgetControls = [...dashboardsStore.widgets.values()]
-      .flatMap((widget) => widget.cells
-        .filter((item) => item.id)
+      .flatMap((widget) => expandWidgetCells(widget.cells, devicesStore.devices)
+        .filter((item) => item.id && item.type !== WHOLE_DEVICE_CELL_TYPE)
         .map((item) => {
           try {
             const cell = devicesStore.cells.get(item.id);

@@ -140,11 +140,17 @@ export default class DevicesStore {
     return [...this.#buildTopics(shownDevices.values()), ...this.#buildTopics(hiddenDevices, true)];
   }
 
-  #buildTopics(devices: Iterable<Device>, hidden = false): Option<string>[] {
+  get widgetTopics(): Option<string>[] {
+    return this.#buildTopics(this.filteredDevices.values(), false, true);
+  }
+
+  #buildTopics(devices: Iterable<Device>, hidden = false, withDevice = false): Option<string>[] {
     const result: Option<string>[] = [];
 
     for (const device of devices) {
-      const options: Option<string>[] = [];
+      const options: Option<string>[] = withDevice
+        ? [{ value: device.id, label: device.name }]
+        : [];
 
       for (const cellId of device.cells) {
         const cell = this.cells.get(cellId);

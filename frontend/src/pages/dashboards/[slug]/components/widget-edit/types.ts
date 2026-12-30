@@ -1,6 +1,6 @@
 import { type Option } from '@wirenboard/ui-kit';
 import { type Widget } from '@/stores/dashboards/widget';
-import { type Cell } from '@/stores/devices';
+import { type Cell, type Device } from '@/stores/devices';
 
 export interface CellSimple {
   id: string;
@@ -15,6 +15,7 @@ export interface CellSimple {
 export interface WidgetEditProps {
   widget: Widget;
   cells: Map<string, Cell | CellSimple>;
+  devices?: Map<string, Device>;
   isOpened: boolean;
   topics: Option<string>[];
   onClose: () => void;

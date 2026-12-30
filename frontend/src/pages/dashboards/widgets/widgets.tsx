@@ -9,13 +9,14 @@ import { PageLayout, type PageProps } from '@/layouts/page';
 import { WidgetDelete, WidgetEdit } from '@/pages/dashboards/[slug]';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore, Widget } from '@/stores/dashboards';
+import { expandWidgetCells } from '@/stores/dashboards/widget-cells';
 import { devicesStore } from '@/stores/devices';
 import { PageView } from './types';
 import './styles.css';
 
 const WidgetsPage = observer(() => {
   const { t } = useTranslation();
-  const { cells } = devicesStore;
+  const { cells, devices } = devicesStore;
   const [view, setView] = useState(PageView.List);
   const [isHideAlert, setIsHideAlert] = useState(localStorage.getItem('hide-widgets-alert') === 'true');
   const [widgetToDelete, setWidgetToDelete] = useState(null);
@@ -44,6 +45,11 @@ const WidgetsPage = observer(() => {
 
     return messages;
   }, [dashboardsStore.isLoading, dashboardsStore.isShowWidgetsPage, dashboardsStore.widgets.values()]);
+
+  const widgetRows = Array.from(dashboardsStore.widgets.values()).map((widget) => ({
+    widget,
+    widgetCells: expandWidgetCells(widget.cells, devices),
+  }));
 
   return (
     <>
@@ -80,7 +86,7 @@ const WidgetsPage = observer(() => {
               <TableCell width={250}>{t('widgets.labels.dashboards')}</TableCell>
               {authStore.hasRights(UserRole.Operator) && (<TableCell width={80} />)}
             </TableRow>
-            {Array.from(dashboardsStore.widgets.values()).map((widget) => (
+            {widgetRows.map(({ widget, widgetCells }) => (
               <TableRow key={widget.id}>
                 <TableCell width={250} verticalAlign="top">
                   <b>{widget.name}</b>
@@ -88,21 +94,21 @@ const WidgetsPage = observer(() => {
                 </TableCell>
                 {view === PageView.List && (
                   <TableCell>
-                    {widget.cells.map((cell) => (
+                    {widgetCells.map((cell) => (
                       <div className="widgets-cellItem" key={cell.id}>{cell.name}</div>
                     ))}
                   </TableCell>
                 )}
                 {view === PageView.List && (
                   <TableCell width={100}>
-                    {widget.cells.map((cell) => (
+                    {widgetCells.map((cell) => (
                       <div className="widgets-cellItem" key={cell.id}>{cell.type}</div>
                     ))}
                   </TableCell>
                 )}
                 {view === PageView.List && (
                   <TableCell align="left" width={200}>
-                    {widget.cells.map((cell) => (
+                    {widgetCells.map((cell) => (
                       <div className="widgets-cellItem" key={cell.id}>
                         {cells.get(cell.id) ? (
                           <Cell
@@ -121,7 +127,7 @@ const WidgetsPage = observer(() => {
                 )}
                 {view === PageView.List && (
                   <TableCell width={60}>
-                    {widget.cells.map((cell) => (
+                    {widgetCells.map((cell) => (
                       <div className="widgets-cellItem" key={cell.id}>
                         {cells.get(cell.id) && <CellHistory cell={cells.get(cell.id)} key={cell.id} isVisible />}
                       </div>
@@ -137,7 +143,7 @@ const WidgetsPage = observer(() => {
                       key={widget.id}
                       isBodyVisible
                     >
-                      {widget.cells.map((cell, i) => (
+                      {widgetCells.map((cell, i) => (
                         <Fragment key={cell.id || i}>
                           {cells.has(cell.id) ? (
                             <Cell
@@ -224,7 +230,8 @@ const WidgetsPage = observer(() => {
         <WidgetEdit
           widget={dashboardsStore.widgets.get(widgetToEdit)}
           cells={cells}
-          topics={devicesStore.filteredTopics}
+          devices={devices}
+          topics={devicesStore.widgetTopics}
           isOpened={!!widgetToEdit}
           onClose={() => {
             setWidgetToEdit(null);

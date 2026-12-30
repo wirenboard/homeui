@@ -12,6 +12,7 @@ import { PageLayout } from '@/layouts/page';
 import { DashboardEdit } from '@/pages/dashboards/index/components/dashboard-edit';
 import { authStore, UserRole } from '@/stores/auth';
 import { dashboardsStore } from '@/stores/dashboards';
+import { expandWidgetCells } from '@/stores/dashboards/widget-cells';
 import { devicesStore } from '@/stores/devices';
 import { useToggleFullscreen } from '@/utils/full-screen';
 import { ColumnsEditor } from './components/columns-editor';
@@ -21,7 +22,7 @@ import './styles.css';
 
 const DashboardPage = observer(() => {
   const { t, i18n } = useTranslation();
-  const { cells } = devicesStore;
+  const { cells, devices } = devicesStore;
   const params = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -115,7 +116,7 @@ const DashboardPage = observer(() => {
         actions={actions}
         isBodyVisible
       >
-        {widget.cells.map((cell, i) => (
+        {expandWidgetCells(widget.cells, devices).map((cell, i) => (
           <Fragment key={cell.id || i}>
             {cells.has(cell.id) ? (
               <Cell
@@ -138,7 +139,7 @@ const DashboardPage = observer(() => {
         ))}
       </Card>
     );
-  }, [widgets, cells, actions, hideHistory, hideCopy]);
+  }, [widgets, cells, devices, actions, hideHistory, hideCopy]);
 
   const columnItems = useMemo(() => {
     if (!dashboard) return undefined;
@@ -278,8 +279,9 @@ const DashboardPage = observer(() => {
             widgets={widgets}
             dashboard={dashboard}
             cells={cells}
+            devices={devices}
             isOpened={isAddWidgetModalOpened}
-            topics={devicesStore.filteredTopics}
+            topics={devicesStore.widgetTopics}
             onClose={() => setIsAddWidgetModalOpened(false)}
           />
         )}
@@ -312,7 +314,8 @@ const DashboardPage = observer(() => {
         <WidgetEdit
           widget={widgets.get(editingWidgetId)}
           cells={cells}
-          topics={devicesStore.filteredTopics}
+          devices={devices}
+          topics={devicesStore.widgetTopics}
           isOpened={!!editingWidgetId}
           onClose={() => setEditingWidgetId(null)}
           onSave={(data) => {

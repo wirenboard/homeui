@@ -19,11 +19,12 @@ import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from 'react-responsive';
 import { ReactSortable } from 'react-sortablejs';
 import { CodeEditor } from '@/components/code-editor';
+import { WHOLE_DEVICE_CELL_TYPE } from '@/stores/dashboards/widget-cells';
 import { generateNextId } from '@/utils/id';
 import type { CellSimple, WidgetEditProps } from './types';
 import './styles.css';
 
-export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }: WidgetEditProps) => {
+export const WidgetEdit = ({ widget, cells, devices, topics, isOpened, onSave, onClose }: WidgetEditProps) => {
   const { t } = useTranslation();
   const showCellsStacked = useMediaQuery({ maxWidth: MAX_MOBILE_WIDTH });
   const [widgetCells, setWidgetCells] = useState<(CellSimple)[]>([]);
@@ -106,14 +107,28 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
     const groups = (topics || [])
       .map((group) => ({
         label: group.label,
-        options: group.options.filter((opt) => !addedIds.has(opt.value)),
+        options: group.options
+          .filter((opt) => !addedIds.has(opt.value))
+          .map((opt) => devices?.has(opt.value)
+            ? { ...opt, tag: t('widget.buttons.add-whole-device') }
+            : opt),
       }))
       .filter((group) => group.options.length > 0);
     return [
       { label: t('widget.labels.separator'), value: uniqueSeparatorId },
       ...groups,
     ];
-  }, [widgetCells, topics]);
+  }, [widgetCells, topics, devices, t]);
+
+  const createWidgetCell = (id: string): CellSimple => {
+    if (devices?.has(id)) {
+      return { id, name: devices.get(id).name, type: WHOLE_DEVICE_CELL_TYPE, extra: {} };
+    }
+    if (id.startsWith('separator')) {
+      return { id, name: t('widget.labels.separator'), type: 'separator', extra: {} };
+    }
+    return { id, name: cells.get(id).name, type: cells.get(id).type, extra: {} };
+  };
 
   const isSaveDisabled = !isCodeValid || !name || !widgetCells.length;
 
@@ -283,13 +298,19 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
                       </div>
                     )}
                     <div className="widgetEdit-id">{cell.id}</div>
-                    <Input
-                      className="widgetEdit-controlName"
-                      value={cell.name}
-                      onChange={(name: string) => updateCell(cell.id, { name })}
-                    />
+                    {cell.type === WHOLE_DEVICE_CELL_TYPE ? (
+                      <div className="widgetEdit-controlName">
+                        {t('widget.labels.whole-device')}: {devices?.get(cell.id)?.name || cell.name}
+                      </div>
+                    ) : (
+                      <Input
+                        className="widgetEdit-controlName"
+                        value={cell.name}
+                        onChange={(name: string) => updateCell(cell.id, { name })}
+                      />
+                    )}
                     <div className="widgetEdit-type">
-                      {cells.has(cell.id)
+                      {cells.has(cell.id) || cell.type === WHOLE_DEVICE_CELL_TYPE
                         ? cell.type
                         : cell.id?.startsWith('separator') ? 'separator' : 'incomplete'}
                     </div>
@@ -337,14 +358,7 @@ export const WidgetEdit = ({ widget, cells, topics, isOpened, onSave, onClose }:
               onChange={(option: Option<string>) => {
                 if (option) {
                   setIsDirty(true);
-                  setWidgetCells([...widgetCells, {
-                    id: option.value,
-                    name: option.value.startsWith('separator')
-                      ? t('widget.labels.separator')
-                      : cells.get(option.value).name,
-                    type: option.value.startsWith('separator') ? 'separator' : cells.get(option.value).type,
-                    extra: {},
-                  }]);
+                  setWidgetCells([...widgetCells, createWidgetCell(option.value)]);
                 }
               }}
             />

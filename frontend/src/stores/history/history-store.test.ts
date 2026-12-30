@@ -522,6 +522,26 @@ describe('HistoryStore', () => {
       (devicesStore.filteredDevices as Map<string, any>).clear();
     });
 
+    test('lists the current controls of a whole-device widget entry and skips an unknown device', () => {
+      const cell = { id: 'lamp/on', deviceId: 'lamp', controlId: 'on', name: 'On', valueType: 'boolean' };
+      const device = { name: 'Lamp', cells: new Set(['lamp/on']), visibleCells: [cell] };
+      (devicesStore.cells as Map<string, any>).set('lamp/on', cell);
+      (devicesStore.devices as Map<string, any>).set('lamp', device);
+      (devicesStore.filteredDevices as Map<string, any>).set('lamp', device);
+      (dashboardsStore.widgets as Map<string, any>).set('w1', {
+        id: 'w1', name: 'Widget 1', cells: [{ id: 'lamp', type: 'device' }, { id: 'gone', type: 'device' }],
+      });
+
+      store.buildControls();
+
+      expect(store.controls.map((c) => c.name)).toEqual(['Widget 1 (Lamp / On)', 'Lamp / On']);
+
+      (dashboardsStore.widgets as Map<string, any>).clear();
+      (devicesStore.cells as Map<string, any>).clear();
+      (devicesStore.devices as Map<string, any>).clear();
+      (devicesStore.filteredDevices as Map<string, any>).clear();
+    });
+
     test('builds controls with widget fallback on error', () => {
       const widget = { id: 'w1', name: 'Widget 1', cells: [{ id: 'missing/ctrl' }] };
       (dashboardsStore.widgets as Map<string, any>).set('w1', widget);
