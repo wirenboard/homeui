@@ -117,7 +117,7 @@ describe('FabricsCard', () => {
 
     it.each([
       { action: 'set-label', heading: 'matter-bridge.labels.fabric-label-heading' },
-      { action: 'unpair', heading: 'matter-bridge.labels.unpair-heading' },
+      { action: 'unpair', heading: 'matter-bridge.labels.unpair-heading(label=Hall)' },
     ])('closes the menu and opens the dialog of $action for the fabric chosen', async ({ action, heading }) => {
       showCard([makeFabric(9, 'Hall')]);
       fireEvent.click(menuOf('Hall'));

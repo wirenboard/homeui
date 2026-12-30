@@ -10,13 +10,15 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
   const { t } = useTranslation();
   const isUnpairing = matterBridgeStore.unpairingIndex !== null;
 
+  const label = fabric ? fabricDisplayLabel(fabric, t) : '';
+
   return (
     <Confirm
       isOpened={fabric !== null}
-      heading={t('matter-bridge.labels.unpair-heading')}
+      heading={t('matter-bridge.labels.unpair-heading', { label })}
       variant="danger"
-      acceptLabel={t('matter-bridge.buttons.unpair-here')}
-      cancelLabel={t('common.buttons.close')}
+      acceptLabel={t('matter-bridge.buttons.unpair')}
+      cancelLabel={t('matter-bridge.buttons.cancel')}
       isLoading={isUnpairing}
       isOverlayCloseDisabled={isUnpairing}
       closeCallback={closeUnlessBusy(isUnpairing, onClose)}
@@ -26,12 +28,10 @@ export const UnpairDialog = observer(({ fabric, onClose }: UnpairDialogProps) =>
         }
       }}
     >
-      <p className="matterBridge-dialogText">
-        {t('matter-bridge.labels.unpair-where', { label: fabric ? fabricDisplayLabel(fabric, t) : '' })}
-      </p>
-      <p className="matterBridge-dialogText">{t('matter-bridge.labels.unpair-why')}</p>
-      <p className="matterBridge-dialogText">{t('matter-bridge.labels.unpair-code')}</p>
-      <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-here-note')}</p>
+      <p className="matterBridge-dialogText">{t('matter-bridge.labels.unpair-advice', { label })}</p>
+      {matterBridgeStore.status?.fabrics?.length === 1 && (
+        <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-last')}</p>
+      )}
       {matterBridgeStore.status?.network_error && (
         <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.unpair-offline')}</p>
       )}
