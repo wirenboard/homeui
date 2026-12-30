@@ -97,6 +97,10 @@ describe('networkCardItems', () => {
       ],
       said: ['eth0 — связь есть, адреса IPv6 нет', 'eth1 — выключен IPv6', 'wlan0 — нет связи', 'wlan1 — нет связи'],
     },
+    {
+      cards: [{ name: 'wlan0', state: 'no_address' }, { name: 'eth0', state: 'no_link' }],
+      said: ['wlan0 — связь есть, адреса IPv6 нет', 'eth0 — нет связи'],
+    },
     { cards: [], said: [] },
     { cards: null, said: [] },
   ])('returns one Russian line a card, in the given order, for the cards $cards', ({ cards, said }) => {

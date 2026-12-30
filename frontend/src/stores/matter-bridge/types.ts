@@ -300,13 +300,11 @@ export enum MatterBridgeNetworkErrorCode {
   Starting = 'starting',
 }
 
-// The words of the MQTT status of the bridge that the page reads; the bridge says others too.
-export enum MatterBridgeServiceStatus {
+export enum MatterBridgeMqttStatus {
   WaitingForNetwork = 'waiting_for_network',
 }
 
-// The families of those words by their prefix: how bad it is, in the bridge's own word.
-export enum MatterBridgeServiceStatusPrefix {
+export enum MatterBridgeMqttStatusPrefix {
   WaitingFor = 'waiting_for_',
   Warning = 'warning_',
 }
@@ -347,7 +345,6 @@ export interface MatterBridgeProblem {
   reason: string;
 }
 
-// The state of a network card as the bridge reads it from the kernel; a newer bridge may say another.
 export enum MatterBridgeNetworkCardState {
   Off = 'off',
   NoLink = 'no_link',
@@ -360,14 +357,12 @@ export interface MatterBridgeNetworkCard {
   state: MatterBridgeNetworkCardState | string;
 }
 
-// What the bridge advises to check by its cards while no card has IPv6; a newer bridge may advise another.
 export enum MatterBridgeNetworkAdvice {
   CheckCable = 'check_cable',
   CheckNetworkSettings = 'check_network_settings',
 }
 
 export interface MatterBridgeNetworkError extends MatterBridgeProblem {
-  // The cards the bridge looks at while it waits for the network and its advice by them, null for the other codes.
   cards: MatterBridgeNetworkCard[] | null;
   advice: MatterBridgeNetworkAdvice | string | null;
 }
@@ -378,18 +373,18 @@ export interface MatterBridgeAbout {
   identity_since: number | null;
 }
 
+export type MatterBridgeNotStartedYet = null;
+
 export interface MatterBridgeStatus {
   status_version: number;
   version: string;
   bridge?: MatterBridgeAbout | null;
   now: number;
   network_error: MatterBridgeNetworkError | null;
-  // The word of the MQTT status of the bridge at the same moment.
-  service_status: MatterBridgeServiceStatus | string;
+  service_status: MatterBridgeMqttStatus | string;
   connector_config_error: MatterBridgeConnectorConfigError | null;
   broker_error: MatterBridgeProblem | null;
-  // null until the bridge has built its node: not known, not empty.
-  fabrics: MatterBridgeFabric[] | null;
+  fabrics: MatterBridgeFabric[] | MatterBridgeNotStartedYet;
   fabrics_since?: number | null;
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;

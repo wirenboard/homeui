@@ -6,7 +6,7 @@ import {
   type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, type MatterBridgeMatterTypeLockCode,
   type MatterBridgeNetworkCard, MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
   type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
-  type MatterBridgeReading, type MatterBridgeRefusal, MatterBridgeServiceStatus, type MatterBridgeSettingLockReason,
+  type MatterBridgeReading, type MatterBridgeRefusal, MatterBridgeMqttStatus, type MatterBridgeSettingLockReason,
   type MatterBridgeStatus, type MatterBridgeWords,
 } from '@/stores/matter-bridge/types';
 import type { MatterName } from './types';
@@ -23,7 +23,6 @@ export const bridgeWord = (key: string, code: string, t: TFunction, options: Rec
   t(key, { ...options, defaultValue: t('matter-bridge.labels.unknown-value', { value: code }) })
 );
 
-// One line a card, in the order the bridge lists them: the cards a person acts on come first.
 export const networkCardItems = (cards: MatterBridgeNetworkCard[] | null, t: TFunction): string[] => (
   (cards ?? []).map(({ name, state }) => `${name} — ${bridgeWord(`matter-bridge.labels.card-${state}`, state, t)}`)
 );
@@ -161,12 +160,10 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
 
 const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
-// The bridge says when the wait is over, by its MQTT word; the page counts no minutes of its own.
 export const isWaitingForNetwork = (code: string, serviceStatus: string): boolean => (
-  code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeServiceStatus.WaitingForNetwork
+  code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeMqttStatus.WaitingForNetwork
 );
 
-// The calm words of no network while the bridge still waits for it, the words of a failure once the wait is over.
 export const networkErrorKey = (code: string, serviceStatus: string): string => (
   isWaitingForNetwork(code, serviceStatus) ? `network-${code}-waiting` : `network-${code}`
 );

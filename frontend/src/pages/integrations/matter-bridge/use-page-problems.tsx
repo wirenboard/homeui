@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { type ErrorInfo } from '@/layouts/page';
 import {
   type MatterBridgeConnectorConfigError, MatterBridgeNetworkAdvice, MatterBridgeNetworkErrorCode,
-  MatterBridgeServiceStatusPrefix, matterBridgeStore,
+  MatterBridgeMqttStatusPrefix, matterBridgeStore,
 } from '@/stores/matter-bridge';
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
@@ -26,14 +26,11 @@ const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
 
 const CONFIGURATOR = '/integrations/device-configurator';
 
-// A word of no family is red, as the bridge itself says error_ for a code it does not know.
-// warning_ is yellow only over paired fabrics, whose apps lose the bridge meanwhile; the bridge says the same word
-// without them.
 const variantOfServiceStatus = (serviceStatus: string, isPaired: boolean): string => {
-  if (serviceStatus.startsWith(MatterBridgeServiceStatusPrefix.WaitingFor)) {
+  if (serviceStatus.startsWith(MatterBridgeMqttStatusPrefix.WaitingFor)) {
     return 'info';
   }
-  if (serviceStatus.startsWith(MatterBridgeServiceStatusPrefix.Warning)) {
+  if (serviceStatus.startsWith(MatterBridgeMqttStatusPrefix.Warning)) {
     return isPaired ? 'warn' : 'info';
   }
   return 'danger';
@@ -96,8 +93,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       errors.push(problem(variant, 'network-config_unread', why + label('network-config_unread-do')));
     } else if (CODES_WITH_CARDS.has(code)) {
       const key = networkErrorKey(code, status.service_status);
-      // While the bridge says it waits, nobody has to check anything yet.
-      const isAdvised = KNOWN_ADVICE.has(advice) && !isWaitingForNetwork(code, status.service_status);
+      const isAdviceDue = KNOWN_ADVICE.has(advice) && !isWaitingForNetwork(code, status.service_status);
       const items = networkCardItems(cards, t);
       const todo = [label(`${key}-do`), items.length === 0 && label('card-none-do')].filter(Boolean).join(' ');
       errors.push({
@@ -107,7 +103,7 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
             head={label(key)}
             todo={todo}
             list={items.length > 0 ? { head: label('card-list'), items } : undefined}
-            advice={isAdvised ? label(`card-advice-${advice}`) : undefined}
+            advice={isAdviceDue ? label(`card-advice-${advice}`) : undefined}
           />
         ),
       });

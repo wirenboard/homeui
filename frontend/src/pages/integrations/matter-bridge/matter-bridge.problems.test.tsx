@@ -15,7 +15,6 @@ vi.mock('react-i18next', () => import('@/test/mocks/matter-bridge-i18n'));
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
 
-// One card connected with no address: the words of the cards follow those of the code, the advice comes last.
 const NO_NETWORK = {
   code: 'no_network', reason: 'no network card has an IPv6 address yet', cards: [{ name: 'eth0', state: 'no_address' }],
   advice: 'check_network_settings',

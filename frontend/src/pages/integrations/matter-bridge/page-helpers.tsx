@@ -31,7 +31,6 @@ export const closeMatterBridgePage = () => {
   vi.useRealTimers();
 };
 
-// list and advice are undefined where the problem has none, which toEqual takes for absent.
 export const problems = () => screen.queryAllByTestId('page-error').map((problem) => {
   const textOf = (selector: string): string | undefined => problem.querySelector(selector)?.textContent;
   const listHead = textOf('.matterBridge-problemListHead');

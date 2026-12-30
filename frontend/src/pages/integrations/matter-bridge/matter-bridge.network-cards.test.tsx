@@ -36,70 +36,68 @@ const NONE = 'The bridge finds no network card for a cable or Wi-Fi.'
   + ' Details are in the system journal, service wb-mqtt-matter-bridge.';
 
 describe('the network cards of a bridge off the network', () => {
-  // the code, the MQTT status word, the cards and the advice of /status; what the page says under the head:
-  // what to do, the cards, the advice
   it.each([
     {
       title: 'eth0 has no link and wlan0 is switched off',
-      code: 'no_network', word: 'error_network_unreachable', advice: 'check_cable',
+      code: 'no_network', serviceStatus: 'error_network_unreachable', advice: 'check_cable',
       cards: [{ name: 'eth0', state: 'no_link' }, { name: 'wlan0', state: 'off' }],
-      todo: OFF, said: ['eth0 — no link', 'wlan0 — switched off'], advised: CABLE,
+      todo: OFF, cardLines: ['eth0 — no link', 'wlan0 — switched off'], adviceText: CABLE,
     },
     {
       title: 'eth0 is connected with no address and the other cards are not',
-      code: 'no_network', word: 'error_network_unreachable', advice: 'check_network_settings',
+      code: 'no_network', serviceStatus: 'error_network_unreachable', advice: 'check_network_settings',
       cards: [
         { name: 'eth0', state: 'no_address' }, { name: 'eth1', state: 'no_link' }, { name: 'wlan0', state: 'no_link' },
         { name: 'wlan1', state: 'off' },
       ],
       todo: OFF,
-      said: ['eth0 — connected, no IPv6 address', 'eth1 — no link', 'wlan0 — no link', 'wlan1 — switched off'],
-      advised: SETTINGS,
+      cardLines: ['eth0 — connected, no IPv6 address', 'eth1 — no link', 'wlan0 — no link', 'wlan1 — switched off'],
+      adviceText: SETTINGS,
     },
     {
       title: 'the bridge still waits and eth0 has no link',
-      code: 'no_network', word: 'waiting_for_network', advice: 'check_cable',
+      code: 'no_network', serviceStatus: 'waiting_for_network', advice: 'check_cable',
       cards: [{ name: 'eth0', state: 'no_link' }],
-      todo: WAITING, said: ['eth0 — no link'],
+      todo: WAITING, cardLines: ['eth0 — no link'],
     },
     {
       title: 'IPv6 is switched off on eth0 and the other cards have no link',
-      code: 'ipv6_disabled', word: 'error_ipv6_disabled', advice: null,
+      code: 'ipv6_disabled', serviceStatus: 'error_ipv6_disabled', advice: null,
       cards: [
         { name: 'eth0', state: 'ipv6_disabled' }, { name: 'eth1', state: 'no_link' },
         { name: 'wlan0', state: 'no_link' },
       ],
-      todo: IPV6_OFF, said: ['eth0 — IPv6 switched off', 'eth1 — no link', 'wlan0 — no link'],
+      todo: IPV6_OFF, cardLines: ['eth0 — IPv6 switched off', 'eth1 — no link', 'wlan0 — no link'],
     },
     {
       title: 'a card is in a state newer than the page',
-      code: 'no_network', word: 'error_network_unreachable', advice: 'check_cable',
+      code: 'no_network', serviceStatus: 'error_network_unreachable', advice: 'check_cable',
       cards: [{ name: 'eth0', state: 'from_the_future' }, { name: 'wlan0', state: 'off' }],
-      todo: OFF, said: ['eth0 — unknown (from_the_future)', 'wlan0 — switched off'], advised: CABLE,
+      todo: OFF, cardLines: ['eth0 — unknown (from_the_future)', 'wlan0 — switched off'], adviceText: CABLE,
     },
     {
       title: 'the bridge advises something newer than the page',
-      code: 'no_network', word: 'error_network_unreachable', advice: 'from_the_future',
+      code: 'no_network', serviceStatus: 'error_network_unreachable', advice: 'from_the_future',
       cards: [{ name: 'eth0', state: 'no_link' }],
-      todo: OFF, said: ['eth0 — no link'],
+      todo: OFF, cardLines: ['eth0 — no link'],
     },
     {
       title: 'the bridge could read no card',
-      code: 'no_network', word: 'error_network_unreachable', advice: null, cards: [],
+      code: 'no_network', serviceStatus: 'error_network_unreachable', advice: null, cards: [],
       todo: `${OFF} ${NONE}`,
     },
   ])('shows each card and its state, and the advice if any, when $title', async ({
-    code, word, cards, advice, todo, said, advised,
+    code, serviceStatus, cards, advice, todo, cardLines, adviceText,
   }) => {
     await renderMatterBridgePage(makeStatus({
       network_error: {
         code, reason: 'off the network', cards, advice,
       },
-      service_status: word,
+      service_status: serviceStatus,
       fabrics: null,
     }));
 
     expect(problems().map((problem) => ({ todo: problem.todo, items: problem.list?.items, advice: problem.advice })))
-      .toEqual([{ todo, items: said, advice: advised }]);
+      .toEqual([{ todo, items: cardLines, advice: adviceText }]);
   });
 });

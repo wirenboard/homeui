@@ -13,8 +13,7 @@ import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
 import { openerName, refusalText } from './utils';
 
-// Off the network, yet the list of devices is known: the configurator has saved none, or none in it is switched on.
-const CODES_WITH_DEVICE_LIST_KNOWN = new Set<string>([
+const CODES_WITH_DEVICE_LIST_READ = new Set<string>([
   MatterBridgeNetworkErrorCode.NotConfigured,
   MatterBridgeNetworkErrorCode.NothingToExpose,
 ]);
@@ -27,7 +26,6 @@ const MatterBridgePage = observer(() => {
   const isAdmin = authStore.hasRights(UserRole.Admin);
   const { status, isLoading, isUnreachable, isBridgeOffline } = matterBridgeStore;
   const isBridgeStarting = status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting;
-  // Until its first node the fabrics and parts are not known, not empty, whatever code keeps it off the network.
   const areFabricsKnown = status?.fabrics !== null;
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // Hide the pairing code while the bridge does not answer: the state is old, and the code is a secret.
@@ -94,7 +92,7 @@ const MatterBridgePage = observer(() => {
                 parts={status.parts}
                 fabrics={status.fabrics}
                 isUnread={Boolean(status.parts.config_error)
-                  || Boolean(status.network_error && !CODES_WITH_DEVICE_LIST_KNOWN.has(status.network_error.code))}
+                  || Boolean(status.network_error && !CODES_WITH_DEVICE_LIST_READ.has(status.network_error.code))}
                 structure={status.settings.matter_device_structure}
                 matterTypes={{
                   choices: status.matter_type_choices,
