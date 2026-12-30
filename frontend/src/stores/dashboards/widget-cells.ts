@@ -3,6 +3,8 @@ import type { WidgetCell } from './types';
 
 export const WHOLE_DEVICE_CELL_TYPE = 'device';
 
+const NO_EXTRA: WidgetCell['extra'] = {};
+
 export function expandWidgetCells(widgetCells: WidgetCell[], devices: Map<string, Device>): WidgetCell[] {
   const listedIds = new Set(widgetCells.map((cell) => cell.id));
 
@@ -18,7 +20,7 @@ export function expandWidgetCells(widgetCells: WidgetCell[], devices: Map<string
         name: cell.name,
         type: cell.type,
         readOnly: widgetCell.readOnly,
-        extra: {},
+        extra: NO_EXTRA,
       }));
   });
 }

@@ -197,4 +197,6 @@
 
 .widgetEdit-dropdown .dropdown-option-with-tag > :first-child {
     font-weight: bold;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
