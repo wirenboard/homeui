@@ -1,20 +1,42 @@
 import { useTranslation } from 'react-i18next';
 import { type ErrorInfo } from '@/layouts/page';
 import {
-  type MatterBridgeDeviceMetadataError, MatterBridgeNetworkErrorCode, matterBridgeStore,
+  type MatterBridgeConnectorConfigError, MatterBridgeNetworkAdvice, MatterBridgeNetworkErrorCode,
+  MatterBridgeServiceStatusPrefix, matterBridgeStore,
 } from '@/stores/matter-bridge';
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
 import type { PageProblemsOptions } from './types';
+import { isWaitingForNetwork, networkCardsText, networkErrorKey } from './utils';
 
 const KNOWN_NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
+const KNOWN_ADVICE = new Set<string>(Object.values(MatterBridgeNetworkAdvice));
+
+const CODES_WITH_CARDS = new Set<string>([
+  MatterBridgeNetworkErrorCode.NoNetwork,
+  MatterBridgeNetworkErrorCode.Ipv6Disabled,
+]);
+
 const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
   MatterBridgeNetworkErrorCode.ConfigMissing,
+  MatterBridgeNetworkErrorCode.NotConfigured,
   MatterBridgeNetworkErrorCode.NothingToExpose,
 ]);
 
 const CONFIGURATOR = '/integrations/device-configurator';
+
+// A word of no family is red: the bridge itself says error_ for a code it has no word for.
+// warning_ over paired fabrics is the page's own judgement: the bridge says the same word without them.
+const variantOfServiceStatus = (serviceStatus: string, isPaired: boolean): string => {
+  if (serviceStatus.startsWith(MatterBridgeServiceStatusPrefix.WaitingFor)) {
+    return 'info';
+  }
+  if (serviceStatus.startsWith(MatterBridgeServiceStatusPrefix.Warning)) {
+    return isPaired ? 'warn' : 'info';
+  }
+  return 'danger';
+};
 
 export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptions): ErrorInfo[] => {
   const { t } = useTranslation();
@@ -26,9 +48,9 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     variant, text: <ProblemLines head={label(key)} todo={todo} to={to} />,
   });
 
-  const brokenFileCopyNote = (error: MatterBridgeDeviceMetadataError | null) => (
+  const brokenFileCopyNote = (error: MatterBridgeConnectorConfigError | null) => (
     error?.bad_path && Number.isFinite(error.bad_at)
-      ? ` ${label('device-metadata-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
+      ? ` ${label('connector-config-bad-copy', { at: minute(error.bad_at), bad_path: error.bad_path })}`
       : ''
   );
 
@@ -50,28 +72,34 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const networkCode = status?.network_error?.code;
   const isConfigUnread = networkCode === MatterBridgeNetworkErrorCode.ConfigUnread;
   if (status?.network_error) {
-    const { code, reason } = status.network_error;
+    const {
+      code, reason, cards, advice,
+    } = status.network_error;
     const isNothingToExpose = code === MatterBridgeNetworkErrorCode.NothingToExpose;
-    const isPaired = status.fabrics.length > 0;
-    let variant = 'danger';
-    if (isNothingToExpose) {
-      variant = isPaired ? 'warn' : 'info';
-    }
+    const isPaired = (status.fabrics?.length ?? 0) > 0;
+    const variant = variantOfServiceStatus(status.service_status, isPaired);
     if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
       const todo = [
         label(`network-${code}-do`), isNothingToExpose && isPaired && label('network-nothing_to_expose-paired'),
       ].filter(Boolean).join(' ');
       errors.push(problem(variant, `network-${code}`, todo, CONFIGURATOR));
-    } else if (code === MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
-      const error = status.device_metadata_error;
+    } else if (code === MatterBridgeNetworkErrorCode.ConnectorConfigUnread) {
+      const error = status.connector_config_error;
       const isRewritable = error?.has_last_good === true;
-      const todoKey = `network-device_metadata_unread-do${isRewritable ? '-rewritable' : ''}`;
+      const todoKey = `network-connector_config_unread-do${isRewritable ? '-rewritable' : ''}`;
       const todo = label(todoKey, { path: error?.path ?? '' })
         + brokenFileCopyNote(error);
-      errors.push(problem(variant, 'network-device_metadata_unread', todo, isRewritable ? CONFIGURATOR : undefined));
+      errors.push(problem(variant, 'network-connector_config_unread', todo, isRewritable ? CONFIGURATOR : undefined));
     } else if (isConfigUnread) {
       const why = status.parts.config_error ? `${label('problem-reason', { reason: status.parts.config_error })} ` : '';
       errors.push(problem(variant, 'network-config_unread', why + label('network-config_unread-do')));
+    } else if (CODES_WITH_CARDS.has(code)) {
+      const key = networkErrorKey(code, status.service_status);
+      // While the bridge says it waits, nobody has to check anything yet.
+      const isAdvised = KNOWN_ADVICE.has(advice) && !isWaitingForNetwork(code, status.service_status);
+      const todo = [label(`${key}-do`), networkCardsText(cards, t), isAdvised && label(`card-advice-${advice}`)]
+        .filter(Boolean).join(' ');
+      errors.push(problem(variant, key, todo));
     } else if (KNOWN_NETWORK_CODES.has(code)) {
       errors.push(problem(variant, `network-${code}`));
     } else {
@@ -82,24 +110,14 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   if (status?.broker_error) {
     errors.push(problem('danger', 'broker-lost'));
   }
-  const isConfigMissing = networkCode === MatterBridgeNetworkErrorCode.ConfigMissing;
-  if (status?.parts.config_error && !isConfigMissing && !isConfigUnread) {
+  if (status?.parts.config_error && !isConfigUnread) {
     const why = label('problem-reason', { reason: status.parts.config_error });
     errors.push(problem('warn', 'config-error', `${why} ${label('config-error-do')}`));
   }
-  if (status?.device_metadata_error && networkCode !== MatterBridgeNetworkErrorCode.DeviceMetadataUnread) {
-    const { path, reason } = status.device_metadata_error;
+  if (status?.connector_config_error && networkCode !== MatterBridgeNetworkErrorCode.ConnectorConfigUnread) {
+    const { path, reason } = status.connector_config_error;
     const file = label('problem-file', { path, reason });
-    errors.push(problem('warn', 'device-metadata-error', `${file} ${label('device-metadata-error-do')}`));
-  }
-  if (status?.settings_error) {
-    const { code, path, reason } = status.settings_error;
-    const head = t(`matter-bridge.labels.settings-error-${code}`, { defaultValue: label('settings-error') });
-    const consequence = t(
-      `matter-bridge.labels.settings-error-${code}-do`, { defaultValue: label('settings-error-do') },
-    );
-    const todo = `${label('problem-file', { path, reason })} ${consequence}`;
-    errors.push({ variant: 'warn', text: <ProblemLines head={head} todo={todo} /> });
+    errors.push(problem('warn', 'connector-config-error', `${file} ${label('connector-config-error-do')}`));
   }
   return errors;
 };

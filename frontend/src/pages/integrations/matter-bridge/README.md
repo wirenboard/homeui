@@ -6,7 +6,7 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
 ## The contract with the bridge
 
 - The names and the meaning of every field of `/status` are the bridge's: see the header comments of
-  `src/page/parts.js` (parts), `src/matter/app-facts.js` (fabrics), `src/matter/link.js` (a check of the
+  `src/page/parts.js` (parts), `src/matter/fabric-facts.js` (fabrics), `src/matter/link.js` (a check of the
   link) and `statusOf` in `src/page/status.js` in `wb-mqtt-matter-bridge`. `stores/matter-bridge/types.ts` mirrors
   them; do not rename a field here.
 - `parts.list` holds the parts of every device, switched on or not: `device.exposure` is the bridge's word, which
@@ -17,6 +17,26 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   `stores/matter-bridge/status-version.ts` here: it grows when a field is removed, renamed or changes its meaning.
   Of a bridge with another one - or none - the store reads no field: no card is drawn, only which package to update
   (`version-mismatch`). The bridge keeps the number by a snapshot of the fields, `tests/status-shape-live.test.js`.
+- `/status.service_status` is the word of the bridge's MQTT status at the same moment, `network_error` - what is
+  wrong. How bad a problem of `network_error` is, the bridge says by the family of the word, and the page colours it
+  so, whatever the code: `waiting_for_` and `warning_` are calm, `error_` is red, and so is a word of no family - the
+  bridge itself says `error_` for a code it has no word for. One thing is the page's own judgement:
+  `warning_` over paired fabrics is a warning, since their apps lose the bridge; the bridge says the same word
+  without them. A wait for the network has its own words (`waiting_for_network`), said in red only once the bridge
+  says the wait is over (`error_network_unreachable`).
+- `/status.fabrics` is `null` until the bridge has built its node (a wait for the network, the first start): its
+  fabrics and parts are not known, not empty, so the fabrics and devices cards are not drawn, whatever the code of
+  `network_error`. The reset stays, without the number of fabrics: the bridge refuses it in its own words.
+- `parts.config_error` says why a device config that is there cannot be used; that there is none, `network_error.code`
+  says.
+- While the bridge waits for the network (`no_network`, `ipv6_disabled`), `network_error.cards` names the cards it
+  looks at and the state of each, the bridge's codes; the page says them grouped by state (`networkCardsText`),
+  in place of sending people to the journal, and sends them there only when the list is empty (`card-none-do`: the
+  bridge found no card). What to check is the bridge's word too, `network_error.advice` (`check_cable`,
+  `check_network_settings`): the page says it in its own words (`card-advice-<code>`) once the wait is over - while
+  the bridge says it waits, nobody has to check anything yet - and says nothing for an advice it has no words for.
+  A refusal with a network code is said in the words of the problem over the page (`networkErrorKey`): the words of
+  the wait while the bridge waits.
 - A code or an advice action the page has no words for comes from a newer bridge: say the bridge's own English
   sentence, show the action as words without a button. A code with no sentence of the bridge is "unknown (<code>)"
   (`bridgeWord`); a lock of a setting, the plain "unavailable for now"; a type the configurator does not know, its key.
@@ -67,7 +87,8 @@ only; the component that chose it was removed on 15.12.2026 and is in the git hi
 - Page tests mock the stores, the api and the layout with `src/test/mocks/matter-bridge-*`; `page-helpers.tsx`
   draws the page on them, `fixtures.ts` here and in `stores/matter-bridge` make the data.
 - `t` is mocked there, so the words themselves are checked only by `matter-bridge.locales.test.ts` and, with the
-  real words, `utils.bridge-words.test.ts` and `matter-bridge.newer-codes.test.tsx`; the first and
+  real words, `utils.bridge-words.test.ts`, `matter-bridge.newer-codes.test.tsx` and
+  `matter-bridge.network-cards.test.tsx`; the first and
   `matter-bridge.locales.codes.test.ts` keep by hand the lists of the codes of the bridge the page has words for.
 - Free text goes into a translation as `{{- name}}`: i18next escapes it, and React escapes it again.
 - After `stopWatching` the store takes no answer until `startWatching`, and `resetMatterBridgeStore` does not undo

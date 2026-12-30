@@ -92,7 +92,11 @@ describe('MatterBridgePage', () => {
     });
 
     it('warns that the bridge is offline and still lets unpair', async () => {
-      await renderMatterBridgePage(makeStatus({ fabrics: [AQARA], network_error: { code: 'no_ipv6', reason: 'r' } }));
+      await renderMatterBridgePage(makeStatus({
+        fabrics: [AQARA], network_error: {
+          code: 'config_unread', reason: 'r', cards: null, advice: null,
+        },
+      }));
       await askToUnpair();
 
       expect(screen.getByText('matter-bridge.labels.unpair-offline')).toBeInTheDocument();
@@ -214,6 +218,18 @@ describe('MatterBridgePage', () => {
       expect(dialogSays().lines).toEqual([
         'matter-bridge.labels.reset-no-fabrics', 'matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps',
       ]);
+    });
+
+    it('shows the cost of a reset without a number of fabrics while the bridge has built no node', async () => {
+      await renderMatterBridgePage(makeStatus({
+        network_error: {
+          code: 'no_network', reason: 'r', cards: [], advice: null,
+        },
+        fabrics: null,
+      }));
+      askToReset();
+
+      expect(dialogSays().lines).toEqual(['matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps']);
     });
   });
 

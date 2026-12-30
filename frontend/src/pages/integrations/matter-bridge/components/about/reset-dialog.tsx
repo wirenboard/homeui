@@ -8,7 +8,7 @@ import type { ResetDialogProps } from './types';
 export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) => {
   const { t } = useTranslation();
   const { isResetting } = matterBridgeStore;
-  const fabricsCount = matterBridgeStore.status?.fabrics.length ?? 0;
+  const fabricsCount: number | null = matterBridgeStore.status?.fabrics?.length ?? null;
 
   return (
     <Confirm
@@ -26,11 +26,13 @@ export const ResetDialog = observer(({ isOpened, onClose }: ResetDialogProps) =>
         }
       }}
     >
-      <p className="matterBridge-dialogText">
-        {fabricsCount > 0
-          ? t('matter-bridge.labels.reset-fabrics', { count: fabricsCount })
-          : t('matter-bridge.labels.reset-no-fabrics')}
-      </p>
+      {fabricsCount !== null && (
+        <p className="matterBridge-dialogText">
+          {fabricsCount > 0
+            ? t('matter-bridge.labels.reset-fabrics', { count: fabricsCount })
+            : t('matter-bridge.labels.reset-no-fabrics')}
+        </p>
+      )}
       {fabricsCount > 0 && <p className="matterBridge-dialogText">{t('matter-bridge.labels.reset-apps')}</p>}
       <p className="matterBridge-dialogText">{t('matter-bridge.labels.reset-ids')}</p>
       <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.reset-keeps')}</p>

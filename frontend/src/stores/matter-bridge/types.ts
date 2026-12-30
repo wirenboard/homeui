@@ -280,7 +280,7 @@ export interface MatterBridgeSettings {
   detailed_journal: boolean;
 }
 
-export interface MatterBridgeDeviceMetadataError {
+export interface MatterBridgeConnectorConfigError {
   code: string;
   path: string;
   reason: string;
@@ -292,18 +292,23 @@ export interface MatterBridgeDeviceMetadataError {
 export enum MatterBridgeNetworkErrorCode {
   ConfigMissing = 'config_missing',
   ConfigUnread = 'config_unread',
-  DeviceMetadataUnread = 'device_metadata_unread',
-  NoIpv6 = 'no_ipv6',
+  ConnectorConfigUnread = 'connector_config_unread',
+  Ipv6Disabled = 'ipv6_disabled',
+  NoNetwork = 'no_network',
+  NotConfigured = 'not_configured',
   NothingToExpose = 'nothing_to_expose',
   Starting = 'starting',
 }
 
-export type MatterBridgeSettingsErrorCode = 'settings_unread' | 'settings_unwritten';
+// The words of the MQTT status of the bridge that the page reads; the bridge says others too.
+export enum MatterBridgeServiceStatus {
+  WaitingForNetwork = 'waiting_for_network',
+}
 
-export interface MatterBridgeSettingsError {
-  code: MatterBridgeSettingsErrorCode;
-  path: string;
-  reason: string;
+// The families of those words by their prefix: how bad it is, in the bridge's own word.
+export enum MatterBridgeServiceStatusPrefix {
+  WaitingFor = 'waiting_for_',
+  Warning = 'warning_',
 }
 
 export interface MatterBridgeRefusalBody {
@@ -342,6 +347,31 @@ export interface MatterBridgeProblem {
   reason: string;
 }
 
+// The state of a network card as the bridge reads it from the kernel; a newer bridge may say another.
+export enum MatterBridgeNetworkCardState {
+  Off = 'off',
+  NoLink = 'no_link',
+  Ipv6Disabled = 'ipv6_disabled',
+  NoAddress = 'no_address',
+}
+
+export interface MatterBridgeNetworkCard {
+  name: string;
+  state: MatterBridgeNetworkCardState | string;
+}
+
+// What the bridge advises to check by its cards while no card has IPv6; a newer bridge may advise another.
+export enum MatterBridgeNetworkAdvice {
+  CheckCable = 'check_cable',
+  CheckNetworkSettings = 'check_network_settings',
+}
+
+export interface MatterBridgeNetworkError extends MatterBridgeProblem {
+  // The cards the bridge looks at while it waits for the network and its advice by them, null for the other codes.
+  cards: MatterBridgeNetworkCard[] | null;
+  advice: MatterBridgeNetworkAdvice | string | null;
+}
+
 export interface MatterBridgeAbout {
   name: string;
   matter_version: string | null;
@@ -353,11 +383,13 @@ export interface MatterBridgeStatus {
   version: string;
   bridge?: MatterBridgeAbout | null;
   now: number;
-  network_error: MatterBridgeProblem | null;
-  device_metadata_error: MatterBridgeDeviceMetadataError | null;
-  settings_error: MatterBridgeSettingsError | null;
+  network_error: MatterBridgeNetworkError | null;
+  // The word of the MQTT status of the bridge at the same moment.
+  service_status: MatterBridgeServiceStatus | string;
+  connector_config_error: MatterBridgeConnectorConfigError | null;
   broker_error: MatterBridgeProblem | null;
-  fabrics: MatterBridgeFabric[];
+  // null until the bridge has built its node: not known, not empty.
+  fabrics: MatterBridgeFabric[] | null;
   fabrics_since?: number | null;
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;

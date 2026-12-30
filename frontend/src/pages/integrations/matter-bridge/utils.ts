@@ -4,10 +4,10 @@ import { deviceLink } from '@/pages/integrations/device-configurator/device-link
 import {
   type MatterBridgeAction, type MatterBridgeAnswer, type MatterBridgeConfigDevice, type MatterBridgeControllerRole,
   type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, type MatterBridgeMatterTypeLockCode,
-  MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
+  type MatterBridgeNetworkCard, MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
   type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
-  type MatterBridgeReading, type MatterBridgeRefusal, type MatterBridgeSettingLockReason, type MatterBridgeStatus,
-  type MatterBridgeWords,
+  type MatterBridgeReading, type MatterBridgeRefusal, MatterBridgeServiceStatus, type MatterBridgeSettingLockReason,
+  type MatterBridgeStatus, type MatterBridgeWords,
 } from '@/stores/matter-bridge/types';
 import type { MatterName } from './types';
 
@@ -22,6 +22,22 @@ export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> =
 export const bridgeWord = (key: string, code: string, t: TFunction, options: Record<string, unknown> = {}) => (
   t(key, { ...options, defaultValue: t('matter-bridge.labels.unknown-value', { value: code }) })
 );
+
+// Grouped by state, in the order the bridge lists the cards: on a controller several cards say the same.
+export const networkCardsText = (cards: MatterBridgeNetworkCard[] | null, t: TFunction): string => {
+  if (!cards?.length) {
+    return t('matter-bridge.labels.card-none-do');
+  }
+  const namesByState = cards.reduce(
+    (groups, { name, state }) => groups.set(state, [...(groups.get(state) ?? []), name]),
+    new Map<string, string[]>(),
+  );
+  return t('matter-bridge.labels.card-list', {
+    cards: [...namesByState]
+      .map(([state, names]) => `${names.join(', ')} — ${bridgeWord(`matter-bridge.labels.card-${state}`, state, t)}`)
+      .join('; '),
+  });
+};
 
 export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.setting-locked-${lock}`, {
   defaultValue: t('matter-bridge.labels.setting-locked-unknown'),
@@ -156,6 +172,15 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
 
 const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
+// Calm words while the bridge says it waits for the network, the red ones once it says the wait is over.
+export const isWaitingForNetwork = (code: string, serviceStatus: string): boolean => (
+  code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeServiceStatus.WaitingForNetwork
+);
+
+export const networkErrorKey = (code: string, serviceStatus: string): string => (
+  isWaitingForNetwork(code, serviceStatus) ? `network-${code}-waiting` : `network-${code}`
+);
+
 const LOCK_CODES = new Set<string>(['rebuilding', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
 
 const MATTER_TYPE_LOCK_CODES = new Set<string>(
@@ -167,7 +192,7 @@ export const refusalText = (
 ) => {
   const head = t(`matter-bridge.labels.refused-${action}`);
   if (NETWORK_CODES.has(code)) {
-    return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
+    return `${head}. ${t(`matter-bridge.labels.${networkErrorKey(code, status?.service_status)}`)}.`;
   }
   if (LOCK_CODES.has(code)) {
     return `${head}. ${t(`matter-bridge.labels.setting-locked-${code}`)}`;

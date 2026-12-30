@@ -307,7 +307,7 @@ export default class MatterBridgeStore {
     if (!this.status) {
       return;
     }
-    if (next.pairing || next.fabrics.length > this.status.fabrics.length) {
+    if (next.pairing || (next.fabrics?.length ?? 0) > (this.status.fabrics?.length ?? 0)) {
       this.hasWindowExpired = false;
       return;
     }

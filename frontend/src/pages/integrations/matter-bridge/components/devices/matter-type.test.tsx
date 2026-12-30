@@ -120,10 +120,10 @@ describe('the Matter type of a part', () => {
 
   it('says a refusal with a code of the network by the words the page has for that code', () => {
     const part = relay();
-    showChoice(part, { refusal: { key: part.key, refusal: { code: 'device_metadata_unread', error: null } } });
+    showChoice(part, { refusal: { key: part.key, refusal: { code: 'connector_config_unread', error: null } } });
 
     expect(typeStatus()).toHaveTextContent(
-      'matter-bridge.labels.refused-matter-type. matter-bridge.labels.network-device_metadata_unread.',
+      'matter-bridge.labels.refused-matter-type. matter-bridge.labels.network-connector_config_unread.',
     );
   });
 
