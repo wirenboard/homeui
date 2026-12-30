@@ -1575,7 +1575,7 @@
          "card-no_address": "связь есть, адреса IPv6 нет",
          "card-none-do": "Мост не нашёл ни одной сетевой карты. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
          "card-advice-check_cable": "Проверьте кабель, коммутатор или Wi-Fi.",
-         "card-advice-check_network_settings": "Связь есть, а адреса IPv6 так и нет: проверьте настройки сети контроллера. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
+         "card-advice-check_network_settings": "Проверьте настройки сети контроллера. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
          "broker-lost": "Нет связи с брокером MQTT",
          "broker-lost-do": "Состояния ниже — последние, которые знал мост, а команды из приложений до устройств не доходят. Проверьте, запущен ли сервис mosquitto: systemctl status mosquitto.",
          "window-closed": "Приложение получит устройств: {{count}}. Подойдут Aqara, Apple Home, Google Home и другие.",

@@ -30,7 +30,7 @@ const IPV6_OFF = 'Matter runs only over IPv6, and it is switched off where there
   + ' net.ipv6.conf.<card>.disable_ipv6 = 0; if it is off in the kernel (the boot parameter ipv6.disable=1),'
   + ' switch it on there. The bridge goes online by itself.';
 const CABLE = 'Check the cable, the switch or Wi-Fi.';
-const SETTINGS = 'There is a link and still no IPv6 address: check the network settings of the controller.'
+const SETTINGS = 'Check the network settings of the controller.'
   + ' Details are in the system journal, filtered by the service wb-mqtt-matter-bridge.';
 const NONE = 'The bridge finds no network card at all.'
   + ' Details are in the system journal, filtered by the service wb-mqtt-matter-bridge.';
