@@ -62,7 +62,7 @@ export const createLanguageService = (
     const update = () => {
       env.updateFile(file, toFileContent(view.state.doc.toString()));
       clearTimeout(timer);
-      timer = setTimeout(loadImports, IMPORTS_DELAY);
+      timer = setTimeout(() => void loadImports(), IMPORTS_DELAY);
     };
     update();
 
@@ -72,7 +72,9 @@ export const createLanguageService = (
           update();
         }
       },
-      destroy: () => clearTimeout(timer),
+      destroy: () => {
+        clearTimeout(timer);
+      },
     };
   });
 

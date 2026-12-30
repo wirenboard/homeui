@@ -90,7 +90,9 @@ export const getAwaitDiagnostics = (program: ts.Program, sourceFile: ts.SourceFi
     });
 
     const isChildInEndlessLoop = !ts.isFunctionLike(node) && (isInEndlessLoop || isEndlessLoop(node));
-    ts.forEachChild(node, (child) => visit(child, isChildInEndlessLoop));
+    ts.forEachChild(node, (child) => {
+      visit(child, isChildInEndlessLoop);
+    });
   };
   visit(sourceFile, false);
 

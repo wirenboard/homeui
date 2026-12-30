@@ -1,7 +1,7 @@
 import legacy, { type Options } from '@vitejs/plugin-legacy';
 import { type Plugin } from 'vite';
 
-const LANGUAGE_SERVICE = /\/src\/stores\/rules\/language-service\/index\.ts$/;
+const LANGUAGE_SERVICE = '/src/stores/rules/language-service/index.ts';
 const EXPORT_NAME = 'createLanguageService';
 const STUB = `export const ${EXPORT_NAME} = () => null;\n`;
 
@@ -17,7 +17,7 @@ export function legacyPlugin(options: Options): Plugin[] {
   const renderChunk = plugin.renderChunk;
 
   plugin.renderChunk = function (code, chunk, ...rest) {
-    if (!LANGUAGE_SERVICE.test(chunk.facadeModuleId ?? '')) {
+    if (!chunk.facadeModuleId?.endsWith(LANGUAGE_SERVICE)) {
       return renderChunk.call(this, code, chunk, ...rest);
     }
     // Something else in the chunk would be missing in old browsers

@@ -43,7 +43,7 @@ export const createImportLoader = (
     const key = `${from}\n${specifier}`;
     const cache = answers;
     if (!cache.has(key)) {
-      cache.set(key, resolveModule(from, specifier).catch((error) => {
+      cache.set(key, resolveModule(from, specifier).catch((error: unknown) => {
         if (isConnectionError(error)) {
           cache.delete(key);
         }
@@ -71,7 +71,7 @@ export const createImportLoader = (
           }
           const module = await Promise.race([
             resolve(from, specifier),
-            new Promise<null>((done) => setTimeout(() => done(null), timeLeft)),
+            new Promise<null>((done) => setTimeout(done, timeLeft, null)),
           ]);
           // A newer load has the current text of the rule
           if (loadId !== lastLoadId) {
