@@ -1,4 +1,6 @@
 import { Button, Tag } from '@wirenboard/ui-kit';
+import { DangerIcon, WarnIcon } from '@wirenboard/ui-kit/icons';
+import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,12 +9,11 @@ import { documentation } from '@/common/links';
 import { CodeEditor } from '@/components/code-editor';
 import { PageLayout } from '@/layouts/page';
 import { authStore, UserRole } from '@/stores/auth';
-import { devicesStore } from '@/stores/devices';
 import { rulesStore } from '@/stores/rules';
-import { getExtensions } from '@/stores/rules/autocomplete';
 import { EditorErrorCode } from '@/stores/rules/types';
 import { useAsyncAction } from '@/utils/async-action';
 import { usePreventLeavePage } from '@/utils/prevent-page-leave';
+import { useRuleEditor } from './use-rule-editor';
 import './styles.css';
 
 const EditRulePage = observer(() => {
@@ -24,6 +25,13 @@ const EditRulePage = observer(() => {
   const params = useParams();
   const navigate = useNavigate();
   const [isEditingTitle, setIsEditingTitle] = useState(!params['*']);
+  const path = params['*'] ?? '';
+  const { extensions, problemsCount, setView, toggleProblems } = useRuleEditor({
+    path,
+    fileName: rule.name,
+    // After the navigation the store holds the previous rule for a while
+    isLoaded: !isLoading && rule.initName === path,
+  });
 
   const errors = useMemo(() => {
     if (pageLoadError) {
@@ -95,12 +103,26 @@ const EditRulePage = observer(() => {
       errors={errors}
       titleArea={!rule.enabled && <Tag variant="gray">{t('rules.labels.inactive')}</Tag>}
       actions={
-        <Button
-          label={t('rules.buttons.save')}
-          disabled={!rule.name}
-          isLoading={isSaving}
-          onClick={save}
-        />
+        <>
+          {!!problemsCount.total && (
+            <Button
+              className={classNames('editRule-problems', {
+                'editRule-problemsWarning': !problemsCount.errors,
+              })}
+              variant={problemsCount.errors ? 'danger' : 'warn'}
+              icon={problemsCount.errors ? DangerIcon : WarnIcon}
+              label={t('rules.buttons.problems', { count: problemsCount.total })}
+              isOutlined
+              onClick={toggleProblems}
+            />
+          )}
+          <Button
+            label={t('rules.buttons.save')}
+            disabled={!rule.name}
+            isLoading={isSaving}
+            onClick={save}
+          />
+        </>
       }
       stickyHeader
       onTitleChange={(title) => rulesStore.setRuleName(title)}
@@ -111,12 +133,13 @@ const EditRulePage = observer(() => {
           text={rule.content}
           errorLines={rule.error?.errorLine ? [rule.error.errorLine] : null}
           autoFocus={!!params['*']}
-          extensions={getExtensions(devicesStore)}
+          extensions={extensions}
           onChange={(value) => {
             setIsDirty(true);
             rulesStore.setRule(value);
           }}
           onSave={save}
+          onCreateEditor={setView}
         />
       </div>
     </PageLayout>

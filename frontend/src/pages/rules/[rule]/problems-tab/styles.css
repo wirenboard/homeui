@@ -1,0 +1,68 @@
+.ruleProblems-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ruleProblems-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 4px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ruleProblems-row:hover {
+    background: var(--border-color);
+}
+
+.ruleProblems-rowCurrent,
+.ruleProblems-rowCurrent:hover {
+    background: var(--secondary-color-hover);
+}
+
+.ruleProblems-row:focus-visible {
+    outline: var(--form-element-outline);
+    outline-offset: -2px;
+}
+
+.ruleProblems-error,
+.ruleProblems-warning {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.ruleProblems-error {
+    color: var(--danger-color);
+}
+
+.ruleProblems-warning {
+    color: color-mix(in srgb, var(--warn-color) 55%, var(--text-color));
+}
+
+.ruleProblems-line {
+    flex-shrink: 0;
+    min-width: 3ch;
+    color: var(--gray-color);
+    text-align: right;
+}
+
+.ruleProblems-message {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ruleProblems-empty {
+    padding: 12px;
+    color: var(--gray-color);
+}

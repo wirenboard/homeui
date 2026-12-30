@@ -60,3 +60,23 @@ describe('dev[] autocomplete', () => {
     expect(result?.options.map((option) => option.label) ?? []).not.toContain('readonly');
   });
 });
+
+describe('controlChanges() autocomplete', () => {
+  test.each([
+    ['controlChanges(|)', 'controlChanges("buzzer/enabled")'],
+    ['controlChanges("buz|")', 'controlChanges("buzzer/enabled")'],
+    ['of controlChanges<boolean>(\'|\')) {', 'of controlChanges<boolean>(\'buzzer/enabled\')) {'],
+  ])('suggests controls in %s', async (code, expected) => {
+    const { state, result } = await complete(code);
+
+    expect(result.options.map((option) => option.label)).toEqual(['buzzer/enabled']);
+    const insert = result.options[0].apply as string;
+    expect(state.update({ changes: { from: result.from, to: result.to, insert } }).state.doc.toString()).toBe(expected);
+  });
+
+  test('does not suggest controls after the first argument', async () => {
+    const { result } = await complete('controlChanges("buzzer/enabled", |)');
+
+    expect(result?.options.map((option) => option.label) ?? []).not.toContain('buzzer/enabled');
+  });
+});

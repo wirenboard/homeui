@@ -64,18 +64,20 @@ const makeControlSource = (
   devices: Map<string, Device>,
   topics: string[] = [],
 ): CompletionSource => {
-  const pattern = /(?:getDevice\(\s*(['"])([^'"]+)\1\)\.(?:getControl|removeControl)|getControl)\(\s*(['"]?)([^'"]*)$/;
+  const pattern
+    = /(?:getDevice\(\s*(['"])([^'"]+)\1\)\??\.(?:getControl|removeControl)|(\.\s*)?getControl)\(\s*(['"]?)([^'"]*)$/;
   return (context) => {
     const before = context.matchBefore(pattern);
     if (!before) return null;
 
     const m = before.text.match(pattern);
-    if (!m) {
+    // The device in a variable is unknown here, its controls come from the types
+    if (!m || m[3]) {
       return null;
     }
 
     const deviceId = m[2] || null;
-    const quote = m[3] || null;
+    const quote = m[4] || null;
 
     let controls = [];
     if (!deviceId) {
@@ -157,5 +159,6 @@ export const getEnums = (devicesStore: DevicesStore) => {
     makeRuleTopicsSource(topics),
     makeTopicSource('publish', topics),
     makeTopicSource('trackMqtt', topics),
+    makeTopicSource('controlChanges(?:<[^()]*>)?', topics),
   ];
 };

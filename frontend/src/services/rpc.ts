@@ -163,34 +163,31 @@ function rpcHasMethod(prefix: string, method: string): Promise<boolean> {
   if (!subs[topic]) {
     subs[topic] = true;
     mqttClient.addStickySubscription(topic, () => {
-      if (methods[method].timeout) {
-        mqttClient.cancel(methods[method].timeout);
+      // There is no entry yet if the message comes on a reconnect, before the next call
+      const entry = (methods[topic] ??= {});
+      if (entry.timeout) {
+        mqttClient.cancel(entry.timeout);
       }
-      methods[method].available = true;
-      methods[method].resolve(true);
+      entry.resolve?.(true);
+      // The service may start after a call has timed out
+      entry.promise = Promise.resolve(true);
     });
   }
   maybeStartWatching();
 
-  if (methods[method] === undefined) {
-    methods[method] = {};
-    methods[method].promise = new Promise<boolean>((resolve, reject) => {
-      methods[method].resolve = resolve;
-      methods[method].reject = reject;
+  if (methods[topic] === undefined) {
+    methods[topic] = {};
+    methods[topic].promise = new Promise<boolean>((resolve, reject) => {
+      methods[topic].resolve = resolve;
+      methods[topic].reject = reject;
     });
 
-    if (methods[method].available !== undefined) {
-      methods[method].resolve(methods[method].available);
-      return methods[method].promise;
-    }
-
-    methods[method].timeout = mqttClient.timeout(() => {
-      methods[method].available = false;
-      methods[method].resolve(false);
+    methods[topic].timeout = mqttClient.timeout(() => {
+      methods[topic].resolve(false);
     }, METHOD_AVAILABLE_TIMEOUT);
   }
 
-  return methods[method].promise;
+  return methods[topic].promise;
 }
 
 type RpcMethod = (params?: any) => Promise<any>;

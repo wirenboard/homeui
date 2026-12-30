@@ -1,10 +1,18 @@
-.codeEditor-gutters .cm-gutterElement {
-    color: var(--danger-color);
-    padding-right: 5px;
-    font-size: var(--font-size-medium);
-    cursor: default;
+.codeEditor-problem {
+    margin-left: 24px;
+    font-style: italic;
+    user-select: none;
 }
 
-.codeEditor-gutters {
-    width: 18px;
+.codeEditor-problem--error {
+    color: var(--danger-color);
+}
+
+.codeEditor-problem--warning {
+    color: color-mix(in srgb, var(--warn-color) 55%, var(--text-color));
+}
+
+.codeEditor-symbolInfo {
+    font-family: monospace;
+    white-space: pre-wrap;
 }

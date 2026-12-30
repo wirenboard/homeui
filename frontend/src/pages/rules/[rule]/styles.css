@@ -8,3 +8,14 @@
 .editRule-error {
     margin-bottom: 12px;
 }
+
+.editRule-problems.button-outlined {
+    padding-inline: 8px;
+    background: color-mix(in srgb, var(--danger-color) 12%, transparent);
+}
+
+.editRule-problemsWarning.button-outlined,
+.editRule-problemsWarning.button-outlined:not(:disabled):hover {
+    background: color-mix(in srgb, var(--warn-color) 20%, transparent);
+    color: color-mix(in srgb, var(--warn-color) 55%, var(--text-color));
+}

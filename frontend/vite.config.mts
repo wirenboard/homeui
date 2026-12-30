@@ -1,11 +1,11 @@
 import { readFileSync } from 'fs';
 import path from 'path';
-import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
 import { parse } from 'dotenv';
 import { type ConfigEnv, loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { languagesPlugin } from './vite-plugin-languages.mts';
+import { legacyPlugin } from './vite-plugin-legacy.mts';
 import { themesPlugin } from './vite-plugin-themes.mts';
 
 export default defineConfig(({ mode }: ConfigEnv) => {
@@ -15,7 +15,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
   return {
     plugins: [
       react(),
-      legacy({ modernPolyfills: true }),
+      legacyPlugin({ modernPolyfills: true }),
       languagesPlugin(env.LANGUAGES),
       themesPlugin(env.THEMES),
     ] as any[],
@@ -91,7 +91,7 @@ function controllerProxy(target: string) {
   return {
     ['^/(fwupdate|auth|mqtt|device|diag|ui|api/https|api/check'
       + '|api/dashboards|api/fonts|fonts|api/integrations/alice|device-configurator|matter-bridge'
-      + '|dali-images)']: {
+      + '|dali-images|wb-rules)']: {
       target,
       changeOrigin: true,
       ws: true,
