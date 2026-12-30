@@ -186,3 +186,17 @@
 .widgetEdit-dropdown:not(.dropdown__menu-portal) {
     padding: 12px 0 4px;
 }
+
+.widgetEdit-dropdown .dropdown__group:has(.dropdown-option-with-tag) .dropdown__group-heading {
+    display: none;
+}
+
+.widgetEdit-dropdown .dropdown__group-heading + div .dropdown__option:has(.dropdown-option-with-tag) {
+    padding-left: 12px;
+}
+
+.widgetEdit-dropdown .dropdown-option-with-tag > :first-child {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}

@@ -235,6 +235,22 @@ describe('DevicesStore', () => {
     });
   });
 
+  describe('widgetTopics', () => {
+    test('offers the device before its channels, even when it has none, and hides system__ devices', () => {
+      seedDevice(store, 'system__wb', ['uptime']);
+      seedDevice(store, 'lamp', ['on']);
+      seedDevice(store, 'errors');
+
+      expect(store.widgetTopics).toEqual([
+        { label: 'errors', options: [{ value: 'errors', label: 'errors' }] },
+        {
+          label: 'lamp',
+          options: [{ value: 'lamp', label: 'lamp' }, { value: 'lamp/on', label: 'on [lamp/on]' }],
+        },
+      ]);
+    });
+  });
+
   describe('MQTT meta handlers', () => {
     test('device meta sets title translations', () => {
       simulateMessage(store, '/devices/lamp/meta', JSON.stringify({ title: { en: 'Lamp' } }));

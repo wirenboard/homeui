@@ -49,7 +49,7 @@ interface SvgDashboard {
 
 export type DashboardBase = TextDashboard & Partial<SvgDashboard>;
 
-interface WidgetCell {
+export interface WidgetCell {
   id: string;
   name: string;
   type?: string;

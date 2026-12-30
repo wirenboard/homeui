@@ -663,7 +663,8 @@
          "delete": "Widget deleting",
          "create": "Widget creation",
          "edit": "Edit widget",
-         "separator": "Separator"
+         "separator": "Separator",
+         "whole-device": "Entire device"
       },
       "errors": {
          "nothing": "No widgets are currently defined",
@@ -679,6 +680,7 @@
          "save": "Save",
          "delete": "Delete widget",
          "delete-control": "Delete control",
+         "add-whole-device": "Add entire device",
          "copy": "Copy widget",
          "edit": "Edit widget",
          "edit-json": "Edit as JSON",

@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Cell } from '@/components/cell';
 import { Widget } from '@/stores/dashboards';
+import { expandWidgetCells } from '@/stores/dashboards/widget-cells';
 import { WidgetDelete } from '../widget-delete';
 import { WidgetEdit } from '../widget-edit';
 import type { WidgetAddProps } from './types';
@@ -14,6 +15,7 @@ export const WidgetAdd = observer(({
   widgets,
   dashboard,
   cells,
+  devices,
   topics,
   isOpened,
   onClose,
@@ -146,7 +148,7 @@ export const WidgetAdd = observer(({
                     key={widget.id}
                     isBodyVisible
                   >
-                    {widget.cells.map((cell, i) => (
+                    {expandWidgetCells(widget.cells, devices).map((cell, i) => (
                       <Fragment key={cell.id || i}>
                         {cells.has(cell.id) ? (
                           <Cell
@@ -183,6 +185,7 @@ export const WidgetAdd = observer(({
             ? { id: '', name: '', description: '', cells: [], compact: false } as any
             : widgets.get(widgetId)}
           cells={cells}
+          devices={devices}
           topics={topics}
           isOpened={!!isEditing}
           onClose={() => {

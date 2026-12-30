@@ -137,14 +137,20 @@ export default class DevicesStore {
   get pickerTopics(): Option<string>[] {
     const shownDevices = this.filteredDevices;
     const hiddenDevices = Array.from(this.devices.values()).filter((device) => !shownDevices.has(device.id));
-    return [...this.#buildTopics(shownDevices.values()), ...this.#buildTopics(hiddenDevices, true)];
+    return [...this.#buildTopics(shownDevices.values()), ...this.#buildTopics(hiddenDevices, { hidden: true })];
   }
 
-  #buildTopics(devices: Iterable<Device>, hidden = false): Option<string>[] {
+  get widgetTopics(): Option<string>[] {
+    return this.#buildTopics(this.filteredDevices.values(), { withDevice: true });
+  }
+
+  #buildTopics(devices: Iterable<Device>, { hidden = false, withDevice = false } = {}): Option<string>[] {
     const result: Option<string>[] = [];
 
     for (const device of devices) {
-      const options: Option<string>[] = [];
+      const options: Option<string>[] = withDevice
+        ? [{ value: device.id, label: device.name }]
+        : [];
 
       for (const cellId of device.cells) {
         const cell = this.cells.get(cellId);
