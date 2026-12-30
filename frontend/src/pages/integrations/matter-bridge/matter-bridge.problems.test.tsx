@@ -20,7 +20,7 @@ const NO_NETWORK = {
   code: 'no_network', reason: 'no network card has an IPv6 address yet', cards: [{ name: 'eth0', state: 'no_address' }],
   advice: 'check_network_settings',
 };
-const NO_ADDRESS_SAID = 'matter-bridge.labels.card-list(cards=eth0 — matter-bridge.labels.card-no_address)';
+const CARDS_SAID = 'matter-bridge.labels.card-list';
 const SETTINGS_SAID = 'matter-bridge.labels.card-advice-check_network_settings';
 const IPV6_DISABLED = {
   code: 'ipv6_disabled', reason: 'IPv6 is switched off on a connected network card',
@@ -54,8 +54,9 @@ describe('MatterBridgePage', () => {
       {
         over: { network_error: IPV6_DISABLED, service_status: 'error_ipv6_disabled', fabrics: null },
         head: 'network-ipv6_disabled',
-        todo: 'network-ipv6_disabled-do'
-          + ' matter-bridge.labels.card-list(cards=eth0 — matter-bridge.labels.card-ipv6_disabled)',
+        todo: 'network-ipv6_disabled-do',
+        more: [CARDS_SAID],
+        cards: ['eth0 — matter-bridge.labels.card-ipv6_disabled'],
       },
       {
         over: { network_error: NEWER, service_status: 'error_something_new' },
@@ -63,26 +64,33 @@ describe('MatterBridgePage', () => {
         todo: NEWER_TODO,
       },
       { over: { broker_error: BROKER }, head: 'broker-lost', todo: 'broker-lost-do' },
-    ])('shows $head over the page as a danger, with what to do under it', async ({ over, head, todo }) => {
+    ])('shows $head over the page as a danger, with what to do under it', async ({
+      over, head, todo, more, cards,
+    }) => {
       await renderMatterBridgePage(makeStatus(over));
 
-      expect(problems()).toEqual([
-        { variant: 'danger', head: `matter-bridge.labels.${head}`, todo: `matter-bridge.labels.${todo}` },
-      ]);
+      expect(problems()).toEqual([{
+        variant: 'danger', head: `matter-bridge.labels.${head}`, todo: `matter-bridge.labels.${todo}`, more, cards,
+      }]);
     });
 
     it.each([
-      { word: 'waiting_for_network', variant: 'info', head: 'network-no_network-waiting', advice: '' },
-      { word: 'error_network_unreachable', variant: 'danger', head: 'network-no_network', advice: ` ${SETTINGS_SAID}` },
+      { word: 'waiting_for_network', variant: 'info', head: 'network-no_network-waiting', more: [CARDS_SAID] },
+      {
+        word: 'error_network_unreachable', variant: 'danger', head: 'network-no_network',
+        more: [CARDS_SAID, SETTINGS_SAID],
+      },
     ])('shows no network as $variant when the bridge says $word', async ({
-      word, variant, head, advice,
+      word, variant, head, more,
     }) => {
       await renderMatterBridgePage(makeStatus({ network_error: NO_NETWORK, service_status: word, fabrics: null }));
 
       expect(problems()).toEqual([{
         variant,
         head: `matter-bridge.labels.${head}`,
-        todo: `matter-bridge.labels.${head}-do ${NO_ADDRESS_SAID}${advice}`,
+        todo: `matter-bridge.labels.${head}-do`,
+        more,
+        cards: ['eth0 — matter-bridge.labels.card-no_address'],
       }]);
     });
 
@@ -112,7 +120,9 @@ describe('MatterBridgePage', () => {
         {
           variant: 'danger',
           head: 'matter-bridge.labels.network-no_network',
-          todo: `matter-bridge.labels.network-no_network-do ${NO_ADDRESS_SAID} ${SETTINGS_SAID}`,
+          todo: 'matter-bridge.labels.network-no_network-do',
+          more: [CARDS_SAID, SETTINGS_SAID],
+          cards: ['eth0 — matter-bridge.labels.card-no_address'],
         },
         { variant: 'danger', head: 'matter-bridge.labels.broker-lost', todo: 'matter-bridge.labels.broker-lost-do' },
         {

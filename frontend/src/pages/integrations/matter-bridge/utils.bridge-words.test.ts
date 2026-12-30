@@ -3,7 +3,7 @@ import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
 import { makeStatus } from '@/stores/matter-bridge/fixtures';
 import { makeReading } from './fixtures';
-import { lockText, networkCardsText, readingText, refusalText } from './utils';
+import { lockText, networkCardItems, readingText, refusalText } from './utils';
 
 const i18n = i18next.createInstance();
 void i18n.init({
@@ -84,25 +84,23 @@ describe('refusalText', () => {
   });
 });
 
-describe('networkCardsText', () => {
+describe('networkCardItems', () => {
   it.each([
     {
       cards: [{ name: 'eth0', state: 'no_link' }, { name: 'wlan0', state: 'off' }],
-      said: 'Сетевые карты: eth0 — нет связи; wlan0 — выключена.',
+      said: ['eth0 — нет связи', 'wlan0 — выключена'],
     },
     {
       cards: [
         { name: 'eth0', state: 'no_address' }, { name: 'eth1', state: 'ipv6_disabled' },
         { name: 'wlan0', state: 'no_link' }, { name: 'wlan1', state: 'no_link' },
       ],
-      said: 'Сетевые карты: eth0 — связь есть, адреса IPv6 нет; eth1 — выключен IPv6; wlan0, wlan1 — нет связи.',
+      said: ['eth0 — связь есть, адреса IPv6 нет', 'eth1 — выключен IPv6', 'wlan0 — нет связи', 'wlan1 — нет связи'],
     },
-    {
-      cards: [],
-      said: 'Мост не нашёл ни одной сетевой карты. Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.',
-    },
-  ])('says in Russian "$said"', ({ cards, said }) => {
-    expect(networkCardsText(cards, i18n.getFixedT('ru'))).toBe(said);
+    { cards: [], said: [] },
+    { cards: null, said: [] },
+  ])('says in Russian $said', ({ cards, said }) => {
+    expect(networkCardItems(cards, i18n.getFixedT('ru'))).toEqual(said);
   });
 });
 

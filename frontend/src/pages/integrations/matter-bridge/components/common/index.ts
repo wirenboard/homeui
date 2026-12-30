@@ -4,4 +4,4 @@ export { CopiedStatus } from './copied-status';
 export { DialogRefusal } from './dialog-refusal';
 export { ProblemLines } from './problem-lines';
 export { NamedLine, StatusLine } from './status-line';
-export type { DetailsFact, DetailsFactsProps } from './types';
+export type { DetailsFact, DetailsFactsProps, ProblemLinesProps } from './types';

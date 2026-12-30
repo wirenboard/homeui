@@ -26,6 +26,21 @@ describe('ProblemLines', () => {
     expect(document.body.textContent).not.toContain('<link>');
   });
 
+  it('shows a list under what to do, one line an item, and the words after it', () => {
+    render(
+      <ProblemLines
+        head="Head"
+        todo="The bridge waits"
+        list={{ head: 'Network cards:', items: ['eth0 — no link', 'wlan0 — off'] }}
+        after="Check the cable"
+      />,
+    );
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['eth0 — no link', 'wlan0 — off']);
+    expect(screen.getByText('Network cards:')).toBeInTheDocument();
+    expect(screen.getByText('Check the cable')).toBeInTheDocument();
+  });
+
   it('shows what to do without a link when nothing in it is marked', () => {
     render(<ProblemLines head="Head" todo="Mend the config by hand" to="/integrations/device-configurator" />);
 

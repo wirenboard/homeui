@@ -23,21 +23,10 @@ export const bridgeWord = (key: string, code: string, t: TFunction, options: Rec
   t(key, { ...options, defaultValue: t('matter-bridge.labels.unknown-value', { value: code }) })
 );
 
-// Grouped by state, in the order the bridge lists the cards: on a controller several cards say the same.
-export const networkCardsText = (cards: MatterBridgeNetworkCard[] | null, t: TFunction): string => {
-  if (!cards?.length) {
-    return t('matter-bridge.labels.card-none-do');
-  }
-  const namesByState = cards.reduce(
-    (groups, { name, state }) => groups.set(state, [...(groups.get(state) ?? []), name]),
-    new Map<string, string[]>(),
-  );
-  return t('matter-bridge.labels.card-list', {
-    cards: [...namesByState]
-      .map(([state, names]) => `${names.join(', ')} — ${bridgeWord(`matter-bridge.labels.card-${state}`, state, t)}`)
-      .join('; '),
-  });
-};
+// One line a card, in the order the bridge lists them: the cards a person acts on come first.
+export const networkCardItems = (cards: MatterBridgeNetworkCard[] | null, t: TFunction): string[] => (
+  (cards ?? []).map(({ name, state }) => `${name} — ${bridgeWord(`matter-bridge.labels.card-${state}`, state, t)}`)
+);
 
 export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.setting-locked-${lock}`, {
   defaultValue: t('matter-bridge.labels.setting-locked-unknown'),

@@ -176,6 +176,11 @@
     display: block;
 }
 
+.matterBridge-problemList {
+    margin: 0;
+    padding-left: 1.25em;
+}
+
 .matterBridge-sign {
     flex: none;
     margin-top: 1px;

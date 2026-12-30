@@ -31,11 +31,18 @@ export const closeMatterBridgePage = () => {
   vi.useRealTimers();
 };
 
-export const problems = () => screen.queryAllByTestId('page-error').map((problem) => ({
-  variant: problem.dataset.variant,
-  head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
-  todo: problem.querySelector('.matterBridge-problemTodo')?.textContent,
-}));
+// more and cards only where the problem has them: the lines after the first, and the items of its list.
+export const problems = () => screen.queryAllByTestId('page-error').map((problem) => {
+  const [todo, ...more] = [...problem.querySelectorAll('.matterBridge-problemTodo')].map((line) => line.textContent);
+  const cards = [...problem.querySelectorAll('.matterBridge-problemList li')].map((item) => item.textContent);
+  return {
+    variant: problem.dataset.variant,
+    head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
+    todo,
+    ...(more.length > 0 && { more }),
+    ...(cards.length > 0 && { cards }),
+  };
+});
 
 export const cardOf = (heading: string) => screen.getByRole('heading', { level: 4, name: heading })
   .closest<HTMLElement>('[role="group"]');

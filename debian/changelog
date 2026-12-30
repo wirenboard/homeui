@@ -1,19 +1,7 @@
 wb-mqtt-homeui (2.304.0) stable; urgency=medium
 
-  * Matter Bridge page: the bridge waiting for the network after a power cut is said calmly, in red only
-    once the bridge says the wait is over; IPv6 switched off on a card, a controller never set up and a
-    device config gone from a bridge set up have their own words; the fabrics and devices are not drawn
-    while the bridge has no node yet, whatever keeps it off the network, and the reset then names no
-    number of fabrics. Needs the bridge with /status version 2 (wb-mqtt-matter-bridge 0.1.1)
-  * Matter Bridge page: a connector config the bridge cannot read is named the Matter Bridge config, for
-    the new code connector_config_unread; the settings error, which no bridge reports any more, is gone
-  * Matter Bridge page: a problem is coloured by the prefix waiting_for_ / warning_ / error_ of the
-    bridge's MQTT status, not by its code; a request refused while the bridge waits for the network says
-    the same calm words as the page
-  * Matter Bridge page: a bridge waiting for the network names each network card and its state instead of
-    sending to the journal, and once the wait is over says what the bridge advises to check: the cable
-    when no card has a link, the network settings of the controller when a card has a link and no IPv6
-    address
+  * Matter Bridge page reads /status version 2 (wb-mqtt-matter-bridge 0.1.1): calm words while
+    the bridge waits for the network, its network cards as a list and what to check
 
  -- Vitalii Gaponov <vitalii.gaponov@wirenboard.com>  Tue, 29 Dec 2026 21:00:00 +0300
 

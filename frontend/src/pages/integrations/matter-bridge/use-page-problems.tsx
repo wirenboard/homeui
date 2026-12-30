@@ -6,8 +6,8 @@ import {
 } from '@/stores/matter-bridge';
 import { ProblemLines } from './components/common';
 import { useTimes } from './hooks';
-import type { PageProblemsOptions } from './types';
-import { isWaitingForNetwork, networkCardsText, networkErrorKey } from './utils';
+import type { PageProblemsOptions, ProblemExtras } from './types';
+import { isWaitingForNetwork, networkCardItems, networkErrorKey } from './utils';
 
 const KNOWN_NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
 
@@ -44,8 +44,10 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
   const { minute } = useTimes(Date.now());
   const label = (key: string, params: Record<string, unknown> = {}) => t(`matter-bridge.labels.${key}`, params);
 
-  const problem = (variant: string, key: string, todo: string = label(`${key}-do`), to?: string): ErrorInfo => ({
-    variant, text: <ProblemLines head={label(key)} todo={todo} to={to} />,
+  const problem = (
+    variant: string, key: string, todo: string = label(`${key}-do`), to?: string, extras: ProblemExtras = {},
+  ): ErrorInfo => ({
+    variant, text: <ProblemLines head={label(key)} todo={todo} to={to} {...extras} />,
   });
 
   const brokenFileCopyNote = (error: MatterBridgeConnectorConfigError | null) => (
@@ -97,9 +99,12 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
       const key = networkErrorKey(code, status.service_status);
       // While the bridge says it waits, nobody has to check anything yet.
       const isAdvised = KNOWN_ADVICE.has(advice) && !isWaitingForNetwork(code, status.service_status);
-      const todo = [label(`${key}-do`), networkCardsText(cards, t), isAdvised && label(`card-advice-${advice}`)]
-        .filter(Boolean).join(' ');
-      errors.push(problem(variant, key, todo));
+      const items = networkCardItems(cards, t);
+      const todo = items.length ? label(`${key}-do`) : `${label(`${key}-do`)} ${label('card-none-do')}`;
+      errors.push(problem(variant, key, todo, undefined, {
+        list: items.length ? { head: label('card-list'), items } : undefined,
+        after: isAdvised ? label(`card-advice-${advice}`) : undefined,
+      }));
     } else if (KNOWN_NETWORK_CODES.has(code)) {
       errors.push(problem(variant, `network-${code}`));
     } else {

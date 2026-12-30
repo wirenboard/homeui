@@ -1537,7 +1537,7 @@
          "network-starting-do": "The page will refresh by itself once it is online.",
          "network-error": "The bridge is offline",
          "network-error-do": "Details are in the system journal, service wb-mqtt-matter-bridge.",
-         "card-list": "Network cards: {{- cards}}.",
+         "card-list": "Network cards:",
          "card-off": "switched off",
          "card-no_link": "no link",
          "card-ipv6_disabled": "IPv6 switched off",

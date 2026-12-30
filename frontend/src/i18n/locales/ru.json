@@ -1568,7 +1568,7 @@
          "network-starting-do": "Страница обновится сама, когда он выйдет в сеть.",
          "network-error": "Мост не в сети",
          "network-error-do": "Подробности — в системном журнале, сервис wb-mqtt-matter-bridge.",
-         "card-list": "Сетевые карты: {{- cards}}.",
+         "card-list": "Сетевые карты:",
          "card-off": "выключена",
          "card-no_link": "нет связи",
          "card-ipv6_disabled": "выключен IPv6",
