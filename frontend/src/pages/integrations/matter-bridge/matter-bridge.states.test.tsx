@@ -106,7 +106,9 @@ describe('MatterBridgePage', () => {
         code: MatterBridgeNetworkErrorCode.Starting, reason: 'the bridge is starting', detail: null, cards: null,
         advice: null,
       };
-      await renderMatterBridgePage(makeStatus({ network_error: starting }));
+      await renderMatterBridgePage(makeStatus({
+        network_error: starting, fabrics: null, service_status: 'initializing',
+      }));
 
       expect(problems()).toEqual([shown('info', 'starting')]);
       expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();

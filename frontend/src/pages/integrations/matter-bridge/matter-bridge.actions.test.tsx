@@ -159,6 +159,49 @@ describe('MatterBridgePage', () => {
     });
   });
 
+  describe('a refusal that is over', () => {
+    it('shows no refusal about the network in the dialog when the bridge is back on the network', async () => {
+      vi.mocked(resetMatterBridge).mockRejectedValue(refusedWith('no_network'));
+      await renderMatterBridgePage(makeStatus({
+        network_error: {
+          code: 'no_network', reason: 'no network card has an IPv6 address yet', cards: [], advice: null,
+        },
+        service_status: 'waiting_for_network',
+        fabrics: null,
+      }));
+      askToReset();
+      confirmIn('matter-bridge.buttons.reset-confirm');
+      expect(await within(screen.getByRole('dialog')).findByText(/refused-reset/)).toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(PAIRED);
+      await act(() => matterBridgeStore.fetch());
+
+      expect(within(screen.getByRole('dialog')).queryByText(/refused-reset/)).not.toBeInTheDocument();
+    });
+
+    it('shows no earlier refusal when a dialog opens again after the page closed it', async () => {
+      vi.mocked(resetMatterBridge).mockRejectedValue(refusedWith('rebuilding'));
+      await renderMatterBridgePage(PAIRED);
+      askToReset();
+      confirmIn('matter-bridge.buttons.reset-confirm');
+      expect(await within(screen.getByRole('dialog')).findByText(/refused-reset/)).toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus({
+        network_error: {
+          code: 'starting', reason: 'the bridge is starting', cards: null, advice: null,
+        },
+      }));
+      await act(() => matterBridgeStore.fetch());
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(PAIRED);
+      await act(() => matterBridgeStore.fetch());
+      askToReset();
+
+      expect(within(screen.getByRole('dialog')).queryByText(/refused-reset/)).not.toBeInTheDocument();
+    });
+  });
+
   describe('a dialog waiting for the bridge', () => {
     it.each([
       { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair' },

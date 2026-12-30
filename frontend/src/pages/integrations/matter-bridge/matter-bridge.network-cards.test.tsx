@@ -21,17 +21,14 @@ vi.mock('react-i18next', async () => {
 beforeEach(resetMatterBridgePage);
 afterEach(closeMatterBridgePage);
 
-const OFF = 'No network card of the controller has an IPv6 address.'
+const OFF = 'Matter runs only over IPv6, and no network card of the controller has an IPv6 address.'
   + ' The bridge goes online by itself, no restart needed.';
-const WAITING = 'No network card of the controller has an IPv6 address yet.'
-  + ' The bridge goes online by itself as soon as one has.';
-const IPV6_OFF = 'Matter runs only over IPv6, and it is switched off where there is a link.'
-  + ' Switch it on in the network settings of the controller or with the sysctl'
-  + ' net.ipv6.conf.<card>.disable_ipv6 = 0; if it is off in the kernel (the boot parameter ipv6.disable=1),'
-  + ' switch it on there. The bridge goes online by itself.';
+const WAITING = 'Matter runs only over IPv6, and no network card of the controller has an IPv6 address yet.'
+  + ' The bridge goes online by itself as soon as a card gets one.';
+const IPV6_OFF = 'Matter runs only over IPv6, and it is switched off on the card with a link.'
+  + ' If that was not on purpose, switch IPv6 on for that card: the bridge goes online by itself.';
 const CABLE = 'Check the cable, the switch or Wi-Fi.';
-const SETTINGS = 'Check the network settings of the controller.'
-  + ' Details are in the system journal, service wb-mqtt-matter-bridge.';
+const SETTINGS = 'Check the network settings of the controller.';
 const NONE = 'The bridge finds no network card for a cable or Wi-Fi.'
   + ' Details are in the system journal, service wb-mqtt-matter-bridge.';
 

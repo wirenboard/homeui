@@ -1,7 +1,8 @@
 wb-mqtt-homeui (2.304.0) stable; urgency=medium
 
-  * Matter Bridge page reads /status version 2 (wb-mqtt-matter-bridge 0.1.1): calm words while
-    the bridge waits for the network, its network cards as a list and what to check
+  * Matter Bridge page says when the bridge waits for the network, shows
+    the state of each network card and what to do; it needs
+    wb-mqtt-matter-bridge 0.1.1 or newer
 
  -- Vitalii Gaponov <vitalii.gaponov@wirenboard.com>  Tue, 29 Dec 2026 21:00:00 +0300
 

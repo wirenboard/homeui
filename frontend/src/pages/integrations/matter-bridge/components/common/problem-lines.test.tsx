@@ -10,19 +10,21 @@ const words = (bundle: { 'matter-bridge': { labels: object } }, key: string) => 
 
 describe('ProblemLines', () => {
   it.each([
-    { lang: 'ru', bundle: ru, linked: 'конфигураторе' },
-    { lang: 'en', bundle: en, linked: 'configurator' },
-  ])('links the marked part of the missing-config advice in $lang', ({ bundle, linked }) => {
+    { code: 'config_missing', lang: 'ru', bundle: ru, linked: 'конфигураторе' },
+    { code: 'config_missing', lang: 'en', bundle: en, linked: 'configurator' },
+    { code: 'not_configured', lang: 'ru', bundle: ru, linked: 'конфигураторе' },
+    { code: 'not_configured', lang: 'en', bundle: en, linked: 'configurator' },
+  ])('links the marked part of the $code advice in $lang', ({ code, bundle, linked }) => {
     render(
       <ProblemLines
-        head={words(bundle, 'network-config_missing')}
-        todo={words(bundle, 'network-config_missing-do')}
+        head={words(bundle, `network-${code}`)}
+        todo={words(bundle, `network-${code}-do`)}
         to="/integrations/device-configurator"
       />,
     );
 
     expect(screen.getByRole('link', { name: linked })).toHaveAttribute('href', '/integrations/device-configurator');
-    expect(screen.getByText(words(bundle, 'network-config_missing'))).toBeInTheDocument();
+    expect(screen.getByText(words(bundle, `network-${code}`))).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('<link>');
   });
 

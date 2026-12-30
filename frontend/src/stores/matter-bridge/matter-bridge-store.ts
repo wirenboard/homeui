@@ -3,6 +3,7 @@ import {
   changeMatterCode, checkFabricLink, closeMatterWindow, getMatterBridgeStatus, openMatterWindow,
   refusalOf, resetMatterBridge, setLocalFabricLabel, setMatterBridgeSettings, setPartMatterType, unpairFabric,
 } from './api';
+import { isNetworkErrorCode } from './network-error-codes';
 import { STATUS_VERSION } from './status-version';
 import {
   type MatterBridgeAction, type MatterBridgeMatterTypeRefusal, MatterBridgeNetworkErrorCode, type MatterBridgePart,
@@ -238,6 +239,9 @@ export default class MatterBridgeStore {
   }
 
   #forget(...actions: MatterBridgeAction[]) {
+    if (!actions.some((action) => Object.hasOwn(this.refused, action))) {
+      return;
+    }
     this.refused = Object.fromEntries(Object.entries(this.refused)
       .filter(([action]) => !actions.includes(action as MatterBridgeAction)));
   }
@@ -293,6 +297,19 @@ export default class MatterBridgeStore {
     this.#noteWindowEnd(status);
     this.#openUntil = status.pairing?.closes_at ?? null;
     this.status = status;
+    this.#forgetPastNetworkRefusals(status);
+  }
+
+  #forgetPastNetworkRefusals({ network_error: networkError, connector_config_error: brokenFile }: MatterBridgeStatus) {
+    const isPast = (refusal: MatterBridgeRefusal | undefined) => (
+      refusal !== undefined && isNetworkErrorCode(refusal.code)
+        && refusal.code !== networkError?.code && refusal.code !== brokenFile?.code
+    );
+    const { check = {}, ...byAction } = this.refused;
+    this.#forget(...(Object.keys(byAction) as Exclude<MatterBridgeAction, 'check'>[])
+      .filter((action) => isPast(byAction[action])));
+    Object.entries(check).filter(([, refusal]) => isPast(refusal))
+      .forEach(([index]) => this.#forgetCheck(Number(index)));
   }
 
   #applyNoAnswer() {

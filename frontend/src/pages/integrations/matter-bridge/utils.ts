@@ -1,6 +1,7 @@
 import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
 import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
+import { isNetworkErrorCode } from '@/stores/matter-bridge/network-error-codes';
 import {
   type MatterBridgeAction, type MatterBridgeAnswer, type MatterBridgeConfigDevice, type MatterBridgeControllerRole,
   type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, type MatterBridgeMatterTypeLockCode,
@@ -158,8 +159,6 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
     : { value, unit: unitWords, defaultValue: codes });
 };
 
-const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
-
 export const isWaitingForNetwork = (code: string, serviceStatus: string): boolean => (
   code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeMqttStatus.WaitingForNetwork
 );
@@ -178,7 +177,7 @@ export const refusalText = (
   action: MatterBridgeAction, { code, error }: MatterBridgeRefusal, status: MatterBridgeStatus | null, t: TFunction,
 ) => {
   const head = t(`matter-bridge.labels.refused-${action}`);
-  if (NETWORK_CODES.has(code)) {
+  if (isNetworkErrorCode(code)) {
     return `${head}. ${t(`matter-bridge.labels.${networkErrorKey(code, status?.service_status)}`)}.`;
   }
   if (LOCK_CODES.has(code)) {
@@ -225,7 +224,7 @@ export const matterTypeRefusalText = ({ code, error }: MatterBridgeRefusal, t: T
   if (MATTER_TYPE_LOCK_CODES.has(code)) {
     return `${head}. ${matterTypeLockText(code as MatterBridgeMatterTypeLockCode, t)}`;
   }
-  if (NETWORK_CODES.has(code)) {
+  if (isNetworkErrorCode(code)) {
     return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
   }
   return `${head}: ${t(`matter-bridge.labels.refusal-${code}`, { defaultValue: error ?? code })}`;

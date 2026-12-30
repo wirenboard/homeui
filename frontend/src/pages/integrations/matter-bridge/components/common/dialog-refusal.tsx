@@ -1,4 +1,5 @@
 import { observer } from 'mobx-react-lite';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matterBridgeStore } from '@/stores/matter-bridge';
 import { refusalText } from '../../utils';
@@ -7,6 +8,9 @@ import './styles.css';
 
 export const DialogRefusal = observer(({ action }: DialogRefusalProps) => {
   const { t } = useTranslation();
+  useEffect(() => {
+    matterBridgeStore.forgetDialogFailures();
+  }, []);
   const refusal = matterBridgeStore.refused[action];
   if (!refusal) {
     return null;

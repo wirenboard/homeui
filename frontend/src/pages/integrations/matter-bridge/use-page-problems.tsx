@@ -9,8 +9,6 @@ import { useTimes } from './hooks';
 import type { PageProblemsOptions } from './types';
 import { isWaitingForNetwork, networkCardItems, networkErrorKey } from './utils';
 
-const KNOWN_NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
-
 const KNOWN_ADVICE = new Set<string>(Object.values(MatterBridgeNetworkAdvice));
 
 const CODES_WITH_CARDS = new Set<string>([
@@ -25,6 +23,8 @@ const CODES_FIXED_IN_CONFIGURATOR = new Set<string>([
 ]);
 
 const CONFIGURATOR = '/integrations/device-configurator';
+
+const DEVICES_CONFIG_PATH = '/etc/wb-device-configurator-devices.conf';
 
 const variantOfServiceStatus = (serviceStatus: string, isPaired: boolean): string => {
   if (serviceStatus.startsWith(MatterBridgeMqttStatusPrefix.WaitingFor)) {
@@ -77,8 +77,10 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
     const isPaired = (status.fabrics?.length ?? 0) > 0;
     const variant = variantOfServiceStatus(status.service_status, isPaired);
     if (CODES_FIXED_IN_CONFIGURATOR.has(code)) {
+      const where = code === MatterBridgeNetworkErrorCode.ConfigMissing ? { path: DEVICES_CONFIG_PATH } : {};
       const todo = [
-        label(`network-${code}-do`), isNothingToExpose && isPaired && label('network-nothing_to_expose-paired'),
+        label(`network-${code}-do`, where),
+        isNothingToExpose && isPaired && label('network-nothing_to_expose-paired'),
       ].filter(Boolean).join(' ');
       errors.push(problem(variant, `network-${code}`, todo, CONFIGURATOR));
     } else if (code === MatterBridgeNetworkErrorCode.ConnectorConfigUnread) {
@@ -107,8 +109,6 @@ export const usePageProblems = ({ isMenuLoaded, isInstalled }: PageProblemsOptio
           />
         ),
       });
-    } else if (KNOWN_NETWORK_CODES.has(code)) {
-      errors.push(problem(variant, `network-${code}`));
     } else {
       const why = label('problem-reason', { reason });
       errors.push(problem(variant, 'network-error', `${why} ${label('network-error-do')}`));

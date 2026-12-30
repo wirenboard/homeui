@@ -12,6 +12,8 @@ const labelsOf = (bundle: Record<string, any>) => Object.keys(bundle['matter-bri
 // Codes copied by hand from wb-mqtt-matter-bridge. When the bridge gets a new code, add it here first.
 const ROLES: MatterBridgeControllerRole[] = ['works', 'works_paired', 'paired', 'paired_alone', 'silent', 'idle'];
 
+const NETWORK_WORDS = [...Object.values(MatterBridgeNetworkErrorCode), 'no_network-waiting', 'error'];
+
 const PLACES = [
   {
     place: 'the state of the link of a fabric', start: 'status-',
@@ -37,8 +39,9 @@ const PLACES = [
   {
     place: 'the bridge off the network', start: 'network-',
     keys: [
-      ...[...Object.values(MatterBridgeNetworkErrorCode), 'no_network-waiting', 'error']
-        .flatMap((code) => [`network-${code}`, `network-${code}-do`]),
+      ...NETWORK_WORDS.map((code) => `network-${code}`),
+      ...NETWORK_WORDS.filter((code) => code !== MatterBridgeNetworkErrorCode.Starting)
+        .map((code) => `network-${code}-do`),
       'network-nothing_to_expose-paired', 'network-connector_config_unread-do-rewritable',
     ],
   },

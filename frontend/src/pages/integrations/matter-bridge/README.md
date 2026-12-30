@@ -43,7 +43,8 @@ and sends it a few requests (`stores/matter-bridge/api.ts`). The page shows; the
   sentence, show the action as words without a button. A code with no sentence of the bridge is "unknown (<code>)"
   (`bridgeWord`); a lock of a setting, the plain "unavailable for now"; a type the configurator does not know, its key.
 - Every answer of a request that is not 2xx is `{ error, code }`. The store keeps the refusal of each request
-  (`refused`), and the page says it as "Could not <action>: <reason>" (`refusalText`), the reason by its code
+  (`refused`) until the request is tried again; a refusal with a code of `network_error` goes once the bridge says
+  another code or none, and the refusals of the dialogs go when a dialog opens (`DialogRefusal`). The page says it as "Could not <action>: <reason>" (`refusalText`), the reason by its code
   `refusal-*`; for a code of `network_error` or a lock of a setting it says "Could not <action>. <sentence>." with
   the words the page already has (`network-*`, `setting-locked-*`). A fault of the bridge or no answer at all is
   `failed`, which sends the reader to the system journal of `wb-mqtt-matter-bridge`.

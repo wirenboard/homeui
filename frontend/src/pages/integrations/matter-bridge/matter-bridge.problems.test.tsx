@@ -143,7 +143,7 @@ describe('MatterBridgePage', () => {
       expect(problems()).toEqual([{
         variant: 'danger',
         head: 'matter-bridge.labels.network-config_missing',
-        todo: 'matter-bridge.labels.network-config_missing-do',
+        todo: 'matter-bridge.labels.network-config_missing-do(path=/etc/wb-device-configurator-devices.conf)',
       }]);
       expect(within(screen.getByTestId('page-error')).getByRole('link'))
         .toHaveAttribute('href', '/integrations/device-configurator');
