@@ -3,7 +3,7 @@ import type { RuleError } from '../types';
 import type { ErrorLocation } from './types';
 
 // wb-rules writes every place on its own line: "at /etc/wb-rules/foo.js:29:5 (F)"
-const LOCATION_RX = /^\s*at (\/.+?):(\d+)(?::\d+)?(?: \(.*\))?$/gm;
+const LOCATION_RX = /^[ \t]*at (\/.+?):(\d+)(?::\d+)?(?: \(.*\))?$/gm;
 
 export const parseErrorLocations = (message: string): ErrorLocation[] => Array.from(
   message.matchAll(LOCATION_RX),
