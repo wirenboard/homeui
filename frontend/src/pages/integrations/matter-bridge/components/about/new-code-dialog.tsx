@@ -15,7 +15,7 @@ export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps
       heading={t('matter-bridge.labels.new-code-heading')}
       variant="danger"
       acceptLabel={t('matter-bridge.buttons.new-code-confirm')}
-      cancelLabel={t('matter-bridge.buttons.new-code-cancel')}
+      cancelLabel={t('matter-bridge.buttons.cancel')}
       isLoading={isRenewingCode}
       isOverlayCloseDisabled={isRenewingCode}
       closeCallback={closeUnlessBusy(isRenewingCode, onClose)}
@@ -25,8 +25,8 @@ export const NewCodeDialog = observer(({ isOpened, onClose }: NewCodeDialogProps
         }
       }}
     >
-      <p className="matterBridge-dialogText">{t('matter-bridge.labels.new-code-why')}</p>
-      <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.new-code-cost')}</p>
+      <p className="matterBridge-dialogText">{t('matter-bridge.labels.new-code-effect')}</p>
+      <p className="matterBridge-dialogText matterBridge-dialogWarn">{t('matter-bridge.labels.new-code-when')}</p>
       <DialogRefusal action="new_code" />
     </Confirm>
   );

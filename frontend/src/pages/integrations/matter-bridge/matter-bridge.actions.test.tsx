@@ -71,32 +71,38 @@ const confirmIn = (name: string) => fireEvent.click(within(screen.getByRole('dia
 
 describe('MatterBridgePage', () => {
   describe('the unpairing of a fabric', () => {
-    it('shows where to unpair first and unpairs the chosen fabric only on confirm', async () => {
+    it('asks to unpair the chosen fabric, advises the app first and unpairs it only on confirm', async () => {
       await renderMatterBridgePage(makeStatus({ fabrics: [AQARA, YANDEX] }));
       await askToUnpair(1);
 
       expect(dialogSays()).toEqual({
-        heading: 'matter-bridge.labels.unpair-heading',
-        lines: [
-          'matter-bridge.labels.unpair-where(label=Yandex)',
-          'matter-bridge.labels.unpair-why',
-          'matter-bridge.labels.unpair-code',
-          'matter-bridge.labels.unpair-here-note',
-        ],
+        heading: 'matter-bridge.labels.unpair-heading(label=Yandex)',
+        lines: ['matter-bridge.labels.unpair-advice(label=Yandex)'],
       });
       expect(unpairFabric).not.toHaveBeenCalled();
 
-      fireEvent.click(screen.getByRole('button', { name: 'matter-bridge.buttons.unpair-here' }));
+      confirmIn('matter-bridge.buttons.unpair');
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(unpairFabric).toHaveBeenCalledExactlyOnceWith(5);
     });
 
+    it('says the pairing code changes when the fabric is the last one', async () => {
+      await renderMatterBridgePage(PAIRED);
+      await askToUnpair();
+
+      expect(dialogSays().lines).toContain('matter-bridge.labels.unpair-last');
+    });
+
     it('warns that the bridge is offline and still lets unpair', async () => {
-      await renderMatterBridgePage(makeStatus({ fabrics: [AQARA], network_error: { code: 'no_ipv6', reason: 'r' } }));
+      await renderMatterBridgePage(makeStatus({
+        fabrics: [AQARA], network_error: {
+          code: 'config_unread', reason: 'r', cards: null, advice: null,
+        },
+      }));
       await askToUnpair();
 
       expect(screen.getByText('matter-bridge.labels.unpair-offline')).toBeInTheDocument();
-      expect(buttonState('matter-bridge.buttons.unpair-here')).toBe('enabled');
+      expect(buttonState('matter-bridge.buttons.unpair')).toBe('enabled');
     });
 
     it('does not warn of being offline on the network and lets unpair', async () => {
@@ -104,7 +110,7 @@ describe('MatterBridgePage', () => {
       await askToUnpair();
 
       expect(screen.queryByText('matter-bridge.labels.unpair-offline')).not.toBeInTheDocument();
-      expect(buttonState('matter-bridge.buttons.unpair-here')).toBe('enabled');
+      expect(buttonState('matter-bridge.buttons.unpair')).toBe('enabled');
     });
 
     it('does not warn of being offline when the bridge only stopped answering', async () => {
@@ -120,7 +126,7 @@ describe('MatterBridgePage', () => {
   describe('a refused request of a dialog', () => {
     it.each([
       {
-        dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here', close: 'common.buttons.close',
+        dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair', close: 'matter-bridge.buttons.cancel',
         refused: 'unpair',
       },
       {
@@ -129,7 +135,7 @@ describe('MatterBridgePage', () => {
       },
       {
         dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm',
-        close: 'matter-bridge.buttons.new-code-cancel', refused: 'new_code',
+        close: 'matter-bridge.buttons.cancel', refused: 'new_code',
       },
       {
         dialog: 'label', confirm: 'common.buttons.save', close: 'matter-bridge.buttons.cancel', refused: 'label',
@@ -153,9 +159,52 @@ describe('MatterBridgePage', () => {
     });
   });
 
+  describe('a refusal that is over', () => {
+    it('shows no refusal about the network in the dialog when the bridge is back on the network', async () => {
+      vi.mocked(resetMatterBridge).mockRejectedValue(refusedWith('no_network'));
+      await renderMatterBridgePage(makeStatus({
+        network_error: {
+          code: 'no_network', reason: 'no network card has an IPv6 address yet', cards: [], advice: null,
+        },
+        service_status: 'waiting_for_network',
+        fabrics: null,
+      }));
+      askToReset();
+      confirmIn('matter-bridge.buttons.reset-confirm');
+      expect(await within(screen.getByRole('dialog')).findByText(/refused-reset/)).toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(PAIRED);
+      await act(() => matterBridgeStore.fetch());
+
+      expect(within(screen.getByRole('dialog')).queryByText(/refused-reset/)).not.toBeInTheDocument();
+    });
+
+    it('shows no earlier refusal when a dialog opens again after the page closed it', async () => {
+      vi.mocked(resetMatterBridge).mockRejectedValue(refusedWith('rebuilding'));
+      await renderMatterBridgePage(PAIRED);
+      askToReset();
+      confirmIn('matter-bridge.buttons.reset-confirm');
+      expect(await within(screen.getByRole('dialog')).findByText(/refused-reset/)).toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(makeStatus({
+        network_error: {
+          code: 'starting', reason: 'the bridge is starting', cards: null, advice: null,
+        },
+      }));
+      await act(() => matterBridgeStore.fetch());
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      vi.mocked(getMatterBridgeStatus).mockResolvedValue(PAIRED);
+      await act(() => matterBridgeStore.fetch());
+      askToReset();
+
+      expect(within(screen.getByRole('dialog')).queryByText(/refused-reset/)).not.toBeInTheDocument();
+    });
+  });
+
   describe('a dialog waiting for the bridge', () => {
     it.each([
-      { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair-here' },
+      { dialog: 'unpair', confirm: 'matter-bridge.buttons.unpair' },
       { dialog: 'reset', confirm: 'matter-bridge.buttons.reset-confirm' },
       { dialog: 'new-code', confirm: 'matter-bridge.buttons.new-code-confirm' },
       { dialog: 'label', confirm: 'common.buttons.save' },
@@ -214,6 +263,18 @@ describe('MatterBridgePage', () => {
       expect(dialogSays().lines).toEqual([
         'matter-bridge.labels.reset-no-fabrics', 'matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps',
       ]);
+    });
+
+    it('shows the cost of a reset without a number of fabrics while the bridge has built no node', async () => {
+      await renderMatterBridgePage(makeStatus({
+        network_error: {
+          code: 'no_network', reason: 'r', cards: [], advice: null,
+        },
+        fabrics: null,
+      }));
+      askToReset();
+
+      expect(dialogSays().lines).toEqual(['matter-bridge.labels.reset-ids', 'matter-bridge.labels.reset-keeps']);
     });
   });
 

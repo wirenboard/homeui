@@ -1,3 +1,11 @@
+wb-mqtt-homeui (2.304.0) stable; urgency=medium
+
+  * Matter Bridge page says when the bridge waits for the network, shows
+    the state of each network card and what to do; it needs
+    wb-mqtt-matter-bridge 0.1.1 or newer
+
+ -- Vitalii Gaponov <vitalii.gaponov@wirenboard.com>  Tue, 29 Dec 2026 21:00:00 +0300
+
 wb-mqtt-homeui (2.303.0) stable; urgency=medium
 
   * The web interface opens faster on slow connections

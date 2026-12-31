@@ -47,6 +47,16 @@ describe('MatterBridgeStore', () => {
       expect(store.isStarting).toBe(true);
     });
 
+    it('stays reachable through the pairing window check when neither answer has a list of fabrics', async () => {
+      const store = makeStore();
+      const later = makeStatus({ fabrics: null, version: '0.0.9' });
+      await poll(store, makeStatus({ fabrics: null }));
+
+      await poll(store, later);
+
+      expect({ unreachable: store.isUnreachable, status: store.status }).toEqual({ unreachable: false, status: later });
+    });
+
     it.each(['resolve', 'reject'])('keeps the newer state when the bridge comes to %s an older poll after it', async (
       reply,
     ) => {

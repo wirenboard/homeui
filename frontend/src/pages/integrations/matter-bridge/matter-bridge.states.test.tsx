@@ -84,9 +84,31 @@ describe('MatterBridgePage', () => {
       expect(problems()).toEqual([shown('danger', 'unreachable')]);
     });
 
+    it.each(['no_network', 'ipv6_disabled'])(
+      'shows the settings and about the bridge with its reset but no fabrics or devices while the bridge,'
+        + ' off the network with %s, has built no node: they are not known yet',
+      async (code) => {
+        await renderMatterBridgePage(makeStatus({
+          network_error: {
+            code, reason: 'r', cards: [], advice: null,
+          },
+          fabrics: null,
+        }));
+
+        expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
+          .toEqual(['matter-bridge.labels.settings', 'matter-bridge.labels.about']);
+        expect(buttonState('matter-bridge.buttons.reset')).toBe('enabled');
+      },
+    );
+
     it('shows a bridge that builds its node as starting and no card, then the cards once it is up', async () => {
-      const starting = { code: MatterBridgeNetworkErrorCode.Starting, reason: 'the bridge is starting', detail: null };
-      await renderMatterBridgePage(makeStatus({ network_error: starting }));
+      const starting = {
+        code: MatterBridgeNetworkErrorCode.Starting, reason: 'the bridge is starting', detail: null, cards: null,
+        advice: null,
+      };
+      await renderMatterBridgePage(makeStatus({
+        network_error: starting, fabrics: null, service_status: 'initializing',
+      }));
 
       expect(problems()).toEqual([shown('info', 'starting')]);
       expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
@@ -123,7 +145,9 @@ describe('MatterBridgePage', () => {
   describe('the buttons', () => {
     it('keeps only the reset enabled when the bridge is off the network', async () => {
       await renderMatterBridgePage(makeStatus({
-        fabrics: [makeFabric(1, 'Aqara')], network_error: { code: 'no_ipv6', reason: 'r' },
+        fabrics: [makeFabric(1, 'Aqara')], network_error: {
+          code: 'config_unread', reason: 'r', cards: null, advice: null,
+        },
       }));
 
       expect(buttons()).toEqual({

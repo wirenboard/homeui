@@ -14,10 +14,17 @@ export interface NamedLineProps {
   children?: ReactNode;
 }
 
+export interface ProblemList {
+  head: string;
+  items: string[];
+}
+
 export interface ProblemLinesProps {
   head: string;
   todo: string;
   to?: string;
+  list?: ProblemList;
+  advice?: string;
 }
 
 export interface DetailsProps {

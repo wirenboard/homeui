@@ -109,11 +109,11 @@ describe('the words of the page', () => {
   }) => {
     const labels = labelsOf(bundle);
 
-    expect(['network-config_unread-do', 'network-device_metadata_unread-do']
+    expect(['network-config_unread-do', 'network-connector_config_unread-do']
       .filter((key) => labels[key].includes('<link>'))).toEqual([]);
-    expect(labels['network-device_metadata_unread-do-rewritable']).toContain('<link>');
+    expect(labels['network-connector_config_unread-do-rewritable']).toContain('<link>');
     expect([
-      'network-device_metadata_unread-do', 'network-device_metadata_unread-do-rewritable', 'device-metadata-error',
+      'network-connector_config_unread-do', 'network-connector_config_unread-do-rewritable', 'connector-config-error',
     ]
       .filter((key) => labels[key].includes('.bad'))).toEqual([]);
   });

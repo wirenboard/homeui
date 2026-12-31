@@ -13,6 +13,11 @@ import { MATTER_BRIDGE_MODULE_ID } from './module-id';
 import { usePageProblems } from './use-page-problems';
 import { openerName, refusalText } from './utils';
 
+const CODES_WITH_DEVICE_LIST_READ = new Set<string>([
+  MatterBridgeNetworkErrorCode.NotConfigured,
+  MatterBridgeNetworkErrorCode.NothingToExpose,
+]);
+
 const MatterBridgePage = observer(() => {
   const { t } = useTranslation();
   // Wait for /ui/menu before saying the bridge is not installed: buildMenu fills the menu and the modules at once.
@@ -21,7 +26,7 @@ const MatterBridgePage = observer(() => {
   const isAdmin = authStore.hasRights(UserRole.Admin);
   const { status, isLoading, isUnreachable, isBridgeOffline } = matterBridgeStore;
   const isBridgeStarting = status?.network_error?.code === MatterBridgeNetworkErrorCode.Starting;
-  const isNothingToExpose = status?.network_error?.code === MatterBridgeNetworkErrorCode.NothingToExpose;
+  const areFabricsKnown = status?.fabrics !== null;
   const errors = usePageProblems({ isMenuLoaded, isInstalled });
   // Hide the pairing code while the bridge does not answer: the state is old, and the code is a secret.
   const pairing = isUnreachable ? null : status?.pairing ?? null;
@@ -52,48 +57,53 @@ const MatterBridgePage = observer(() => {
     >
       {isInstalled && status && !isBridgeStarting && (
         <>
-          <FabricsCard
-            fabrics={status.fabrics}
-            parts={status.parts.list}
-            fabricsSince={status.fabrics_since}
-            now={controllerNow}
-            checking={matterBridgeStore.checking}
-            checkRefusals={checkRefusals}
-            isBridgeOffline={isBridgeOffline}
-            onCheck={(fabric) => matterBridgeStore.checkLink(fabric.index)}
-          >
-            <PairingWindow
-              pairing={pairing}
-              hasNoFabrics={status.fabrics.length === 0}
-              exposedCount={status.parts.exposed}
-              configuredCount={status.parts.configured}
-              skippedCount={status.parts.skipped}
-              clockOffset={matterBridgeStore.clockOffset}
-              openerName={openerName(pairing, status.fabrics, t)}
-              isAskingBridge={isAskingBridge}
-              isOpening={matterBridgeStore.isOpeningWindow}
-              refusal={windowRefusal}
-              hasExpired={matterBridgeStore.hasWindowExpired}
-              isBridgeOffline={isBridgeOffline}
-              hasMatterTypeChoice={status.parts.list.some((part) => part.exposed && part.has_matter_type_choice)}
-              onAdd={() => matterBridgeStore.openWindow()}
-              onClose={() => matterBridgeStore.closeWindow()}
-            />
-          </FabricsCard>
+          {areFabricsKnown && (
+            <>
+              <FabricsCard
+                fabrics={status.fabrics}
+                parts={status.parts.list}
+                fabricsSince={status.fabrics_since}
+                now={controllerNow}
+                checking={matterBridgeStore.checking}
+                checkRefusals={checkRefusals}
+                isBridgeOffline={isBridgeOffline}
+                onCheck={(fabric) => matterBridgeStore.checkLink(fabric.index)}
+              >
+                <PairingWindow
+                  pairing={pairing}
+                  hasNoFabrics={status.fabrics.length === 0}
+                  exposedCount={status.parts.exposed}
+                  configuredCount={status.parts.configured}
+                  skippedCount={status.parts.skipped}
+                  clockOffset={matterBridgeStore.clockOffset}
+                  openerName={openerName(pairing, status.fabrics, t)}
+                  isAskingBridge={isAskingBridge}
+                  isOpening={matterBridgeStore.isOpeningWindow}
+                  refusal={windowRefusal}
+                  hasExpired={matterBridgeStore.hasWindowExpired}
+                  isBridgeOffline={isBridgeOffline}
+                  hasMatterTypeChoice={status.parts.list.some((part) => part.exposed && part.has_matter_type_choice)}
+                  onAdd={() => matterBridgeStore.openWindow()}
+                  onClose={() => matterBridgeStore.closeWindow()}
+                />
+              </FabricsCard>
 
-          <DevicesCard
-            parts={status.parts}
-            fabrics={status.fabrics}
-            isUnread={Boolean(status.parts.config_error || (status.network_error && !isNothingToExpose))}
-            structure={status.settings.matter_device_structure}
-            matterTypes={{
-              choices: status.matter_type_choices,
-              locked: status.matter_type_locked,
-              changingOf: matterBridgeStore.changingMatterTypeOf,
-              refusal: matterBridgeStore.matterTypeRefusal,
-              onChange: (part, matterType) => matterBridgeStore.setMatterType(part, matterType),
-            }}
-          />
+              <DevicesCard
+                parts={status.parts}
+                fabrics={status.fabrics}
+                isUnread={Boolean(status.parts.config_error)
+                  || Boolean(status.network_error && !CODES_WITH_DEVICE_LIST_READ.has(status.network_error.code))}
+                structure={status.settings.matter_device_structure}
+                matterTypes={{
+                  choices: status.matter_type_choices,
+                  locked: status.matter_type_locked,
+                  changingOf: matterBridgeStore.changingMatterTypeOf,
+                  refusal: matterBridgeStore.matterTypeRefusal,
+                  onChange: (part, matterType) => matterBridgeStore.setMatterType(part, matterType),
+                }}
+              />
+            </>
+          )}
 
           <SettingsCard
             settings={status.settings}

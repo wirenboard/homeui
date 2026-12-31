@@ -10,7 +10,12 @@ import { SettingsCard } from './components/settings/settings-card';
 import {
   makeCommand, makeController, makeFabric, makeOverview, makePart,
 } from './fixtures';
+import { closeMatterBridgePage, renderMatterBridgePage, resetMatterBridgePage } from './page-helpers';
 
+vi.mock('@/stores/matter-bridge/api', () => import('@/test/mocks/matter-bridge-api'));
+vi.mock('@/stores/ui', () => import('@/test/mocks/matter-bridge-ui-store'));
+vi.mock('@/stores/auth', () => import('@/test/mocks/auth-store'));
+vi.mock('@/layouts/page', () => import('@/test/mocks/matter-bridge-page-layout'));
 vi.mock('react-i18next', async () => {
   const { default: i18next } = await import('i18next');
   const { default: en } = await import('@/i18n/locales/en.json');
@@ -75,5 +80,31 @@ describe('the words of a code of a newer bridge', () => {
     render(<PartName part={makePart(1, 1, { configurator_type: 'sensor.from_the_future' })} />);
 
     expect(screen.getByText('unknown (sensor.from_the_future)')).toBeInTheDocument();
+  });
+
+  describe('a bridge that waits off the network for a reason newer than the page', () => {
+    beforeEach(resetMatterBridgePage);
+    afterEach(closeMatterBridgePage);
+
+    it('shows no fabrics or devices before its node and says its reason', async () => {
+      const waiting = {
+        code: NEW, reason: 'waits for something new', cards: null, advice: null,
+      };
+      await renderMatterBridgePage(makeStatus({ network_error: waiting, fabrics: null }));
+
+      expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent))
+        .toEqual(['Settings', 'About the bridge']);
+      expect(screen.getByTestId('page-error')).toHaveTextContent('Reason: waits for something new.');
+    });
+
+    it('shows the devices card unread when its node is built', async () => {
+      const waiting = {
+        code: NEW, reason: 'waits for something new', cards: null, advice: null,
+      };
+      await renderMatterBridgePage(makeStatus({ network_error: waiting, fabrics: [] }));
+
+      expect(screen.getByText('Could not read the list of devices. The reason is at the top of the page.'))
+        .toBeInTheDocument();
+    });
   });
 });

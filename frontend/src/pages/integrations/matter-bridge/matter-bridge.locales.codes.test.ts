@@ -1,6 +1,9 @@
 import en from '@/i18n/locales/en.json';
 import ru from '@/i18n/locales/ru.json';
-import type { MatterBridgeControllerRole } from '@/stores/matter-bridge';
+import {
+  type MatterBridgeControllerRole, MatterBridgeNetworkAdvice, MatterBridgeNetworkCardState,
+  MatterBridgeNetworkErrorCode,
+} from '@/stores/matter-bridge/types';
 import { roleSaysKey } from './utils';
 
 const LANGUAGES = [{ language: 'ru', bundle: ru }, { language: 'en', bundle: en }];
@@ -8,6 +11,8 @@ const labelsOf = (bundle: Record<string, any>) => Object.keys(bundle['matter-bri
 
 // Codes copied by hand from wb-mqtt-matter-bridge. When the bridge gets a new code, add it here first.
 const ROLES: MatterBridgeControllerRole[] = ['works', 'works_paired', 'paired', 'paired_alone', 'silent', 'idle'];
+
+const NETWORK_WORDS = [...Object.values(MatterBridgeNetworkErrorCode), 'no_network-waiting', 'error'];
 
 const PLACES = [
   {
@@ -31,6 +36,23 @@ const PLACES = [
     ],
   },
   { place: 'a command', start: 'asked-', keys: ['on', 'off'].map((action) => `asked-${action}`) },
+  {
+    place: 'the bridge off the network', start: 'network-',
+    keys: [
+      ...NETWORK_WORDS.map((code) => `network-${code}`),
+      ...NETWORK_WORDS.filter((code) => code !== MatterBridgeNetworkErrorCode.Starting)
+        .map((code) => `network-${code}-do`),
+      'network-nothing_to_expose-paired', 'network-connector_config_unread-do-rewritable',
+    ],
+  },
+  {
+    place: 'a network card of a bridge off the network', start: 'card-',
+    keys: [
+      ...Object.values(MatterBridgeNetworkCardState).map((state) => `card-${state}`),
+      ...Object.values(MatterBridgeNetworkAdvice).map((advice) => `card-advice-${advice}`),
+      'card-list', 'card-none-do',
+    ],
+  },
   {
     place: 'a setting that cannot be changed', start: 'setting-locked-',
     keys: ['paired', 'pairing', 'rebuilding', 'unknown'].map((lock) => `setting-locked-${lock}`),

@@ -31,11 +31,20 @@ export const closeMatterBridgePage = () => {
   vi.useRealTimers();
 };
 
-export const problems = () => screen.queryAllByTestId('page-error').map((problem) => ({
-  variant: problem.dataset.variant,
-  head: (problem.querySelector('.matterBridge-problemHead') ?? problem).textContent,
-  todo: problem.querySelector('.matterBridge-problemTodo')?.textContent,
-}));
+export const problems = () => screen.queryAllByTestId('page-error').map((problem) => {
+  const textOf = (selector: string): string | undefined => problem.querySelector(selector)?.textContent;
+  const listHead = textOf('.matterBridge-problemListHead');
+  return {
+    variant: problem.dataset.variant,
+    head: textOf('.matterBridge-problemHead') ?? problem.textContent,
+    todo: textOf('.matterBridge-problemTodo'),
+    list: listHead === undefined ? undefined : {
+      head: listHead,
+      items: [...problem.querySelectorAll('.matterBridge-problemList li')].map((item) => item.textContent),
+    },
+    advice: textOf('.matterBridge-problemAdvice'),
+  };
+});
 
 export const cardOf = (heading: string) => screen.getByRole('heading', { level: 4, name: heading })
   .closest<HTMLElement>('[role="group"]');

@@ -93,13 +93,13 @@ describe('MatterBridgePage', () => {
   });
 
   describe('the change of the code', () => {
-    it('shows the cost of a new code and changes it only on confirm', async () => {
+    it('asks to change the code, says what happens and when to change it, and changes it only on confirm', async () => {
       await renderMatterBridgePage(CLOSED);
       askToChangeCode();
 
       expect(dialogSays()).toEqual({
         heading: 'matter-bridge.labels.new-code-heading',
-        lines: ['matter-bridge.labels.new-code-why', 'matter-bridge.labels.new-code-cost'],
+        lines: ['matter-bridge.labels.new-code-effect', 'matter-bridge.labels.new-code-when'],
       });
       expect(changeMatterCode).not.toHaveBeenCalled();
 

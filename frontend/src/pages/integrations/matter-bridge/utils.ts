@@ -1,13 +1,14 @@
 import { type TFunction } from 'i18next';
 import { getLanguage } from '@/i18n/languages';
 import { deviceLink } from '@/pages/integrations/device-configurator/device-link';
+import { isNetworkErrorCode } from '@/stores/matter-bridge/network-error-codes';
 import {
   type MatterBridgeAction, type MatterBridgeAnswer, type MatterBridgeConfigDevice, type MatterBridgeControllerRole,
   type MatterBridgeDeviceType, type MatterBridgeFabric, type MatterBridgeLabel, type MatterBridgeMatterTypeLockCode,
-  MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
+  type MatterBridgeNetworkCard, MatterBridgeNetworkErrorCode, type MatterBridgeOutcome,
   type MatterBridgePairing, type MatterBridgePart, type MatterBridgePartKey,
-  type MatterBridgeReading, type MatterBridgeRefusal, type MatterBridgeSettingLockReason, type MatterBridgeStatus,
-  type MatterBridgeWords,
+  type MatterBridgeReading, type MatterBridgeRefusal, MatterBridgeMqttStatus, type MatterBridgeSettingLockReason,
+  type MatterBridgeStatus, type MatterBridgeWords,
 } from '@/stores/matter-bridge/types';
 import type { MatterName } from './types';
 
@@ -21,6 +22,10 @@ export const STATUS_OF_ANSWER: Record<MatterBridgeAnswer, MatterBridgeOutcome> =
 
 export const bridgeWord = (key: string, code: string, t: TFunction, options: Record<string, unknown> = {}) => (
   t(key, { ...options, defaultValue: t('matter-bridge.labels.unknown-value', { value: code }) })
+);
+
+export const networkCardItems = (cards: MatterBridgeNetworkCard[] | null, t: TFunction): string[] => (
+  (cards ?? []).map(({ name, state }) => `${name} — ${bridgeWord(`matter-bridge.labels.card-${state}`, state, t)}`)
 );
 
 export const lockText = (lock: string, t: TFunction) => t(`matter-bridge.labels.setting-locked-${lock}`, {
@@ -154,7 +159,13 @@ export const readingText = ({ word, value, unit }: MatterBridgeReading, t: TFunc
     : { value, unit: unitWords, defaultValue: codes });
 };
 
-const NETWORK_CODES = new Set<string>(Object.values(MatterBridgeNetworkErrorCode));
+export const isWaitingForNetwork = (code: string, serviceStatus: string): boolean => (
+  code === MatterBridgeNetworkErrorCode.NoNetwork && serviceStatus === MatterBridgeMqttStatus.WaitingForNetwork
+);
+
+export const networkErrorKey = (code: string, serviceStatus: string): string => (
+  isWaitingForNetwork(code, serviceStatus) ? `network-${code}-waiting` : `network-${code}`
+);
 
 const LOCK_CODES = new Set<string>(['rebuilding', 'paired', 'pairing'] satisfies MatterBridgeSettingLockReason[]);
 
@@ -166,8 +177,8 @@ export const refusalText = (
   action: MatterBridgeAction, { code, error }: MatterBridgeRefusal, status: MatterBridgeStatus | null, t: TFunction,
 ) => {
   const head = t(`matter-bridge.labels.refused-${action}`);
-  if (NETWORK_CODES.has(code)) {
-    return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
+  if (isNetworkErrorCode(code)) {
+    return `${head}. ${t(`matter-bridge.labels.${networkErrorKey(code, status?.service_status)}`)}.`;
   }
   if (LOCK_CODES.has(code)) {
     return `${head}. ${t(`matter-bridge.labels.setting-locked-${code}`)}`;
@@ -213,7 +224,7 @@ export const matterTypeRefusalText = ({ code, error }: MatterBridgeRefusal, t: T
   if (MATTER_TYPE_LOCK_CODES.has(code)) {
     return `${head}. ${matterTypeLockText(code as MatterBridgeMatterTypeLockCode, t)}`;
   }
-  if (NETWORK_CODES.has(code)) {
+  if (isNetworkErrorCode(code)) {
     return `${head}. ${t(`matter-bridge.labels.network-${code}`)}.`;
   }
   return `${head}: ${t(`matter-bridge.labels.refusal-${code}`, { defaultValue: error ?? code })}`;

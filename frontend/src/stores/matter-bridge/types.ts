@@ -280,7 +280,7 @@ export interface MatterBridgeSettings {
   detailed_journal: boolean;
 }
 
-export interface MatterBridgeDeviceMetadataError {
+export interface MatterBridgeConnectorConfigError {
   code: string;
   path: string;
   reason: string;
@@ -292,18 +292,21 @@ export interface MatterBridgeDeviceMetadataError {
 export enum MatterBridgeNetworkErrorCode {
   ConfigMissing = 'config_missing',
   ConfigUnread = 'config_unread',
-  DeviceMetadataUnread = 'device_metadata_unread',
-  NoIpv6 = 'no_ipv6',
+  ConnectorConfigUnread = 'connector_config_unread',
+  Ipv6Disabled = 'ipv6_disabled',
+  NoNetwork = 'no_network',
+  NotConfigured = 'not_configured',
   NothingToExpose = 'nothing_to_expose',
   Starting = 'starting',
 }
 
-export type MatterBridgeSettingsErrorCode = 'settings_unread' | 'settings_unwritten';
+export enum MatterBridgeMqttStatus {
+  WaitingForNetwork = 'waiting_for_network',
+}
 
-export interface MatterBridgeSettingsError {
-  code: MatterBridgeSettingsErrorCode;
-  path: string;
-  reason: string;
+export enum MatterBridgeMqttStatusPrefix {
+  WaitingFor = 'waiting_for_',
+  Warning = 'warning_',
 }
 
 export interface MatterBridgeRefusalBody {
@@ -342,22 +345,46 @@ export interface MatterBridgeProblem {
   reason: string;
 }
 
+export enum MatterBridgeNetworkCardState {
+  Off = 'off',
+  NoLink = 'no_link',
+  Ipv6Disabled = 'ipv6_disabled',
+  NoAddress = 'no_address',
+}
+
+export interface MatterBridgeNetworkCard {
+  name: string;
+  state: MatterBridgeNetworkCardState | string;
+}
+
+export enum MatterBridgeNetworkAdvice {
+  CheckCable = 'check_cable',
+  CheckNetworkSettings = 'check_network_settings',
+}
+
+export interface MatterBridgeNetworkError extends MatterBridgeProblem {
+  cards: MatterBridgeNetworkCard[] | null;
+  advice: MatterBridgeNetworkAdvice | string | null;
+}
+
 export interface MatterBridgeAbout {
   name: string;
   matter_version: string | null;
   identity_since: number | null;
 }
 
+export type MatterBridgeNotStartedYet = null;
+
 export interface MatterBridgeStatus {
   status_version: number;
   version: string;
   bridge?: MatterBridgeAbout | null;
   now: number;
-  network_error: MatterBridgeProblem | null;
-  device_metadata_error: MatterBridgeDeviceMetadataError | null;
-  settings_error: MatterBridgeSettingsError | null;
+  network_error: MatterBridgeNetworkError | null;
+  service_status: MatterBridgeMqttStatus | string;
+  connector_config_error: MatterBridgeConnectorConfigError | null;
   broker_error: MatterBridgeProblem | null;
-  fabrics: MatterBridgeFabric[];
+  fabrics: MatterBridgeFabric[] | MatterBridgeNotStartedYet;
   fabrics_since?: number | null;
   pairing: MatterBridgePairing | null;
   parts: MatterBridgeParts;
